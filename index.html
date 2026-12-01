@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.24.8</title>
+<title>天星界・御劍者 v0.24.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -120,6 +120,11 @@ header h1 small{font-family:var(--sans);font-size:11px;color:var(--faint);letter
 .mat .seal{background:var(--gold-d);color:#f7e7c2}
 .mat b{font-family:var(--serif);font-weight:600;font-size:14px}
 .mat div{min-width:0;flex:1}
+button.mat{width:100%;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+button.mat:active{filter:brightness(1.15)}
+.matinfo .desc{margin:8px 0 12px;line-height:1.7}
+.matinfo h4{margin:12px 0 4px;font-size:12.5px;color:var(--muted);font-weight:500}
+.matinfo ul{margin:0;padding-left:18px;line-height:1.7;font-size:13.5px}
 .mat small{display:block;font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mat em{font-style:normal;font-variant-numeric:tabular-nums;font-size:15px}
 .quest .giver{display:flex;gap:10px;align-items:center;margin-bottom:8px}
@@ -803,7 +808,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.24.8', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.24.9', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -6947,6 +6952,9 @@ function audPanel() {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.24.9', d: '2026-12-01', items: [
+    '背包・裝備的「物品」：點材料會跳出完整說明，還有從哪裡來（遇過的魔物和出沒的地方）、拿去做什麼（強化突破、招式升級、委託、主線）'
+  ] },
   { v: '0.24.8', d: '2026-11-26', items: [
     '修正：天陰塔左上的「本層回復藥」吃了藥不會跳，一直顯示 0；現在吃一顆就加一，用完會變紅、寫「用完了」，戰鬥紀錄也會提醒一次（到下一層才重新算）'
   ] },
@@ -7523,7 +7531,7 @@ function itemsPanel() {
     h += '<div class="sec"><h3>材料</h3></div><div class="mats">';
     for (const k in GAME.materials) {
       const m = GAME.materials[k];
-      h += '<div class="mat"><span class="seal mid">' + m.seal + '</span><div><b>' + k + '</b><small>' + m.desc + '</small></div><em>' + fmt(st.mats[k] || 0) + '</em></div>';
+      h += '<button class="mat" data-matinfo="' + k + '"><span class="seal mid">' + m.seal + '</span><div><b>' + k + '</b><small>' + m.desc + '</small></div><em>' + fmt(st.mats[k] || 0) + '</em></button>'; // v0.24.9 點了看完整說明
     }
     return h + '</div>';
 }
@@ -8098,6 +8106,34 @@ function towerPanel() {
   }
   return h;
 }
+// v0.24.9 材料說明：完整的描述、從哪裡來、拿去做什麼
+function matInfo(k) {
+  const m = GAME.materials[k]; if (!m) return;
+  const src = [], use = [];
+  let unseen = 0;
+  for (const key in GAME.monsters) {
+    const M = GAME.monsters[key]; if (!(M.drops || []).some(d => d[0] === k)) continue;
+    if (!((st.stats.kills || {})[key] > 0)) { unseen++; continue; }
+    const where = [...new Set(codexWhere(key).filter(Boolean).map(z => z.place + '・' + z.name))].slice(0, 2).join('、');
+    src.push(M.name + (where ? '（' + where + '）' : ''));
+  }
+  if (src.length > 6) src.splice(0, src.length, '大部分魔物都會掉（遇過的有 ' + src.length + ' 種）'); // 精魄這種到處都掉的，不一一列
+  if (unseen) src.push('還有 ' + unseen + ' 種沒遇過的魔物會掉');
+  if (k === '精魄') src.unshift('分解裝備', '天陰塔每一層');
+  if (k === '天陰蓮心') src.unshift('天陰塔的守塔者（第一次一定掉）');
+  const bt = Object.entries(GAME.forge.breakthroughs).filter(([n, o]) => o[k]).map(([n, o]) => '+' + n + '（' + o[k] + ' 份）');
+  if (k === '精魄') use.push('部位強化（每一次都要）');
+  if (bt.length) use.push('部位強化的突破：合計 ' + bt.join('、'));
+  if (GAME.skillUp.bands.some(b => b.includes(k)) || k === '血珀' || k === '精魄') use.push('招式升到 Lv.2（每一招要的材料不一樣，看技能頁）');
+  for (const n in GAME.items) { const r = GAME.items[n].recipe; if (r && r.mats && r.mats[k]) use.push('製作' + n + '（' + r.mats[k] + ' 份）'); }
+  if (GAME.requests && GAME.requests[k]) use.push('巡守司的材料委託會收');
+  GAME.main.steps.forEach(s => { if (s.goal && s.goal.type === 'collect' && s.goal.mat === k) use.push('主線〈' + s.title + '〉交 ' + s.goal.n + ' 份'); });
+  $('#modalBody').innerHTML = '<div class="matinfo"><h2>' + k + '</h2><div class="sub">持有 ' + fmt(st.mats[k] || 0) + '</div><p class="desc">' + m.desc + '</p>' +
+    '<h4>從哪裡來</h4>' + (src.length ? '<ul>' + src.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="note">主線、委託這類獎勵</p>') +
+    '<h4>拿去做什麼</h4>' + (use.length ? '<ul>' + use.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="note">目前還沒有用處</p>') +
+    '<div style="height:12px"></div><button class="btn" id="closeModal">知道了</button></div>';
+  $('#modal').classList.remove('hidden');
+}
 function showTowerEnd(e) {
   const g = e.got, a = [];
   if (g.merit) a.push('功績 +' + g.merit); if (g.silver) a.push('銀兩 +' + fmt(g.silver)); if (g.soul) a.push('精魄 +' + g.soul); if (g.lotus) a.push('蓮子 +' + g.lotus); if (g.pages) a.push('天御殘頁 +' + g.pages);
@@ -8369,6 +8405,7 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest('button'); if (!t) return;
   audPlay('ui');
   if (t.dataset.aud) { audDemo(t.dataset.aud); return; } // v0.19.3 試聽音效
+  if (t.dataset.matinfo) { matInfo(t.dataset.matinfo); return; }
   if (t.dataset.dev) { devAct(t.dataset.dev); return; } // v0.19.2 測試模式
   if (t.dataset.tower) {
     if (towerStart(st, rt, t.dataset.tower)) { for (const e of rt.events) handle(e); rt.events.length = 0; save(); tab = null; }
