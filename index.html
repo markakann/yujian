@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.24.9</title>
+<title>天星界・御劍者 v0.25</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -742,6 +742,44 @@ body{min-height:0;padding:0}
 .lslog{flex:1;min-height:0;display:flex;flex-direction:column}
 .lslog .loglist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .lslog .loglist div{font-size:12px;line-height:1.6}
+
+/* v0.25 劇情：對話框（蓋在戰鬥畫面下半，戰鬥照跑）、章節標題卡、劇情日誌 */
+.field .talk{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-end;padding:0 10px 12px;background:linear-gradient(to top,#0a0a0cd9 0,#0a0a0c80 34%,#0a0a0c00 62%);cursor:pointer;-webkit-tap-highlight-color:transparent;animation:fadeIn .2s ease-out}
+.field.talking .maincard{visibility:hidden}
+.tkbox{position:relative;width:100%;padding:11px 14px 22px;border:1px solid var(--gold-d);border-radius:12px;background:#16171af4;box-shadow:0 8px 28px #000b}
+.tkhd{display:flex;align-items:center;gap:8px;min-height:30px;margin-bottom:6px}
+.tkhd .seal{width:30px;height:30px;font-size:17px;border-radius:50%;background:var(--ver);color:#f6eee0;box-shadow:inset 0 0 0 1.5px #f6eee040}
+.talk.narr .tkhd .seal,.talk.narr .tkwho{display:none}
+.tkwho{font-family:var(--serif);font-size:15.5px;font-weight:600;letter-spacing:.06em;color:var(--gold)}
+.tktag{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tkskip{margin-left:auto;flex-shrink:0;padding:4px 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-size:12px;color:var(--muted)}
+.tktx{font-family:var(--serif);font-size:16.5px;line-height:1.85;color:var(--text);min-height:61px}
+.tktx .tkg{visibility:hidden}
+.talk.narr .tktx{font-family:var(--sans);font-size:14px;line-height:1.8;color:#a8a296}
+.tknext{position:absolute;right:15px;bottom:8px;width:0;height:0;border:6px solid transparent;border-top:8px solid var(--gold);border-bottom:0;opacity:0;transition:opacity .15s}
+.talk.ready .tknext{opacity:1;animation:tkBob 1s ease-in-out infinite}
+@keyframes tkBob{50%{transform:translateY(3px)}}
+.ttl{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:radial-gradient(ellipse at 50% 45%,#1e1d22,#0b0b0d 70%);text-align:center;cursor:pointer;animation:ttlIn .9s ease-out}
+.ttl .tt1{font-family:var(--serif);font-size:15px;letter-spacing:.5em;color:var(--gold);padding-left:.5em}
+.ttl .tt2{font-family:var(--serif);font-size:44px;font-weight:600;letter-spacing:.35em;padding-left:.35em;color:#f1ead9;animation:ttlTx 1.4s ease-out}
+.ttl .tt3{font-family:var(--serif);font-size:14.5px;letter-spacing:.12em;color:#a8a296;animation:ttlTx 2.2s ease-out}
+.ttl .tt4{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 28px);font-size:11px;color:#6d6a63;letter-spacing:.2em}
+.ttl i{display:block;width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-d),transparent)}
+@keyframes ttlIn{from{opacity:0}to{opacity:1}}
+@keyframes ttlTx{0%,30%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.dlg .narr{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin:2px 0}
+.dlg .who:not(:first-child){margin-top:6px}
+.slogline{font-size:13px;line-height:1.7;color:#d9c79a;background:#2a2518;border-radius:8px;padding:7px 10px;margin-bottom:12px}
+.tkagain{display:block;margin:10px auto 0;padding:4px 10px;border:0;background:none;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.slog h3{display:flex;align-items:baseline;gap:8px}
+.slog h3 small{font-family:var(--sans);font-size:11px;font-weight:400;color:var(--gold)}
+.slog>.note{margin:-2px 0 6px}
+.slrow{display:flex;gap:10px;width:100%;padding:8px 2px;border:0;border-top:1px solid #2a2d31;background:none;text-align:left;font-size:13px;line-height:1.65;color:var(--text)}
+.slrow b{flex-shrink:0;width:2.6em;font-family:var(--serif);font-weight:600;color:var(--gold)}
+.slrow span{flex:1;min-width:0}
+.slrow span i{font-style:normal;color:var(--muted)}
+.slrow.cur span{color:#8fe0c4}
+@media (prefers-reduced-motion: reduce){.field .talk,.ttl,.ttl .tt2,.ttl .tt3{animation:none}.talk.ready .tknext{animation:none}}
 </style>
 </head>
 <body>
@@ -766,6 +804,7 @@ body{min-height:0;padding:0}
     <button class="logtk" id="log" data-t="log" aria-label="展開戰鬥紀錄"></button>
     <button class="ultbtn hidden" id="ultBtn"></button>
     <div class="devhud hidden" id="devHud"></div>
+    <div class="talk hidden" id="talk" role="dialog" aria-label="劇情對話" aria-live="polite"><div class="tkbox"><div class="tkhd"><span class="seal" id="tkSeal"></span><b class="tkwho" id="tkWho"></b><span class="tktag" id="tkTag"></span><button class="tkskip" data-tk="skip">略過</button></div><div class="tktx" id="tkTx"></div><i class="tknext"></i></div></div>
   </section>
   <section class="hud" id="hud">
     <div class="hudrow">
@@ -798,6 +837,7 @@ body{min-height:0;padding:0}
 
 <div id="vprobe" aria-hidden="true"></div>
 <div class="modal hidden" id="modal"><div class="card" id="modalBody"></div></div>
+<div class="ttl hidden" id="ttl" role="dialog" aria-label="章節"></div>
 <div class="toast hidden" id="toast"></div>
 <button class="devfab hidden" id="devFab" data-dev="open">測</button>
 <div id="hurt"></div>
@@ -808,7 +848,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.24.9', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.25', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -2085,9 +2125,9 @@ GAME.main = {
       hint: '到「裝備」的「穿戴」頁按「一鍵換上最好的」。用不到的裝備可以在「行囊」分解成精魄。',
       reward: { silver: 200, expPct: 0.15, gear: { slot: '佩飾', q: 1 } } },
     { title: '看勢', zone: 'wd1', lv: 3, npc: '溫遲（信）',
-      lines: ['聽說你在五頓村。田甲蟲的架勢是「武」。', '萬氏的二十種兵器彼此相剋，剋「武」的，是「暗」。', '換一本法典試試。剋住牠的時候，你會知道。'],
-      goal: { type: 'counter', n: 5 }, goalText: '在魔物的架勢被你剋制時擊倒牠 5 次',
-      hint: '到「武器」換成暗（法典），換完記得到「屬性」分配這把武器的點數。第一次換上一把武器時，巡守司會配發一件尋常兵器。完成後可以換回原本的武器。',
+      lines: ['聽說你在五頓村。這幾天田甲蟲的架勢一直在變，今天是「〔剋的架勢〕」。', '萬氏的二十種兵器彼此相剋。你手上的「〔你的兵器〕」，剛好剋「〔剋的架勢〕」。', '不用換兵器。剋住牠的時候，你會知道。'],
+      goal: { type: 'counter', n: 5, dyn: 'tianjia' }, goalText: '剋制魔物時擊倒牠 5 次',
+      hint: '這一步進行時，麥田的田甲蟲會擺出你手上兵器剋得到的架勢。魔物資訊顯示綠色的「被你剋制」時擊倒牠就算。',
       reward: { silver: 300, expPct: 0.25, items: { '小還丹': 5 } } },
     { title: '楓林', zone: 'xy1', lv: 4, npc: '仙緣鎮・祠堂管事',
       lines: ['楓葉落下來，有的會自己站起來。', '鎮上的孩子不敢再進林子撿葉子了。'],
@@ -2140,8 +2180,72 @@ GAME.main = {
       goal: { type: 'kill', keys: ['fenghun'], n: 1 }, goalText: '擊倒首領「劍塚・鋒魂」',
       reward: { silver: 5000, expPct: 0.5, mats: { '鋒鐵': 1 } } }
   ],
-  epilogue: { npc: '凝鋒頂城・守劍人', lines: ['劍停了。', '可是你注意到了嗎？這一路上的魔物，用的都是御劍者的架勢。', '有人在教牠們。', '這幾晚的風，都是從陰區那邊吹來的。'] }
+  epilogue: null // v0.25：劍塚的回報對話就是第一章的收尾
 };
+
+
+/* ---------- v0.25 劇情：每一步的接任務（talk）、回報（back）、劇情日誌（log）----------
+   「說話者：句子」；（ ）開頭是旁白；〔你的兵器〕〔剋的架勢〕照玩家當時的兵器填 */
+GAME.main.tagline = '名冊上這一頁，還是空的。';
+[
+  { talk: ['溫遲：新來的御劍者？名冊上這一頁還是空的。', '溫遲：城外的田最近長出會走路的苗。先去看看，順便讓我知道你的能耐如何。'],
+    back: ['溫遲：五隻。比我想的快。', '（他在名冊上寫下你的名字。）', '溫遲：欸墨還沒乾，別碰。'],
+    log: '在巡守司登記成為御劍者。溫遲把我的名字寫進名冊。' },
+  { talk: ['溫遲：拿武器之前，得先知道自己的能力有多少。', '溫遲：到「屬性」把點數分下去，每一項加起來的效果不一樣。'],
+    back: ['溫遲：知道自己特長在哪裡，就知道該往哪裡走。', '溫遲：今天跟你同一批登記的，還有一個叫攀星的。他已經出城了。'],
+    log: '同一天登記的，還有一個叫攀星的新人。' },
+  { talk: ['溫遲：南門的守衛說，夜裡河堤上的狗叫聲一晚比一晚近。', '溫遲：不是城裡的狗。'],
+    back: ['（河堤上，一個年輕人在擦劍。）', '攀星：你也是今天登記的？我叫攀星。', '攀星：這段河堤我早上清過一次了。牠們會回來——你下次走快一點。', '溫遲：守衛說得沒錯，牠們不是城裡的狗，也不是山上的。是從河的下游，一路往回走的。', '溫遲：巡守司的委託板，以後有你的份，有空沒空都去看看。'],
+    log: '南門的野犬，是從下游一路往回走的。認識了同期的攀星。' },
+  { talk: ['宋苓：你就是溫遲說的新人？手臂上那道傷，先別逞強。', '宋苓：帶五根草芯來，我配一帖藥給你。以後缺藥，就來百草堂。'],
+    back: ['宋苓：草芯是好的。你手臂上那道傷，也比昨天好。', '宋苓：門我不鎖。缺什麼自己拿，要記得付錢喔。'],
+    log: '百草堂的宋苓幫我配了藥。' },
+  { talk: ['老農：麥子還沒黃，田裡就先有東西在晃。', '老農：晚上聽得到殼摩擦的聲音，像有人蹲在田埂上磨刀。'],
+    back: ['老農：今晚聽不到磨刀的聲音了。', '老農：怪的是，那些甲蟲殼上的紋路，跟我爺爺那輩田埂上的界石一模一樣。界石早就沒了。'],
+    log: '五頓村的田甲蟲，殼上刻著早就不在的界石紋路。' },
+  { talk: ['鐵匠：你身上那件，是巡守司配發的吧？擋得了風，擋不了牙。', '鐵匠：魔物身上常帶著舊時的兵器和護具。撿到了就穿上；不合用的拿來給我，我幫你熔成精魄。'],
+    back: ['鐵匠：這才像個樣子。', '鐵匠：你撿回來那把舊刀，刀柄上刻的是巡守司的印。好幾十年前的式樣了。'],
+    log: '魔物身上帶著舊時的兵器，有的刻著巡守司的印。' },
+  { talk: ['溫遲（信）：聽說你在五頓村。這幾天田甲蟲的架勢一直在變，今天是「〔剋的架勢〕」。', '溫遲（信）：萬氏的二十種兵器彼此相剋。你手上的「〔你的兵器〕」，剛好剋「〔剋的架勢〕」。', '溫遲（信）：不用換兵器。剋住牠的時候，你會知道。'],
+    back: ['溫遲（信）：剋住了，就懂了。萬氏二十種兵器，沒有一種是天下無敵的。', '溫遲（信）：仙緣鎮的祠堂管事來過巡守司。楓林的事，你順路去看看。'],
+    log: '學會看魔物的架勢。溫遲要我去仙緣鎮。' },
+  { talk: ['祠堂管事：楓葉落下來，有的會自己站起來。', '祠堂管事：鎮上的孩子不敢再進林子撿葉子了。'],
+    back: ['祠堂管事：孩子們今天回林子裡撿葉子了。', '祠堂管事：有個孩子說，比你早一天來了一個哥哥，砍了好多，一句話也沒說，就往舊址那邊去了。'],
+    log: '楓林安靜了。攀星比我早一步，往楓緣舊址去了。' },
+  { talk: ['祠堂管事：楓緣舊址是五百多年前那位英雄出生的地方。每年榮耀日，鎮上的人都會去掃一掃。', '祠堂管事：今年去的人說，屋簷下的燈自己亮著。'],
+    back: ['祠堂管事：燈還亮著嗎？', '祠堂管事：五百多年了，那盞燈從來沒有人點過。那位英雄叫夏星翔。鎮上的老人說，燈在等他回家。'],
+    log: '楓緣舊址的燈沒有人點，自己亮著。老人說它在等夏星翔回家。' },
+  { talk: ['祠堂管事：燈旁邊站著一個影子，看不清臉。', '祠堂管事：只看得見楓葉一直從它身上落下來，落了一整晚，地上卻一片也沒有。'],
+    back: ['祠堂管事：影子散了，燈也滅了。', '祠堂管事：你走之後，那個叫攀星的年輕人來了祠堂，在牌位前站了很久。', '祠堂管事：走的時候他只說了一句：「影子不會掉葉子。」'],
+    log: '打散了楓緣舊靈。攀星說，影子不會掉葉子。' },
+  { talk: ['溫遲：你回來了。劍刃上還沾著楓葉的顏色。', '溫遲：劍不會自己變利。你放進去多少，它就給你多少。'],
+    back: ['溫遲：舊址那盞燈，我記進卷宗了。', '溫遲：最近卷宗變厚了。燈、狗、甲蟲⋯⋯都不是新來的東西。是舊的東西，在往回走。', '溫遲：明臺那邊也來了消息。'],
+    log: '溫遲說，那些都不是新來的東西，是舊的東西在往回走。' },
+  { talk: ['守階人：石階一級一級往上，昨天多了一級。', '守階人：多出來的那一級，會走。'],
+    back: ['守階人：今天數了三遍，又是原來的數目了。', '守階人：多出來那一級，我認得。三十年前修山門時拆掉的，就是那一級。'],
+    log: '明臺多出來的那一級石階，是三十年前拆掉的那一級。' },
+  { talk: ['守墓人：墓園的火，從前只在清明前後亮。', '守墓人：現在每晚都亮。我得把火燼收起來，不然它們會記得回來的路。'],
+    back: ['守墓人：收好了。今晚應該會暗一點。', '守墓人：只是井那邊⋯⋯你聽見了嗎？'],
+    log: '收好了冥月鎮墓園的火燼。枯井底下有聲音。' },
+  { talk: ['守墓人：井底有人在說話。', '守墓人：說的是很久以前的口令，一句一句，像在點名。'],
+    back: ['守墓人：它點的那些名字，你記下來了嗎？', '（你把聽到的名字念給他聽。）', '守墓人：這些人不在我這裡。他們沒有葬在冥月鎮。', '守墓人：他們根本沒有回來。'],
+    log: '枯井裡的遊魂將在點名。點到的那些人，從來沒有回來。' },
+  { talk: ['宋苓：往夜蘭山城的路不好走。', '宋苓：帶上一帖補藥，別每次都撐到最後一口氣才想起我。', '宋苓：對了，巡守司那位御家的老考官今天來過。拿了一帖安神的，問我最近有沒有一個從冥月鎮回來的新人。'],
+    back: ['宋苓：她讓我把這個交給你。', '（一張舊名冊的拓本。上面的名字，跟你在枯井聽見的一樣。）', '宋苓：她沒說為什麼。只說：「往上走，別停。」'],
+    log: '御晨曦留給我一張舊名冊的拓本，上面是枯井點到的那些名字。' },
+  { talk: ['礦工：礦坑裡的石頭會自己翻身。', '礦工：我們以為挖到了礦脈，挖開才知道，那是一道背脊。'],
+    back: ['礦工：背脊那段，我們封起來了。', '礦工：挖開那天，石頭底下有一把劍，劍柄朝上。像是有人把它插在那裡，說好要回來拿。'],
+    log: '夜蘭山城的礦坑底下，有一把插著、沒人回來拿的劍。' },
+  { talk: ['兵器行老闆：關隘廢了一百多年，最近有人看見守將回來點兵。', '兵器行老闆：穿的是舊式的甲，喊的是沒人聽得懂的番號。'],
+    back: ['攀星：我比你早到一天。他不跟我打，一直站在那裡，像在等人點到他的名字。', '兵器行老闆：你說他喊的番號⋯⋯那是巡守司一百多年前的編制。', '兵器行老闆：我爺爺講過，那一營，守的是往陰區的路。'],
+    log: '梁山殘將喊的是巡守司一百多年前的番號。那一營守的是往陰區的路。' },
+  { talk: ['採藥人：泉水照得出一個人最熟的那一招。', '採藥人：再往上就是凝鋒頂城。上去之前，把你最順手的那一招練熟。'],
+    back: ['採藥人：泉水裡那個人，是你嗎？', '採藥人：上一個在這裡把劍練熟的，是六十多年前一個御家的姑娘。', '採藥人：她上去的時候，不是一個人。'],
+    log: '六十多年前，一個御家的姑娘也在靈泉練過劍。她上去的時候，不是一個人。' },
+  { talk: ['守劍人：劍塚裡埋的，是沒有回家的御劍者留下的劍。', '守劍人：最近那些劍會在半夜一起響，像在等誰回來。', '守劍人：前天有個年輕人上去，回頭了。他現在還坐在山門口，不說話。', '守劍人：你去的話，別回頭看。'],
+    back: ['守劍人：劍不響了。', '（劍塚的入口，御晨曦站在那裡。你不知道她是什麼時候上來的。）', '御晨曦：它不是在作亂。它在等。', '御晨曦：等一個說好要帶它們回家的人。', '御晨曦：⋯⋯六十多年前，我也在這裡聽過這種聲音。', '御晨曦：名冊上那一頁，你已經寫滿了。下一頁，在青區。'],
+    log: '劍塚的鋒魂在等一個說好要回來的人。御晨曦說，六十多年前，她也在這裡聽過那種聲音。' }
+].forEach((x, i) => Object.assign(GAME.main.steps[i], x));
 
 GAME.main2 = {
   chapter: '第二章　追風',
@@ -2728,7 +2832,7 @@ function newState() {
     stats: { kills: {}, deaths: 0, playSec: 0, offlineSec: 0, totalExp: 0, bossKills: 0, counterKills: 0, crafted: 0, salvaged: 0, zk: {}, towerFloors: 0, bounties: 0, casts: 0 },
     bounty: { list: [], streak: 0 }, codexClaimed: 0,
     equip: { weapons: {} }, gear: [], gearSeq: 0, gearGift: {}, gearSet: { salv: 1, other: false, autoEquip: true },
-    autoRevive: false, fx: { shake: true, buzz: false, scene: true, light: true },
+    autoRevive: false, storyAuto: false, fx: { shake: true, buzz: false, scene: true, light: true },
     learned: {}, books: {}, pages: 0, ultKnown: {}, ultCharge: 0, skillCfg: {}, skillOrder: {},
     towers: {}, lotus: 0, merit: 0, explore: {}, forgeFx: {}, deeds: { k: {}, pl: {} }, exam: null,
     lastSave: Date.now()
@@ -3525,6 +3629,9 @@ function spawnGroup(st) {
     m.maxHp = m.hp = Math.max(1, Math.round(m.maxHp * f)); m.atk = Math.max(1, Math.round(m.atk * f));
     m.exp = Math.max(1, Math.round(m.exp * f)); m.silver = Math.round(m.silver * f); m.dropMult = (m.dropMult || 1) * f;
   }
+  // v0.25〈看勢〉：這一步進行時，指定的魔物擺出玩家目前兵器剋得到的架勢（不用換兵器）
+  const ms = mainStep(st);
+  if (ms && ms.goal.dyn && st.zone === ms.zone) { const b = counterTargets(st.weapon).beats; for (const m of list) if (m.key === ms.goal.dyn) { m.attrs = [b]; m.stance = 0; } }
   const cnt = {}, idx = {}, delay = GAME.ranges[GAME.weapons[st.weapon].range || '近'].delay;
   for (const m of list) cnt[m.name] = (cnt[m.name] || 0) + 1;
   list.forEach((m, i) => {
@@ -5022,7 +5129,7 @@ function dur(sec) {
 const KIND_TXT = { counter: '剋制', countered: '被剋', neutral: '' };
 const wName = ch => ch + '（' + GAME.weapons[ch].weapon + '）';
 
-let pend = [0, 0, 0, 0, 0, 0, 0, 0], resetPtArm = 0, townTab = 'quest', lastChips = '', recTab = 'rec', cxChap = 'shou', cxSel = null;
+let pend = [0, 0, 0, 0, 0, 0, 0, 0], resetPtArm = 0, townTab = 'quest', lastChips = '', recTab = 'rec', cxChap = 'shou', cxSel = null, cxTab = 'mob';
 let bookW = null, gearTab = 'wear', bagFilter = 'mine', bulkQ = 2, bulkArm = 0, salvArm = { id: 0, t: 0 }, sawBag = false;
 const f3 = x => x.toLocaleString('zh-TW', { maximumFractionDigits: 3 });
 const f1 = x => x.toLocaleString('zh-TW', { maximumFractionDigits: 1 }); // v0.23 屬性有小數（升級自動長的不四捨五入），細項顯示到小數一位
@@ -6952,6 +7059,14 @@ function audPanel() {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.25', d: '2026-12-02', items: [
+    '主線有劇情了：接任務、回報各有一段對話，一句一句點開，看得到是誰在說話；對話時戰鬥照打，右上的「略過」可以直接跳過',
+    '任務完成後按「回報」，先領獎勵，再聽對方怎麼說，最後才接下一步',
+    '第一章「越界」的 19 步全部重寫成一個連貫的故事；章節開始和結束會跳出標題卡',
+    '「圖鑑」多了「劇情日誌」：每完成一步記一句，點一下可以重看那一步的對話',
+    '〈看勢〉不用換武器了：這一步進行時，麥田的田甲蟲會擺出你手上兵器剋得到的架勢，信裡也會照你的兵器寫',
+    '設定裡可以打開「主線自動回報」：完成就自動領獎勵、接下一步，不跳對話，劇情照樣記進日誌'
+  ] },
   { v: '0.24.9', d: '2026-12-01', items: [
     '背包・裝備的「物品」：點材料會跳出完整說明，還有從哪裡來（遇過的魔物和出沒的地方）、拿去做什麼（強化突破、招式升級、委託、主線）'
   ] },
@@ -7536,7 +7651,7 @@ function itemsPanel() {
     return h + '</div>';
 }
 // v0.24：功能都放在從下面拉上來的頁面裡；tab 是 null 就是關著，只看戰鬥畫面
-const SHEET_T = { map: '地圖', quest: '城鎮', codex: '魔物圖鑑', stats: '屬性', skill: '技能', gear: '背包・裝備', weapon: '武器', fate: '命格', settings: '設定', log: '戰鬥紀錄', sword: '強化' };
+const SHEET_T = { map: '地圖', quest: '城鎮', codex: '圖鑑', stats: '屬性', skill: '技能', gear: '背包・裝備', weapon: '武器', fate: '命格', settings: '設定', log: '戰鬥紀錄', sword: '強化' };
 const CHAR_TABS = ['stats', 'skill', 'sword', 'fate']; // v0.24.3：背包・裝備、武器各自獨立
 // v0.24.1 寬螢幕：功能頁固定在右邊，不會關起來（設定、戰鬥紀錄關掉後回到上一頁）
 const mq = q => { try { return window.matchMedia(q); } catch (e) { return null; } };
@@ -7664,7 +7779,7 @@ function renderPanel() {
     h += '</div><p class="note" style="margin-top:8px">設定上御劍者原則上一人一把武器，遊戲裡先開放更換方便測試。等級、防具、部位強化、命格共用，兵器每把分開。名器的方向：' + Object.entries(GAME.gear.dirs).map(([k, v]) => k + '＝' + v.desc).join('、') + '。</p>';
     p.innerHTML = h;
   } else if (tab === 'codex') {
-    p.innerHTML = codexPanel();
+    p.innerHTML = '<div class="subtabs"><button data-cxt="mob" class="' + (cxTab === 'mob' ? 'on' : '') + '">魔物圖鑑' + (codexReady() ? ' <span class="k-gold">●</span>' : '') + '</button><button data-cxt="story" class="' + (cxTab === 'story' ? 'on' : '') + '">劇情日誌</button></div>' + (cxTab === 'story' ? storyPanel() : codexPanel());
   } else if (tab === 'log') {
     p.innerHTML = '<div class="sec loglist">' + logs.map(l => '<div>' + l + '</div>').join('') + '</div><p class="note">最近 ' + logs.length + ' 則。</p>';
   } else if (tab === 'settings') {
@@ -7677,7 +7792,8 @@ function renderPanel() {
       '<label class="toggle"><span>地圖光影<br><span class="note">依地點調整明暗與霧氣，主角、燈籠、招式和鬼火會照亮周圍；舊手機覺得卡可以關掉</span></span><input type="checkbox" id="fxLight"' + (st.fx.light !== false ? ' checked' : '') + '></label>' +
       '<label class="toggle"><span>爆擊時畫面震動<br><span class="note">造成爆擊輕震、被爆擊重震；戰鬥畫面不在螢幕上時不會震</span></span><input type="checkbox" id="fxShake"' + (st.fx.shake ? ' checked' : '') + '></label>' +
       '<label class="toggle"><span>被爆擊時手機跟著震動</span><input type="checkbox" id="fxBuzz"' + (st.fx.buzz ? ' checked' : '') + '></label>' +
-      '<label class="toggle"><span>重傷時自動花銀兩恢復<br><span class="note">只在線上有效；銀兩不夠時就照常休養</span></span><input type="checkbox" id="autoRevive"' + (st.autoRevive ? ' checked' : '') + '></label></div>' +
+      '<label class="toggle"><span>重傷時自動花銀兩恢復<br><span class="note">只在線上有效；銀兩不夠時就照常休養</span></span><input type="checkbox" id="autoRevive"' + (st.autoRevive ? ' checked' : '') + '></label>' +
+      '<label class="toggle"><span>主線自動回報<br><span class="note">完成就自動領獎勵、接下一步，不跳出對話；劇情照樣記進「圖鑑」的劇情日誌，想看再點開重看</span></span><input type="checkbox" id="storyAuto"' + (st.storyAuto ? ' checked' : '') + '></label></div>' +
       audPanel() + cloudPanel() +
       '<div class="sec"><h3>存檔碼</h3><p class="note" style="margin-bottom:8px">進度存在這個瀏覽器裡。沒有登入雲端的話，換手機或換瀏覽器前，先把存檔碼複製起來。</p>' +
       '<textarea id="saveBox" placeholder="按「匯出」產生存檔碼，或貼上存檔碼後按「匯入」"></textarea>' +
@@ -8270,24 +8386,145 @@ function renderMain() {
 }
 function stepNo(i) { const n = '一二三四五六七八九十'; return '第' + (i < 10 ? n[i] : i < 19 ? '十' + (i === 9 ? '' : n[i - 10]) : '二十') + '步'; }
 function stepBody(s) {
-  return '<div class="dlg"><div class="who">' + s.npc + '</div>' + s.lines.map(l => '「' + l + '」').join('<br>') + '</div>' +
-    '<div class="goalbox">目標：' + s.goalText + (s.zone ? '<small>地點：' + zoneTxt(s.zone) + '（建議 Lv.' + s.lv + '）</small>' : '<small>建議 Lv.' + s.lv + '</small>') +
+  return '<div class="goalbox">目標：' + s.goalText + (s.zone ? '<small>地點：' + zoneTxt(s.zone) + '（建議 Lv.' + s.lv + '）</small>' : '<small>建議 Lv.' + s.lv + '</small>') +
     (s.hint ? '<small>提示：' + s.hint + '</small>' : '') +
     '<small>獎勵：' + rewardText({ silver: s.reward.silver, items: s.reward.items, mats: s.reward.mats, gear: s.reward.gear ? GAME.gear.quality[s.reward.gear.q].name + s.reward.gear.slot + '一件' : '', book: s.reward.book ? '目前武器第二招的技能書' : '', pages: s.reward.pages }) + (s.reward.expPct ? '、經驗（目前等級的 ' + Math.round(s.reward.expPct * 100) + '%）' : '') + '</small></div>';
 }
-function showStep(prefix) {
-  audPlay('quest');
+// fresh：剛播完接任務的對話，任務卡就不再列一次台詞
+function showStep(prefix, fresh) {
   const s = mainStep(st);
   let h = prefix || '';
   if (s) {
     const p = mainProgress(st), go = s.zone && st.zone !== s.zone && zoneUnlocked(st, s.zone) && !p.done;
-    h += '<h2>' + stepNo(st.main.step) + '　' + s.title + '</h2><div class="sub">' + mainCh(st).chapter + '</div>' + stepBody(s) +
-      '<div class="ptbar">' + (go ? '<button class="btn" data-main="go">前往' + zoneById(s.zone).name + '</button>' : '') + '<button class="btn ghost" id="closeModal">' + (go ? '稍後' : '知道了') + '</button></div>';
+    h += '<h2>' + stepNo(st.main.step) + '　' + s.title + '</h2><div class="sub">' + mainCh(st).chapter + '</div>' + (fresh ? '' : dlgHtml(stepTalk(s))) + stepBody(s) +
+      '<div class="ptbar' + (go ? '' : ' one') + '">' + (go ? '<button class="btn" data-main="go">前往' + zoneById(s.zone).name + '</button>' : '') + '<button class="btn ghost" id="closeModal">' + (go ? '稍後' : '知道了') + '</button></div>' +
+      '<button class="tkagain" data-story="again">重看對話</button>';
   } else {
-    const C = mainCh(st), E = C.epilogue;
-    h += '<h2>' + C.chapter + '　完</h2><div class="dlg">' + (E.npc ? '<div class="who">' + E.npc + '</div>' : '') + E.lines.map(l => E.narr ? l : '「' + l + '」').join('<br>') + '</div><p class="note" style="margin-bottom:12px">第' + '一二三四五六'[GAME.mains.length] + '章製作中。</p><button class="btn" id="closeModal">繼續巡守</button>';
+    h += '<h2>' + mainCh(st).chapter + '　完</h2><p class="note" style="margin-bottom:12px">第' + '一二三四五六'[GAME.mains.length] + '章製作中。</p><button class="btn" id="closeModal">繼續巡守</button>';
   }
   $('#modalBody').innerHTML = h; $('#modal').classList.remove('hidden');
+}
+
+/* ---------- v0.25 劇情：對話框、回報、章節標題卡、劇情日誌 ----------
+   接任務：對話一句一句點開 → 任務卡。完成後按「回報」：先領獎勵（關掉也不會少），播回報的對話 → 獎勵卡 →（換章：尾聲、標題卡）→ 下一步的對話。
+   戰鬥在對話框底下照跑。設定裡打開「主線自動回報」就不跳對話，劇情照樣記進圖鑑的劇情日誌。 */
+const SPK = { '溫遲': '#2f5a4e', '宋苓': '#4c6a2e', '攀星': '#2c4a6e', '御晨曦': '#7a5a22' };
+function dlgFill(t) { const w = st.weapon; return t.replace(/〔你的兵器〕/g, w).replace(/〔剋的架勢〕/g, counterTargets(w).beats); }
+function dlgParse(arr, tag) {
+  return (arr || []).map(l => {
+    l = dlgFill(l);
+    if (l[0] === '（') return { narr: 1, text: l, tag };
+    const i = l.indexOf('：');
+    return i > 0 && i < 10 ? { who: l.slice(0, i), text: l.slice(i + 1), tag } : { narr: 1, text: l, tag };
+  });
+}
+function stepTalk(s) { return s.talk ? dlgParse(s.talk, '接任務') : (s.lines || []).map(t => ({ who: s.npc.split('・').pop(), text: dlgFill(t), tag: '接任務' })); }
+function stepBack(s) { return dlgParse(s.back, '回報'); }
+function epiLines(C) { const E = C.epilogue; return E ? E.lines.map(t => E.narr ? { narr: 1, text: t, tag: '尾聲' } : { who: (E.npc || '').split('・').pop(), text: t, tag: '尾聲' }) : []; }
+function dlgHtml(lines) {
+  let h = '<div class="dlg">', last = null;
+  for (const L of lines) {
+    if (L.narr) { h += '<div class="narr">' + L.text + '</div>'; last = null; continue; }
+    if (L.who !== last) { h += '<div class="who">' + L.who + '</div>'; last = L.who; }
+    h += '<div>「' + L.text + '」</div>';
+  }
+  return h + '</div>';
+}
+const TK = { q: [], i: 0, n: 0, full: '', tm: 0, at: 0, head: '', done: null };
+const talking = () => !$('#talk').classList.contains('hidden');
+function talkPlay(lines, head, done) {
+  if (!lines.length) { if (done) done(); return; }
+  $('#modal').classList.add('hidden');
+  TK.q = lines; TK.i = 0; TK.head = head || ''; TK.done = done || null;
+  $('#talk').classList.remove('hidden'); $('#field').classList.add('talking'); talkLine();
+}
+function talkLine() {
+  const L = TK.q[TK.i], el = $('#talk'), nm = L.who ? L.who.replace(/（.*?）/g, '') : '', seal = $('#tkSeal'), tx = $('#tkTx');
+  el.classList.toggle('narr', !!L.narr); el.classList.remove('ready');
+  seal.textContent = nm.slice(0, 1); seal.style.background = SPK[nm] || '';
+  $('#tkWho').textContent = L.narr ? '' : L.who || '';
+  $('#tkTag').textContent = TK.head + (L.tag ? L.tag : '') + '　' + (TK.i + 1) + '／' + TK.q.length;
+  TK.full = L.text; TK.n = 0; TK.at = Date.now(); clearInterval(TK.tm);
+  tx.innerHTML = '<span></span><span class="tkg"></span>';
+  const a = tx.firstChild, b = tx.lastChild, show = () => { a.textContent = TK.full.slice(0, TK.n); b.textContent = TK.full.slice(TK.n); if (TK.n >= TK.full.length) { clearInterval(TK.tm); el.classList.add('ready'); } };
+  TK.show = show;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { TK.n = TK.full.length; show(); return; }
+  show(); TK.tm = setInterval(() => { TK.n++; show(); }, 32);
+}
+function talkTap() {
+  if (Date.now() - TK.at < 180) return; // 避免連點跳過下一句
+  if (TK.n < TK.full.length) { TK.n = TK.full.length; TK.show && TK.show(); return; }
+  if (++TK.i < TK.q.length) talkLine(); else talkEnd();
+}
+function talkEnd() { clearInterval(TK.tm); $('#talk').classList.add('hidden'); $('#field').classList.remove('talking'); const d = TK.done; TK.done = null; TK.q = []; if (d) d(); }
+$('#talk').addEventListener('click', e => { if (e.target.closest('[data-tk]')) talkEnd(); else talkTap(); });
+const TT = { tm: 0, at: 0, done: null };
+function titleCard(a, b, c, done) {
+  const el = $('#ttl');
+  el.innerHTML = '<div class="tt1">' + a + '</div><div class="tt2">' + b + '</div><i></i>' + (c ? '<div class="tt3">' + c + '</div>' : '') + '<div class="tt4">點一下繼續</div>';
+  el.classList.remove('hidden'); TT.done = done || null; TT.at = Date.now();
+  clearTimeout(TT.tm); TT.tm = setTimeout(titleEnd, 4500); audPlay('quest');
+}
+function titleEnd() { clearTimeout(TT.tm); $('#ttl').classList.add('hidden'); const d = TT.done; TT.done = null; if (d) d(); }
+$('#ttl').addEventListener('click', () => { if (Date.now() - TT.at > 600) titleEnd(); });
+function chapStartCard(C, done) { const [a, b] = C.chapter.split('　'); titleCard(a, b, C.tagline || '', done); }
+function chapEndCard(C, N, done) { titleCard(C.chapter, '完', N ? '下一章　' + N.chapter : '第' + '一二三四五六'[GAME.mains.length] + '章製作中', done); }
+function storyIntro() { chapStartCard(mainCh(st), storyStart); }
+function storyStart() {
+  const s = mainStep(st); if (!s) { showStep(); return; }
+  talkPlay(stepTalk(s), '〈' + s.title + '〉', () => showStep('', true));
+}
+let storyNext = null; // 獎勵卡按「繼續」之後要接的東西
+function claimLog(r, auto) {
+  addLog('<span class="k-lv">主線〈' + r.step.title + '〉' + (r.skipped ? '略過' : '完成') + (auto ? '（自動回報）：' + rewardText(r.got) : '') + '</span>');
+  if (r.step.log) addLog('<span class="k-gold">劇情日誌：' + dlgFill(r.step.log) + '</span>');
+  if (auto && r.step.unlock) addLog('<span class="k-lv">' + r.step.unlockText + '</span>');
+  if (r.chapterEnd) addLog('<span class="k-lv">' + r.chapterEnd.chapter + '　完。' + (st.main.done ? '' : mainCh(st).chapter + '開始') + '</span>');
+}
+function storyClaim(skip) {
+  const r = mainClaim(st, rt, skip); if (!r) return;
+  for (const e of rt.events) handle(e); rt.events.length = 0;
+  claimLog(r); save(); audPlay('quest');
+  talkPlay(stepBack(r.step), '〈' + r.step.title + '〉', () => storyReward(r));
+}
+function storyReward(r) {
+  storyNext = r;
+  $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">' + (r.chapterEnd || mainCh(st)).chapter + '</div><h2>〈' + r.step.title + '〉' + (r.skipped ? '已略過' : '完成') + '</h2>' +
+    '<div class="big" style="font-size:16px">' + rewardText(r.got) + '</div>' + (r.step.unlock ? '<div class="unlockline">' + r.step.unlockText + '</div>' : '') +
+    (r.step.log ? '<div class="slogline">劇情日誌：' + dlgFill(r.step.log) + '</div>' : '') + '<button class="btn" data-story="next">繼續</button>';
+  $('#modal').classList.remove('hidden');
+}
+function storyContinue() {
+  const r = storyNext; storyNext = null; $('#modal').classList.add('hidden'); if (!r) return;
+  if (!r.chapterEnd) { storyStart(); return; }
+  const C = r.chapterEnd, N = st.main.done ? null : mainCh(st);
+  talkPlay(epiLines(C), C.chapter.split('　')[0] + '・', () => chapEndCard(C, N, () => N ? chapStartCard(N, storyStart) : showStep()));
+}
+// 主線自動回報：不跳對話，只記紀錄和日誌
+function storyAutoTick() {
+  if (!st.storyAuto || st.main.done || talking() || storyNext || !$('#ttl').classList.contains('hidden')) return;
+  const p = mainProgress(st); if (!p || !p.done) return;
+  const r = mainClaim(st, rt, false); if (!r) return;
+  for (const e of rt.events) handle(e); rt.events.length = 0;
+  claimLog(r, true); toast('主線〈' + r.step.title + '〉完成', 1); audPlay('quest'); renderLog(); save(); lastMain = '';
+}
+function storyPanel() {
+  const ch = st.main.ch || 0, last = st.main.done ? GAME.mains.length - 1 : ch;
+  let h = '<p class="note" style="margin-bottom:8px">主線每完成一步記一句，最新的一章在最上面。點一下可以重看那一步的對話。</p>';
+  for (let c = last; c >= 0; c--) {
+    const C = GAME.mains[c], n = c < ch || st.main.done ? C.steps.length : st.main.step;
+    h += '<div class="sec slog"><h3>' + C.chapter + (n >= C.steps.length ? '<small>完</small>' : '') + '</h3>' + (C.tagline ? '<p class="note">' + C.tagline + '</p>' : '');
+    for (let i = 0; i < n; i++) { const s = C.steps[i]; h += '<button class="slrow" data-replay="' + c + ':' + i + '"><b>' + s.title + '</b><span>' + (s.log ? dlgFill(s.log) : '<i>' + s.npc + '：「' + dlgFill(s.lines[0]) + '」</i>') + '</span></button>'; }
+    if (c === ch && !st.main.done) { const s = C.steps[n]; h += '<button class="slrow cur" data-replay="' + c + ':' + n + '"><b>' + s.title + '</b><span>進行中：' + s.goalText + '</span></button>'; }
+    h += '</div>';
+  }
+  return h;
+}
+function storyReplay(key) {
+  const [c, i] = key.split(':').map(Number), s = GAME.mains[c] && GAME.mains[c].steps[i]; if (!s) return;
+  const cur = !st.main.done && c === (st.main.ch || 0) && i === st.main.step;
+  if (!isWide()) { tab = null; renderTabs(); renderPanel(); }
+  talkPlay(stepTalk(s).concat(cur ? [] : stepBack(s)), '〈' + s.title + '〉');
 }
 function renderAll() { if (SC.on !== !!(st.fx && st.fx.scene)) sceneApply(); lastSk = lastPot = lastBoost = ''; renderBars(); renderUlt(); renderHero(); renderLoc(); lastMain = ''; renderMain(); renderArena(); renderLog(); renderTabs(); renderPanel(); renderSide(true); }
 
@@ -8341,6 +8578,7 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'fxLight') { st.fx.light = ev.target.checked; save(); return; } // v0.19.8 光影
   if (ev.target.id === 'fxShake') { st.fx.shake = ev.target.checked; save(); if (st.fx.shake) { const was = arenaSeen; arenaSeen = true; shakeScreen(false); arenaSeen = was; } }
   if (ev.target.id === 'fxBuzz') { st.fx.buzz = ev.target.checked; save(); if (st.fx.buzz && navigator.vibrate) try { navigator.vibrate(45); } catch (e) {} }
+  if (ev.target.id === 'storyAuto') { st.storyAuto = ev.target.checked; save(); toast(st.storyAuto ? '主線完成後會自動回報' : '主線完成後要按「回報」，會播對話'); }
   if (ev.target.id === 'autoRevive') { st.autoRevive = ev.target.checked; save(); toast(st.autoRevive ? '重傷時會自動花銀兩恢復' : '重傷時照常休養'); shownMob = null; panelDirty = true; }
   if (ev.target.id === 'gSalv') { st.gearSet.salv = +ev.target.value; save(); toast(st.gearSet.salv ? '撿到' + ['', '凡品', '良品以下', '精品以下'][st.gearSet.salv] + '的裝備會自動分解' : '不自動分解'); }
   if (ev.target.id === 'bulkQ') { bulkQ = +ev.target.value; bulkArm = 0; renderPanel(); }
@@ -8453,6 +8691,15 @@ document.addEventListener('click', ev => {
   if (t.id === 'examStart') { if (examStart(st)) { addLog('<span class="k-gold">' + GAME.ranks.exam.giver + '：「去吧。擊倒 ' + GAME.ranks.exam.n + ' 隻精英或首領，回來就是白銀。」</span>'); toast('接下白銀晉階考核'); save(); lastChips = ''; } renderAll(); return; }
   if (t.id === 'openChlog') { changelogOpen(); renderTabs(); panelDirty = true; renderPanel(); return; }
   if (t.dataset.ch) { viewChap = t.dataset.ch; renderPanel(); animPanel(); return; }
+  if (t.dataset.tk) return; // 對話框的「略過」由對話框自己處理
+  if (t.dataset.story) {
+    const a = t.dataset.story, s = mainStep(st);
+    if (a === 'next') storyContinue();
+    else if (a === 'again' && s) talkPlay(stepTalk(s), '〈' + s.title + '〉', () => showStep('', true));
+    return;
+  }
+  if (t.dataset.replay) { storyReplay(t.dataset.replay); return; }
+  if (t.dataset.cxt) { cxTab = t.dataset.cxt; renderPanel(); animPanel(); return; }
   if (t.dataset.main) {
     const a = t.dataset.main, s = mainStep(st);
     if (a === 'detail') showStep();
@@ -8460,21 +8707,7 @@ document.addEventListener('click', ev => {
       if (rt.tower) { towerEnd(st, rt, 'leave'); for (const e of rt.events) handle(e); rt.events.length = 0; }
       st.zone = s.zone; if (rt.mode === 'fight') { rt.mob = null; rt.mobs = []; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; }
       resetArena(); addLog('前往' + zoneTxt(s.zone)); $('#modal').classList.add('hidden'); tab = null; save();
-    } else if (a === 'claim' || a === 'skip') {
-      const r = mainClaim(st, rt, a === 'skip');
-      if (r) {
-        for (const e of rt.events) handle(e); rt.events.length = 0;
-        addLog('<span class="k-lv">主線〈' + r.step.title + '〉' + (r.skipped ? '略過' : '完成') + '</span>');
-        let pre = '<div class="sub" style="margin-bottom:4px">〈' + r.step.title + '〉' + (r.skipped ? '已略過' : '完成') + '</div><div class="big" style="font-size:16px">' + rewardText(r.got) + '</div>' +
-          (r.step.unlock ? '<div class="unlockline">' + r.step.unlockText + '</div>' : '');
-        if (r.chapterEnd && !st.main.done) {
-          const E = r.chapterEnd.epilogue;
-          pre += '<h2>' + r.chapterEnd.chapter + '　完</h2><div class="dlg">' + (E.npc ? '<div class="who">' + E.npc + '</div>' : '') + E.lines.map(l => E.narr ? l : '「' + l + '」').join('<br>') + '</div><div class="unlockline">新的章節開始了。</div>';
-          addLog('<span class="k-lv">' + r.chapterEnd.chapter + '　完。' + mainCh(st).chapter + '開始</span>');
-        }
-        showStep(pre); save();
-      }
-    }
+    } else if (a === 'claim' || a === 'skip') storyClaim(a === 'skip');
     lastMain = ''; renderAll(); return;
   }
   if (t.dataset.town) { townTab = t.dataset.town; renderPanel(); animPanel(); return; }
@@ -8582,7 +8815,7 @@ document.addEventListener('click', ev => {
       st.lastSave = Date.now(); rt = newRuntime(st); resetArena(); save(); toast('匯入完成');
     } catch (e) { toast('存檔碼無法讀取'); } break;
     case 'doReset':
-      if (resetArm > Date.now()) { st = freshState(); rt = newRuntime(st); logs = []; resetArena(); resetArm = 0; save(); toast('已重新開始'); }
+      if (resetArm > Date.now()) { st = freshState(); rt = newRuntime(st); logs = []; resetArena(); resetArm = 0; save(); toast('已重新開始'); tab = null; setTimeout(storyIntro, 300); }
       else { resetArm = Date.now() + 4000; } break;
     case 'closeModal': $('#modal').classList.add('hidden'); if (cloud.later) { const f = cloud.later; cloud.later = null; setTimeout(f, 200); } break;
     case 'cloudIn': cloudLogin(); break;
@@ -8619,6 +8852,7 @@ function tick() {
     while (acc >= 0.1) { step(st, rt, 0.1); acc -= 0.1; }
   }
   if (rt.events.length) { for (const e of rt.events) handle(e); rt.events.length = 0; renderLog(); }
+  storyAutoTick();
   renderHero(); renderArena(); renderMain(); renderUlt(); renderBars(); renderSide(); sceneWake();
   const ae = document.activeElement, typing = ae && (['SELECT', 'TEXTAREA'].includes(ae.tagName) || (ae.tagName === 'INPUT' && ['range', 'number', 'text'].includes(ae.type)));
   if (panelDirty && Date.now() - lastPanelAt > 400 && !typing) { renderTabs(); renderPanel(); }
@@ -8651,7 +8885,7 @@ function start() {
   devHudReset(); devChrome(); changelogBadge();
   if (DEV.on) addLog('<span class="k-lv">測試模式中：這份存檔不會同步雲端</span>');
   save(); sceneApply(); renderAll();
-  if (!loaded) showStep('<div class="sub" style="margin-bottom:6px">仙曆五百餘年，天霖國・首區</div>');
+  if (!loaded) storyIntro();
   if (cloud.ok && cloudMeta().on) cloudBoot();
   lastWall = Date.now();
   setInterval(tick, 100);
