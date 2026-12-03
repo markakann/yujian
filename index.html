@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.27.1</title>
+<title>天星界・御劍者 v0.28</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -246,6 +246,7 @@ textarea{width:100%;height:80px;background:#0c0d0e;color:var(--text);border:1px 
 .chips span.buff{background:#3a3220;color:#f2d58a}
 .chips span.low{background:#3d1f1b;color:#ffb9ad}
 .subtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.subtabs.s3{grid-template-columns:1fr 1fr 1fr}
 .subtabs button{padding:8px;border-radius:8px;border:1px solid var(--line);font-family:var(--serif);font-size:14px;color:var(--muted)}
 .subtabs button.on{border-color:var(--gold);color:var(--text);background:var(--panel2)}
 .itemrow{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -743,6 +744,21 @@ body{min-height:0;padding:0}
 .lslog .loglist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .lslog .loglist div{font-size:12px;line-height:1.6}
 
+/* v0.28 沿路小插曲、路上的事：戰鬥畫面下方一張不擋操作的便條，幾秒後自己收起來，點一下也收 */
+.tnote{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:8;display:flex;flex-direction:column;gap:3px;padding:9px 13px 10px;border:1px solid #5b4b2b;border-left:3px solid var(--gold-d);border-radius:10px;background:#17181bec;box-shadow:0 6px 22px #000a;text-align:left;animation:tnIn .35s ease-out;transition:opacity .4s}
+.tnote.out{opacity:0}
+.tnote .tnhd{font-size:11px;letter-spacing:.12em;color:var(--gold)}
+.tnote .tntx{font-family:var(--serif);font-size:14.5px;line-height:1.75;color:var(--text)}
+.tnote .tntx.narr{font-family:var(--sans);font-size:13px;color:#b9b2a3}
+.tnote .tntx b{font-weight:600;color:var(--gold);margin-right:4px}
+.tnote .tngot{font-size:11.5px;color:#8fe0c4}.tnote .tngot:empty{display:none}
+.field.talking .tnote{display:none}
+@keyframes tnIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.trl .trow{display:block;padding:7px 0;border-top:1px solid var(--line)}.trl .trow:first-of-type{border-top:0}
+.trl .trow .tpl{display:block;font-style:normal;font-size:11.5px;color:var(--gold);letter-spacing:.06em;margin-bottom:2px}
+.trl .trow span b{font-weight:600;color:#d9c79a;margin-right:5px}
+.trl .trow span{font-family:var(--serif);font-size:14px;line-height:1.7}.trl .trow span.narr{font-family:var(--sans);font-size:13px;color:#b9b2a3}
+.trl .trow.lock span{color:var(--faint);font-family:var(--sans);font-size:12px}
 /* v0.25 劇情：對話框（蓋在戰鬥畫面下半，戰鬥照跑）、章節標題卡、劇情日誌 */
 .field .talk{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-end;padding:0 10px 12px;background:linear-gradient(to top,#0a0a0cd9 0,#0a0a0c80 34%,#0a0a0c00 62%);cursor:pointer;-webkit-tap-highlight-color:transparent;animation:fadeIn .2s ease-out}
 .field.talking .maincard{visibility:hidden}
@@ -804,6 +820,7 @@ body{min-height:0;padding:0}
     <button class="logtk" id="log" data-t="log" aria-label="展開戰鬥紀錄"></button>
     <button class="ultbtn hidden" id="ultBtn"></button>
     <div class="devhud hidden" id="devHud"></div>
+    <button class="tnote hidden" id="tNote" aria-live="polite"><span class="tnhd" id="tnHd"></span><span class="tntx" id="tnTx"></span><span class="tngot" id="tnGot"></span></button>
     <div class="talk hidden" id="talk" role="dialog" aria-label="劇情對話" aria-live="polite"><div class="tkbox"><div class="tkhd"><span class="seal" id="tkSeal"></span><b class="tkwho" id="tkWho"></b><span class="tktag" id="tkTag"></span><button class="tkskip" data-tk="skip">略過</button></div><div class="tktx" id="tkTx"></div><i class="tknext"></i></div></div>
   </section>
   <section class="hud" id="hud">
@@ -848,7 +865,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.27.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.28', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1778,6 +1795,125 @@ GAME.energy = Object.assign({
     });
   }
 })();
+
+/* ---------- v0.28 沿路小插曲、路上的事 ----------
+   2026-12-03 阿布：第一章的空等（守墓→枯井 5.5 小時、礦坑→殘將 4.6 小時、靈泉→劍塚 10 小時）不縮短，用小插曲和路上的事填。
+   沿路：每探索完一個地方跳一句，收進圖鑑的「沿路」。「（」開頭是旁白，其他是「說話者：句子」。第一章 56 處各一句。
+   路上的事：真的在玩的時候（不算離線、塔），每隔 20～35 分鐘遇到一件小事，獎勵很小（約幾隻魔物的銀兩、經驗）。 */
+GAME.trail = {
+  // 天霖市
+  tl1: '（田埂上插著一排竹竿，竿頭綁著褪色的青布。看田的人說，是巡守司從前巡田時插的，後來沒人來收。）',
+  tl4: '菜農：今年的苗長得特別快。拔起來，根上都纏著一團土，像抓著什麼不肯放。',
+  tl2: '（退水後的泥灘上，一整片狗的腳印，全都朝著上游。）',
+  tl5: '守閘人：水門一年只開兩次。這個月沒人碰它，半夜自己升起來過一回。',
+  tl6: '（窯熄了很多年，窯壁卻是溫的。遊火繞著窯口打轉，像在找進去的門。）',
+  tl3: '（路邊的里程石刻著到凝鋒頂城的里數。字被人一筆一筆描過，墨還是新的。）',
+  tl7: '廟祝：牆上那排平安符，是巡守司出遠門的人掛的。有幾張掛了幾十年，一直沒人來摘。',
+  tl8: '（路在這裡分岔。泥上有一行新的腳印往五頓村去，步子很大，一次也沒停。）',
+  // 五頓村
+  wd1: '老農的孫子：爺爺說，稻草人要朝北邊插。北邊有人說好要回來看收成。',
+  wd4: '打穀的婦人：場上的鐘一天敲三下。我小時候是四下，第四下是叫還在田裡的人回家。',
+  wd2: '（赤狐的窩裡藏著一堆撿來的東西：鈕扣、碎布，還有半截劍穗，顏色是巡守司的青。）',
+  wd5: '磨坊主：這水車我看了四十年。這陣子它偶爾會倒著轉半圈，像要把什麼送回上游。',
+  wd6: '（老槐樹上綁滿紅繩，一條是一個出遠門的人。最高那幾條已經褪成白的，結還打得很緊。）',
+  wd3: '洗衣的婦人：起霧的早上，溪水裡會照出別人的臉。不是村裡的人，穿得像要出遠門。',
+  // 仙緣鎮
+  xy1: '（一棵楓樹的樹幹上有一道新的劍痕，刻得很深，高度剛好到你的肩膀。）',
+  xy4: '（牌坊上刻著仙緣鎮出過的英雄。夏星翔的名字在最上面，底下還有幾行，被雨洗得看不清了。）',
+  xy2: '守祠的老人：牌位每年多擦一遍，就少一個人記得他們長什麼樣子。',
+  xy5: '（石階兩旁堆著香客放的小石子，一顆是一個願望。有一堆疊得特別高，最底下的已經長了青苔。）',
+  xy6: '（竹子上刻滿孩子量身高的記號，一年一道。最上面那幾道旁邊，刻的是「出門」兩個字。）',
+  xy3: '（燈滅了以後，屋簷下積了一層薄灰。灰上有一個淺淺的指印，像有人伸手想把燈芯扶正。）',
+  // 明臺
+  mt1: '守階人：數石階是我師父傳給我的。他說數對了，上去的人才找得到路下來。',
+  mt4: '（亭柱上釘著木牌：「上山留名，下山劃去」。最舊的那一塊，被人收在亭頂的樑上。）',
+  mt2: '觀星的老人：北邊那顆星這幾年越來越暗。我師父說，它暗下去的時候，就有人要往北走了。',
+  mt5: '（走到橋中間，霧的另一頭也有腳步聲。你停下來，它也停下來。）',
+  mt6: '樵夫：從前常有個巡守司的人坐在這棵松樹底下，往北邊看，一看就是好幾年。後來就沒來了。',
+  mt3: '（崖壁上的夜蝠倒掛著睡覺，頭全朝著同一個方向。那個方向是冥月鎮。）',
+  // 冥月鎮
+  my1: '守墓人：墳都朝東，等日出。有人問過我，沒回來的人該朝哪一邊。我答不出來。',
+  my4: '（碑上沒有字，碑腳卻擺著剛摘的野花。送花的人不知道碑下是誰，只是每年都來。）',
+  my2: '（月光照不到的地方，影子比樹多了一棵。你繞著走一圈，那道影子也跟著轉。）',
+  my5: '（門口還掛著幾張待領的名籤。紙脆得一碰就碎，硃砂寫的名字卻紅得像昨天才寫。）',
+  my6: '巷口的老婦：這陣子井水特別冷。夜裡打水，水面會浮出幾個字，一晃就散了。',
+  my3: '（井不說話了。你往井底丟了一顆石子，很久才聽見回聲，像有人應了一聲「到」。）',
+  // 夜蘭山城
+  yl1: '（山道的石頭上刻著挑夫記路的橫線。其中一道旁邊寫著：「歇一夜，明早上山。」沒有落款。）',
+  yl4: '茶棚老闆：我爹說，很多年前有一群巡守司的人在這裡喝茶，茶錢多付了，說下山再來喝。那把茶壺我們家還留著。',
+  yl2: '（谷裡的蘭花只在夜裡開，花全朝著山頂。越往上的開得越早，像在替誰帶路。）',
+  yl5: '（洞壁上有人用炭寫了一行：「天亮就走」。底下是另一個人的字：「等我」。）',
+  yl6: '礦工：前幾天有個年輕人來借住，天沒亮就走了。被子疊得方方正正，跟巡守司教的一模一樣。',
+  yl3: '（封起來的那段背脊，石縫還在滲水。拔不出來的那把劍旁邊，礦工點了一盞燈。）',
+  // 梁山城
+  ls1: '牧羊人：草長得一邊高一邊矮。矮的那邊以前是行軍的路，走的人多了，草就長不起來。',
+  ls4: '樵夫：這片林子燒過兩次。頭一次是守關的人燒的，為了看得遠。第二次，沒人知道是誰。',
+  ls2: '（碎石底下壓著一面舊旗，旗上的字只剩一半，看得出是個「守」。）',
+  ls5: '（營房的牆上刻滿名字，一排一排，照著點名的順序。最後一排只刻到一半。）',
+  ls6: '（哨塔的窗只開向北邊。窗框上刻著記號，一天一道，刻到三百多道就停了。）',
+  ls3: '（殘將站過的地方留著兩個很深的腳印，腳尖朝著關外。旁邊有人插了一根新折的樹枝，像在替他記著位置。）',
+  // 月靈峰
+  yf1: '（竹節上掛著一個個小竹筒，裡面塞著寫給山上的人的信。採藥人說，信會被風帶上去。）',
+  yf4: '採藥人：在竹海裡迷了路，就跟著風走。這裡的風從來不往回吹。',
+  yf2: '（泉水裡偶爾晃過一個姑娘練劍的背影。她每練完一招就回頭看一眼，像在等誰跟上。）',
+  yf5: '（石階在雲裡斷斷續續。每隔一段，就有一塊石頭上擺著一顆小石子，像有人一路替後面的人留記號。）',
+  yf6: '觀月臺的老道：上來看月亮的人都說「下個月再來」。我記了一本，來過第二次的沒幾個。',
+  yf3: '（峰頂的風很大，劍穗一直往同一個方向飄。那個方向是凝鋒頂城。）',
+  // 凝鋒頂城
+  nf1: '（棧道的木板換過很多次，只有一塊是舊的。上面的劍痕被鞋底磨得很平，沒人捨得換。）',
+  nf4: '守城的兵：這橋斷了六十多年，一直沒修。城裡的老人說，要等走過去的人都回來了再修。',
+  nf2: '（牆上掛著一排空劍鞘，每一個底下都寫著日期。最晚的那一個，是六十多年前。）',
+  nf5: '（帳本還攤在桌上，最後一頁登記著借出去的兵器。「歸還」那一欄，一格也沒填。）',
+  nf6: '（山門口坐著一個人，劍橫在膝上。你經過的時候，他沒有抬頭。）',
+  nf3: '（劍塚安靜了。風從北邊吹過來，所有的劍穗都朝南飄，像在指回家的路。）'
+};
+// 路上的事：w 權重；silver／exp 是「這裡一隻魔物的幾倍」；rest 補滿血和氣力；give 送道具；cost 要先付出的道具（身上沒有就不會遇到）
+GAME.road = {
+  gap: [1200, 2100],
+  list: [
+    { id: 'bundle', w: 3, silver: 4, lines: [
+      '（路邊草叢裡有個被遺落的包袱，裡面只有幾枚銅錢和一塊乾掉的餅。）',
+      '（樹根底下壓著一個小布袋，繩子綁得很緊，像怕被風吹走。）',
+      '（石縫裡塞著一串銅錢，用紅繩串著，繩頭打了個平安結。）'] },
+    { id: 'traveler', w: 2, silver: 7, cost: { '小還丹': 1 }, lines: [
+      '受傷的旅人：謝謝你的藥。我身上沒什麼值錢的，這些你收著。',
+      '扭了腳的挑夫：這段路我常走，下次你經過，茶我請。這些先拿去。',
+      '迷路的貨郎：要不是你，我今晚就睡在這裡了。一點心意，別推。'] },
+    { id: 'rest', w: 3, rest: true, lines: [
+      '（路邊有一棵大樹，樹下的石頭被坐得發亮。你坐下來歇了一會兒。）',
+      '擺茶攤的老人：喝碗茶再走。走路的人喝水，不用錢。',
+      '（山泉從石縫裡流出來。你洗了把臉，手上的腥味淡了一些。）'] },
+    { id: 'carving', w: 3, exp: 4, lines: [
+      '（路邊的石頭上，有人用劍刻了一招的起手式。你照著比劃一遍，手順了一點。）',
+      '（樹幹上刻著一行字：「劍要往前遞，不要往回收。」字跡很舊了。）',
+      '（倒下的界碑背面，刻著前人記下的魔物習性。你蹲下來看了一會兒。）'] },
+    { id: 'gift', w: 2, give: { '止血草': 2 }, lines: [
+      '放牛的孩子：這個給你。我娘說，在外面走的人都會受傷。',
+      '採藥人：這些我採多了，你帶著，路上用得到。',
+      '（路邊的小祠前供著一把止血草，旁邊寫著：「過路的人自己拿。」）'] },
+    { id: 'figure', w: 1, lines: [
+      '（遠遠看見一個背劍的人走在前面。你加快腳步，轉過山彎，路上已經沒有人了。）',
+      '（泥地上有一行腳印，跟你走的是同一條路，只是比你早了一天。）'] }
+  ]
+};
+function trailLine(id) { return GAME.trail[id] || ''; }
+// 主線要去的地方還沒開：沿路還有幾個地方要探索完
+function trailLeft(st, id) { const T = zoneById(id); return T ? GAME.zones.filter(z => z.idx < T.idx && !explored(st, z)).length : 0; }
+function roadGap() { const g = GAME.road.gap; return g[0] + rng() * (g[1] - g[0]); }
+function roadEvent(st, rt) {
+  const z = zoneById(st.zone), sp = z.spawns.find(([k]) => !GAME.monsters[k].rank) || z.spawns[0], m = makeMob(sp[0], z.lv[0]);
+  const pool = GAME.road.list.filter(e => !e.cost || Object.entries(e.cost).every(([k, n]) => (st.items[k] || 0) >= n));
+  let r = rng() * pool.reduce((a, e) => a + e.w, 0), ev = pool[pool.length - 1];
+  for (const e of pool) if ((r -= e.w) < 0) { ev = e; break; }
+  const got = {};
+  if (ev.cost) for (const [k, n] of Object.entries(ev.cost)) { st.items[k] -= n; got['-' + k] = n; }
+  if (ev.silver) { const s = Math.round(m.silver * ev.silver); st.silver += s; got.silver = s; }
+  if (ev.exp) { const x = Math.max(1, Math.round(m.exp * ev.exp * (1 + rt.d.expBuff))); got.exp = x; gainExp(st, rt, x); }
+  if (ev.give) for (const [k, n] of Object.entries(ev.give)) { st.items[k] = (st.items[k] || 0) + n; got[k] = n; }
+  if (ev.rest) { st.hp = rt.d.maxHp; st.en = rt.d.maxEn; got.rest = 1; }
+  st.stats.road = (st.stats.road || 0) + 1;
+  emit(rt, { t: 'road', id: ev.id, line: ev.lines[Math.floor(rng() * ev.lines.length)], got });
+}
 
 
 /* ---------- 屬性公式（v0.19 數值重整：為了之後上千級，數字不能一路暴漲） ----------
@@ -3966,6 +4102,7 @@ function step(st, rt, dt) {
   const R = GAME.rules;
   let d = rt.d;
   { const E = GAME.energy, f = E.low + (E.high - E.low) * Math.max(0, 1 - st.en / d.maxEn); st.en = Math.min(d.maxEn, st.en + R.energyRegen * (1 + (d.enRegen || 0)) * f * dt); } // v0.27 越空回越快：滿的時候 low 倍、空的時候 high 倍
+  if (!rt.offline && !rt.tower) rt.roadT = (rt.roadT == null ? roadGap() : rt.roadT) - dt; // v0.28 路上的事
   for (const k in rt.cds) rt.cds[k] -= dt;
   for (const k in rt.icd) rt.icd[k] -= dt;
   if (rt.haste.t > 0 && (rt.haste.t -= dt) <= 0) rt.haste.n = 0;
@@ -4008,6 +4145,7 @@ function step(st, rt, dt) {
     rt.wait -= dt;
     if (rt.wait <= 0) {
       if (st.auto && rt.autoMove && !rt.tower) { rt.autoMove = false; const b = bestZone(st); if (b.id !== st.zone && b.idx > zoneById(st.zone).idx) { st.zone = b.id; emit(rt, { t: 'move', zone: b.id }); } } // 只在升級或探索完成後往前換區，手動前往的地方不會被拉走
+      if (rt.roadT <= 0 && !rt.offline && !rt.tower) { rt.roadT = roadGap(); roadEvent(st, rt); } // v0.28 路上的事：找怪的路上遇到
       startFight(st, rt);
     }
     return;
@@ -5194,7 +5332,7 @@ function refineNamed(st, rt, id) {
   return { it, from, to: c.lv, tier: c.tier };
 }
 
-if (typeof module !== 'undefined') module.exports = {
+if (typeof module !== 'undefined') module.exports = { trailLine, trailLeft, roadEvent, roadGap,
   GAME, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, canAfford, upgradeForge,
@@ -5448,6 +5586,27 @@ function save() {
   st.lastSave = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (e) {}
   lastSaveAt = Date.now();
+}
+// v0.28 沿路小插曲、路上的事：便條一次一張，排隊輪流出來；每張 8 秒，點一下提早收
+const tnQ = []; let tnT = 0;
+function tnLine(l) { // 「（」開頭是旁白；「誰：句子」把說話者標出來
+  if (l[0] === '（') return { narr: true, html: l };
+  const i = l.indexOf('：'); return i > 0 && i < 10 ? { html: '<b>' + l.slice(0, i) + '</b>' + l.slice(i + 1) } : { narr: true, html: l };
+}
+function noteShow(hd, line, got) { tnQ.push({ hd, line, got: got || '' }); if (!tnT) noteNext(); }
+function noteNext() {
+  const el = $('#tNote'); clearTimeout(tnT); tnT = 0;
+  const n = tnQ.shift(); if (!n) { el.classList.add('out'); setTimeout(() => { if (!tnT) el.classList.add('hidden'); }, 400); return; }
+  const L = tnLine(n.line); $('#tnHd').textContent = n.hd; const tx = $('#tnTx'); tx.innerHTML = L.html; tx.classList.toggle('narr', !!L.narr); $('#tnGot').textContent = n.got;
+  el.classList.remove('hidden', 'out'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  tnT = setTimeout(noteNext, 8000);
+}
+function roadGot(g) {
+  const a = [];
+  for (const k in g) if (k[0] === '-') a.push('送出 ' + k.slice(1) + '×' + g[k]);
+  if (g.silver) a.push('銀兩 +' + fmt(g.silver)); if (g.exp) a.push('經驗 +' + fmt(g.exp)); if (g.rest) a.push('血量、' + derive(st).enName + '回滿');
+  for (const k in g) if (k !== 'silver' && k !== 'exp' && k !== 'rest' && k[0] !== '-') a.push(k + ' +' + g[k]);
+  return a.join('　');
 }
 function toast(t, pri = 0) {
   if (toast.pri > pri && toast.until > Date.now()) return; // 名器的提示不會被一般提示蓋掉
@@ -7165,8 +7324,33 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---- 合成用的小工具：c＝AudioContext（或 OfflineAudioContext），o＝接到哪裡，t＝開始時間 ---- */
-const PN = { G2: 98, D3: 146.83, G3: 196, A3: 220, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093, E7: 2637 };
-const STRUM = [PN.G3, PN.A3, PN.C4, PN.D4, PN.E4, PN.G4, PN.A4, PN.C5]; // 琴刷弦用的五聲音階：最後那個單音底下的五根弦
+const PN = { G2: 98, D3: 146.83, E3: 164.81, G3: 196, A3: 220, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093, E7: 2637 };
+const STRUM = [PN.G3, PN.A3, PN.C4, PN.D4, PN.E4, PN.G4, PN.A4, PN.C5]; // 琴刷弦用的五聲音階：取最後那個單音底下的 n 根弦
+const QIN = { n: 5, gap: 0.022, cast: false }; // cast：仙放招試做的聲音，阿布還沒選 // 琴普攻：刷幾根弦、每根隔幾秒
+const QIN_CAST_GAIN = { '琴音': 0.85, '斷弦': 0.7, '餘音繞樑': 0.9 }; // 跟原本放招的音量對齊
+// 仙放招（試做）：照招式的意思各做一種聲音；cast 底下原本的低頻「咚」和上揚聲照留
+const QIN_CAST = {
+  // 琴音：撥弦，音波傳出去 → 七根弦刷上去落在主音，再補一個高八度的泛音往外擴
+  '琴音': (c, o, t, v) => {
+    const k = Math.floor(Math.random() * 4), f = [PN.G4, PN.A4, PN.C5, PN.D5][k], sw = [PN.D3, PN.E3, PN.G3, PN.A3, PN.C4, PN.D4, PN.E4, PN.G4, PN.A4, PN.C5].slice(k, k + 7);
+    sw.forEach((g, i) => sPluck(c, o, t + i * 0.018, g, 0.5, (0.12 + 0.1 * i / 6) * v)); t += 7 * 0.018;
+    sPluck(c, o, t, f, 0.8, 0.36 * v); sPluck(c, o, t + 0.05, f * 2, 0.9, 0.14 * v); sBell(c, o, t + 0.05, f * 2, 0.9, 0.04 * v);
+  },
+  // 斷弦：重撥一根低弦，接著「啪」一聲斷掉（高頻爆一下、音往下掉），然後安靜
+  '斷弦': (c, o, t, v) => {
+    sPluck(c, o, t, PN.D3 * 2, 0.35, 0.5 * v); sPluck(c, o, t, PN.D3, 0.35, 0.3 * v);
+    t += 0.16;
+    sNz(c, o, t, { ft: 'highpass', f: 3500, a: 0.001, d: 0.03, v: 0.35 * v }); sTone(c, o, t, { type: 'triangle', f: 1800, f2: 220, a: 0.001, d: 0.12, v: 0.12 * v });
+    sTone(c, o, t, { f: PN.D3 * 2, f2: PN.D3 * 0.8, a: 0.002, d: 0.25, v: 0.14 * v });
+  },
+  // 餘音繞樑：彈一個音，之後一聲比一聲輕地回來四次，最後留一聲很輕的鐘
+  '餘音繞樑': (c, o, t, v) => {
+    const f = [PN.C5, PN.D5][Math.floor(Math.random() * 2)];
+    sPluck(c, o, t, f, 0.7, 0.34 * v);
+    [0.55, 0.38, 0.24, 0.14].forEach((k, i) => sPluck(c, o, t + 0.2 * (i + 1), f, 0.6, 0.34 * k * v));
+    sBell(c, o, t + 0.25, f * 2, 1.6, 0.035 * v);
+  }
+};
 function sNoise(c) {
   let b = AUD_NOISE.get(c);
   if (!b) { b = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AUD_NOISE.set(c, b); }
@@ -7224,7 +7408,7 @@ const FAM = {
   // 琴：普攻由低往高刷過幾根弦，最後落在一個單音上（v0.27.1 阿布）；招式、觸發的傷害只彈那一個單音
   string: (c, o, t, v, e) => {
     const k = Math.floor(Math.random() * 4), f = [PN.G4, PN.A4, PN.C5, PN.D5][k];
-    if (e && !e.skill && !e.proc) { const sw = STRUM.slice(k, k + 5); sw.forEach((g, i) => sPluck(c, o, t + i * 0.022, g, 0.35, (0.1 + i * 0.025) * v)); t += sw.length * 0.022; }
+    if (e && !e.skill && !e.proc) { const n = QIN.n, sw = STRUM.slice(k + 5 - n, k + 5); sw.forEach((g, i) => sPluck(c, o, t + i * QIN.gap, g, 0.35, (0.1 + 0.1 * i / Math.max(1, n - 1)) * v)); t += n * QIN.gap; }
     sPluck(c, o, t, f, 0.6, 0.32 * v);
   },
   // 弓：箭破空的「咻」，由高往低滑（阿布從三種裡選的 A）；前面一下很輕的放弦聲
@@ -7248,7 +7432,7 @@ const SFX = {
   miss: (c, o, t) => sNz(c, o, t, { ft: 'bandpass', f: 1500, f2: 700, q: 2, d: 0.08, v: 0.18 }),
   dodge: (c, o, t) => { sNz(c, o, t, { ft: 'bandpass', f: 800, f2: 3200, q: 1.5, a: 0.02, d: 0.1, v: 0.35 }); sTone(c, o, t + 0.03, { f: PN.A5, f2: PN.E6, d: 0.06, v: 0.06 }); },
   cast: (c, o, t, e) => {
-    famPlay(e, c, o, t, 0.6);
+    if (QIN.cast && QIN_CAST[e.name] && audFam(e) === 'string') QIN_CAST[e.name](c, o, t, FAM_GAIN.string * QIN_CAST_GAIN[e.name]); else famPlay(e, c, o, t, 0.6);
     sTone(c, o, t, { f: 95, f2: 45, d: 0.25, v: 0.32 }); sTone(c, o, t + 0.02, { f: 400, f2: 1500, d: 0.22, v: 0.05 });
     if (e.aoe) sNz(c, o, t + 0.03, { ft: 'lowpass', f: 300, f2: 1800, a: 0.04, d: 0.3, v: 0.22 });
   },
@@ -7459,6 +7643,11 @@ function audPanel() {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.28', d: '2026-12-03', items: [
+    '沿路小插曲：第一章 56 個地方，每探索完一個就跳出一句路上看到、聽到的話，收在圖鑑新的「沿路」分頁',
+    '路上的事：找怪的路上偶爾會遇到小事（被遺落的包袱、受傷的旅人、歇腳的茶攤、石頭上的劍招⋯⋯），給一點銀兩、經驗、止血草，或把血量、氣力補滿。大約半小時一件，離線時不會遇到',
+    '主線要去的地方還沒開放時，主線列右邊會寫「沿路 N 處」，點開看得到還要探索完幾個地方'
+  ] },
   { v: '0.27.1', d: '2026-12-03', items: [
     '琴的普攻改成刷琴弦：由低往高刷過五根弦，最後落在原本那個單音上；招式打中時還是只彈一個音',
     '背景音樂的檔案搬進 audio 資料夾'
@@ -7767,7 +7956,12 @@ function handle(e) {
       const tail = !nx ? '' : e.lvOk ? '，「' + nx.place + '・' + nx.name + '」開放了' : '，下一區「' + nx.name + '」要 ' + zoneUnlockText(nx) + ' 才能前往';
       addLog('<span class="k-good">「' + z.place + '・' + z.name + '」探索完成' + tail + '</span>');
       toast('「' + z.name + '」探索完成' + tail);
+      const tl = trailLine(z.id); if (tl) { noteShow('沿路・' + z.place + '・' + z.name, tl); addLog('<span class="k-gold">沿路・' + z.name + '：' + tl + '</span>'); } // v0.28
       pulse($('#loc'), 'lvup'); renderLoc(); panelDirty = true; break;
+    }
+    case 'road': { // v0.28 路上的事
+      const g = roadGot(e.got); noteShow('路上・' + zoneById(st.zone).name, e.line, g);
+      addLog('<span class="k-good">路上：' + e.line + (g ? '（' + g + '）' : '') + '</span>'); renderBars(); panelDirty = true; break;
     }
     case 'levelup': pulse($('.hud .hero'), 'lvup'); addLog('<span class="k-lv">等級提升！Lv.' + e.lv + '</span>'); toast('等級提升至 Lv.' + e.lv + '，獲得 ' + (pointsAt(e.lv) - pointsAt(e.lv - 1)) + ' 點屬性點'); panelDirty = true; renderLoc(); break;
     case 'rest': addLog('傷勢不輕，先原地調息'); break;
@@ -8210,7 +8404,7 @@ function renderPanel() {
     h += '</div><p class="note" style="margin-top:8px">設定上御劍者原則上一人一把武器，遊戲裡先開放更換方便測試。等級、防具、部位強化、命格共用，兵器每把分開。名器的方向：' + Object.entries(GAME.gear.dirs).map(([k, v]) => k + '＝' + v.desc).join('、') + '。</p>';
     p.innerHTML = h;
   } else if (tab === 'codex') {
-    p.innerHTML = '<div class="subtabs"><button data-cxt="mob" class="' + (cxTab === 'mob' ? 'on' : '') + '">魔物圖鑑' + (codexReady() ? ' <span class="k-gold">●</span>' : '') + '</button><button data-cxt="story" class="' + (cxTab === 'story' ? 'on' : '') + '">劇情日誌</button></div>' + (cxTab === 'story' ? storyPanel() : codexPanel());
+    p.innerHTML = '<div class="subtabs s3"><button data-cxt="mob" class="' + (cxTab === 'mob' ? 'on' : '') + '">魔物圖鑑' + (codexReady() ? ' <span class="k-gold">●</span>' : '') + '</button><button data-cxt="story" class="' + (cxTab === 'story' ? 'on' : '') + '">劇情日誌</button><button data-cxt="trail" class="' + (cxTab === 'trail' ? 'on' : '') + '">沿路</button></div>' + (cxTab === 'story' ? storyPanel() : cxTab === 'trail' ? trailPanel() : codexPanel());
   } else if (tab === 'log') {
     p.innerHTML = '<div class="sec loglist">' + logs.map(l => '<div>' + l + '</div>').join('') + '</div><p class="note">最近 ' + logs.length + ' 則。</p>';
   } else if (tab === 'settings') {
@@ -8807,18 +9001,21 @@ function renderMain() {
   }
   const s = mainStep(st), p = mainProgress(st), skip = !p.done && mainCanSkip(st);
   const go = s.zone && st.zone !== s.zone && !p.done;
-  const k = st.main.step + ':' + p.cur + ':' + p.done + ':' + skip + ':' + go + ':' + (s.zone ? zoneUnlocked(st, s.zone) + ':' + zoneExploreOk(st, s.zone) : '');
+  const left = s.zone && !p.done && !zoneUnlocked(st, s.zone) ? trailLeft(st, s.zone) : -1; // v0.28 沿路還有幾處
+  const k = st.main.step + ':' + p.cur + ':' + p.done + ':' + skip + ':' + go + ':' + (s.zone ? zoneUnlocked(st, s.zone) + ':' + zoneExploreOk(st, s.zone) : '') + ':' + left;
   if (lastMain === k) return;
   lastMain = k;
   box.className = 'maincard' + (p.done ? ' ready' : '');
-  const prog = s.goal.type === 'survive' ? Math.floor(p.cur / 60) + ':' + String(p.cur % 60).padStart(2, '0') + ' / ' + Math.floor(p.need / 60) + ':00' : p.cur + ' / ' + p.need;
+  const prog = left > 0 ? '沿路 ' + left + ' 處' : left === 0 ? zoneUnlockText(zoneById(s.zone)) : s.goal.type === 'survive' ? Math.floor(p.cur / 60) + ':' + String(p.cur % 60).padStart(2, '0') + ' / ' + Math.floor(p.need / 60) + ':00' : p.cur + ' / ' + p.need;
   // v0.24：縮成一行，點了看詳情；右邊只放一個最要緊的動作（回報 > 前往 > 略過）
   const act = p.done ? '<button class="mact claim" data-main="claim">回報</button>' : go && zoneUnlocked(st, s.zone) ? '<button class="mact" data-main="go">前往</button>' : skip ? '<button class="mact" data-main="skip">略過</button>' : '';
   box.innerHTML = '<button class="mstrip" data-main="detail" aria-label="主線詳情"><span class="tag main">主線</span><b>' + s.title + '</b><span class="mg">' + s.goalText + '</span><span class="mp">' + prog + '</span><i class="mbar" style="width:' + (p.cur / p.need * 100) + '%"></i></button>' + act;
 }
 function stepNo(i) { const n = '一二三四五六七八九十'; return '第' + (i < 10 ? n[i] : i < 19 ? '十' + (i === 9 ? '' : n[i - 10]) : '二十') + '步'; }
 function stepBody(s) {
+  const left = s.zone && !zoneUnlocked(st, s.zone) ? trailLeft(st, s.zone) : -1, Z = s.zone && zoneById(s.zone);
   return '<div class="goalbox">目標：' + s.goalText + (s.zone ? '<small>地點：' + zoneTxt(s.zone) + '（建議 Lv.' + s.lv + '）</small>' : '<small>建議 Lv.' + s.lv + '</small>') +
+    (left > 0 ? '<small>還沒開放：沿路還要探索完 ' + left + ' 個地方，「' + Z.name + '」才會開。</small>' : left === 0 ? '<small>還沒開放：' + zoneUnlockText(Z) + ' 才能前往。</small>' : '') +
     (s.hint ? '<small>提示：' + s.hint + '</small>' : '') +
     '<small>獎勵：' + rewardText({ silver: s.reward.silver, items: s.reward.items, mats: s.reward.mats, gear: s.reward.gear ? GAME.gear.quality[s.reward.gear.q].name + s.reward.gear.slot + '一件' : '', book: s.reward.book ? '目前武器第二招的技能書' : '', pages: s.reward.pages }) + (s.reward.expPct ? '、經驗（目前等級的 ' + Math.round(s.reward.expPct * 100) + '%）' : '') + '</small></div>';
 }
@@ -8952,6 +9149,22 @@ function storyPanel() {
   }
   return h;
 }
+// v0.28 沿路：探索完的地方，照走過的順序列出那一句；還沒走到的只寫地名
+function trailPanel() {
+  const zs = GAME.zones.filter(z => GAME.trail[z.id]), got = zs.filter(z => explored(st, z)).length, places = [];
+  for (const z of zs) { let P = places[places.length - 1]; if (!P || P.name !== z.place) places.push(P = { name: z.place, zs: [] }); P.zs.push(z); }
+  let h = '<p class="note" style="margin-bottom:8px">每探索完一個地方，路上看到、聽到的一句話記在這裡，最近走到的城鎮在最上面。已經記下 ' + got + '／' + zs.length + ' 句。</p>';
+  for (const P of places.reverse()) {
+    if (!P.zs.some(z => explored(st, z) || zoneUnlocked(st, z.id))) continue; // 還沒走到的城鎮先不列
+    h += '<div class="sec trl"><h3>' + P.name + '</h3>';
+    for (const z of P.zs) {
+      const L = tnLine(GAME.trail[z.id]);
+      h += explored(st, z) ? '<div class="trow"><i class="tpl">' + z.name + '</i><span' + (L.narr ? ' class="narr"' : '') + '>' + L.html + '</span></div>' : '<div class="trow lock"><i class="tpl">' + z.name + '</i><span>還沒走過</span></div>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
 function storyReplay(key) {
   const [c, i] = key.split(':').map(Number), s = GAME.mains[c] && GAME.mains[c].steps[i]; if (!s) return;
   const cur = !st.main.done && c === (st.main.ch || 0) && i === st.main.step;
@@ -8973,7 +9186,7 @@ function showReport(sum, awaySec) {
     (Object.keys(sum.used).length ? '<p class="note" style="margin-bottom:4px">使用藥品：' + Object.entries(sum.used).map(([k, v]) => k + '×' + v).join('、') + '</p>' : '') +
     (sum.gear.some(x => x) ? '<p class="note" style="margin-bottom:4px">獲得裝備 ' + sum.gear.reduce((a, b) => a + b, 0) + ' 件：' + sum.gear.map((n, q) => n ? '<span style="color:' + QC(q) + '">' + GAME.gear.quality[q].name + ' ' + n + '</span>' : '').filter(Boolean).reverse().join('、') +
       (sum.equipped.length ? '；自動換上 ' + sum.equipped.length + ' 次（' + [...new Set(sum.equipped)].slice(0, 5).join('、') + (new Set(sum.equipped).size > 5 ? '…' : '') + '）' : '') + (sum.bag ? '；放進行囊 ' + sum.bag + ' 件' : '') + (sum.salv ? '；分解 ' + sum.salv + ' 件，精魄 +' + sum.soul : '') + '</p>' : '') +
-    (sum.explored && sum.explored.length ? '<p class="note" style="margin-bottom:4px">探索完成：' + sum.explored.map(id => zoneById(id).name).join('、') + '</p>' : '') +
+    (sum.explored && sum.explored.length ? '<p class="note" style="margin-bottom:4px">探索完成：' + sum.explored.map(id => zoneById(id).name).join('、') + (sum.explored.some(id => GAME.trail[id]) ? '。沿路記下的話，在圖鑑的「沿路」' : '') + '</p>' : '') +
     (sum.named.length ? '<p style="margin-bottom:6px;font-family:var(--serif);color:#e6b54a">名器現世：' + sum.named.join('、') + '</p>' : '') +
     (sum.books.length ? '<p class="note" style="margin-bottom:4px;color:var(--gold)">撿到技能書：' + sum.books.join('、') + '</p>' : '') +
     (sum.pages ? '<p class="note" style="margin-bottom:4px">撿到天御殘頁 ' + sum.pages + ' 張（共 ' + (st.pages || 0) + ' 張）</p>' : '') +
@@ -9133,6 +9346,7 @@ document.addEventListener('click', ev => {
   }
   if (t.dataset.replay) { storyReplay(t.dataset.replay); return; }
   if (t.dataset.cxt) { cxTab = t.dataset.cxt; renderPanel(); animPanel(); return; }
+  if (t.id === 'tNote') { noteNext(); return; }
   if (t.dataset.main) {
     const a = t.dataset.main, s = mainStep(st);
     if (a === 'detail') showStep();
