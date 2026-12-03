@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.26</title>
+<title>天星界・御劍者 v0.26.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -848,7 +848,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.26', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.26.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -5660,18 +5660,19 @@ function sceneArtOk() {
   return true;
 }
 function R(x, X, Y, W, H, c) { x.fillStyle = c; x.fillRect(X, Y, W, H); }
-function box(x, X, Y, W, H, c) { R(x, X - 1, Y - 1, W + 2, H + 2, OL); R(x, X, Y, W, H, c); }
+function box(x, X, Y, W, H, c) { const b = PFINE ? .5 : 1; R(x, X - b, Y - b, W + b * 2, H + b * 2, OL); R(x, X, Y, W, H, c); }
 // 由幾個圓組成的一團（樹冠、石頭），左上亮、右下暗，外圍描黑邊
 function blob(x, w, h, circ, col, rnd, opt = {}) {
   const ins = (px, py) => circ.some(([cx, cy, r, sy = 1]) => (px - cx) ** 2 + ((py - cy) / sy) ** 2 <= r * r);
   const top = Math.min(...circ.map(c => c[1] - c[2] * (c[3] || 1))), bot = Math.max(...circ.map(c => c[1] + c[2] * (c[3] || 1)));
-  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
-    if (!ins(px + .5, py + .5)) continue;
-    if (!ins(px - .5, py + .5) || !ins(px + 1.5, py + .5) || !ins(px + .5, py - .5) || !ins(px + .5, py + 1.5)) { R(x, px, py, 1, 1, opt.ol || OL); continue; }
+  const q = PFINE ? .5 : 1, hq = q / 2;
+  for (let py = 0; py < h; py += q) for (let px = 0; px < w; px += q) {
+    if (!ins(px + hq, py + hq)) continue;
+    if (!ins(px - hq, py + hq) || !ins(px + q + hq, py + hq) || !ins(px + hq, py - hq) || !ins(px + hq, py + q + hq)) { R(x, px, py, q, q, opt.ol || OL); continue; }
     const v = (py - top) / Math.max(1, bot - top) * .7 + px / w * .3 + (rnd() - .5) * .28;
     let c = v < .36 ? col[2] : v < .68 ? col[1] : col[0];
     if (opt.snow && (!ins(px + .5, py - 1.5) || (!ins(px + .5, py - 2.5) && rnd() < .7))) c = '#eef3f6';
-    R(x, px, py, 1, 1, c);
+    R(x, px, py, q, q, c);
   }
 }
 
@@ -5954,37 +5955,71 @@ const WLOOK = {
   玉: ['#4f8a6e', '#1e2a24', '#bfe8d0'], 慧: ['#8a7aa8', '#2a2430', '#f0e0f8'], 降: ['#3a3a46', '#1a1a20', '#c8423a'], 閃: ['#5e3a6e', '#3a1e44', '#8ad870'],
   星: ['#2e3f73', '#1a1e30', '#f2d58a'], 誅: ['#7a2a35', '#1e1416', '#e8e0d8'], 闇: ['#2a2a34', '#14141a', '#e07a3a'], 仙: ['#e6dccb', '#1e1a1a', '#7aa8c8']
 };
-const PBODY = [
-  '................',
-  '......ooo.......',
-  '.....oHhho......',
-  '....ootttoo.....',
-  '...ohhhhhhhoo...',
-  '..ohhHhhhhhhho..',
-  '..ohHhhhhhhhhho.',
-  '..ohhhhhhhhhhho.',
-  '..ohhhhhhhsssso.',
-  '..ohhhhhhssesso.',
-  '..ohhhhhhssesso.',
-  '..oohhhhhSsssso.',
-  '...oohhhhSSsoo..',
-  '.....oowwwoo....',
-  '....orrwwwrro...',
-  '...olrrrwrrrRo..',
-  '...olrrrwrrrRo..',
-  '...osbbbbbbbso..',
-  '....orrrrrrRo...',
-  '....orrrrrRRo...',
-  '....orrRrrrRo...'
+// v0.26 主角重畫：32×42 細像素。從原本 16×21 的身體放大，外框削成一個細像素，再補眉、眼睛反光、嘴、臉頰、髮絲、衣襟陰影、腰帶結、下襬摺線
+// d 頭髮暗部、E 眼睛反光、i 眼睛下半、c 臉頰、m 嘴、W 衣襟陰影、B 腰帶暗面、T 髮帶暗面
+const PBODY2 = [
+  '................................',
+  '................................',
+  '................................',
+  '.............oooo...............',
+  '............oHhhho..............',
+  '...........oHHhhhho.............',
+  '..........oottttttoo............',
+  '.........ooottttttooo...........',
+  '.......oohhhhHHhhhhhToo.........',
+  '......ohhhhhHhhhhhhhhhhoo.......',
+  '......ohhhHHhhhhhhhhhhhhhoo.....',
+  '.....ohhhHHHhhhhhhhhhhhhhhho....',
+  '.....ohhHHHhhhhhhhhhhhhhhhho....',
+  '.....ohhHHhhdhhhhhhhhhhhhhhho...',
+  '.....ohHhhhhhdhhhhhhhhhhhhhho...',
+  '.....ohhhhhhhdhhhhhhhhhhhhhho...',
+  '.....ohhdhhhhhdhhhhhhhdddshho...',
+  '.....ohhdhhhhhhhhhhssssssssho...',
+  '.....ohhhdhhhhhhhhhsssEesssso...',
+  '.....ohhhhhhhhhhhhsssseesssso...',
+  '.....ohhhhhhhhhhhhsssseesssso...',
+  '.....oohhhhhhhhhhhssssiisssso...',
+  '.....oohhhhhhhhhhhSsssssccsso...',
+  '......ooohhhhhhhhhSSSsssmsso....',
+  '.......oohhhhhhhhhSSSssssoo.....',
+  '.........oohhhhhhhSSSSsoo.......',
+  '...........ooowwwwwwooo.........',
+  '...........ooowwwwwwooo.........',
+  '..........orrrwwwwwwrrro........',
+  '.........orrrrrwwwWrrrrro.......',
+  '........olrlrrrwwwWrrrrrRo......',
+  '.......ollrlrrrrwwrrrrrrRRo.....',
+  '.......ollrlrrrrwWrrrrrrRRo.....',
+  '.......ollrlrrrrwWrrrrrrRRo.....',
+  '.......ossbbbbbbttbbbbbbsso.....',
+  '........osBBBBBBttBBBBBBso......',
+  '........oorrrrrrtrrrrrRRoo......',
+  '.........orrrrRrrtrrrRRRo.......',
+  '.........orrrrRrrrrRRRRRo.......',
+  '.........orrrrRrrrrRRRRRo.......',
+  '.........orrrrRRrrrRrRRRo.......',
+  '.........orrrrRRrrrRrrRRo.......'
 ];
 const PO = { x: 14, y: 14, w: 44, h: 38 }; // 角色在格子裡的位置：腳底在 (22, 38)
 // 兵器：hand=[前手 x,y]、back=[後手 x,y]、p=是否出招中
-function wSeg(x, segs) {
-  const P = segs.map(([x0, y0, a, L, c]) => { const dx = Math.cos(a * Math.PI / 180), dy = Math.sin(a * Math.PI / 180), pts = []; for (let i = 0; i < L; i++) pts.push([Math.round(x0 + dx * i), Math.round(y0 + dy * i), c]); return pts; }).flat();
-  for (const [a, b] of P) R(x, a - 1, b - 1, 3, 3, OL);
-  for (const [a, b, c] of P) R(x, a, b, 1, 1, c);
+let PFINE = false; // 畫主角時為 true：兵器、盾、法球等用細像素畫
+const qOf = () => PFINE ? .5 : 1, rq = v => { const q = qOf(); return Math.round(v / q) * q; };
+function wStroke(x, P) {
+  if (PFINE) {
+    for (const [a, b] of P) R(x, a - .5, b - .5, 2, 2, OL);
+    for (const [a, b, c] of P) R(x, a, b, 1, 1, c);
+    for (const [a, b, c] of P) R(x, a, b, .5, .5, tint(c, 1.35)); // 刃上一道亮線
+  } else {
+    for (const [a, b] of P) R(x, a - 1, b - 1, 3, 3, OL);
+    for (const [a, b, c] of P) R(x, a, b, 1, 1, c);
+  }
 }
-function wSegIn(x, x0, y0, a, L, c) { const dx = Math.cos(a * Math.PI / 180), dy = Math.sin(a * Math.PI / 180); for (let i = 1; i < L; i++) R(x, Math.round(x0 + dx * i), Math.round(y0 + dy * i), 1, 1, c); }
+function wSeg(x, segs) {
+  const q = qOf();
+  wStroke(x, segs.map(([x0, y0, a, L, c]) => { const dx = Math.cos(a * Math.PI / 180), dy = Math.sin(a * Math.PI / 180), pts = []; for (let i = 0; i < L; i += q) pts.push([rq(x0 + dx * i), rq(y0 + dy * i), c]); return pts; }).flat());
+}
+function wSegIn(x, x0, y0, a, L, c) { const q = qOf(), dx = Math.cos(a * Math.PI / 180), dy = Math.sin(a * Math.PI / 180); for (let i = 1; i < L; i += q) R(x, rq(x0 + dx * i), rq(y0 + dy * i), q, q, c); }
 const STEEL = '#e3e8ec', WOOD = '#7a5636', GOLD = '#d8b25a';
 const Lp = (p, a, b) => a + (b - a) * p; // p=0 待命的角度、p=1 揮出的角度
 const WDRAW = {
@@ -5994,12 +6029,18 @@ const WDRAW = {
   戟: { front(x, [hx, hy], p) { const a = Lp(p, -76, -14); wSeg(x, [[hx - Math.cos(a * Math.PI / 180) * 3, hy - Math.sin(a * Math.PI / 180) * 3, a, 21, WOOD]]); const tx = Math.round(hx + Math.cos(a * Math.PI / 180) * 17), ty = Math.round(hy + Math.sin(a * Math.PI / 180) * 17); box(x, tx - 1, ty - 2, 2, 4, STEEL); R(x, tx + 1, ty - 1, 2, 2, STEEL); } },
   長槍: { front(x, [hx, hy], p) { const a = Lp(p, -78, -4); const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); wSeg(x, [[hx - c * 4, hy - s * 4, a, 19, WOOD], [hx + c * 15, hy + s * 15, a, 5, STEEL]]); R(x, Math.round(hx + c * 14), Math.round(hy + s * 14) + 1, 2, 2, '#c8423a'); } },
   棍: { front(x, [hx, hy], p) { const a = Lp(p, -62, -25); wSeg(x, [[hx, hy, a, 12, '#5a3a24'], [hx, hy, a + 180, 8, '#5a3a24']]); const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); R(x, Math.round(hx + c * 11), Math.round(hy + s * 11), 1, 1, GOLD); R(x, Math.round(hx - c * 7), Math.round(hy - s * 7), 1, 1, GOLD); } },
-  槌: { front(x, [hx, hy], p) { const a = Lp(p, 78, -35), c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); wSeg(x, [[hx, hy, a, 7, WOOD]]); box(x, Math.round(hx + c * 7) - 3, Math.round(hy + s * 7) - 2, 6, 5, '#6a6e74'); R(x, Math.round(hx + c * 7) - 3, Math.round(hy + s * 7) - 2, 6, 1, '#9aa0a8'); } },
+  槌: { front(x, [hx, hy], p) { const a = p < 0 ? 40 : Lp(p, 30, -35), c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); wSeg(x, [[hx, hy, a, 7, WOOD]]); box(x, Math.round(hx + c * 7) - 3, Math.round(hy + s * 7) - 2, 6, 5, '#6a6e74'); R(x, Math.round(hx + c * 7) - 3, Math.round(hy + s * 7) - 2, 6, 1, '#9aa0a8'); } },
   拳套: { back(x, [bx, by]) { box(x, bx - 1, by - 1, 3, 3, '#a8b0b8'); }, front(x, [hx, hy], p) { const dx = Math.round(Lp(p, 0, 4)), dy = Math.round(Lp(p, 0, -3)); box(x, hx - 1 + dx, hy - 1 + dy, 3, 3, '#c8d0d8'); R(x, hx + dx, hy - 1 + dy, 1, 1, '#ffffff'); } },
   法球: { front(x, [hx, hy], p) { const ox = hx + Math.round(Lp(p, 3, 7)), oy = hy - Math.round(Lp(p, 7, 6)); blob(x, PO.w, PO.h, [[ox + .5, oy + .5, 3.2]], ['#2a5a9a', '#4a8ad8', '#bfe0ff'], () => .5); R(x, ox - 1, oy - 1, 1, 1, '#ffffff'); } },
   杖: { front(x, [hx, hy], p) { const a = Lp(p, -86, -38), c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); wSeg(x, [[hx - c * 4, hy - s * 4, a, 19, WOOD]]); box(x, Math.round(hx + c * 15) - 1, Math.round(hy + s * 15) - 2, 3, 3, '#5fd0c0'); R(x, Math.round(hx + c * 15) - 1, Math.round(hy + s * 15) - 2, 1, 1, '#e0fff8'); } },
   法典: { front(x, [hx, hy], p) { if (p >= .5) { box(x, hx - 2, hy - 9, 8, 5, '#e8e0c8'); R(x, hx + 1, hy - 9, 1, 5, '#7a5ab0'); R(x, hx - 1, hy - 8, 2, 1, '#a88ad8'); R(x, hx + 3, hy - 7, 2, 1, '#a88ad8'); } else { box(x, hx - 1, hy - 3, 5, 5, '#5a3a8a'); R(x, hx + 3, hy - 3, 1, 5, '#e8e0c8'); R(x, hx, hy - 2, 2, 1, GOLD); } } },
-  弓: { front(x, [hx, hy], p) { const bx = hx + 2; for (let k = -7; k <= 6; k++) { const xx = bx + Math.round(2.6 * (1 - (k / 7) ** 2)); R(x, xx - 1, hy + k - 1, 3, 3, OL); } for (let k = -7; k <= 6; k++) R(x, bx + Math.round(2.6 * (1 - (k / 7) ** 2)), hy + k, 1, 1, '#8a5a32'); if (p >= .5) { for (let k = -6; k <= 5; k++) R(x, bx - Math.round(5 * (1 - Math.abs(k + .5) / 6)), hy + k, 1, 1, '#d8d2c0'); wSeg(x, [[hx - 4, hy, 0, 11, '#8a6a42']]); R(x, hx + 7, hy, 1, 1, STEEL); } else for (let k = -6; k <= 5; k++) R(x, bx, hy + k, 1, 1, '#d8d2c0'); } },
+  弓: { front(x, [hx, hy], p) {
+    const bx = hx + 2, q = qOf(), limb = [];
+    for (let k = -7; k <= 6; k += q) limb.push([rq(bx + 2.6 * (1 - (k / 7) ** 2)), rq(hy + k), '#8a5a32']);
+    wStroke(x, limb);
+    if (p >= .5) { for (let k = -6; k <= 5.5; k += q) R(x, rq(bx - 5 * (1 - Math.abs(k + .25) / 6.25)), rq(hy + k), q, q, '#d8d2c0'); wSeg(x, [[hx - 4, hy, 0, 11, '#8a6a42']]); R(x, hx + 7, hy - .5, 1, 1.5, STEEL); }
+    else for (let k = -6; k <= 5.5; k += q) R(x, bx, rq(hy + k), q, q, '#d8d2c0');
+  } },
   玉珠: { front(x, [hx, hy], p) { const d = Math.round(Lp(p, 0, 4)), u = Math.round(Lp(p, 0, 2)); for (const [ox, oy] of [[3, -4], [5, -1], [3, 2]]) { box(x, hx + ox + d, hy + oy - u, 2, 2, '#5fc08a'); R(x, hx + ox + d, hy + oy - u, 1, 1, '#d8ffe8'); } } },
   扇: { front(x, [hx, hy], p) { if (p >= .5) { const segs = []; for (let a = -80; a <= 40; a += 12) segs.push([hx + 1, hy, a, 6, '#efe6d2']); wSeg(x, segs); for (let a = -80; a <= 40; a += 24) wSegIn(x, hx + 1, hy, a, 5, '#c8423a'); } else wSeg(x, [[hx, hy, -58, 6, '#efe6d2']]); } },
   匕首: { front(x, [hx, hy], p) { const a = Lp(p, 72, -6); wSeg(x, [[hx, hy, a, 6, STEEL]]); R(x, hx, hy, 1, 1, '#3a2a20'); } },
@@ -6015,36 +6056,31 @@ const READY = new Set(['弓', '扇']); // 待命就是備戰的樣子：弓拉�
 const POSE_P = { idle: 0, walk: 0, sit: 0, atk0: -.6, atk1: 1, atk2: 1.15 };
 function playerFrame(w, pose, f) {
   const look = WLOOK[w] || WLOOK['銀'], item = GAME.weapons[w].item, WD = WDRAW[item] || WDRAW['長劍'];
-  const dye = st.dye && st.dye[w] !== undefined && GAME.shop.dyes[st.dye[w]], robe = dye ? dye[1] : look[0], pal = { o: OL, h: look[1], H: tint(look[1], 1.6), t: look[2], s: '#f2d2ae', S: '#d6a986', e: '#1d1a17', w: '#ece4d4', r: robe, R: tint(robe, .72), l: tint(robe, 1.18), b: look[2], p: '#3a3530', k: '#2a2420' };
-  const [c, x] = mkCv(PO.w, PO.h), bob = pose === 'walk' ? (f & 1) : pose === 'idle' ? (f & 1) : 0, sit = pose === 'sit' ? 3 : 0;
+  const dye = st.dye && st.dye[w] !== undefined && GAME.shop.dyes[st.dye[w]], robe = dye ? dye[1] : look[0], pal = { o: OL, h: look[1], H: tint(look[1], 1.6), t: look[2], s: '#f2d2ae', S: '#d6a986', e: '#1d1a17', w: '#ece4d4', r: robe, R: tint(robe, .72), l: tint(robe, 1.18), b: look[2], p: '#3a3530', k: '#2a2420',
+    d: tint(look[1], .66), E: '#ffffff', i: mixC('#1d1a17', look[2], .45), c: '#eba48e', m: '#a85a50', W: '#cfc6b4', B: tint(look[2], .72), T: tint(look[2], .72) };
+  const Q = SC.Q, [c, x] = mkCv(PO.w * Q, PO.h * Q), bob = pose === 'walk' ? (f & 1) : pose === 'idle' ? (f & 1) : 0, sit = pose === 'sit' ? 3 : 0;
+  x.scale(Q, Q); PFINE = true;
   const ox = PO.x, oy = PO.y + bob + sit, atk = pose === 'atk1' || pose === 'atk2', wind = pose === 'atk0';
   const ready = READY.has(item), wp = ready ? (atk ? 0 : 1) : POSE_P[pose];
   const hand = [ox + 12 + (atk ? 1 : wind ? -1 : 0), oy + 17 - (atk ? 2 : 0)], back = [ox + 4, oy + 17];
   if (WD.back) WD.back(x, back, wp);
-  PBODY.forEach((row, ry) => { for (let i = 0; i < 16; i++) { const ch = row[i]; if (ch !== '.') R(x, ox + i, oy + ry, 1, 1, pal[ch]); } });
+  PBODY2.forEach((row, ry) => { for (let i = 0; i < 32; i++) { const ch = row[i]; if (ch !== '.') R(x, ox + i / Q, oy + ry / Q, 1 / Q, 1 / Q, pal[ch]); } });
   if (atk) { R(x, ox + 12, oy + 17, 1, 1, pal.R); R(x, ox + 13, oy + 15, 1, 1, pal.s); }
   if (sit) { box(x, ox + 4, oy + 21, 9, 2, pal.p); }
   else {
     const st = pose === 'walk' ? [0, -1, 0, 1][f & 3] : 0, Ly = PO.y + 21 + (pose === 'walk' && (f & 1) ? 0 : 0);
-    for (const [lx, d] of [[ox + 5, -st], [ox + 9, st]]) { R(x, lx + d, Ly, 3, 3, OL); R(x, lx + d + 1, Ly, 1, 1, pal.p); R(x, lx + d + 1, Ly + 1, 1, 1, pal.k); }
+    R(x, ox + 5, oy + 21, 7, .5, OL); // 下襬下緣
+    for (const [lx, d] of [[ox + 5, -st], [ox + 9, st]]) { const X = lx + d; R(x, X + .5, Ly, 2, 1.5, OL); R(x, X + .5, Ly + 1, 2.5, 1.5, OL); R(x, X + 1, Ly, 1, 1, pal.p); R(x, X + 1, Ly + 1, 1.5, 1, pal.k); R(x, X + 1, Ly + 1, .5, .5, tint(pal.k, 1.7)); }
   }
   WD.front(x, hand, wp);
+  PFINE = false;
   return c;
 }
 function flipCv(src) { const [c, x] = mkCv(src.width, src.height); x.translate(src.width, 0); x.scale(-1, 1); x.drawImage(src, 0, 0); return c; }
 function whiteCv(src, col = '#ffffff') { const [c, x] = mkCv(src.width, src.height); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; R(x, 0, 0, c.width, c.height, col); return c; }
-// v0.26 放大兩倍後補細節：眼睛的反光、頭髮的光澤、臉頰、衣襟和腰帶的線
-function playerDetail(c, pose, f) {
-  const x = c.getContext('2d'), Q = SC.Q, bob = pose === 'walk' || pose === 'idle' ? (f & 1) : 0, sit = pose === 'sit' ? 3 : 0;
-  const X = v => (PO.x + v) * Q, Y = v => (PO.y + bob + sit + v) * Q;
-  R(x, X(11), Y(9), 1, 1, '#ffffff');                      // 眼睛的反光
-  R(x, X(12) + 1, Y(11), 1, 1, 'rgba(230,120,110,.55)');   // 臉頰
-  x.globalAlpha = .45; R(x, X(5) + 1, Y(4) + 1, 3, 1, '#ffffff'); R(x, X(4), Y(5) + 1, 1, 2, '#ffffff'); x.globalAlpha = 1; // 頭髮的光澤
-  x.globalAlpha = .35; R(x, X(8), Y(14), 1, 4, '#000000'); R(x, X(5), Y(17) + 1, 9 * Q, 1, '#ffffff'); x.globalAlpha = 1; // 衣襟中線、腰帶上緣
-}
 function playerFrames(w) {
   const F = {};
-  const add = (k, pose, f) => { const cv = up2(playerFrame(w, pose, f)); playerDetail(cv, pose, f); F[k] = [cv, flipCv(cv)]; };
+  const add = (k, pose, f) => { const cv = playerFrame(w, pose, f); F[k] = [cv, flipCv(cv)]; };
   add('idle0', 'idle', 0); add('idle1', 'idle', 1);
   for (let i = 0; i < 4; i++) add('walk' + i, 'walk', i);
   add('atk0', 'atk0', 0); add('atk1', 'atk1', 0); add('atk2', 'atk2', 0); add('sit', 'sit', 0);
@@ -6396,10 +6432,10 @@ function drawPlayer(x, P, cam, t) {
 // 寶輪：浮在主角身後、肩膀上方，慢慢上下飄，一顆亮點繞著轉
 function ringPos(P, t) { return [P.x - P.face * 7, P.y - 24 + Math.sin(t * 2.2) * 1.5]; }
 function drawRing(x, [rx, ry], cam, t, spin = 1) {
-  const cx = Math.round(rx - cam.x), cy = Math.round(ry - cam.y), r = 4.5, hot = (t * 5 * spin) % 12 | 0;
-  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; R(x, Math.round(cx + Math.cos(a) * r) - 1, Math.round(cy + Math.sin(a) * r * .9) - 1, 3, 3, OL); }
-  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; R(x, Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * .9), 1, 1, k === hot ? '#ffffff' : k % 3 === 0 ? '#fff0b0' : '#f2d58a'); }
-  R(x, cx, cy, 1, 1, '#5a7ad8');
+  const cx = snapQ(rx - cam.x), cy = snapQ(ry - cam.y), r = 4.5, N = 24, hot = (t * 10 * spin) % N | 0;
+  for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; R(x, snapQ(cx + Math.cos(a) * r) - .5, snapQ(cy + Math.sin(a) * r * .9) - .5, 2, 2, OL); }
+  for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; R(x, snapQ(cx + Math.cos(a) * r), snapQ(cy + Math.sin(a) * r * .9), 1, 1, k === hot || k === (hot + 1) % N ? '#ffffff' : k % 6 === 0 ? '#fff0b0' : '#f2d58a'); }
+  R(x, cx - .5, cy - .5, 1, 1, '#5a7ad8'); R(x, cx - .5, cy - .5, .5, .5, '#bfd0ff');
 }
 function drawMob(x, e, cam, t) {
   const s = mobSprite(e.key); if (!s) return;
@@ -7385,6 +7421,11 @@ function audPanel() {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.26.1', d: '2026-12-03', items: [
+    '主角重畫成細像素：外框變細，多了眉毛、眼睛反光、眼珠的顏色（跟著武器的顏色）、嘴、臉頰、髮絲、衣襟陰影、腰帶結和下襬摺線，腳也換成細的',
+    '20 把兵器跟著改細：刀劍槍棍的刃只有兩個細像素寬，帶一道亮線；盾、法球、丹爐的邊變圓；弓身和弓弦是細線；寶輪多了一倍的珠子',
+    '現在主角和魔物的像素一樣細了'
+  ] },
   { v: '0.26', d: '2026-12-03', items: [
     '戰鬥畫面的像素細了一倍：魔物從圖鑑原圖重新轉，看得到表情、殼紋和劍氣；地面多了細顆粒和細草，樹、石頭、房子的邊比較圓順',
     '魔物會動了：待著時會呼吸，走路一跳一跳，出手前先往後縮再撲出去，被打中會往後退一步、壓扁一下，倒下時碎成像素往上飄散',
