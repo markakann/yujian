@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.30.1</title>
+<title>天星界・御劍者 v0.30.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -890,7 +890,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.30.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.30.2', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1176,7 +1176,7 @@ const GAME = {
   // 天霖國六區：首區先開放，其他區先列出地名
   chapters: [
     { id: 'shou', no: '一', name: '首區', open: true, desc: '天霖國人口最多的地方，城鎮之間的路大多還算平靜。', places: [
-      { name: '天霖市', hub: true, bg: '#3a3226', zones: [
+      { name: '天霖郊外', bg: '#3a3226', zones: [ // v0.30.2 打怪的地方改叫郊外，天霖市是主城（12/4 阿布）
         { id: 'tl1', group: [1, 1], name: '城郊田野', lv: [1, 1], spawns: [['qingmiao', 70], ['yequan', 30]] },
         { id: 'tl2', group: [1, 2], name: '南門河堤', lv: [1, 2], spawns: [['yequan', 60], ['qingmiao', 40]] },
         { id: 'tl3', group: [1, 2], name: '舊驛道', lv: [2, 2], spawns: [['yequan', 50], ['youhuo', 50]] }] },
@@ -1230,9 +1230,9 @@ const GAME = {
         { id: 'gd1', group: [2, 4], name: '驛亭', lv: [13, 14], spawns: [['shiyong', 55], ['yiting', 45]] },
         { id: 'gd2', group: [2, 4], name: '斷碑林', lv: [13, 14], spawns: [['duanjian', 60], ['shiyong', 40]] },
         { id: 'gd3', group: [2, 4], name: '古道盡頭', lv: [14, 14], spawns: [['duanjian', 50], ['yiting', 45], ['youjian', 5]] }] },
-      { name: '鳳城', hub: true, bg: '#3b2420', zones: [
+      { name: '鳳城郊外', bg: '#3b2420', zones: [
         { id: 'fc1', group: [3, 4], name: '城郊', lv: [14, 15], spawns: [['chiyu', 60], ['huoxi', 40]] },
-        { id: 'fc2', group: [3, 4], name: '舊城巷', lv: [14, 15], spawns: [['yexun', 55], ['chiyu', 45]] },
+        { id: 'fc2', group: [3, 4], name: '城外舊街', lv: [14, 15], spawns: [['yexun', 55], ['chiyu', 45]] },
         { id: 'fc3', group: [3, 4], name: '城牆外', lv: [15, 15], spawns: [['moyi', 55], ['yexun', 45]] }] },
       { name: '冷遠道', bg: '#24303b', zones: [
         { id: 'ly1', group: [3, 4], name: '霜原', lv: [15, 16], spawns: [['shuanglang', 60], ['xuepo', 40]] },
@@ -1527,7 +1527,7 @@ GAME.codexText = {
    新區的魔物從這個地方原有的魔物組合；等級照順序重新分配 */
 GAME.layout = {
   // 第三格可指定等級（v0.19.7 天霖市整體上調一級：8 區探索打完已到 Lv5～6，原本 1～4 的跨度太窄）
-  '天霖市': [['tl1', '', [1, 1]], ['tl4', '東郊菜圃', [1, 2]], ['tl2', '', [1, 2]], ['tl5', '北渠水門', [2, 2]], ['tl6', '廢磚窯', [2, 2]], ['tl3', '', [2, 3]], ['tl7', '城隍廟後巷', [2, 3]], ['tl8', '驛道盡頭', [2, 3]]],
+  '天霖郊外': [['tl1', '', [1, 1]], ['tl4', '東郊菜圃', [1, 2]], ['tl2', '', [1, 2]], ['tl5', '北渠水門', [2, 2]], ['tl6', '廢磚窯', [2, 2]], ['tl3', '', [2, 3]], ['tl7', '城外土地廟', [2, 3]], ['tl8', '驛道盡頭', [2, 3]]],
   '五頓村': [['wd1'], ['wd4', '打穀場'], ['wd2'], ['wd5', '水車坊'], ['wd6', '村口老槐'], ['wd3']],
   '仙緣鎮': [['xy1'], ['xy4', '鎮口牌坊'], ['xy2'], ['xy5', '香客小徑'], ['xy6', '祠後竹林'], ['xy3']],
   '明臺': [['mt1'], ['mt4', '半山涼亭'], ['mt2'], ['mt5', '霧中石橋'], ['mt6', '崖邊古松'], ['mt3']],
@@ -1540,7 +1540,7 @@ GAME.layout = {
   '柳青臺': [['lq1'], ['lq4', '說書亭'], ['lq2'], ['lq5', '柳絮渡口'], ['lq6', '垂柳深處'], ['lq3']],
   '華月村': [['hy1'], ['hy4', '酒坊後院'], ['hy2'], ['hy5', '夜螢溪'], ['hy6', '嫁衣橋'], ['hy3']],
   '古道': [['gd1'], ['gd4', '長亭'], ['gd2'], ['gd5', '荒驛馬廄'], ['gd6', '古道石關'], ['gd3']],
-  '鳳城': [['fc1'], ['fc4', '赤羽林'], ['fc2'], ['fc5', '鳳城夜市'], ['fc6', '巡守分部後院'], ['fc7', '鐘樓'], ['fc8', '城牆根'], ['fc3']],
+  '鳳城郊外': [['fc1'], ['fc4', '赤羽林'], ['fc2'], ['fc5', '城門夜市'], ['fc6', '分部練兵場'], ['fc7', '烽火臺'], ['fc8', '城牆根'], ['fc3']],
   '冷遠道': [['ly1'], ['ly4', '冰窖口'], ['ly2'], ['ly5', '凍林'], ['ly6', '風雪隘口'], ['ly3']],
   '烈血譚': [['lx1'], ['lx4', '血色蘆葦'], ['lx2'], ['lx5', '沉劍灘'], ['lx6', '對岸'], ['lx3']]
 };
@@ -1919,10 +1919,10 @@ GAME.trail = {
   gd3: '（空甲倒在路的盡頭，胸口朝北。你把它扶起來靠在石頭上，它就一直那樣坐著。）',
   fc1: '城門的守衛：往北出城的人，要在這裡留名。十八年前那一頁，被天霖的人收走了。',
   fc4: '獵戶：赤羽鳥只往北飛。十八年前那一年，牠們往南飛了一整個秋天。',
-  fc2: '巷口的老人：十八年前出發前一晚，有個年輕人在這條巷子裡挨家挨戶問路。問的是怎麼走，不是怎麼回來。',
+  fc2: '街口的老人：十八年前出發前一晚，有個年輕人在這條街上挨家挨戶問路。問的是怎麼走，不是怎麼回來。',
   fc5: '賣燈的小販：我爹說，十八年前有一隊人出城前來買燈，一人一盞，說回來的時候再點。',
-  fc6: '（後院的兵器架上空著幾格。架子底下的地比別處乾淨，像一直有人在掃。）',
-  fc7: '敲鐘人：鐘每天敲十二下。十八年前那一天起，第十二下我都敲得輕一點。',
+  fc6: '（練兵場的兵器架上空著幾格。架子底下的地比別處乾淨，像一直有人在掃。）',
+  fc7: '守烽火臺的老兵：平安火每晚點十二回。十八年前那一天起，第十二回我都點得小一點。',
   fc8: '（城牆根的磚縫裡塞滿了紙條，都是寫給出了城的人的話。最舊的那幾張，字已經化進磚裡了。）',
   fc3: '（城牆外有一塊磚被磨得發亮，高度剛好是一個人站著時，把額頭靠上去的地方。）',
   ly1: '趕車的老漢：霜原上的雪，有一條線從來不化。那條線往北，一直到看不見的地方。',
@@ -2179,22 +2179,22 @@ GAME.road = {
    藥用完不會自動回城補；兩座都有全部功能，鳳城第二章才開。
    npcs：k 是城裡的哪一攤（quest 委託、shop 百草堂、mart 萬寶齋、book 書肆、tower 塔、fate 星盤），say 依主線走到第幾章挑一句（ch 以後才說，挑最後一句符合的）。 */
 GAME.cities = [
-  { id: 'tl', name: '天霖市', sub: '巡守司總司', anchor: '天霖市',
+  { id: 'tl', name: '天霖市', sub: '巡守司總司', anchor: '天霖郊外', // anchor：主城外面那一塊打怪的地方，地圖上那張卡有「進城」
     npcs: [
       { k: 'quest', name: '溫遲', title: '巡守司・總司', seal: '溫', say: [[0, '溫遲：名冊上這一頁，還有空格。'], [1, '溫遲：鳳城那邊，有葉朔照應。'], [2, '溫遲：卷宗越來越厚了。你想問的，我現在還答不出來。'], [4, '（溫遲的位子空著，桌上壓著一疊還沒拆的信。巡守司的人說，委託先由他們代收。）']] },
       { k: 'shop', name: '宋苓', title: '百草堂', seal: '苓', say: [[0, '宋苓：缺藥就來。門我不鎖，錢要記得付。'], [1, '宋苓：止血散多帶一份，路上總會碰到用得上的人。']] },
       { k: 'mart', name: '掌櫃', title: '萬寶齋', seal: '寶', say: [[0, '掌櫃：進來看看，酒和丹都是今早才到的貨。']] },
       { k: 'book', name: '書肆老闆', title: '書肆', seal: '書', say: [[0, '老闆：劍譜放在最裡面那一櫃。翻舊了的，通常是好用的。']] },
-      { k: 'tower', name: '接引人', title: '蓮塔接引', seal: '塔', say: [[0, '接引人：要上塔，我送你到塔門。下來的時候，記得回這裡報個平安。']] },
+      { k: 'tower', name: '接引人', title: '天陰塔接引', seal: '塔', say: [[0, '接引人：要上塔，我送你到塔門。下來的時候，記得回這裡報個平安。']] },
       { k: 'fate', name: '星盤館館主', title: '城南星盤館', seal: '命', say: [[0, '（星盤館的門關著。門上貼著：「先讓鳳城的尋命者替你攤過命盤，再來。」）'], [1, '館主：鳳城那位替你攤過了？坐，這裡也看得。']] }
     ] },
-  { id: 'fc', name: '鳳城', sub: '巡守司鳳城分部', anchor: '鳳城',
+  { id: 'fc', name: '鳳城', sub: '巡守司鳳城分部', anchor: '鳳城郊外',
     npcs: [
       { k: 'quest', name: '葉朔', title: '巡守司・鳳城分部', seal: '朔', say: [[1, '葉朔：十八年前那一隊人，也是從這扇門出去的。'], [2, '葉朔：分部的名冊我收好了。缺的那一頁，總有人會補上。']] },
       { k: 'shop', name: '夥計', title: '百草堂分號', seal: '藥', say: [[1, '夥計：天霖百草堂的方子，我們這裡也配得出來。']] },
       { k: 'mart', name: '掌櫃', title: '萬寶齋分號', seal: '寶', say: [[1, '掌櫃：北邊來的貨多，價錢跟天霖一樣。']] },
       { k: 'book', name: '書攤老人', title: '城門書攤', seal: '書', say: [[1, '老人：天霖書肆有的，我這裡大多也有，只是書皮舊一點。']] },
-      { k: 'tower', name: '接引人', title: '蓮塔接引', seal: '塔', say: [[1, '接引人：從鳳城上塔，路近一些。']] },
+      { k: 'tower', name: '接引人', title: '天陰塔接引', seal: '塔', say: [[1, '接引人：從鳳城上塔，路近一些。']] },
       { k: 'fate', name: '尋命者', title: '鳳城・星盤', seal: '命', say: [[1, '（尋命者閉著眼。旁邊的人說，巡守司的事走到那一步，才會替你攤命盤。）'], [1, '尋命者：命不是寫好的。坐下，我替你把它攤開來看。']] }
     ] }
 ];
@@ -3111,7 +3111,7 @@ GAME.main5 = {
     { title: '蓮光', lv: 42, npc: '晏歸',
       lines: ['要關門，得先讓你的劍記得蓮的光。', '去天陰塔，往上走。走到你看得見蓮為止。'],
       goal: { type: 'tower', n: 35 }, goalText: '在任一座天陰塔通過第 35 層',
-      hint: '天陰塔在「城鎮」裡，只能在線上挑戰。',
+      hint: '天陰塔要到主城找接引人，只能在線上挑戰。',
       reward: { silver: 100000, expPct: 0.15, items: { '大還丹': 10 } } },
     { title: '初始', zone: 'cs3', lv: 42, npc: '晏歸',
       lines: ['初始大地，是天霖國最早有人住的地方。', '門也是那時候就在的。'],
@@ -5907,8 +5907,8 @@ function save() {
   lastSaveAt = Date.now();
 }
 // v0.29 主城
-const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '技能書', tower: '上蓮塔', fate: '尋命' };
-const TOWN_SHORT = { quest: '委託', shop: '藥鋪', mart: '雜貨', book: '書肆', tower: '蓮塔', fate: '尋命' };
+const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '技能書', tower: '上天陰塔', fate: '尋命' };
+const TOWN_SHORT = { quest: '委託', shop: '藥鋪', mart: '雜貨', book: '書肆', tower: '天陰塔', fate: '尋命' };
 function townOpen(k) { if (k === 'fate') { fateTab = 'pull'; openSheet('fate'); } else { townTab = k; openSheet('quest'); } }
 function cityNpc(k) { const C = st.inTown && cityById(st.inTown); return C ? C.npcs.find(n => n.k === k) : null; }
 // 店裡、巡守司頁面最上面那塊：在哪座城就換成哪座城的人，底下那句照主線走到哪裡說
@@ -6437,7 +6437,7 @@ const PATCH = {
 
 /* ----- 各地方的樣子 ----- */
 const BIOME = {
-  '天霖市': { g: ['#5f7d3e', '#526f36', '#6e8d48'], tuft: '#88aa58', patch: [['path', { c: '#8d7a57' }], ['flowers', { c: ['#ece6a8', '#e6a8b8', '#ffffff'], n: 6 }]], props: [['tree', 5], ['bush', 5], ['fence', 4], ['slantern', 2], ['house', 2], ['rock', 3]] },
+  '天霖郊外': { g: ['#5f7d3e', '#526f36', '#6e8d48'], tuft: '#88aa58', patch: [['path', { c: '#8d7a57' }], ['flowers', { c: ['#ece6a8', '#e6a8b8', '#ffffff'], n: 6 }]], props: [['tree', 5], ['bush', 5], ['fence', 4], ['slantern', 2], ['house', 2], ['rock', 3]] },
   '五頓村': { g: ['#6e8442', '#5d7238', '#7f9550'], tuft: '#93ad5d', patch: [['wheat', { n: 4 }], ['path', { c: '#8e7550' }]], props: [['hay', 5], ['fence', 5], ['tree', 3, { leaf: ['#3a5f2a', '#4f7d38', '#6b9a48'] }], ['house', 2, { wall: '#d4c29b' }], ['rock', 2]] },
   '仙緣鎮': { g: ['#7a6440', '#6a5536', '#8a7550'], tuft: '#a0844e', patch: [['path', { c: '#9a8a68' }], ['leaves', { c: ['#c8553d', '#e0823a', '#d9a03a'], n: 9 }]], props: [['tree', 7, { leaf: ['#8a2f22', '#c4482e', '#e57a3c'] }], ['slantern', 3], ['rock', 3], ['bush', 3, { leaf: ['#7a3a22', '#a8502e', '#d07a3a'] }]], amb: 'leaves' },
   '明臺': { g: ['#5e6a58', '#4f5a4a', '#707c68'], tuft: '#7f8f6a', patch: [['pave', { c: '#8a8a86', m: '#5c5c5a' }], ['cracks', {}]], props: [['pine', 6], ['rock', 6, { big: true }], ['slantern', 2]], amb: 'mist' },
@@ -6450,7 +6450,7 @@ const BIOME = {
   '柳青臺': { g: ['#557a44', '#4a6c3c', '#668c52'], tuft: '#7aa05a', patch: [['river', { c: '#4a8a8a' }], ['pave', { c: '#9a9890', m: '#6a6862' }]], props: [['willow', 8], ['rock', 3], ['slantern', 1]], amb: 'fluff' },
   '華月村': { g: ['#34465a', '#2c3c4f', '#3f5368'], tuft: '#4a6a6a', patch: [['flowers', { c: ['#e88aa8', '#f2c0d0', '#c8a0e8'], n: 14 }], ['water', { c: '#3a5f8a', n: 1, edge: '#d8e4f0' }]], props: [['tree', 4, { leaf: ['#8a4a6a', '#c070a0', '#f0a8cc'] }], ['fbush', 6, { f: '#f2b8d0' }], ['house', 1, { wall: '#b8a888' }], ['rock', 2]], amb: 'fireflies' },
   '古道': { g: ['#8a7a5c', '#786a4e', '#9a8a6a'], tuft: '#9a8f62', patch: [['path', { c: '#a8977a', w: 18 }], ['cracks', { n: 8 }]], props: [['stele', 6], ['ruin', 3], ['dead', 3], ['rock', 4, { c: ['#6a5e4a', '#8a7c62', '#ab9c80'] }]], amb: 'dust' },
-  '鳳城': { g: ['#6a5a52', '#5a4c46', '#7a6a60'], tuft: null, patch: [['pave', { c: '#8a7c70', m: '#5a4e46', all: true }]], props: [['house', 4, { wall: '#d8c6a8', roof: ['#5a2a26', '#7a3a32', '#9a4a3e'] }], ['rlantern', 6], ['tree', 3, { leaf: ['#7a2420', '#b0382c', '#e0583e'] }], ['fence', 2]], amb: 'embers' },
+  '鳳城郊外': { g: ['#6a5e48', '#5c513e', '#786a52'], tuft: '#8a7a52', patch: [['path', { c: '#8a7660', w: 12 }], ['leaves', { c: ['#a8503a', '#c87a3a', '#d8a050'], n: 6 }]], props: [['tree', 5, { leaf: ['#7a3a2a', '#a8503a', '#d07a4a'] }], ['house', 2, { wall: '#d8c6a8', roof: ['#5a2a26', '#7a3a32', '#9a4a3e'] }], ['rlantern', 3], ['fence', 3, { c: '#7a5a3a' }], ['rock', 2]], amb: null }, // v0.30.2 鳳城外面：紅葉、土路，城牆邊幾間紅瓦房
   '冷遠道': { g: ['#d7dee3', '#c3ccd3', '#e8eef2'], tuft: '#aab6be', patch: [['water', { c: '#7fa8c0', n: 2, edge: '#f4f8fa' }], ['path', { c: '#a9b4bb', w: 10 }]], props: [['pine', 7, { leaf: ['#1f3a36', '#2e5049', '#456a60'], snow: true }], ['ice', 4], ['rock', 4, { snow: true }], ['fence', 2, { c: '#5a4a3a' }], ['dead', 2, { c: '#3a3a40' }]], amb: 'snow' },
   '烈血譚': { g: ['#4a2a28', '#3e2220', '#5a3430'], tuft: '#6a3a30', patch: [['blood', { n: 4 }], ['water', { c: '#7a1e1e', n: 1, edge: '#b04a3a' }]], props: [['reeds', 8, { c: '#7a3a2a', tip: '#3a1a14' }], ['sword', 5, { dirt: '#3a1e1a' }], ['dead', 3, { c: '#1e1414' }], ['rock', 3, { c: ['#3a2422', '#5a3632', '#7a4a44'] }]], amb: 'embers' },
   // 柳區
@@ -6677,7 +6677,7 @@ function sceneBuild(key) {
   SC.key = key; SC.water = []; SC.props = []; SC.ents.clear(); SC.wand = []; SC.fx = []; SC.txt = []; SC.amb = [];
   let B, seed = strHash(key);
   if (rt.tower) B = towerBiome(towerById(rt.tower.id));
-  else B = BIOME[zoneById(st.zone).place] || BIOME['天霖市'];
+  else B = BIOME[zoneById(st.zone).place] || BIOME['天霖郊外'];
   SC.B = B;
   const r = srand(seed), W = SC.WW, H = SC.WH, [c, x] = mkCv(W, H);
   // 底色：兩層雜訊
@@ -6826,7 +6826,7 @@ function moveTo(o, tx, ty, spd, dt) {
 /* ----- 每一格的更新 ----- */
 function sceneUpdate(dt) {
   SC.t += dt;
-  if ((SC.safeT -= dt) <= 0) { SC.safeT = .5; measureSafe(); }
+  if (!st.inTown && (SC.safeT -= dt) <= 0) { SC.safeT = .5; measureSafe(); } // v0.30.2 城裡只用 townSafe（兩套量法輪流蓋過去，鏡頭會上下晃）
   const SB = safeBox();
   SC.checkT = (SC.checkT || 0) - dt;
   if (SC.lost || (SC.checkT <= 0 && !sceneArtOk())) sceneRefreshArt();
@@ -7074,7 +7074,7 @@ const MOOD = {
 const MOOD_OF = {
   autumn: '仙緣鎮 蓮凝楓臺 葉城 秋逢鎮', mist: '明臺 月靈峰 水清臺 履風譚 冷繁城 崙閭譚 汐萬臺',
   dust: '梁山城 凝鋒頂城 古道 鷲鋒區 獨古城 風臺', snow: '冷遠道 寒霜村 寒迭村',
-  dusk: '夜蘭山城 華月村 神參道 蟬風御村 夢華江區', lantern: '鳳城 古丹城', ember: '烈血譚 殤陽區 燎原山',
+  dusk: '夜蘭山城 華月村 神參道 蟬風御村 夢華江區', lantern: '鳳城郊外 古丹城', ember: '烈血譚 殤陽區 燎原山',
   miasma: '明羽村 姑息大地 初始大地', deep: '陰籐道', night: '冥月鎮 降靈臺 燮影鎮 影界臺 星夜大地 宿月區'
 };
 const MOOD_PLACE = {}; for (const [k, v] of Object.entries(MOOD_OF)) for (const p of v.split(' ')) MOOD_PLACE[p] = k;
@@ -7337,7 +7337,7 @@ const TOWN_LOOK = {
   fc: { g: ['#6e5e55', '#5f5049', '#7d6c62'], stone: '#8a7c70', mort: '#5a4e46', roof: ['#5a2a26', '#7a3a32', '#9a4a3e'], wall: '#dccab0', wood: '#5a3426', lamp: 'rlantern', tree: { leaf: ['#7a3a2a', '#a8503a', '#d07a4a'] }, mood: 'lantern' }
 };
 // 招牌上的字（畫面上另外寫）
-const TOWN_SIGN = { tl: { quest: '巡守司', shop: '百草堂', mart: '萬寶齋', book: '書肆', tower: '蓮塔', fate: '星盤館' }, fc: { quest: '鳳城分部', shop: '百草堂', mart: '萬寶齋', book: '書攤', tower: '蓮塔', fate: '星盤' } };
+const TOWN_SIGN = { tl: { quest: '巡守司', shop: '百草堂', mart: '萬寶齋', book: '書肆', tower: '天陰塔', fate: '星盤館' }, fc: { quest: '鳳城分部', shop: '百草堂', mart: '萬寶齋', book: '書攤', tower: '天陰塔', fate: '星盤' } };
 // NPC 長相：h 頭髮、r 衣服、t 髮帶／腰帶、acc 配件
 const NPC_LOOK = {
   'tl:quest': { h: '#2b2420', r: '#2f4a5e', t: '#7fb0c8', acc: ['book'] },
@@ -7380,7 +7380,7 @@ function npcFrame(L, f) {
 // 店面：44×40，回傳 [畫布, 錨點 x, 錨點 y（腳底）, 招牌中心]
 function townShop(kind, L, seed) {
   const r = srand(seed), w = 44, h = 40, [c, x] = mkCv(w, h), wall = L.wall, wood = L.wood, roof = L.roof;
-  if (kind === 'tower') { // 蓮塔接引：石拱門，中間是發光的傳送陣
+  if (kind === 'tower') { // 天陰塔接引：石拱門，中間是發光的傳送陣
     const g = ['#5c5e63', '#80838a', '#a8abb1'];
     R(x, 5, 9, 8, 30, OL); R(x, 6, 10, 6, 28, g[1]); R(x, 6, 10, 2, 28, g[2]); R(x, 31, 9, 8, 30, OL); R(x, 32, 10, 6, 28, g[1]); R(x, 36, 10, 2, 28, g[0]);
     for (let y = 2; y < 10; y++) { const k = Math.round(Math.sqrt(Math.max(0, 64 - (y - 10) ** 2)) * 2.2); R(x, 22 - k - 1, y, k * 2 + 2, 1, OL); R(x, 22 - k, y, k * 2, 1, y < 4 ? g[2] : g[1]); }
@@ -8222,22 +8222,27 @@ function audPanel() {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.30.2', d: '2026-12-04', items: [
+    '修好主城畫面一直上下晃',
+    '主城裡的塔改叫天陰塔（天陰塔接引人），不再寫蓮塔',
+    '地圖上能打怪的那兩塊改叫天霖郊外、鳳城郊外，天霖市、鳳城是主城。幾個聽起來在城裡的地方也改到城外：城外土地廟、城外舊街、城門夜市、分部練兵場、烽火臺'
+  ] },
   { v: '0.30.1', d: '2026-12-04', items: [
     '主城的店面改成散在廣場四周：進城站在中間的空地（天霖市旁邊有口井，鳳城旁邊有座鐘樓），畫面跟著你走',
     '底下的選項點了以後，主角會走過去找那個人，走到了才打開他的店；直接點畫面上的人也一樣'
   ] },
   { v: '0.30', d: '2026-12-04', items: [
-    '主城畫成像素街景：天霖市青瓦、鳳城紅瓦掛燈籠。巡守司、百草堂、萬寶齋、書肆、蓮塔、星盤六間店面排在街上，店裡的人站在自己的門口',
+    '主城畫成像素街景：天霖市青瓦、鳳城紅瓦掛燈籠。巡守司、百草堂、萬寶齋、書肆、天陰塔、星盤六間店面排在街上，店裡的人站在自己的門口',
     '點畫面上的人或店面就開那一攤，主角會走過去再走回街上；底下一排是出城、地圖和六攤的捷徑（螢幕比較矮時只留出城、地圖）',
     '十二個人各有長相：溫遲拿著名冊、宋苓盤髮提著藥籃、掌櫃戴小帽拿算盤、書肆老闆戴方巾、接引人提蓮燈、館主披斗篷、鳳城的書攤老人留白鬍子、尋命者閉著眼'
   ] },
   { v: '0.29.1', d: '2026-12-03', items: [
     '去主城改成從地圖選：左邊的「回城」換成「地圖」，地圖最上面一排是天霖市、鳳城，地圖裡的主城也有「進城」，點了就到',
-    '人在外面打開商店、書肆、蓮塔、尋命，會列出開放的主城讓你選要去哪一座'
+    '人在外面打開商店、書肆、天陰塔、尋命，會列出開放的主城讓你選要去哪一座'
   ] },
   { v: '0.29', d: '2026-12-03', items: [
-    '主城：天霖市、鳳城（第二章開）。左邊的「城鎮」改成「回城」，點了就到，戰鬥先停下來；城裡有巡守司、百草堂、萬寶齋、書肆、蓮塔接引、星盤，每個人會照主線走到哪裡說不同的話',
-    '買藥、技能書、委託、上蓮塔、尋命都要在主城裡；命盤、命匣在哪裡都能看、能換。從主城上塔，出塔會回到主城；離線時會自己出城照常巡守',
+    '主城：天霖市、鳳城（第二章開）。左邊的「城鎮」改成「回城」，點了就到，戰鬥先停下來；城裡有巡守司、百草堂、萬寶齋、書肆、天陰塔接引、星盤，每個人會照主線走到哪裡說不同的話',
+    '買藥、技能書、委託、上天陰塔、尋命都要在主城裡；命盤、命匣在哪裡都能看、能換。從主城上天陰塔，出塔會回到主城；離線時會自己出城照常巡守',
     '沿路小插曲補到第二到第五章，現在 304 個地方都有一句'
   ] },
   { v: '0.28', d: '2026-12-03', items: [
@@ -8895,7 +8900,7 @@ function renderPanel() {
   if (tab === 'map') {
     let h = '<label class="toggle"><span>新的狩獵區開放時自動前往<br><span class="note">升級或探索完成都算；離線時也會照這個設定移動</span></span><input type="checkbox" id="autoMove"' + (st.auto ? ' checked' : '') + '></label>';
     h += '<p class="note" style="margin:-2px 0 8px">每個小地區要先擊倒一定數量的魔物（探索度），下一個小地區才會開放。一個地方的小地區全部探索完，經驗、掉落各 +1%。</p>';
-    h += '<h3 class="serif" style="font-size:14px;margin:4px 0 6px">主城<span class="note" style="font-family:var(--sans);font-size:11.5px;margin-left:8px">買藥、技能書、委託、上蓮塔、尋命都在這裡</span></h3><div class="mapcity">' + GAME.cities.map(c => {
+    h += '<h3 class="serif" style="font-size:14px;margin:4px 0 6px">主城<span class="note" style="font-family:var(--sans);font-size:11.5px;margin-left:8px">買藥、技能書、委託、上天陰塔、尋命都在這裡</span></h3><div class="mapcity">' + GAME.cities.map(c => {
       const open = cityOpen(st, c.id), here = st.inTown === c.id;
       return '<button data-city="' + c.id + '" class="' + (here ? 'on' : '') + '"' + (open && !here ? '' : ' disabled') + '>' + c.name + '<small>' + (here ? '你在這裡' : open ? c.sub : cityLockText(c)) + '</small></button>';
     }).join('') + '</div>';
@@ -8931,7 +8936,7 @@ function renderPanel() {
   } else if (tab === 'sword') {
     p.innerHTML = forgePanel();
   } else if (tab === 'quest' && !st.inTown) {
-    p.innerHTML = townGate('委託、買藥、技能書、上蓮塔都在主城裡。');
+    p.innerHTML = townGate('委託、買藥、技能書、上天陰塔都在主城裡。');
   } else if (tab === 'quest') {
     let h = '<div class="subtabs five">' + [['quest', '委託'], ['shop', '百草堂'], ['mart', '萬寶齋'], ['book', '書肆'], ['tower', '天陰塔']].map(([k, n]) => '<button data-town="' + k + '" class="' + (townTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
     if (townTab === 'quest') {
