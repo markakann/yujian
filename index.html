@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.30.2</title>
+<title>天星界・御劍者 v0.32</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -806,6 +806,32 @@ body{min-height:0;padding:0}
 .ttl .tt4{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 28px);font-size:11px;color:#6d6a63;letter-spacing:.2em}
 .ttl i{display:block;width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-d),transparent)}
 @keyframes ttlIn{from{opacity:0}to{opacity:1}}
+/* v0.32 開場畫面（boot.js） */
+.boot{position:fixed;inset:0;z-index:120;background:#090b20;overflow:hidden;transition:opacity .6s ease;user-select:none;-webkit-user-select:none}
+.boot.hidden{display:none}
+.boot.out{opacity:0;pointer-events:none}
+.boot canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.boot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.boot img.on{opacity:1}
+.boot .bootScrim{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;background:linear-gradient(180deg,rgba(6,6,16,.6),rgba(6,6,16,0) 32%,rgba(6,6,16,0) 66%,rgba(6,6,16,.75));pointer-events:none}
+.boot.art .bootScrim{opacity:1}
+.bootTx{position:absolute;left:0;right:0;top:14%;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;animation:ttlIn 1.4s ease-out;pointer-events:none}
+.bootTx .b1{font-family:var(--serif);font-size:14px;letter-spacing:.7em;padding-left:.7em;color:var(--gold);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.bootTx .b2{font-family:var(--serif);font-size:50px;font-weight:600;letter-spacing:.3em;padding-left:.3em;color:#f5eedd;text-shadow:0 0 22px rgba(150,190,255,.4),0 2px 10px rgba(0,0,0,.65)}
+.bootTx i{display:block;width:150px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.bootFoot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;pointer-events:none}
+.bootSt{min-height:1.4em;padding:0 20px;font-size:12.5px;line-height:1.4;color:#e2dccd;letter-spacing:.06em;text-shadow:0 1px 4px #000,0 0 8px #000}
+.bootBar{width:min(62vw,300px);height:3px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden;transition:opacity .5s}
+.bootBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#8fc7ff,#f2d59a);transition:width .15s linear}
+.bootGo{font-family:var(--serif);font-size:15px;letter-spacing:.45em;padding-left:.45em;color:#f5eedd;opacity:0;text-shadow:0 1px 6px #000,0 0 10px #000}
+.bootVer{font-size:10.5px;color:#9a948a;letter-spacing:.15em;text-shadow:0 1px 3px #000}
+.boot.ready{cursor:pointer}
+.boot.ready .bootBar{opacity:0}
+.boot.ready .bootGo{animation:bootPulse 2.4s ease-in-out infinite}
+@keyframes bootPulse{0%,100%{opacity:.35}50%{opacity:1}}
+@media (min-aspect-ratio:1/1){.bootTx{top:17%}.bootTx .b2{font-size:58px}}
+@media (prefers-reduced-motion: reduce){.boot.ready .bootGo{animation:none;opacity:.9}.bootTx{animation:none}}
+
 @keyframes ttlTx{0%,30%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 .dlg .narr{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin:2px 0}
 .dlg .who:not(:first-child){margin-top:6px}
@@ -823,6 +849,9 @@ body{min-height:0;padding:0}
 </style>
 </head>
 <body>
+<div class="boot hidden" id="boot" aria-label="開場畫面"><canvas id="bootCv"></canvas><img id="bootArt" alt=""><div class="bootScrim"></div>
+  <div class="bootTx"><div class="b1">天星界</div><div class="b2">御劍者</div><i></i></div>
+  <div class="bootFoot"><div class="bootSt" id="bootSt"></div><div class="bootBar"><b id="bootBar"></b></div><div class="bootGo">點一下進入</div><div class="bootVer" id="bootVer"></div></div></div>
 <div class="wrap app" id="app">
   <div class="devbar hidden" id="devBar"><span>測試模式・不同步雲端</span><button data-dev="open">面板</button><button data-dev="exit">離開</button></div>
   <!-- v0.24 直式介面：戰鬥畫面就是主畫面；功能鍵放在戰鬥畫面裡，打開時從下面拉上來 -->
@@ -890,7 +919,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.30.2', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.32', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1798,12 +1827,17 @@ GAME.skills = {
    - 耗氣 ×0.6；冷卻第一招 ×1.25（前期出招次數跟原本一樣）、第二招以後 ×1.5：三招全放每秒約 2～2.4 點，出招從每分鐘約 8 次變 10～13 次
    - 回氣越空越快：條子滿的時候每秒 1 點（low ×2），空的時候每秒 4 點（high ×2），條子會自己停在六到八成
    - 氣力、靈氣基礎值 20 → 100
-   - 第二招以後的傷害依武器各自微調（dmgW），讓每一章的擊倒速度跟改之前差不多（tools/energycal.js 量的） */
+   - 第二招以後的傷害依武器各自微調（dmgW），讓每一章的擊倒速度跟改之前差不多（tools/energycal.js 量的）
+   v0.31 冷卻縮短（12/4 阿布：用慧打到鷲王，靈力還剩約 150；羽扇綸巾易傷 8 秒、冷卻卻要 24 秒）：
+   - 第二招以後 cdMul 1.5 → 1（回到原本的冷卻秒數，少三成多）；第一招的算法不動（第一章只有一招，出招次數要跟原本一樣）
+   - 出招變多（第四章每分鐘多 2～3 招），範圍招放得勤，一般區域打得比較快；精英、首領單挑只快一點點。
+     dmgW 重新校（tools/cdcal/）：一般區域擊倒和精英單挑時間一起看，壓回 v0.30.2。最多砍到 ×0.67（＝1÷1.5，第二招以後每分鐘總傷害不變），
+     m＝1 時多不到 3% 的不動（必、神、霸、慧、閃、闇）。術、星砍到 ×0.67 還多，再往下壓（術 ×0.55、星 ×0.57）。量的時候每把武器照等級學會全部招式 */
 GAME.energy = Object.assign({
-  base: 100, costMul: 0.6, cdMul: 1.5, low: 0.5, high: 2,
-  // 傷害倍率（tools/energycal.js 量出來的：每把武器四章每小時擊倒跟 v0.26.1 比，範圍 0.7～1.3）
+  base: 100, costMul: 0.6, cdMul: 1, low: 0.5, high: 2,
+  // 傷害倍率（v0.27 tools/energycal.js 對 v0.26.1 校；v0.31 冷卻縮短後再對 v0.30.2 校一次，見 tools/cdcal.md）
   dmgW1: { '慧': 0.8, '星': 0.8 }, // 第一招：後期不再被氣力擠掉、每次冷卻好就放，這兩把多太多
-  dmgW: { '萬': 1.25, '皇': 0.95, '暗': 1.3, '武': 1.3, '神': 0.75, '弓': 0.75, '玉': 0.75, '慧': 0.7, '閃': 1.1, '星': 0.7, '誅': 0.75, '闇': 1.05, '仙': 0.75 } // 第二招以後
+  dmgW: { '萬': 0.85, '天': 0.8, '皇': 0.8, '暗': 0.85, '武': 0.95, '術': 0.55, '神': 0.75, '聖': 0.7, '銀': 0.75, '弓': 0.5, '玉': 0.6, '慧': 0.7, '降': 0.65, '閃': 1.1, '星': 0.4, '誅': 0.5, '闇': 1.05, '仙': 0.5 } // 第二招以後（v0.30.2：萬 1.25 天 1 皇 .95 暗 1.3 武 1.3 術 1 聖 1 銀 1 弓 .75 玉 .75 降 1 星 .7 誅 .75 仙 .75）
 }, (typeof globalThis !== 'undefined' && globalThis.ENERGY_OVERRIDE) || {});
 (function () {
   const E = GAME.energy, rg = GAME.rules.energyRegen;
@@ -1813,7 +1847,7 @@ GAME.energy = Object.assign({
       s.cost0 = s.cost; s.cd0 = s.cd;
       s.cost = Math.max(3, Math.round(s.cost * E.costMul));
       // 第一招：冷卻改成「原本的冷卻」和「原本回氣撐得住的間隔（耗氣÷每秒回氣）」取長的，前期只有一招時出招次數跟原本一樣
-      // 第二招以後：冷卻拉長 cdMul 倍
+      // 第二招以後：冷卻乘 cdMul（v0.27～v0.30.2 是 1.5，v0.31 起 1）
       s.cd = k === 0 ? Math.ceil(Math.max(s.cd0, s.cost0 / rg) * 2) / 2 : Math.round(s.cd0 * E.cdMul * 2) / 2;
       const m = (k === 0 ? E.dmgW1[w] : E.dmgW[w]) || 1;
       if (m !== 1) for (const key of ['dmg', 'dot', 'vuln']) if (Array.isArray(s[key])) s[key] = s[key].map(v => +(v * m).toFixed(3));
@@ -4785,7 +4819,9 @@ function revive(st, rt) {
 }
 
 /* ---------- 離線結算：用同一套戰鬥規則快轉 ---------- */
-function simulate(st, seconds, rt) {
+/* v0.32 離線結算拆成三段：simBegin 準備、simRun 每次跑一小段（開場畫面邊跑邊更新進度條）、simEnd 收尾。
+   simulate 照舊一次跑完；分段跑的結果跟一次跑完完全一樣（同一個 t 累加、同樣的步數） */
+function simBegin(st, seconds, rt) {
   const sum = { seconds, lvFrom: st.lv, lvTo: st.lv, zoneFrom: st.zone, zoneTo: st.zone, exp: 0, silver: 0, kills: {}, mats: {}, deaths: 0, bounty: 0, codex: 0, rareKills: 0, mastery: {}, learned: [], used: {}, gear: [0, 0, 0, 0, 0], salv: 0, soul: 0, equipped: [], named: [], bag: 0, books: [], pages: 0, ultFrom: st.ultCharge || 0, explored: [] };
   rt = rt || newRuntime(st);
   if (rt.tower) towerEnd(st, rt, 'away');
@@ -4793,10 +4829,13 @@ function simulate(st, seconds, rt) {
   if (st.inTown) { st.inTown = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; } // v0.29 離線時不待在城裡，回原本的地方巡守
   const wasOffline = rt.offline; rt.offline = true;
   if (rt.mode === 'down') rt.wait = Math.min(rt.wait, GAME.rules.downSec); // 離線時照原本的速度休養
-  const silver0 = st.silver, deaths0 = st.stats.deaths, totalExp0 = st.stats.totalExp, b0 = st.stats.bounties || 0;
-  const dt = 0.1;
-  let t = 0;
-  while (t < seconds) {
+  return { st, rt, seconds, t: 0, sum, saveEvents, wasOffline, silver0: st.silver, deaths0: st.stats.deaths, totalExp0: st.stats.totalExp };
+}
+// 最多再跑 maxSec 秒（遊戲時間）；跑完全部回傳 true
+function simRun(c, maxSec) {
+  const { st, rt, sum } = c, dt = 0.1, lim = Math.min(c.seconds, c.t + maxSec);
+  let t = c.t;
+  while (t < c.seconds && t < lim) {
     step(st, rt, dt); t += dt;
     if (rt.events.length) {
       for (const e of rt.events) if (e.t === 'explored') sum.explored.push(e.zone); else if (e.t === 'book') sum.books.push(e.name); else if (e.t === 'page') sum.pages++; else if (e.t === 'potion' || e.t === 'buff') sum.used[e.name] = (sum.used[e.name] || 0) + 1; else if (e.t === 'mastery') sum.mastery[e.name] = e.lv; else if (e.t === 'codexStar') sum.codex = (sum.codex || 0) + 1; else if (e.t === 'codexNew') sum.codexNew = (sum.codexNew || 0) + 1; else if (e.t === 'learn') sum.learned.push(e.name); else if (e.t === 'loot') {
@@ -4812,11 +4851,17 @@ function simulate(st, seconds, rt) {
       rt.events.length = 0;
     }
   }
-  rt.events = saveEvents; rt.offline = wasOffline;
-  sum.lvTo = st.lv; sum.zoneTo = st.zone; sum.silver = st.silver - silver0; sum.deaths = st.stats.deaths - deaths0;
-  sum.exp = st.stats.totalExp - totalExp0; sum.bounty = st.bounty ? st.bounty.list.filter(b => bountyProgress(st, b).done).length : 0;
+  c.t = t;
+  return !(t < c.seconds);
+}
+function simEnd(c) {
+  const { st, rt, sum } = c;
+  rt.events = c.saveEvents; rt.offline = c.wasOffline;
+  sum.lvTo = st.lv; sum.zoneTo = st.zone; sum.silver = st.silver - c.silver0; sum.deaths = st.stats.deaths - c.deaths0;
+  sum.exp = st.stats.totalExp - c.totalExp0; sum.bounty = st.bounty ? st.bounty.list.filter(b => bountyProgress(st, b).done).length : 0;
   return { sum, rt };
 }
+function simulate(st, seconds, rt) { const c = simBegin(st, seconds, rt); simRun(c, Infinity); return simEnd(c); }
 
 /* ---------- 加點 ---------- */
 function allocOf(st, w) { return (st.alloc && st.alloc[w]) || [0, 0, 0, 0, 0, 0, 0, 0]; }
@@ -5654,7 +5699,7 @@ function refineNamed(st, rt, id) {
 if (typeof module !== 'undefined') module.exports = { cityById, cityOpen, cityNear, citySay, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
   GAME, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
-  spawn, newRuntime, step, simulate, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, canAfford, upgradeForge,
+  spawn, newRuntime, step, simulate, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, canAfford, upgradeForge,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
   itemPrice, skillUpCost, upgradeSkill, namedTier, shopInit, buyShop, buyDye, setDye, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
   zoneUnlockText, zoneLvOk, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
@@ -8217,11 +8262,272 @@ function audPanel() {
 }
 
 
+/* ---------- v0.32 開場畫面（12/4 阿布：看了古菇谷的開場，想要有圖的開場；手繪主視覺和像素動畫兩種都做） ----------
+   開遊戲先出現這一頁：
+   - 像素動畫：天星界的夜空（星星會閃、彎月）、遠山和魔峰山、山脊上的天陰塔、天霖市的屋頂和窗燈、雲慢慢飄、
+     遠處偶爾劃過劍光、一個御劍者踩著劍從左邊飛到右邊（拖一道光）、地上飄起靈光
+   - 離線結算在這頁分段跑（engine.js 的 simBegin／simRun／simEnd），進度條跟著走；跑完顯示這段時間擊倒幾隻、銀兩多少
+   - 跑完：設定「開場畫面」開著 → 等點一下才進遊戲（順便讓音樂可以開始播）；關掉 → 只有要結算離線時才出現，算完自己消失
+   - 手繪主視覺：img/ 裡放 title-portrait（直式，手機）、title-landscape（橫式，電腦），build.py 會填進 TITLE_ART；
+     有圖的話，結算完圖淡入蓋在像素動畫上（像素動畫是讀取畫面，手繪圖是標題畫面）
+   畫法：整張畫在很小的畫布上（手機約 130×280、電腦約 256×160，一格 3～5 個螢幕點），放大時不模糊，跟戰鬥畫面一樣是像素風 */
+const TITLE_ART = null;
+const BOOT = { on: false, raf: 0, last: 0, t0: 0, W: 0, H: 0, P: 3, L: null, stars: [], wins: [], clouds: [], motes: [], streaks: [], trail: [], rider: null, nextRider: 0.6, nextStreak: 2, tower: null, peak: null, art: null, artOk: false, ready: false, go: null };
+
+function bootRng(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+function bootCv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+const BOOT_BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+// 天空：上面深藍、往下轉紫、地平線一抹黎明的橘；用 4×4 有序抖色量化，看起來是像素畫的漸層
+function bootSky(W, H) {
+  const stops = [[0, [9, 11, 32]], [0.28, [22, 22, 66]], [0.46, [46, 36, 96]], [0.58, [86, 52, 112]], [0.66, [150, 78, 112]], [0.72, [212, 122, 98]], [0.78, [234, 164, 108]], [1, [238, 178, 116]]];
+  const c = bootCv(W, H), x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data, Q = 10;
+  for (let y = 0; y < H; y++) {
+    const f = y / Math.max(1, H - 1); let i = 0; while (i < stops.length - 2 && f > stops[i + 1][0]) i++;
+    const [f0, c0] = stops[i], [f1, c1] = stops[i + 1], u = Math.min(1, Math.max(0, (f - f0) / (f1 - f0)));
+    const col = [0, 1, 2].map(k => c0[k] + (c1[k] - c0[k]) * u);
+    for (let X = 0; X < W; X++) {
+      const th = (BOOT_BAYER[(y & 3) * 4 + (X & 3)] + 0.5) / 16, k = (y * W + X) * 4;
+      for (let j = 0; j < 3; j++) d[k + j] = Math.min(255, Math.floor(col[j] / Q + th) * Q);
+      d[k + 3] = 255;
+    }
+  }
+  x.putImageData(im, 0, 0); return c;
+}
+// 山脊：幾個正弦疊起來再加一點鋸齒；回傳每一欄的高度
+function bootRidge(W, H, rnd, base, amp, fq) {
+  const p = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], hs = [];
+  for (let x = 0; x < W; x++) {
+    const v = 0.55 * Math.sin(x * fq + p[0]) + 0.3 * Math.sin(x * fq * 2.7 + p[1]) + 0.15 * Math.sin(x * fq * 6.1 + p[2]);
+    hs.push(Math.round(H * base - H * amp * v + (rnd() < 0.3 ? 1 : 0)));
+  }
+  return hs;
+}
+function bootFill(x, hs, H, body, rim) {
+  for (let X = 0; X < hs.length; X++) { x.fillStyle = body; x.fillRect(X, hs[X], 1, H - hs[X]); if (rim) { x.fillStyle = rim; x.fillRect(X, hs[X], 1, 1); } }
+}
+
+function bootBuild() {
+  const vw = innerWidth, vh = innerHeight, P = Math.max(2, Math.round(Math.max(vw, vh) / 260));
+  const W = Math.ceil(vw / P), H = Math.ceil(vh / P), rnd = bootRng(20261204);
+  Object.assign(BOOT, { P, W, H });
+  const cv = $('#bootCv'); cv.width = W; cv.height = H;
+  const L = BOOT.L = { sky: bootSky(W, H) };
+  // 彎月
+  const r = Math.max(4, Math.round(Math.min(W, H) * 0.06)), mc = L.moon = bootCv(r * 2 + 2, r * 2 + 2), mx = mc.getContext('2d');
+  for (let y = 0; y < r * 2 + 2; y++) for (let X = 0; X < r * 2 + 2; X++) {
+    const a = Math.hypot(X - r - 1, y - r - 1), b = Math.hypot(X - r - 1 - r * 0.5, y - r - 1 + r * 0.3);
+    if (a <= r && b > r * 0.92) { mx.fillStyle = a > r - 1.2 ? '#d9c79c' : '#f6ead0'; mx.fillRect(X, y, 1, 1); }
+  }
+  L.moonX = Math.round(W * (W > H ? 0.84 : 0.78)); L.moonY = Math.round(H * (W > H ? 0.14 : 0.1));
+  // 星星：上面六成；有幾顆是十字亮星
+  BOOT.stars = [];
+  const n = Math.round(W * H * 0.011);
+  for (let i = 0; i < n; i++) BOOT.stars.push({ x: Math.floor(rnd() * W), y: Math.floor(rnd() * rnd() * H * 0.62), ph: rnd() * 6.3, sp: 0.6 + rnd() * 2.2, big: rnd() < 0.06, c: rnd() < 0.25 ? '#ffe7b8' : rnd() < 0.5 ? '#cfe2ff' : '#ffffff' });
+  // 遠山（最遠、偏亮的霧紫），魔峰山是左邊那根尖峰
+  const far = L.far = bootCv(W, H), fx = far.getContext('2d');
+  const fh = bootRidge(W, H, rnd, 0.6, 0.05, 0.045), px = Math.round(W * (W > H ? 0.2 : 0.18)), py = Math.round(H * (W > H ? 0.3 : 0.4));
+  for (let X = 0; X < W; X++) { const d = Math.abs(X - px), sl = X < px ? 2.3 : 1.9; fh[X] = Math.min(fh[X], py + Math.round(d * sl + (d > 1 && rnd() < 0.5 ? 1 : 0) + (d > 3 ? Math.sin(d * 1.3 + (X < px ? 0 : 2)) * 2 : 0))); }
+  bootFill(fx, fh, H, '#3b2e62', '#6c4b86');
+  BOOT.peak = { x: px, y: py };
+  // 中景山＋天陰塔
+  const mid = L.mid = bootCv(W, H), mdx = mid.getContext('2d'), mh = bootRidge(W, H, rnd, 0.69, 0.045, 0.07);
+  bootFill(mdx, mh, H, '#241a44', '#45305f');
+  const tx = Math.round(W * (W > H ? 0.7 : 0.72)); let ty = Math.min(mh[tx - 3], mh[tx], mh[tx + 3]);
+  for (let X = tx - 6; X <= tx + 6; X++) { mh[X] = ty; mdx.fillStyle = '#241a44'; mdx.fillRect(X, ty, 1, H - ty); } // 塔下削平一小塊
+  mdx.fillStyle = '#120d26';
+  const tiers = [11, 9, 8, 7, 6, 5, 4];
+  let y = ty;
+  for (const w of tiers) {
+    const bw = w - 2; mdx.fillRect(tx - (bw >> 1), y - 2, bw, 2); y -= 2;               // 塔身
+    mdx.fillRect(tx - (w >> 1) - 1, y - 1, w + 2, 1);                                  // 簷
+    mdx.fillRect(tx - (w >> 1) - 2, y - 2, 1, 1); mdx.fillRect(tx + (w >> 1) + 1, y - 2, 1, 1); // 簷角翹起
+    y -= 1;
+  }
+  mdx.fillRect(tx, y - 4, 1, 4); mdx.fillRect(tx - 1, y - 2, 3, 1);                     // 塔頂
+  BOOT.tower = { x: tx, y: y - 5 };
+  // 近景：天霖市的屋頂（青瓦、翹簷），窗燈之後每一格自己閃
+  const near = L.near = bootCv(W, H), nx = near.getContext('2d'), nh = bootRidge(W, H, rnd, 0.82, 0.012, 0.05), SIL = '#0d0a1c';
+  bootFill(nx, nh, H, SIL, null);
+  BOOT.wins = []; nx.fillStyle = SIL;
+  for (let X = -4; X < W + 4;) {
+    const w = 7 + Math.floor(rnd() * 9), wall = 4 + Math.floor(rnd() * 6), roof = 3 + (rnd() < 0.4 ? 1 : 0), two = w > 11 && rnd() < 0.35;
+    const g = Math.min(nh[Math.max(0, Math.min(W - 1, X))], nh[Math.max(0, Math.min(W - 1, X + w - 1))]) + 1;
+    const top = g - wall;
+    nx.fillRect(X + 1, top, w - 2, wall + 1);
+    const roofAt = (yb, ww, x0) => { for (let i = 0; i < roof; i++) { const ins = Math.round(i * 1.3); nx.fillRect(x0 - 1 + ins, yb - i, ww + 2 - ins * 2, 1); } nx.fillRect(x0 - 2, yb - 1, 1, 1); nx.fillRect(x0 + ww + 1, yb - 1, 1, 1); };
+    roofAt(top - 1, w, X);
+    let topY = top - roof;
+    if (two) { const w2 = w - 4, h2 = 3; nx.fillRect(X + 3, topY - h2, w2 - 2, h2 + 1); roofAt(topY - h2 - 1, w2, X + 2); topY -= h2 + roof; if (rnd() < 0.7) BOOT.wins.push({ x: X + 3 + Math.floor(rnd() * (w2 - 3)), y: topY + roof + 1, w: 1, ph: rnd() * 6.3, sp: 0.3 + rnd() * 0.8 }); }
+    const nw = 1 + Math.floor(rnd() * 3);
+    for (let i = 0; i < nw; i++) if (rnd() < 0.75) BOOT.wins.push({ x: X + 2 + Math.floor(rnd() * Math.max(1, w - 4)), y: top + 1 + Math.floor(rnd() * Math.max(1, wall - 2)), w: rnd() < 0.4 ? 2 : 1, ph: rnd() * 6.3, sp: 0.3 + rnd() * 0.8 });
+    X += w + Math.floor(rnd() * 3);
+  }
+  // 最前面的草
+  nx.fillStyle = '#06050e';
+  for (let X = 0; X < W; X++) { const h = 1 + Math.floor(rnd() * 2) + (rnd() < 0.15 ? 2 : 0); nx.fillRect(X, H - h, 1, h); }
+  // 雲：幾團橢圓疊起來的小圖；上緣偏亮、下緣被晨光染粉。低的兩朵貼著地平線、比較淡，當霧
+  BOOT.clouds = [];
+  for (let i = 0; i < 6; i++) {
+    const low = i >= 4, cw = low ? 30 + Math.floor(rnd() * 30) : 18 + Math.floor(rnd() * 18), ch = low ? 4 : 6 + Math.floor(rnd() * 4);
+    const c = bootCv(cw, ch + 1), cx = c.getContext('2d'), puffs = [], on = (X, Y) => X >= 0 && Y >= 0 && X < cw && Y <= ch && puffs.some(([px, py, rx, ry]) => ((X - px) / rx) ** 2 + ((Y - py) / ry) ** 2 <= 1);
+    const np = low ? 4 : 3 + Math.floor(rnd() * 2);
+    for (let k = 0; k < np; k++) { const rx = cw * (0.18 + rnd() * 0.16), ry = ch * (0.35 + rnd() * 0.3); puffs.push([rx + rnd() * (cw - rx * 2), ch - ry, rx, ry]); }
+    const col = low ? ['rgba(138,96,150,.38)', 'rgba(170,118,160,.38)', 'rgba(200,124,130,.38)'] : ['#352c6a', '#4a3c80', '#a45e86'];
+    for (let Y = 0; Y <= ch; Y++) for (let X = 0; X < cw; X++) if (on(X, Y)) { cx.fillStyle = !on(X, Y + 1) ? col[2] : !on(X, Y - 1) ? col[1] : col[0]; cx.fillRect(X, Y, 1, 1); }
+    BOOT.clouds.push({ img: c, w: cw, x: rnd() * W, y: Math.round(H * (low ? 0.6 + rnd() * 0.07 : 0.1 + rnd() * 0.36) - ch), sp: (low ? 0.6 : 1) * (0.8 + rnd() * 1.8), a: low ? 1 : 0.92, low });
+  }
+  BOOT.motes = [];
+  for (let i = 0; i < Math.round(W / 9); i++) BOOT.motes.push(bootMote(rnd, true));
+  BOOT.rnd = rnd;
+}
+function bootMote(rnd, any) { const H = BOOT.H; return { x: rnd() * BOOT.W, y: any ? H * (0.55 + rnd() * 0.45) : H + 2, sp: 1.5 + rnd() * 3.5, sw: rnd() * 6.3, c: rnd() < 0.5 ? [255, 214, 140] : [150, 230, 214] }; }
+
+// 御劍者：面朝右，紅圍巾往後飄，站在發光的劍上
+const BOOT_RIDER = [
+  '....kk.....',
+  '...kkkk....',
+  '...kkss....',
+  '...ksss....',
+  'cc..ww.....',
+  '.ccwwwww...',
+  '...wuww....',
+  '...www.....',
+  '...w.w.....',
+  '...d.d.....',
+  'hhGGGGGGGGt'
+];
+const BOOT_RC = { k: '#1c1626', s: '#f1caa6', w: '#e9edf5', u: '#3f72b4', c: '#d4463a', d: '#2a2234', h: '#c9a45c', G: '#bfe8ff', t: '#ffffff' };
+
+function bootFrame(ts) {
+  if (!BOOT.on) return;
+  BOOT.raf = requestAnimationFrame(bootFrame);
+  const slow = BOOT.reduce, now = ts / 1000;
+  if (slow && now - BOOT.last < 0.2) return;
+  if (BOOT.artAt && now - BOOT.artAt > 1.4) return; // 手繪圖已經整張蓋住，不用再畫
+  const dt = Math.min(0.1, BOOT.last ? now - BOOT.last : 0.016); BOOT.last = now;
+  const t = now - BOOT.t0, { W, H, L } = BOOT, x = BOOT.ctx, rnd = BOOT.rnd;
+  x.imageSmoothingEnabled = false;
+  x.drawImage(L.sky, 0, 0);
+  for (const s of BOOT.stars) {
+    const a = 0.45 + 0.55 * Math.sin(t * s.sp + s.ph);
+    if (a < 0.12) continue;
+    x.globalAlpha = a; x.fillStyle = s.c; x.fillRect(s.x, s.y, 1, 1);
+    if (s.big && a > 0.7) { x.globalAlpha = (a - 0.7) * 2.5; x.fillRect(s.x - 1, s.y, 3, 1); x.fillRect(s.x, s.y - 1, 1, 3); }
+  }
+  x.globalAlpha = 1;
+  x.drawImage(L.moon, L.moonX - (L.moon.width >> 1), L.moonY - (L.moon.height >> 1));
+  // 遠處的劍光
+  if (t > BOOT.nextStreak) {
+    BOOT.nextStreak = t + 2.5 + rnd() * 3.5;
+    const dir = rnd() < 0.5 ? 1 : -1;
+    BOOT.streaks.push({ x: dir > 0 ? -10 : W + 10, y: H * (0.16 + rnd() * 0.3), vx: dir * (55 + rnd() * 45), vy: (rnd() - 0.6) * 12, len: 8 + Math.floor(rnd() * 8) });
+  }
+  BOOT.streaks = BOOT.streaks.filter(s => s.x > -30 && s.x < W + 30);
+  for (const s of BOOT.streaks) {
+    s.x += s.vx * dt; s.y += s.vy * dt;
+    for (let i = 0; i < s.len; i++) { x.globalAlpha = 1 - i / s.len; x.fillStyle = i < 2 ? '#ffffff' : '#a9d6ff'; x.fillRect(Math.round(s.x - Math.sign(s.vx) * i), Math.round(s.y - s.vy / Math.abs(s.vx) * Math.sign(s.vx) * i), 1, 1); }
+  }
+  x.globalAlpha = 1;
+  const cloud = c => { c.x -= c.sp * dt; if (c.x < -c.w - 4) c.x = W + 4; x.globalAlpha = c.a; x.drawImage(c.img, Math.round(c.x), c.y); x.globalAlpha = 1; };
+  for (const c of BOOT.clouds) if (!c.low) cloud(c);
+  x.drawImage(L.far, 0, 0);
+  // 魔峰山頂飄出幾縷紫氣
+  const pk = BOOT.peak;
+  for (let i = 0; i < 4; i++) { const k = (t * 0.25 + i / 4) % 1; x.globalAlpha = 0.5 * (1 - k); x.fillStyle = '#9a68c4'; x.fillRect(Math.round(pk.x + Math.sin(t * 0.9 + i * 2) * 2 + (i - 1.5)), Math.round(pk.y - 1 - k * 9), 1, 1); }
+  x.globalAlpha = 1;
+  for (const c of BOOT.clouds) if (c.low) cloud(c);
+  x.drawImage(L.mid, 0, 0);
+  const tw = BOOT.tower; x.globalAlpha = 0.65 + 0.35 * Math.sin(t * 2.3); x.fillStyle = '#ffd27a'; x.fillRect(tw.x, tw.y, 1, 1); x.globalAlpha = 1;
+  // 踩劍飛過的御劍者
+  if (!BOOT.rider && t > BOOT.nextRider) BOOT.rider = { t0: t, dur: 4.2 + rnd() * 1.3, y: H * (W > H ? 0.36 : 0.43) + (rnd() - 0.5) * H * 0.06, arc: H * (0.03 + rnd() * 0.03) };
+  const R = BOOT.rider;
+  if (R) {
+    const p = (t - R.t0) / R.dur;
+    if (p > 1) { BOOT.rider = null; BOOT.nextRider = t + 5 + rnd() * 4; }
+    else {
+      const rx = Math.round(-14 + p * (W + 28)), ry = Math.round(R.y - Math.sin(p * Math.PI) * R.arc + Math.sin(t * 3.2) * 0.8);
+      for (let i = 0; i < 2; i++) BOOT.trail.push({ x: rx - 1 + rnd() * 2, y: ry + 10 + (rnd() - 0.5) * 1.5, life: 0.9, vy: (rnd() - 0.5) * 3 });
+      BOOT.rider.pos = [rx, ry];
+    }
+  }
+  BOOT.trail = BOOT.trail.filter(p => (p.life -= dt) > 0);
+  for (const p of BOOT.trail) { p.y += p.vy * dt; x.globalAlpha = Math.min(1, p.life * 1.3); x.fillStyle = p.life > 0.6 ? '#eaf7ff' : '#79aee6'; x.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
+  x.globalAlpha = 1;
+  if (BOOT.rider && BOOT.rider.pos) {
+    const [rx, ry] = BOOT.rider.pos;
+    x.globalAlpha = 0.35; x.fillStyle = '#bfe8ff'; x.fillRect(rx + 1, ry + 9, 10, 3); x.globalAlpha = 1; // 劍身的光暈
+    BOOT_RIDER.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; x.fillStyle = BOOT_RC[ch]; x.fillRect(rx + i, ry + j, 1, 1); } });
+    if (Math.sin(t * 9) > 0) { x.fillStyle = '#ffffff'; x.fillRect(rx + 4, ry + 10, 1, 1); } // 劍身一閃一閃
+  }
+  x.drawImage(L.near, 0, 0);
+  for (const w of BOOT.wins) { x.globalAlpha = 0.6 + 0.4 * Math.sin(t * w.sp + w.ph); x.fillStyle = '#f2b45c'; x.fillRect(w.x, w.y, w.w, 1); }
+  x.globalAlpha = 1;
+  for (const m of BOOT.motes) {
+    m.y -= m.sp * dt; m.sw += dt; if (m.y < H * 0.45) Object.assign(m, bootMote(rnd, false));
+    const a = (0.5 + 0.5 * Math.sin(m.sw * 3)) * Math.min(1, (m.y - H * 0.45) / (H * 0.12));
+    x.fillStyle = 'rgba(' + m.c.join(',') + ',' + a.toFixed(2) + ')'; x.fillRect(Math.round(m.x + Math.sin(m.sw) * 2), Math.round(m.y), 1, 1);
+  }
+}
+
+function bootShow() {
+  const el = $('#boot');
+  el.classList.remove('hidden', 'out', 'ready', 'art');
+  $('#bootVer').textContent = 'v' + GAME.meta.version;
+  BOOT.ctx = $('#bootCv').getContext('2d');
+  BOOT.reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  bootBuild();
+  BOOT.on = true; BOOT.ready = false; BOOT.artAt = 0; BOOT.t0 = performance.now() / 1000; BOOT.last = 0;
+  BOOT.raf = requestAnimationFrame(bootFrame);
+  BOOT.onResize = () => { if (BOOT.on) bootBuild(); };
+  addEventListener('resize', BOOT.onResize);
+  // 手繪主視覺：直的螢幕用直式、橫的用橫式（沒有就用另一張）
+  if (TITLE_ART) {
+    const portrait = innerHeight >= innerWidth, src = portrait ? (TITLE_ART.p || TITLE_ART.l) : (TITLE_ART.l || TITLE_ART.p), img = $('#bootArt');
+    img.onload = () => { BOOT.artOk = true; if (BOOT.ready) bootArtOn(); };
+    img.onerror = () => { BOOT.artOk = false; };
+    img.src = src;
+  }
+}
+function bootArtOn() { $('#bootArt').classList.add('on'); $('#boot').classList.add('art'); BOOT.artAt = performance.now() / 1000; }
+function bootStatus(text, frac) {
+  $('#bootSt').textContent = text;
+  $('#bootBar').style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
+}
+// 結算完：wait＝true 等點一下才進遊戲；false 直接淡出
+function bootReady(text, wait, go) {
+  bootStatus(text, 1);
+  if (!wait) { bootHide(go); return; }
+  BOOT.ready = true; BOOT.go = go;
+  const el = $('#boot'); el.classList.add('ready');
+  if (BOOT.artOk) bootArtOn();
+  const enter = ev => { if (ev.type === 'keydown' && !['Enter', ' ', 'Spacebar'].includes(ev.key)) return; el.removeEventListener('click', enter); removeEventListener('keydown', enter); bootHide(BOOT.go); };
+  el.addEventListener('click', enter); addEventListener('keydown', enter);
+}
+function bootHide(go) {
+  const el = $('#boot');
+  el.classList.add('out');
+  if (go) go();
+  setTimeout(() => { BOOT.on = false; cancelAnimationFrame(BOOT.raf); removeEventListener('resize', BOOT.onResize); el.classList.add('hidden'); el.classList.remove('out'); BOOT.trail = []; BOOT.streaks = []; BOOT.rider = null; }, 650);
+}
+
+
 /* ---------- 版本更新內容：在「設定」（右上角齒輪）裡打開 ----------
    每次出版在最上面加一筆。寫給玩家看的話，不寫程式細節；開發細節寫在 README。
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.32', d: '2026-12-04', items: [
+    '新的開場畫面：星空、彎月、遠山和魔峰山、山上的天陰塔、天霖市的屋頂和燈火，一個御劍者踩著劍從天上飛過，遠處偶爾劃過劍光',
+    '離線的進度在開場畫面結算，有進度條；算完會先告訴你離開多久、擊倒幾隻、拿了多少銀兩，點一下進遊戲再看完整戰報',
+    '設定裡可以關掉開場畫面：關掉就直接進遊戲，只有要結算離線時才出現進度條，算完自己消失',
+    '之後會加上手繪的主視覺圖'
+  ] },
+  { v: '0.31', d: '2026-12-04', items: [
+    '第二招以後的冷卻縮短三成多（回到原本的秒數）：例如慧的迷霧 19.5 → 13 秒、羽扇綸巾 24 → 16 秒（易傷 8 秒，從蓋三分之一變成蓋一半）。第一招不變',
+    '招式放得比較勤，這些武器第二招以後每一招的傷害調低，每分鐘打出來的總傷害跟之前差不多：萬、天、皇、暗、武、術、聖、銀、弓、玉、降、星、誅、仙。必、神、霸、慧、閃、闇不變',
+    '氣力、靈氣條會比之前低一些，後期打怪平均大約停在四到七成'
+  ] },
   { v: '0.30.2', d: '2026-12-04', items: [
     '修好主城畫面一直上下晃',
     '主城裡的塔改叫天陰塔（天陰塔接引人），不再寫蓮塔',
@@ -9023,6 +9329,7 @@ function renderPanel() {
       '<div class="sec"><h3>設定</h3>' +
       '<label class="toggle"><span>像素地圖畫面<br><span class="note">關掉會換回簡單的戰鬥畫面，比較省電</span></span><input type="checkbox" id="fxScene"' + (st.fx.scene ? ' checked' : '') + '></label>' +
       '<label class="toggle"><span>地圖光影<br><span class="note">依地點調整明暗與霧氣，主角、燈籠、招式和鬼火會照亮周圍；舊手機覺得卡可以關掉</span></span><input type="checkbox" id="fxLight"' + (st.fx.light !== false ? ' checked' : '') + '></label>' +
+      '<label class="toggle"><span>開場畫面<br><span class="note">開遊戲時先看星空和飛過去的御劍者，點一下才進遊戲；關掉就直接進去（要結算離線時還是會出現進度條，算完自己消失）</span></span><input type="checkbox" id="fxBoot"' + (st.fx.boot !== false ? ' checked' : '') + '></label>' +
       '<label class="toggle"><span>爆擊時畫面震動<br><span class="note">造成爆擊輕震、被爆擊重震；戰鬥畫面不在螢幕上時不會震</span></span><input type="checkbox" id="fxShake"' + (st.fx.shake ? ' checked' : '') + '></label>' +
       '<label class="toggle"><span>被爆擊時手機跟著震動</span><input type="checkbox" id="fxBuzz"' + (st.fx.buzz ? ' checked' : '') + '></label>' +
       '<label class="toggle"><span>重傷時自動花銀兩恢復<br><span class="note">只在線上有效；銀兩不夠時就照常休養</span></span><input type="checkbox" id="autoRevive"' + (st.autoRevive ? ' checked' : '') + '></label>' +
@@ -9831,6 +10138,7 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'bookW') { bookW = ev.target.value; renderPanel(); return; }
   if (ev.target.id === 'fxScene') { st.fx.scene = ev.target.checked; save(); sceneApply(); renderAll(); return; }
   if (ev.target.id === 'fxLight') { st.fx.light = ev.target.checked; save(); return; } // v0.19.8 光影
+  if (ev.target.id === 'fxBoot') { st.fx.boot = ev.target.checked; save(); }
   if (ev.target.id === 'fxShake') { st.fx.shake = ev.target.checked; save(); if (st.fx.shake) { const was = arenaSeen; arenaSeen = true; shakeScreen(false); arenaSeen = was; } }
   if (ev.target.id === 'fxBuzz') { st.fx.buzz = ev.target.checked; save(); if (st.fx.buzz && navigator.vibrate) try { navigator.vibrate(45); } catch (e) {} }
   if (ev.target.id === 'storyAuto') { st.storyAuto = ev.target.checked; save(); toast(st.storyAuto ? '主線完成後會自動回報' : '主線完成後要按「回報」，會播對話'); }
@@ -10125,22 +10433,44 @@ function tick() {
   if (cloud.user && !cloud.busy && !cloud.hold && now - cloud.last > CLOUD_EVERY) cloudSync('auto');
 }
 
+/* v0.32 開遊戲：開場畫面（boot.js）→ 離線結算分段跑、進度條 → 點一下進入（設定關掉開場畫面就不用點）。
+   點進去以後才跳戰報、新遊戲的標題卡、雲端同步；主迴圈在結算完就開始跑（開場畫面後面照常打怪） */
 function start() {
   const loaded = load();
   st = loaded || freshState();
   viewChap = curChap(); cxChap = viewChap;
   rt = newRuntime(st);
-  if (loaded) {
-    const away = (Date.now() - st.lastSave) / 1000;
-    if (away > 30) {
-      const secs = Math.min(away, GAME.rules.offlineCapSec);
-      st.stats.offlineSec += secs;
-      const { sum } = simulate(st, secs, rt);
-      showReport(sum, away);
-    }
-  } else {
-    addLog(GAME.npcs.quest.name + '：首區最近不太平，城外到處都有魔物越界，麻煩你了。');
-  }
+  const away = loaded ? (Date.now() - st.lastSave) / 1000 : 0, secs = away > 30 ? Math.min(away, GAME.rules.offlineCapSec) : 0;
+  const wantBoot = st.fx.boot !== false;
+  if (!loaded) addLog(GAME.npcs.quest.name + '：首區最近不太平，城外到處都有魔物越界，麻煩你了。');
+  if (!wantBoot && !secs) { startRest(); startEnter(loaded, null); return; }
+  bootShow();
+  const after = res => {
+    startRest();
+    const go = () => startEnter(loaded, res);
+    let text = loaded ? '整裝完畢' : '新的御劍者，今天到巡守司報到';
+    if (res) { const k = Object.values(res.sum.kills).reduce((a, b) => a + b, 0); text = '離開 ' + dur(res.away) + (res.away > GAME.rules.offlineCapSec ? '（結算 ' + (GAME.rules.offlineCapSec / 3600) + ' 小時）' : '') + '・擊倒 ' + fmt(k) + ' 隻・銀兩 +' + fmt(res.sum.silver); }
+    bootReady(text, wantBoot, go);
+  };
+  if (!secs) { bootStatus(loaded ? '整理行囊⋯⋯' : '準備啟程⋯⋯', 0.3); setTimeout(() => bootStatus(loaded ? '整理行囊⋯⋯' : '準備啟程⋯⋯', 1), 350); setTimeout(() => after(null), 900); return; }
+  st.stats.offlineSec += secs;
+  const c = simBegin(st, secs, rt), label = '結算離線 ' + dur(secs) + '⋯⋯';
+  let chunk = 300;
+  bootStatus(label, 0);
+  const run = () => {
+    const a = performance.now(), done = simRun(c, chunk), ms = performance.now() - a;
+    chunk = Math.max(60, Math.min(7200, chunk * 28 / Math.max(1, ms))); // 每段大約 28 毫秒，動畫還跑得動
+    bootStatus(label, c.t / secs);
+    if (done) { const { sum } = simEnd(c); after({ sum, away }); } else setTimeout(run, 0);
+  };
+  setTimeout(run, 60); // 先讓開場畫面畫出來
+}
+function startEnter(loaded, res) {
+  if (res) showReport(res.sum, res.away);
+  if (!loaded) storyIntro();
+  if (cloud.ok && cloudMeta().on) cloudBoot();
+}
+function startRest() {
   if (st.yuxinBack) { const B = st.yuxinBack; delete st.yuxinBack; addLog('<span class="k-gold">御心改成「部位強化」和「命格」：練過的御心全部退還，銀兩 +' + fmt(B.silver) + '、精魄 +' + fmt(B.mats['精魄'] || 0) + '，突破材料也一起退回。到「裝備」→「強化」重新分配。</span>'); setTimeout(() => toast('御心的花費已全部退還'), 1200); }
   if (st.skillBack) { const B = st.skillBack; delete st.skillBack; addLog('<span class="k-gold">招式等級改制：所有招式退回 Lv.1（Lv.1 的數值約等於舊版 Lv.4），升級花掉的銀兩 +' + fmt(B.silver) + '、精魄 +' + fmt(B.mats['精魄'] || 0) + '，各區材料也一起退回。柳區（Lv.' + GAME.mastery.needLv[2] + '）以後能升到 Lv.2。天御也改成集氣，倍率大幅提高。</span>'); setTimeout(() => toast('招式升級的花費已全部退還'), 1600); }
   if (st.forgeNew) { delete st.forgeNew; addLog('<span class="k-gold">部位強化改版：兵器每次 +22 攻擊、衣甲每次 +80 血量（護腕、佩飾原本的攻擊，頭冠、靴履、佩飾原本的血量併過去，扣掉一點換成詞條）；護腕、頭冠、靴履、佩飾改成每次隨機骰一條詞條，已經照你目前的強化次數補骰好了。</span>'); }
@@ -10150,8 +10480,6 @@ function start() {
   devHudReset(); devChrome(); changelogBadge();
   if (DEV.on) addLog('<span class="k-lv">測試模式中：這份存檔不會同步雲端</span>');
   save(); sceneApply(); renderAll();
-  if (!loaded) storyIntro();
-  if (cloud.ok && cloudMeta().on) cloudBoot();
   lastWall = Date.now();
   setInterval(tick, 100);
   document.addEventListener('visibilitychange', () => {

@@ -1,5 +1,5 @@
 /* 天星界・御劍者：離線快取。每次發新版本，把 CACHE 的版本號改掉即可 */
-const CACHE = 'yujian-v0.30.2';
+const CACHE = 'yujian-v0.32';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -25,6 +25,7 @@ self.addEventListener('fetch', e => {
       .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
       .catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
   } else {
-    e.respondWith(caches.match(req).then(r => r || fetch(req)));
+    // 圖示、開場圖：先用存起來的；第一次拿到就存一份（v0.32）
+    e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => { if (res.ok && /\/img\//.test(url.pathname)) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })));
   }
 });
