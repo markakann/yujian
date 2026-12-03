@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.26.1</title>
+<title>天星界・御劍者 v0.27</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -848,7 +848,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.26.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.27', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1749,6 +1749,34 @@ GAME.skills = {
     ]
   };
   for (const w in add) for (const s of add[w]) { s.v21 = true; GAME.skills[w].push(s); }
+})();
+
+/* v0.27 氣力、靈氣重整（12/3 阿布）：原本回氣每秒 2 點，一招平均每秒就要 2.5 點，三招學齊每秒要 4～6 點，
+   條子幾乎一直貼底（平均 6～9%）、招式九成時間在等氣，冷卻縮減和氣力上限都沒作用。
+   - 耗氣 ×0.6；冷卻第一招 ×1.25（前期出招次數跟原本一樣）、第二招以後 ×1.5：三招全放每秒約 2～2.4 點，出招從每分鐘約 8 次變 10～13 次
+   - 回氣越空越快：條子滿的時候每秒 1 點（low ×2），空的時候每秒 4 點（high ×2），條子會自己停在六到八成
+   - 氣力、靈氣基礎值 20 → 100
+   - 第二招以後的傷害依武器各自微調（dmgW），讓每一章的擊倒速度跟改之前差不多（tools/energycal.js 量的） */
+GAME.energy = Object.assign({
+  base: 100, costMul: 0.6, cdMul: 1.5, low: 0.5, high: 2,
+  // 傷害倍率（tools/energycal.js 量出來的：每把武器四章每小時擊倒跟 v0.26.1 比，範圍 0.7～1.3）
+  dmgW1: { '慧': 0.8, '星': 0.8 }, // 第一招：後期不再被氣力擠掉、每次冷卻好就放，這兩把多太多
+  dmgW: { '萬': 1.25, '皇': 0.95, '暗': 1.3, '武': 1.3, '神': 0.75, '弓': 0.75, '玉': 0.75, '慧': 0.7, '閃': 1.1, '星': 0.7, '誅': 0.75, '闇': 1.05, '仙': 0.75 } // 第二招以後
+}, (typeof globalThis !== 'undefined' && globalThis.ENERGY_OVERRIDE) || {});
+(function () {
+  const E = GAME.energy, rg = GAME.rules.energyRegen;
+  for (const w in GAME.skills) {
+    const acts = GAME.skills[w].filter(s => s.type === 'active').sort((a, b) => a.lv - b.lv);
+    acts.forEach((s, k) => {
+      s.cost0 = s.cost; s.cd0 = s.cd;
+      s.cost = Math.max(3, Math.round(s.cost * E.costMul));
+      // 第一招：冷卻改成「原本的冷卻」和「原本回氣撐得住的間隔（耗氣÷每秒回氣）」取長的，前期只有一招時出招次數跟原本一樣
+      // 第二招以後：冷卻拉長 cdMul 倍
+      s.cd = k === 0 ? Math.ceil(Math.max(s.cd0, s.cost0 / rg) * 2) / 2 : Math.round(s.cd0 * E.cdMul * 2) / 2;
+      const m = (k === 0 ? E.dmgW1[w] : E.dmgW[w]) || 1;
+      if (m !== 1) for (const key of ['dmg', 'dot', 'vuln']) if (Array.isArray(s[key])) s[key] = s[key].map(v => +(v * m).toFixed(3));
+    });
+  }
 })();
 
 
@@ -3036,7 +3064,7 @@ function derive(st) {
     block: Math.min(C.block, P('block', BLK) + t('block') + f('block')),
     maxHp: Math.round((F.hp(VIT, L) + g.hp + fb.hp) * (1 + hpPool)),
     regen: VIT * F.regenK, regenPct: t('regenPct'),
-    maxEn: Math.round(20 + R('en', magic ? SPI : VIT)),
+    maxEn: Math.round(GAME.energy.base + R('en', magic ? SPI : VIT)),
     enName: magic ? '靈氣' : '氣力',
     hit: Math.min(F.hitBase + C.hit, F.hitBase + P('hit', AGI) + t('hit') + f('hit')),
     cdr: Math.min(C.cdr, P('cdr', AGI) + g.cdr + t('cdr') + f('cdr')),
@@ -3092,7 +3120,7 @@ function newState() {
     stats: { kills: {}, deaths: 0, playSec: 0, offlineSec: 0, totalExp: 0, bossKills: 0, counterKills: 0, crafted: 0, salvaged: 0, zk: {}, towerFloors: 0, bounties: 0, casts: 0 },
     bounty: { list: [], streak: 0 }, codexClaimed: 0,
     equip: { weapons: {} }, gear: [], gearSeq: 0, gearGift: {}, gearSet: { salv: 1, other: false, autoEquip: true },
-    autoRevive: false, storyAuto: false, fx: { shake: true, buzz: false, scene: true, light: true },
+    autoRevive: false, storyAuto: false, enKeep: 0, fx: { shake: true, buzz: false, scene: true, light: true },
     learned: {}, books: {}, pages: 0, ultKnown: {}, ultCharge: 0, skillCfg: {}, skillOrder: {},
     towers: {}, lotus: 0, merit: 0, explore: {}, forgeFx: {}, deeds: { k: {}, pl: {} }, exam: null,
     lastSave: Date.now()
@@ -3139,6 +3167,7 @@ function migrate(st) {
   if (st.fx.scene === undefined) st.fx.scene = true;
   if (st.fx.light === undefined) st.fx.light = true;
   if (st.autoRevive === undefined) st.autoRevive = false;
+  if (![0, 0.3, 0.5].includes(st.enKeep)) st.enKeep = 0; // v0.27 留氣
   if ((st.v || 0) < 10 || !st.learned) {
     // v0.10 以前的存檔：照等級已經學會的招式全部保留（每把武器都是）
     st.learned = {};
@@ -3612,6 +3641,9 @@ function skillValue(st, rt, r) {
   if (s.brew) { const br = rt.d.triggers.find(x => x.s.on === 'brew'); if (br && (rt.pills || 0) < br.s.max) v *= 1.2; }
   return v / Math.max(1, s.cost);
 }
+// v0.27 留氣：打傷害的招放完要剩下這麼多氣力/靈氣才放，留給補血、護盾、緩速（這些招、血少才放的招和手動放招不受影響）
+const isUtil = r => (r.heal && r.s.type === 'active') || (r.shield && !r.dmg) || (r.slow && !r.dmg);
+const keepOk = (st, rt, r) => isUtil(r) || r.s.hpBelow || st.en - r.s.cost >= (st.enKeep || 0) * rt.d.maxEn; // 血少才放的招（背水一劍）也不擋
 function pickActive(st, rt) {
   const custom = st.skillOrder && st.skillOrder[st.weapon];
   if (!custom) { // v0.21 預設：補助招照順序先看，其他挑最划算的
@@ -3624,12 +3656,12 @@ function pickActive(st, rt) {
       if (r.shield && !r.dmg && rt.shield > 0) continue;
       if (r.s.needDot && !alive(rt).some(x => x.dot && x.dot.t > 0)) continue;
       if (r.slow && !r.dmg && alive(rt).every(x => x.slow && x.slow.t > 0)) continue;
-      const util = (r.heal && r.s.type === 'active') || (r.shield && !r.dmg) || (r.slow && !r.dmg);
+      const util = isUtil(r);
       if (util) return st.en >= r.s.cost ? r : null;
       const v = skillValue(st, rt, r);
       if (v > bv) { bv = v; best = r; }
     }
-    return best && !(rt.cds[best.i] > 0) && st.en >= best.s.cost ? best : null;
+    return best && !(rt.cds[best.i] > 0) && st.en >= best.s.cost && keepOk(st, rt, best) ? best : null;
   }
   for (const r of activeOrder(st, rt.d)) {
     const c = skillCfg(st, st.weapon, r.i);
@@ -3639,6 +3671,7 @@ function pickActive(st, rt) {
     if (r.shield && !r.dmg && rt.shield > 0) continue; // 純護盾招等盾破了再放；又打又給盾的照放
     if (r.s.needDot && !alive(rt).some(x => x.dot && x.dot.t > 0)) continue; // 毒發攻心：要有中毒的魔物
     if (r.slow && !r.dmg && alive(rt).every(x => x.slow && x.slow.t > 0)) continue;
+    if (st.en >= r.s.cost && !keepOk(st, rt, r)) continue; // v0.27 留氣：這招放了會吃到保留的量，先看後面的補助招
     if (st.en < r.s.cost) return null; // v0.21：輪到的招式冷卻好了、條件也符合，只差氣力，就先等氣力，不拿去放後面的招
     return r;
   }
@@ -3932,7 +3965,7 @@ function startFight(st, rt) {
 function step(st, rt, dt) {
   const R = GAME.rules;
   let d = rt.d;
-  st.en = Math.min(d.maxEn, st.en + R.energyRegen * (1 + (d.enRegen || 0)) * dt);
+  { const E = GAME.energy, f = E.low + (E.high - E.low) * Math.max(0, 1 - st.en / d.maxEn); st.en = Math.min(d.maxEn, st.en + R.energyRegen * (1 + (d.enRegen || 0)) * f * dt); } // v0.27 越空回越快：滿的時候 low 倍、空的時候 high 倍
   for (const k in rt.cds) rt.cds[k] -= dt;
   for (const k in rt.icd) rt.icd[k] -= dt;
   if (rt.haste.t > 0 && (rt.haste.t -= dt) <= 0) rt.haste.n = 0;
@@ -7421,6 +7454,12 @@ function audPanel() {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.27', d: '2026-12-03', items: [
+    '氣力、靈氣重新調整：上限多 100 點，招式耗氣降到六成；回氣改成越空回越快（滿的時候半速、見底時兩倍速）。平常打怪條子大多停在六到九成，不會再一直只剩個位數',
+    '招式冷卻變長：第一招改成原本回氣撐得住的間隔（大多 7.5 秒），前期出招次數跟原本差不多；第二招以後冷卻拉長一半。學齊三招後，每分鐘出招從 8～9 次變成 11～14 次',
+    '招式放得比較勤，所以部分武器的招式傷害跟著微調，整體每小時打倒的魔物跟上一版差不到 3%（各武器的倍率寫在招式說明的數字裡）',
+    '招式頁最下面多了「留氣力／留靈氣」：不留、留三成、留一半。打傷害的招放完還要剩這麼多才放，留給補血、護盾、緩速這類招；手動點招不受影響'
+  ] },
   { v: '0.26.1', d: '2026-12-03', items: [
     '主角重畫成細像素：外框變細，多了眉毛、眼睛反光、眼珠的顏色（跟著武器的顏色）、嘴、臉頰、髮絲、衣襟陰影、腰帶結和下襬摺線，腳也換成細的',
     '20 把兵器跟著改細：刀劍槍棍的刃只有兩個細像素寬，帶一道亮線；盾、法球、丹爐的邊變圓；弓身和弓弦是細線；寶輪多了一倍的珠子',
@@ -8709,6 +8748,7 @@ function skillPanel(w, d, mine) {
   });
   if (mine) h += '<p class="note">' + (custom ? '主動招照你排的順序判斷：輪到的招式冷卻好了、條件也符合就放，只差氣力就先等氣力；條件不符合就看下一招。<button class="btn ghost sm" data-sordreset="' + w + '" style="margin-left:6px">改回自動挑</button>'
     : '主動招目前是「自動挑」：補血、護盾、緩速先看，其他招挑當下每點' + d.enName + '打得最多的那一招（魔物多就放打全體的，剩一隻就放打一隻的），氣力不夠就先等。按 ↑↓ 排順序以後，就改照你的順序。') + '</p>';
+  if (mine) h += '<div class="sec"><label class="toggle"><span>留' + d.enName + '<br><span class="note">打傷害的招放完，還要剩下這麼多' + d.enName + '才放，留給補血、護盾、緩速這類招。血少才放的招和手動點招不受影響</span></span><select id="enKeep">' + [[0, '不留'], [0.3, '留三成'], [0.5, '留一半']].map(([v, t]) => '<option value="' + v + '"' + ((st.enKeep || 0) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label></div>';
   return h;
 }
 function bookPanel() {
@@ -8949,6 +8989,7 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'fAutoMerge') { st.fate.autoMerge = ev.target.checked; save(); return; } // v0.20 命格
   if (ev.target.id === 'fAutoDust') { st.fate.autoDust = ev.target.checked; save(); return; }
   if (ev.target.id === 'fRenameK') { fateRenameK = ev.target.value; return; }
+  if (ev.target.id === 'enKeep') { st.enKeep = +ev.target.value; save(); toast(st.enKeep ? '傷害招放完會留 ' + Math.round(st.enKeep * 100) + '%，給補助招用' : '傷害招有氣就放，不保留'); return; }
   if (ev.target.id === 'potThr') { st.potion.thr = +ev.target.value; save(); toast('血量低於 ' + Math.round(st.potion.thr * 100) + '% 時自動服藥'); return; }
   if (ev.target.id === 'autoMove') { st.auto = ev.target.checked; save(); toast(st.auto ? '新的狩獵區開放時會自動前往' : '會留在目前的狩獵區'); }
   if (ev.target.id === 'gAuto') { st.gearSet.autoEquip = ev.target.checked; save(); toast(st.gearSet.autoEquip ? '撿到更好的會自動換上' : '撿到的裝備都先放進行囊'); }
