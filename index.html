@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.27</title>
+<title>天星界・御劍者 v0.27.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -848,7 +848,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.27', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.27.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -7122,7 +7122,7 @@ function devAct(a) {
 }
 
 
-/* ---------- v0.19.3 聲音：音效（Web Audio 即時合成，不用音檔）＋背景音樂（阿布的曲子，放在 music/） ----------
+/* ---------- v0.19.3 聲音：音效（Web Audio 即時合成，不用音檔）＋背景音樂（阿布的曲子，放在 audio/） ----------
    音量設定存在 localStorage 'yujian-audio'：每台裝置自己的，不跟存檔走、不上雲端。
    瀏覽器規定要先點一下畫面才能出聲（audUnlock）；切到背景就整個暫停。
    這個檔案由 build.py 塞進 template.html 的 AUDIO 標記處，跟 engine.js、scene.js、dev.js 共用同一段 script */
@@ -7165,7 +7165,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---- 合成用的小工具：c＝AudioContext（或 OfflineAudioContext），o＝接到哪裡，t＝開始時間 ---- */
-const PN = { G2: 98, D3: 146.83, G3: 196, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093, E7: 2637 };
+const PN = { G2: 98, D3: 146.83, G3: 196, A3: 220, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093, E7: 2637 };
+const STRUM = [PN.G3, PN.A3, PN.C4, PN.D4, PN.E4, PN.G4, PN.A4, PN.C5]; // 琴刷弦用的五聲音階：最後那個單音底下的五根弦
 function sNoise(c) {
   let b = AUD_NOISE.get(c);
   if (!b) { b = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AUD_NOISE.set(c, b); }
@@ -7220,13 +7221,18 @@ const FAM = {
   poison: (c, o, t, v) => { sTone(c, o, t, { type: 'sawtooth', f: 190, f2: 150, d: 0.12, v: 0.1 * v }); sNz(c, o, t, { ft: 'bandpass', f: 700, q: 4, d: 0.1, v: 0.35 * v }); },
   furnace: (c, o, t, v) => { sTone(c, o, t, { f: 120, f2: 70, d: 0.12, v: 0.5 * v }); sTone(c, o, t + 0.02, { f: 380, f2: 900, d: 0.05, v: 0.25 * v }); sTone(c, o, t + 0.09, { f: 450, f2: 1000, d: 0.05, v: 0.2 * v }); },
   fan: (c, o, t, v) => { sNz(c, o, t, { ft: 'lowpass', f: 600, f2: 2800, a: 0.03, d: 0.14, v: 0.6 * v }); },
-  string: (c, o, t, v) => { sPluck(c, o, t, [PN.G4, PN.A4, PN.C5, PN.D5][Math.floor(Math.random() * 4)], 0.6, 0.32 * v); },
+  // 琴：普攻由低往高刷過幾根弦，最後落在一個單音上（v0.27.1 阿布）；招式、觸發的傷害只彈那一個單音
+  string: (c, o, t, v, e) => {
+    const k = Math.floor(Math.random() * 4), f = [PN.G4, PN.A4, PN.C5, PN.D5][k];
+    if (e && !e.skill && !e.proc) { const sw = STRUM.slice(k, k + 5); sw.forEach((g, i) => sPluck(c, o, t + i * 0.022, g, 0.35, (0.1 + i * 0.025) * v)); t += sw.length * 0.022; }
+    sPluck(c, o, t, f, 0.6, 0.32 * v);
+  },
   // 弓：箭破空的「咻」，由高往低滑（阿布從三種裡選的 A）；前面一下很輕的放弦聲
   bow: (c, o, t, v) => { sNz(c, o, t, { ft: 'highpass', f: 3000, d: 0.012, v: 0.12 * v }); sNz(c, o, t + 0.01, { ft: 'bandpass', f: 5500, f2: 1600, q: 5, a: 0.025, d: 0.17, v: 1.0 * v }); }
 };
 // 各音色的音量校正：實測 10 次取中位數，峰值拉到約 −14 dB（v0.19.4 換成限幅器後重量）
 const FAM_GAIN = { blunt: 0.37, blade: 1.01, light: 1.11, thrust: 0.49, orb: 1.03, jade: 0.27, wheel: 2.25, poison: 3.49, furnace: 0.69, fan: 1.56, string: 1.1, bow: 0.76 };
-const famPlay = (e, c, o, t, v) => { const f = audFam(e); FAM[f](c, o, t, v * FAM_GAIN[f]); };
+const famPlay = (e, c, o, t, v) => { const f = audFam(e); FAM[f](c, o, t, v * FAM_GAIN[f], e); };
 function audFam(e) { if (e && e.fam && FAM[e.fam]) return e.fam; const w = typeof st !== 'undefined' && st && GAME.weapons[st.weapon]; return (w && AUD_FAM[w.item]) || 'blade'; }
 
 /* ---- 每一種音效（名字＝audPlay 用的鍵） ---- */
@@ -7341,11 +7347,10 @@ function sfxRender(list, secs) {
   return c.startRendering();
 }
 
-/* ---- 背景音樂：阿布的曲子。files 填「情境 → 檔名」。原檔放在開發包的 music/，build 會複製到 pwa/，跟 index.html 放在同一層
-   （手機上傳到 GitHub 不用另外開資料夾） ----
+/* ---- 背景音樂：阿布的曲子。files 填「情境 → 檔名」。原檔放在開發包的 audio/，build 會複製到 pwa/audio/（v0.27.1 阿布：音樂放進 audio 資料夾） ----
    情境：'ch:首區'～'ch:息區'（依目前所在的章節區域）、'boss'（首領在場）、'tower'（塔裡）、'town'（城鎮分頁）、'default'（沒指定時）
    v0.24.6：檔名可以給一串（陣列）＝輪播：一首放完，安靜 gap 秒，下一首淡入；每一輪重新洗牌，不會連著放同一首 */
-const BGM = { dir: '', gap: 8, fadeIn: 1.0, files: {
+const BGM = { dir: 'audio/', gap: 8, fadeIn: 1.0, files: {
   default: ['xingye-chenjing.mp3', 'xingye-fuyou.mp3', 'xingye-tansuo.mp3'], // 阿布：星夜沉靜曲、星夜浮游曲、星夜探索曲
   tower: ['tianzhan-01.mp3', 'tianzhan-02.mp3'] // v0.24.7 阿布：天戰篇、天戰篇 02（進天陰塔）
 }, titles: { 'xingye-chenjing.mp3': '星夜沉靜曲', 'xingye-fuyou.mp3': '星夜浮游曲', 'xingye-tansuo.mp3': '星夜探索曲', 'tianzhan-01.mp3': '天戰篇', 'tianzhan-02.mp3': '天戰篇 02' },
@@ -7454,6 +7459,10 @@ function audPanel() {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.27.1', d: '2026-12-03', items: [
+    '琴的普攻改成刷琴弦：由低往高刷過五根弦，最後落在原本那個單音上；招式打中時還是只彈一個音',
+    '背景音樂的檔案搬進 audio 資料夾'
+  ] },
   { v: '0.27', d: '2026-12-03', items: [
     '氣力、靈氣重新調整：上限多 100 點，招式耗氣降到六成；回氣改成越空回越快（滿的時候半速、見底時兩倍速）。平常打怪條子大多停在六到九成，不會再一直只剩個位數',
     '招式冷卻變長：第一招改成原本回氣撐得住的間隔（大多 7.5 秒），前期出招次數跟原本差不多；第二招以後冷卻拉長一半。學齊三招後，每分鐘出招從 8～9 次變成 11～14 次',
