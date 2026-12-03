@@ -1,6 +1,6 @@
 /* 天星界・御劍者：離線快取。每次發新版本，把 CACHE 的版本號改掉即可 */
-const CACHE = 'yujian-v0.32';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'yujian-v0.32.3';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

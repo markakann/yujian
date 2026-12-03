@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.32</title>
+<title>天星界・御劍者 v0.32.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{
   --bg:#121315;--panel:#1b1d20;--panel2:#23262a;--line:#34373c;--text:#e9e3d6;--muted:#9a958b;--faint:#6d6961;
@@ -919,7 +919,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.32', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.32.3', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -8517,6 +8517,18 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.32.3', d: '2026-12-04', items: [
+    'App 圖示換成像素畫：星空裡一把斜飛的發光劍、一彎月，跟開場動畫同一套顏色（已經加到主畫面的話，要刪掉重新加一次才會換）'
+  ] },
+  { v: '0.32.2', d: '2026-12-04', items: [
+    '開場改回只用像素動畫：星空、天陰塔、天霖市和飛過去的御劍者一直在畫面上動，不再換成手繪圖',
+    'App 圖示照舊用新的（星空裡發光的劍）'
+  ] },
+  { v: '0.32.1', d: '2026-12-04', items: [
+    '開場加上手繪主視覺：結算完以後，畫好的天霖市夜空和四個御劍者淡入，蓋過像素動畫',
+    '月亮移到右上角，不會跟標題字疊在一起',
+    '新的 App 圖示：星空裡一把發光的劍（加到主畫面的話，要刪掉重新加一次才會換）'
+  ] },
   { v: '0.32', d: '2026-12-04', items: [
     '新的開場畫面：星空、彎月、遠山和魔峰山、山上的天陰塔、天霖市的屋頂和燈火，一個御劍者踩著劍從天上飛過，遠處偶爾劃過劍光',
     '離線的進度在開場畫面結算，有進度條；算完會先告訴你離開多久、擊倒幾隻、拿了多少銀兩，點一下進遊戲再看完整戰報',
