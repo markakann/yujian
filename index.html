@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.28</title>
+<title>天星界・御劍者 v0.30.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -744,6 +744,30 @@ body{min-height:0;padding:0}
 .lslog .loglist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .lslog .loglist div{font-size:12px;line-height:1.6}
 
+/* v0.29 主城：回城以後戰鬥畫面換成城裡，NPC 一攤一攤排下來；兩側的功能鍵照常可以用 */
+.field.intown .mobinfo,.field.intown .logtk,.field.intown .floaters,.field.intown .ultbtn,.field.intown .tnote{display:none}
+.town{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 124px);bottom:0;z-index:4;overflow:auto;padding:6px 74px 14px;background:linear-gradient(to bottom,#0c0c0fe6,#0c0c0ff5 30%,#0c0c0ff5 70%,#0c0c0fd0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 90' preserveAspectRatio='none'%3E%3Cpath fill='%23232027' d='M0 90V62h18l10-12h44l10 12h16V48l16-14h52l16 14v14h22l12-16h60l12 16h20V40l18-16h44l18 16v22h22l8-10h20v38z'/%3E%3C/svg%3E") bottom/100% 90px no-repeat}
+.town .twhd{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}
+.town .twhd b{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.2em;color:#f1ead9}
+.town .twhd span{font-size:12px;color:var(--gold);letter-spacing:.08em}
+.twnpc{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;width:100%;margin-bottom:7px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#18191ce8;text-align:left}
+.twnpc .seal{grid-row:span 2;width:34px;height:34px;font-size:17px;border-radius:50%;align-self:start}
+.twnpc b{font-family:var(--serif);font-size:14.5px;font-weight:600}.twnpc b small{margin-left:6px;font-family:var(--sans);font-size:11px;font-weight:400;color:var(--muted)}
+.twnpc i{font-style:normal;font-size:12px;line-height:1.6;color:#b9b2a3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.twnpc .what{grid-column:2;font-size:11px;color:var(--gold)}
+.twact{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.town.scn{top:auto;bottom:0;padding:0;background:none;overflow:visible;pointer-events:none}
+.town.scn .twbar{pointer-events:auto;margin:0 8px 8px;padding:8px 10px 9px;border:1px solid var(--line);border-radius:12px;background:#151619eb;box-shadow:0 4px 18px #0008}
+.twtop{display:flex;align-items:center;gap:8px;margin-bottom:7px}.twtop b{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.15em}.twtop span{flex:1;min-width:0;font-size:11px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{flex-shrink:0;padding:5px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:12.5px}
+.twchips{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.twchips button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 4px;border:1px solid var(--line);border-radius:8px;background:#1b1c20;font-size:11px;color:#b9b2a3}
+.twchips .seal{width:22px;height:22px;font-size:12px;border-radius:50%}
+@media (max-height:780px){ .twchips .seal{display:none} .twchips button{padding:7px 0} } /* 矮螢幕：選項只留字 */
+.field.intown #scene{cursor:default}
+.towngate{padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center}.towngate p{margin-bottom:10px;color:#b9b2a3;font-size:13.5px;line-height:1.7}
+.twgo{display:flex;flex-direction:column;gap:7px}.twgo .btn small{display:block;font-size:11px;color:var(--muted)}
+.mapcity{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}.mapcity button{padding:9px 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-family:var(--serif);font-size:15px;text-align:center}.mapcity button.on{border-color:var(--gold);color:var(--gold)}.mapcity button small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted);margin-top:2px}.mapcity button:disabled{opacity:.55}
+.place .ph>span{margin-left:auto}.place .ph .tocity{margin-left:8px;align-self:center;padding:3px 10px;border:1px solid var(--gold-d);border-radius:8px;font-size:12px;color:var(--gold)}
 /* v0.28 沿路小插曲、路上的事：戰鬥畫面下方一張不擋操作的便條，幾秒後自己收起來，點一下也收 */
 .tnote{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:8;display:flex;flex-direction:column;gap:3px;padding:9px 13px 10px;border:1px solid #5b4b2b;border-left:3px solid var(--gold-d);border-radius:10px;background:#17181bec;box-shadow:0 6px 22px #000a;text-align:left;animation:tnIn .35s ease-out;transition:opacity .4s}
 .tnote.out{opacity:0}
@@ -815,7 +839,8 @@ body{min-height:0;padding:0}
     </header>
     <section class="maincard" id="mainCard"></section>
     <div class="mobinfo" id="mobinfo"></div>
-    <nav class="side left"><button class="fn" data-t="weapon" aria-label="武器"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 10 14M20 4h-4M20 4v4M7 13l4 4M5 19l3.5-3.5"/></svg></span><span class="fnl">武器</span></button><button class="fn" data-t="quest" aria-label="城鎮"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-6h4v6"/></svg></span><span class="fnl">城鎮</span></button><button class="fn" data-t="codex" aria-label="圖鑑"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></svg></span><span class="fnl">圖鑑</span></button></nav>
+    <div class="town hidden" id="town"></div>
+    <nav class="side left"><button class="fn" data-t="weapon" aria-label="武器"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 10 14M20 4h-4M20 4v4M7 13l4 4M5 19l3.5-3.5"/></svg></span><span class="fnl">武器</span></button><button class="fn" data-t="map" aria-label="地圖"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="fnl">地圖</span></button><button class="fn" data-t="codex" aria-label="圖鑑"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></svg></span><span class="fnl">圖鑑</span></button></nav>
     <nav class="side right"><button class="fn" data-t="gear" aria-label="背包・裝備"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6.5a4 4 0 0 1 8 0V8"/><path d="M4.5 8h15l-1 12.5h-13L4.5 8z"/><path d="M9.5 12.5h5"/></svg></span><span class="fnl">背包・裝備</span></button><button class="fn" data-t="stats" aria-label="屬性"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg></span><span class="fnl">屬性</span></button><button class="fn" data-t="skill" aria-label="技能"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg></span><span class="fnl">技能</span></button><button class="fn" data-t="sword" aria-label="強化"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h10M6 20l1.5-4h5L14 20"/><path d="M13.5 3.5l6 6-2.5 2.5-6-6z"/><path d="M12.2 8.8 7 14"/></svg></span><span class="fnl">強化</span></button><button class="fn" data-t="fate" aria-label="命格"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7L12 3.5z"/></svg></span><span class="fnl">命格</span></button></nav>
     <button class="logtk" id="log" data-t="log" aria-label="展開戰鬥紀錄"></button>
     <button class="ultbtn hidden" id="ultBtn"></button>
@@ -865,7 +890,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.28', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.30.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1798,7 +1823,8 @@ GAME.energy = Object.assign({
 
 /* ---------- v0.28 沿路小插曲、路上的事 ----------
    2026-12-03 阿布：第一章的空等（守墓→枯井 5.5 小時、礦坑→殘將 4.6 小時、靈泉→劍塚 10 小時）不縮短，用小插曲和路上的事填。
-   沿路：每探索完一個地方跳一句，收進圖鑑的「沿路」。「（」開頭是旁白，其他是「說話者：句子」。第一章 56 處各一句。
+   沿路：每探索完一個地方跳一句，收進圖鑑的「沿路」。「（」開頭是旁白，其他是「說話者：句子」。第一章 56 處（v0.28）、第二到第五章 248 處（v0.29）各一句；
+   照主線揭露的順序寫：那個地方探索完的時候，玩家還不該知道的事不寫（例如晏歸的名字要等第三章〈名字〉之後）。
    路上的事：真的在玩的時候（不算離線、塔），每隔 20～35 分鐘遇到一件小事，獎勵很小（約幾隻魔物的銀兩、經驗）。 */
 GAME.trail = {
   // 天霖市
@@ -1865,7 +1891,259 @@ GAME.trail = {
   nf2: '（牆上掛著一排空劍鞘，每一個底下都寫著日期。最晚的那一個，是六十多年前。）',
   nf5: '（帳本還攤在桌上，最後一頁登記著借出去的兵器。「歸還」那一欄，一格也沒填。）',
   nf6: '（山門口坐著一個人，劍橫在膝上。你經過的時候，他沒有抬頭。）',
-  nf3: '（劍塚安靜了。風從北邊吹過來，所有的劍穗都朝南飄，像在指回家的路。）'
+  nf3: '（劍塚安靜了。風從北邊吹過來，所有的劍穗都朝南飄，像在指回家的路。）',
+  // 第二章 青區
+  jy1: '（稻田裡的稻草人，有幾個的手被人重新綁過，綁成握劍的樣子。）',
+  jy4: '村婦：石臼夜裡自己轉過。早上起來，臼底結了一層霜，是北邊才有的那種。',
+  jy2: '（曬穀場的竹蓆上有一排腳印，從南邊來，往北邊去。腳印很淺，走路的人很輕。）',
+  jy5: '守夜的老人：風從北邊來的晚上，田埂上會有人喊名字。我聽不清楚，只知道不是在喊我。',
+  jy6: '守夜人：前兩天有個年輕人借我的小屋坐了一夜，窗子一直開著。我問他冷不冷，他說在等風。',
+  jy3: '（竹籬上插著幾根削過的竹竿，竿裡是空的。塞劍譜的那一根，竹節上刻了一道淺淺的記號。）',
+  lq1: '（柳絮落在水上不走，一團一團聚在堤邊，像在等人來撿那些散掉的紙。）',
+  lq4: '說書人：英雄的故事，聽的人只記得結局。我說了三十年，沒人問過沒回來的那些人叫什麼名字。',
+  lq2: '（青石臺上有一塊劍架形狀的淺印，是長年擺劍曬出來的。劍架早就不在了。）',
+  lq5: '擺渡人：往北的客人，這陣子多了。往南的，一個也沒有。',
+  lq6: '（垂到地上的柳枝被人撥開過，綁成一個剛好坐得下的空位。地上的草還是彎的。）',
+  lq3: '（柳樹的樹皮上，有人用劍尖劃過許多短橫。劃到後來，力氣越來越輕。）',
+  hy1: '花農：花一直往北邊轉。我把盆子轉回來，第二天它又轉過去，像北邊有它等的人。',
+  hy4: '酒坊老闆：後院埋著幾罈酒，是我爺爺那一輩埋的，說等人回來一起開。罈上的名字，我一個也不認得。',
+  hy2: '（池邊的石頭上放著一雙繡花鞋。鞋底很新，像只穿著走過一次。）',
+  hy5: '孩子：螢火蟲會帶路。我跟著牠們走，走到嫁衣橋就不敢再走了。',
+  hy6: '老婆婆：橋上那個穿嫁衣的姑娘，我小時候就在了。她不害人，只是每天傍晚都往北邊看。',
+  hy3: '（嫁衣的碎布掛在灌木上，被風吹得一直朝北。銀狐叼走一片，放在坡頂的石頭上，像在替誰收著。）',
+  gd1: '驛亭的老卒：亭裡的登記簿，一頁記一隊人。有兩頁特別乾淨，像寫完就沒人再翻過。',
+  gd4: '（長亭的柱子上刻著送別的詩，一首疊著一首。最新的那一首，只刻了上半句。）',
+  gd2: '（斷掉的碑被人一塊一塊撿起來，靠著碑座立好。撿碑的人沒有把它們接回去。）',
+  gd5: '（馬廄的木樁上掛著一排舊韁繩，皮革都硬了。數到最後，少了一副。）',
+  gd6: '守關的老兵：十八年前過關的那一隊人，每個都報了自己的名字。帶頭的那個報完，又把大家的名字從頭報了一次。',
+  gd3: '（空甲倒在路的盡頭，胸口朝北。你把它扶起來靠在石頭上，它就一直那樣坐著。）',
+  fc1: '城門的守衛：往北出城的人，要在這裡留名。十八年前那一頁，被天霖的人收走了。',
+  fc4: '獵戶：赤羽鳥只往北飛。十八年前那一年，牠們往南飛了一整個秋天。',
+  fc2: '巷口的老人：十八年前出發前一晚，有個年輕人在這條巷子裡挨家挨戶問路。問的是怎麼走，不是怎麼回來。',
+  fc5: '賣燈的小販：我爹說，十八年前有一隊人出城前來買燈，一人一盞，說回來的時候再點。',
+  fc6: '（後院的兵器架上空著幾格。架子底下的地比別處乾淨，像一直有人在掃。）',
+  fc7: '敲鐘人：鐘每天敲十二下。十八年前那一天起，第十二下我都敲得輕一點。',
+  fc8: '（城牆根的磚縫裡塞滿了紙條，都是寫給出了城的人的話。最舊的那幾張，字已經化進磚裡了。）',
+  fc3: '（城牆外有一塊磚被磨得發亮，高度剛好是一個人站著時，把額頭靠上去的地方。）',
+  ly1: '趕車的老漢：霜原上的雪，有一條線從來不化。那條線往北，一直到看不見的地方。',
+  ly4: '窖工：窖裡的冰是十八年前切的，到現在還沒用完。那年冬天特別長，長到有人說，是北邊在留人。',
+  ly2: '（冰面下的敲擊停了。你把耳朵貼上去，冰底下很安靜，只剩自己的心跳。）',
+  ly5: '（凍住的樹枝上掛著一條劍穗。冰把它包得很完整，顏色還看得出來，是巡守司的青。）',
+  ly6: '（隘口的石壁上有一排凍住的掌印，一個比一個高，像有人扶著牆往上走。最上面那一個是新的。）',
+  ly3: '（寒鴉停滿了嶺上的枯樹，一聲也不叫。雪地上的血已經凍住，一半是狼的，另一半往北邊去了。）',
+  lx1: '（譚邊的石頭上晾著一條洗乾淨的劍穗。風一吹，青色的穗子就往譚心飄。）',
+  lx4: '漁夫：蘆葦是紅的，不是血，是這裡的土。只是這幾年，紅得越來越深。',
+  lx2: '（赤水底下沉著一把劍。劍柄上纏的布爛了，只剩一個結，是巡守司教的那種。）',
+  lx5: '漁夫：灘上的劍是一把一把沖上來的。我們不敢撿，也不敢扔，就讓它們躺著，對著北邊。',
+  lx6: '（對岸的蘆葦被人踩出一條路。路上有兩個人的腳印，一個走在前面，一個跟著。）',
+  lx3: '（譚心的水退了一些，露出一圈石頭。最大的那塊石頭上，放著一個空酒杯。）',
+  // 第三章 柳區
+  sq1: '（曲橋的欄杆上有一排指印，剛好是按弦的位置。拉曲子的人走了，指印還是溫的。）',
+  sq2: '洗菜的大嬸：那首曲子聽了十八年，我還是不知道它叫什麼。拉的人不說，我們也不好問。',
+  sq3: '（戲臺後面堆著一疊舊戲本，最上面那本是〈不歸〉。唱名字的那一頁被撕掉了，撕得很整齊。）',
+  sq4: '繡娘：十八年前有一隊人在這裡訂過劍穗，青色的，一人一條。帳上那筆錢，到現在還是多付的。',
+  sq5: '船夫：這幾天有兩個人坐我的船過河。年紀大的那個付了兩個人的錢，年輕的那個一路都在擦劍。',
+  sq6: '（崖邊的風把曲子吹散了。崖壁上的劍痕你數了兩遍，十一道，每一道都一樣深。）',
+  sc1: '（石階被水沖得很滑。有人在每一級的邊上刻了一道防滑的痕，刻得很仔細，像怕後面的人摔倒。）',
+  sc2: '浣紗的姑娘：前幾天有個穿黑衣的人在這裡洗劍，洗了一整個下午。水早就清了，他還在洗。',
+  sc3: '（水榭的欄杆上留著兩道劍痕。一道很穩，一道學著它，歪了一點。）',
+  sc4: '（鏡池照得出三天前的事。你在池邊等了很久，池裡只有你自己。）',
+  sc5: '修渠的工人：渠底撈上來一塊木牌，寫著「巡守司借路」，下面的字泡爛了。我們不敢丟，掛在渠口。',
+  sc6: '守洞的老人：這滴水落在同一塊石頭上，落了十八年，石頭才凹下去一點點。',
+  jf1: '（石林裡風很大，每一根石柱都被吹出一面平的。平的那一面，全朝著北。）',
+  jf2: '（巢邊的石頭上有血，已經乾了。血跡一路往鋒頂去，越往上越少，像有人邊走邊把傷口按住。）',
+  jf3: '採藥人：風口站不住人。前幾天有個年輕人在這裡站了一整夜，同一招練了不知道幾百遍。',
+  jf4: '（坡上散著鷲鷹掉下的羽毛。有一根被人插在石縫裡，像插了一炷香。）',
+  jf5: '（鷹嘴岩底下刻著登頂的人留的名字。很多名字旁邊都有一個小小的「御」字，刻得很舊了。）',
+  jf6: '（鋒頂的風把白穗子吹得一直響。你把它收進懷裡，風就停了。）',
+  ll1: '守村的老人：外地人進村，要在石坊下報自己的名字。十八年前有個人，在這裡報了別人的名字，報了一整串。',
+  ll2: '曬藥的婆婆：前幾天有人來買止血散，買了很多。他說有個小子一直受傷，教也教不會躲。',
+  ll3: '（溝底的石頭被溪水磨圓了。有人把它們排成一行，排到第十一顆，就換一行重新排。）',
+  ll4: '（井沿上有一圈淺淺的凹痕，是有人坐了一整夜，手一直按著同一個地方磨出來的。）',
+  ll5: '（竹林裡的影子會晃。風停了，有一道影子還在晃，像有人在裡面練同一招。）',
+  ll6: '樵夫：龍脊上看得到履風譚。那個穿黑衣的帶著年輕人往那邊去，走在前面的一直沒回頭。',
+  lf1: '船家：譚口的風往譚心吹，船自己會走。只是回來的時候，得用手划。',
+  lf2: '（蘆葦被風壓成一條路，直直通到水邊。路邊插著一根竹竿，綁著布條，是渡譚的人留下來認路的。）',
+  lf3: '（踏波石一塊隔一塊，剛好一步遠。最後兩塊之間空了一大截，像少了一塊，又像本來就要人跳過去。）',
+  lf4: '船家：那天霧很大，他們兩個上了我的船。黑衣的那個一路都在聽水，年輕的那個一路都在看他。',
+  lf5: '（石窟裡很靜，聽得見水從頭頂流過。你喊了一聲自己的名字，回聲回來的時候，多了一個人的聲音。）',
+  lf6: '（風眼裡一點風也沒有。地上留著一雙腳印，腳尖朝外，像有人在這裡回過頭。）',
+  ss1: '點燈的人：石燈一盞一盞點到山上。有一盞從十八年前就不肯亮，我每年還是去點。',
+  ss2: '香客：上山求的都是平安。我看過一個人，上山求的是忘記，下山的時候，還是記得清清楚楚。',
+  ss3: '（石階數到一半，有人在樹上刻了一個「半」字。往上看，山神廟還很遠；往下看，已經回不去了。）',
+  ss4: '種參的老人：參要種十八年才有藥性。我種下去那年，有一隊人從這裡上山，說等參長好了回來買。',
+  ss5: '（古柏上掛著替遠行的人祈福的木牌。有一塊木牌上的名字被刮掉了，繩子還綁得很緊。）',
+  ss6: '（山神像的手裡被人塞了一枝乾掉的花。供桌上留著一圈茶杯的印子，是有人對著山神坐了一夜。）',
+  xg1: '（燈街的每一盞燈下都掛著一個皮影。有一盞燈下的鉤子空著，鉤子被磨得很亮。）',
+  xg2: '戲坊老闆：十一個皮影回來那天，戲臺上的燈自己亮了。臺上沒有演，臺下沒有人，可是聽得到掌聲。',
+  xg3: '（巷子裡每走一步，牆上就有兩個影子。走到巷底，其中一個影子先轉了彎。）',
+  xg4: '影匠：照著人刻的皮影，會學那個人。所以我刻臉的時候，從來不刻回頭的樣子。',
+  xg5: '打更人：這幾天夜裡，總有個年輕人坐在樓下。我每打一更，他就往北看一眼。',
+  xg6: '（後街還是沒有燈。牆上那道轉過頭的影子不見了，只剩一道淺淺的劃痕，像有人用指甲留了個記號。）',
+  ln1: '（楓橋的欄杆上綁著一條褪色的劍穗。風吹過去，穗子一直指著蓮池。）',
+  ln2: '採蓮的姑娘：池底有東西會發光，青色的一小條。我們撈過，撈不上來，像被什麼纏住了。',
+  ln3: '（亭裡的石凳上有一層薄薄的露水。只有一個人坐的位置是乾的，像十八年來一直有人坐在那裡。）',
+  ln4: '（紅葉在坡上鋪得很厚。有人在葉子上踩出一行字，風一吹就散了，只看清楚一個「回」字。）',
+  ln5: '看閣的老人：閣樓上的窗子十八年沒關過。一關就自己開，好像在等誰從窗外經過。',
+  ln6: '（池心的蓮花都合著，只有一朵開了。花心裡躺著一條劍穗，青色的，結打得很緊。）',
+  hs1: '（田裡的霜很厚，霜上有一排腳印。腳印走到田中間就沒了，像走的人被風接走了。）',
+  hs2: '（冰溪底下凍著一件衣服的袖子。袖口的縫線很密，是同一個人一針一針縫的。）',
+  hs3: '砍柴的漢子：霜婆每年都多劈一捆柴，說是給來拿冬衣的人燒的。十八年了，那捆柴一直沒人燒。',
+  hs4: '村口的大娘：十八年前送那隊人出村，就是在這口井邊。有一個人一直站在井後面，沒有走出來。',
+  hs5: '（雪把祠堂埋了一半。門口的雪被人鏟出一條路，只夠一個人走，鏟得很整齊。）',
+  hs6: '（霜婆的屋裡，十二件冬衣掛成一排。第十三件疊好了放在門口的椅子上，落了一層灰。）',
+  lc1: '老驛丞：十八年前那隊人在這裡換過路條。走的時候，帶頭的那個把十二張路條疊在一起，貼身收著。',
+  lc2: '賣布的老闆：這幾天有個年輕人來買布，買的是包紮用的。他付錢的時候手在抖，不是冷，是傷。',
+  lc3: '（繁燈街一到晚上全亮了。街尾有一間屋子不點燈，窗上貼著一張褪色的巡守司告示：「歸期未定」。）',
+  lc4: '段霜：那十二張路條，是我寫的。字我到現在還記得，一筆也沒寫錯。',
+  lc5: '（牆角的雪裡插著一把斷劍，劍柄朝上，像有人說好要回來拿。）',
+  lc6: '敲鐘人：鐘樓頂看得見陰籐道。那個年輕人進去以前，在這裡站了很久，問我籐道裡天黑得早不早。',
+  lc7: '老船工：運河往北結冰，往南還在流。十八年前那隊人坐船往北，船回來的時候，船上只有船夫。',
+  lc8: '（北城牆上有一扇封死的小門，門縫裡塞滿了紙。最裡面那張是十八年前的，字還看得清楚：「明年秋天。」）',
+  yt1: '（入口的樹上綁著一條布，寫著「別進來」。字是新寫的，墨還沒乾透。）',
+  yt2: '（倒吊林的籐條垂下來，碰到人就纏。有一處籐條被斬得整整齊齊，斬的人每一劍都只斬一次。）',
+  yt3: '（溝邊的石頭上放著一個空藥包，是宋苓的止血散。紙摺得很整齊，像用完了還捨不得丟。）',
+  yt4: '（籐太密，看不見天。有人在籐條上綁了一個個小鈴鐺，一路綁到籐巢。風吹不進來，鈴鐺卻一直在響。）',
+  yt5: '（籐巢裡纏著許多鏽得認不出來的舊兵器。只有一個地方空著，籐條長成一把劍的形狀，像在替誰守著位子。）',
+  yt6: '（籐心空了。地上有兩行腳印：一行往孤區走，很穩；一行在原地轉了好幾圈，最後往回走了。）',
+  // 第四章 孤區
+  dg1: '（城門洞的牆上，有人用指甲刻了一道一道的痕，從天亮刻到天黑。刻痕停在洞口有光的地方。）',
+  dg2: '（空市集的攤位上還擺著燈架，十二個，排成一排。燈芯都是乾的。）',
+  dg3: '看廟的老人：城隍爺管的是死了的人。那十二個人進城那天來拜過，求的卻是活著的人平安。',
+  dg4: '（殘樓的鼓面破了一個洞，洞口被敲得很圓。有人在破鼓上敲過很多次，敲的都是同一個拍子。）',
+  dg5: '（巷子裡只有一盞燈亮著。燈下的牆上寫著：「點燈的人回來了，這盞就不用再點。」字是十八年前的。）',
+  dg6: '（城牆頭有一個地方被腳磨得很平，正對著城門。站在那裡，看得見每一個出城的人回不回頭。）',
+  lu1: '浣衣的婦人：譚裡的珠子會照人。照到的有時候是現在的樣子，有時候是十八年前的。',
+  lu2: '（閭門的門檻被踩出一道凹痕。進去的腳印很多，出來的很少。）',
+  lu3: '（水面上浮著一顆閭珠，珠子裡照著一排人影。你數了三次，每次都少一個。）',
+  lu4: '撐船的老人：水底街的人每年放一次燈。燈漂到譚心就不動了，像在等人把它撿起來。',
+  lu5: '（斷橋這一頭綁著一根繩子，垂進水裡。拉起來很重，拉到一半，就再也拉不動了。）',
+  lu6: '（石島上倒著一扇木門，門縫朝下，貼著水面。風吹過門縫，聽起來像有人在喊名字。）',
+  hd1: '疊石屋的老漢：十八年前那個冬天，有個人借住了一晚。他背上的劍一把一把卸下來，排在牆邊，數了一夜。',
+  hd2: '（冰田底下凍著一圈焦黑的灰。冰化不開，灰也散不掉。）',
+  hd3: '（祠堂的爐子是冷的，爐底有十一道劍形的焦痕，排得很整齊，一道也沒有疊在一起。）',
+  hd4: '（雪坡上插著一排樹枝，每根都綁著一條布。村裡的孩子說，那是替燒掉的劍指路。）',
+  hd5: '燒窯的老人：那年有人借我的窯燒劍。劍燒得很慢，他一直坐在窯口。火都熄了，他還坐著。',
+  hd6: '（迭嶺的風從孤區吹向息區。風裡有劍鳴，不是一把，是很多把踩在同一個拍子上。）',
+  sy1: '（夕陽照在坡上，每塊石頭都拖著長長的影子。有幾道影子像人，站得很直，朝著同一個方向。）',
+  sy2: '守塚人：塚是空的，沒有人埋在這裡。來祭的人倒一杯酒在地上，風一吹就乾了，像有人喝掉了。',
+  sy3: '（戰場上的斷劍都插在土裡，劍柄朝天。風吹過去，有幾把會輕輕晃，像在認人。）',
+  sy4: '（焦土上長出一株小草。旁邊有人用石頭圍了一圈，怕它被踩到。）',
+  sy5: '（斷旗插在坡頂，旗面早就爛了。旗桿上還綁著一條細繩，是出征前家人綁上去的那種結。）',
+  sy6: '（古壘的石階上坐著一副空甲，兩手放在膝上，手心朝上。你經過的時候，風剛好停了。）',
+  cf1: '村口的老人：攀星那孩子剛來的時候，靠著這棵樹都站不穩。現在每天早上，樹皮上都多一道新的劍痕。',
+  cf2: '（蟬林裡的蟬一起叫的時候，聽得出拍子，跟巡守司出劍的拍子一樣。）',
+  cf3: '（舊居的牆上掛著一把木劍，劍柄上刻著小小的「御」字。木劍磨得很亮，像一直有人拿下來練。）',
+  cf4: '（坪邊的木樁被劍砍了很多遍。砍痕從亂到齊，最後幾道疊在同一個地方。）',
+  cf5: '掛風鈴的婆婆：風鈴是給沒回來的人掛的，一人一個。最近風一吹，有幾個會自己停下來，像終於聽到了。',
+  cf6: '（劍冢空了十一個位子，土還是新翻的。最邊上那個位子沒有動，插著一把巡守司教新人用的木劍。）',
+  yc1: '守城的兵：楓道兩旁有一段樹砍得很矮。十八年前那隊人繞路的時候，自己砍出一條路走過去。',
+  yc2: '賣葉茶的老闆：葉城的規矩是不借路。可是那年秋天，城裡很多人偷偷在城外放了水和乾糧。',
+  yc3: '（落葉巷的葉子從來不掃。掃葉的人說，落葉底下壓著十八年前的腳印，掃了就沒了。）',
+  yc4: '書院的先生：孩子們背規矩。有一條規矩旁邊，不知道誰用很小的字寫了一句：「規矩是給沒來過的人定的。」',
+  yc5: '（碑上刻的是歷代城守。顧衡父親那塊碑的背面，刻著十二個名字，是後來補上去的。）',
+  yc6: '顧衡：我父親到死都沒說過後悔。只是每年秋天，他都叫人把城門開到天黑才關。',
+  yc7: '（青銅葉門上鑄著一片一片葉子。有一片被摸得特別亮，摸的都是要出城往北走的人。）',
+  yc8: '（古樹的樹洞裡卡著一支舊箭，箭尾綁著路條。樹長得很慢，十八年才把箭身包住一半。）',
+  qf1: '割稻的農人：秋天是回來的季節。我們每年都多割一畝，說是留給回家的人。',
+  qf2: '（逢人橋上一定會遇到人。你走過去的時候，橋上沒有人，只有欄杆上放著一個空酒杯。）',
+  qf3: '酒肆老闆：那個背劍的客人點了一壺酒，要了十二個杯子。他倒了十一杯，自己那一杯一直空著。',
+  qf4: '（柿子紅透了沒人摘。摘柿子的孩子說，要等秋天回來的人先摘第一個。）',
+  qf5: '主祭的老人：秋祭要點名，點一個，應一聲。今年點到最後，有個名字沒人應，祭臺上的燭火卻晃了一下。',
+  qf6: '（雁群從北邊飛回來，在坡上繞了一圈才落下。數一數，跟去年飛走時一樣多。）',
+  yn1: '打水的姑娘：今年的水帶一點甜味。老人說，是北邊的雪開始化了，化了十八年才化。',
+  yn2: '（蘆花白得像雪。風一吹，蘆花往北飛，飛到一半又落回來，像還不敢過去。）',
+  yn3: '（亭裡的石桌上有一圈水漬，是一個杯子放了很久留下的。你嚐了一口譚水，是甜的。）',
+  yn4: '（青苔石上有人刻了一個「春」字，刻了一半。剩下的筆畫，青苔替他長完了。）',
+  yn5: '撈船的老人：這條船沉了十八年。撈上來的時候，船艙裡的油燈還是乾的，燈芯一點也沒燒過。',
+  yn6: '（譚底的石頭上刻著一行字，被水沖得只剩開頭：「等雪化了⋯⋯」）',
+  mh1: '江邊的船家：夢華江的水會帶人做夢。夢到的都是出發前一晚，夢裡的人都在笑。',
+  mh2: '（華燈船上掛著許多燈籠，每一盞寫著一個名字。船家說，名字寫上去的人，夢裡會回來一次。）',
+  mh3: '擺渡人：坐我船的人，下船時都說做了個好夢。只有一個人說，他寧可不要醒來的那一段。',
+  mh4: '（沙洲上有人用樹枝畫了一張桌子，桌邊畫了十二個圓。潮水來過，沖掉了其中一個。）',
+  mh5: '煙雨樓的老闆娘：樓上那張大桌子，十八年沒人訂過。每年秋天我還是擦一遍，擺好杯子。',
+  mh6: '（江口的霧散了。岸邊站著一個人的影子，手裡拿著一本冊子，一動也不動，直到天亮才淡掉。）',
+  yj1: '（長階上的影子比人慢半步。你停下來，影子還往前走了一步，才回過頭等你。）',
+  yj2: '（界碑一面刻孤區，一面刻息區。息區那一面被摸得很亮，孤區那一面長滿了青苔。）',
+  yj3: '（池裡的十一個人影慢慢散了。最後散掉的那一個抬起空著的手，朝你揮了一下。）',
+  yj4: '（無影廊照不出影子。走到一半，背後有很多人的腳步聲。回頭看，只有你自己。）',
+  yj5: '（鏡面臺照得出人心裡掛著的人。臺邊有人留了一行字：「照出來的是十一個，我就不上去了。」）',
+  yj6: '（門縫透出一點光，風從裡面往外吹。風裡夾著很多人的聲音，你聽得出其中一個在喊「隊長」。）',
+  // 第五章 息區
+  mu1: '（羽林的枝頭掛滿明羽雀掉的羽毛。風一吹，羽毛全朝著同一個方向，像一排指路的手。）',
+  mu2: '曬羽的老婦：這些雀子學人說話，一句學了十八年也不會忘。我們村裡的人，倒是一年一年忘了。',
+  mu3: '教書先生：孩子們最先學會的不是字，是雀子教的「門還開著」。後半句我不知道，孩子們卻都接得上。',
+  mu4: '（染缸裡的水還是青的，巡守司的那種青。染坊的人說，十八年前最後一批布染好，就沒人來拿了。）',
+  mu5: '（祠裡掛著一件羽衣，旁邊空著一個掛鉤。鉤子底下的地上，落著一片很舊的羽毛。）',
+  mu6: '（瘴林的霧散了一點。霧裡有一個人的輪廓，披著羽衣，朝北站著，直到你走近才散開。）',
+  yr1: '守山的老人：這把火燒了六十多年，沒人添過柴。我爺爺說，點火的人交代過，火不能熄。',
+  yr2: '（火道兩邊燒得很旺，只有中間一條窄路沒有火，剛好容一個人走出來。）',
+  yr3: '（火燒坪的石頭燒得發紅，上面有一塊人坐過的痕跡，是燒不掉的灰白色。）',
+  yr4: '（熔岩縫裡卡著一枚燒變形的銅錢。銅錢的孔還穿著半截紅繩，打的是平安結。）',
+  yr5: '採火石的人：從赤岩峰往北看，天邊有一道裂縫。六十多年前，御家的人站在這裡看過；十八年前，又有人來看過。',
+  yr6: '（火口的熱氣往上衝，吹得人站不穩。火口邊有一圈腳印，是有人繞著火走了一夜，不讓它熄。）',
+  gx1: '（枯草原的風很乾。草叢裡有一個打翻的水囊，袋口朝北，水早就流光了。）',
+  gx2: '擺渡的瘴民：進這片沼澤的人很多，出來的很少。十八年前有一個人走出來，背上背著很多劍，一句話也不說。',
+  gx3: '石村的店家：那個人買了十一個酒杯，挑了很久。他說每個杯子都要不一樣，因為喝酒的人不一樣。',
+  gx4: '（古道上每隔一段就有一堆石頭。堆石頭的人說，是給後面的人認路的，也是給回來的人認路的。）',
+  gx5: '（骨原上的骨頭都被風磨白了。有一副骨頭旁邊插著一把巡守司的劍，劍穗被人換過，是新的。）',
+  gx6: '（裂口邊插著一根樹枝，枝上綁著攀星的劍穗。他說這是界線，他站在這一邊。）',
+  xe1: '（無光原上看不見自己的手。前面亮起一點光，像有人提著燈在等你。走近了，光又往前挪了一點。）',
+  xe2: '撿星石的孩子：星坑裡的石頭晚上會亮。有一顆特別亮的我們不敢撿，聽說是十八年前有人放在這裡的。',
+  xe3: '（碎星坡的石頭一踩就響，聲音很清。走過去的人都放輕了腳步，像怕吵醒誰。）',
+  xe4: '（石陣中間的地上，兩道劍痕交在一起。一道是晏歸劍譜第一頁的那一式，另一道，也是。）',
+  xe5: '（獸道上的腳印很雜，只有一行是人的。步子很大，從來不停。）',
+  xe6: '（這裡的天上少了一顆星。星落下來的地方是一個淺坑，坑底長著一朵小白花。）',
+  xw1: '撿貝的婦人：退潮的時候，灘上會留下很多東西：碗、梳子、一個人的名字。名字寫在木板上，下次漲潮就帶走了。',
+  xw2: '（萬貝臺上鋪滿了貝殼。把貝殼貼在耳邊，聽到的不是海，是有人在念名字。）',
+  xw3: '（潮聲洞的回聲很長。你喊一個名字，要過很久才回來，回來的時候，已經不像你的聲音。）',
+  xw4: '（石階一半在水裡。水退的時候，最下面那一級刻著一個日子，是十八年前的秋天。）',
+  xw5: '守燈塔的老人：漲潮線我畫了三十年，一年比一年高。今年秋天，它第一次退回去了。',
+  xw6: '（臺頂的石頭上刻著一道一道短線，十一道一組，一組接著一組，刻滿了整塊石頭。）',
+  jl1: '荒村裡的老人：降靈臺每年送一次魂。送得走的，風往南吹；送不走的，風往北吹。這十八年，風都往北吹。',
+  jl2: '（幡林裡的白幡都寫著名字。有十一面掛在最高的地方，風一停，它們就一起垂下來。）',
+  jl3: '降靈臺的老人：送魂不難，難的是叫他們的人肯停下來。那個人一直叫，他們就一直回頭。',
+  jl4: '（祭壇上擺著十一個空碗，碗底都有一圈乾掉的水痕。最近有人來倒過水。）',
+  jl5: '（無聲階上聽不到任何聲音。走到一半，你卻覺得有人在耳邊叫了你的名字，叫得很輕，像怕你聽見。）',
+  jl6: '（臺頂的幡全朝北飄，只有一面舊幡朝南。攀星說，上面的名字，他小時候在家裡的牌位上看過。）',
+  cs1: '（荒野上什麼都沒有，連風都很少。地上的石頭排成一個一個圓，是很久以前守夜的人坐過的。）',
+  cs2: '（石柱上刻著很古老的劍招，跟巡守司的第一式很像，只是更慢，像在等人跟上。）',
+  cs3: '（無名河往北流。石獸醒來以後，河面上多了很多爪印，都朝著門的方向。）',
+  cs4: '守木人：這棵樹是最早的守門人種的。他們說，樹還在，門就還關得上。這幾年，葉子一直在落。',
+  cs5: '（大地之骨上有一道很深的劍痕。旁邊疊著很多道淺的，像後來的人一個一個學著砍。）',
+  cs6: '（坑底那一圈劍痕裡，最淺的那一道旁邊，多了一道更淺的。攀星的劍上還沾著坑底的土。）',
+  ft1: '（石臺被風吹成一層一層的，像一本攤開的書。有一層刻著字，風吹掉了一半，剩下「回頭」兩個字。）',
+  ft2: '守風口的老兵：嘯風口的風會叫人的名字。聽到的人都會回頭。我守了二十年，沒有一個人站得住。',
+  ft3: '（斷柱上綁著許多布條，都是站不住的人留下的。最新的那一條是空白的，沒有寫名字。）',
+  ft4: '（風往門裡灌。攀星站過的地方有兩個很深的腳印，腳尖朝前，一點也沒有轉。）',
+  ft5: '（浮沙一直在動，腳印很快就被填平。只有一行沒有被填，是往前走的，沒有往回。）',
+  ft6: '（風臺頂的風停了一下。那一下，你聽見很多把劍同時入鞘的聲音。）',
+  gc1: '種藥的老農：這片丹田只種一種藥，叫「留」。吃了不會長生，只會讓人把一件事記得久一點。',
+  gc2: '（丹市裡有一攤只賣空藥瓶。攤主說，有些人買藥是為了治病，有些人只是想留著瓶子。）',
+  gc3: '學徒：師父說，十八年前那隊人來拿丹，他看了每個人的眼睛，一顆也沒給。他們走的時候，沒有一個人生氣。',
+  gc4: '（廢丹爐裡還留著一爐沒煉完的丹。爐火熄了十八年，丹的顏色一點也沒變。）',
+  gc5: '廟祝：藥王廟不收香油錢，只收一句話：你要拿這帖藥救誰。有人說，救後面的人。',
+  gc6: '（地窖裡的丹罈都貼著名字。有一罈的名字被撕掉了，罈口的封泥卻是新的。）',
+  gc7: '（丹房的桌上攤著一本帳，最後一筆寫著：「守門丹一顆，候取。」沒有寫給誰。）',
+  gc8: '（九轉丹臺的爐火停了。煉師把爐蓋擦得很亮，像在等一個人來照照自己的臉。）',
+  lt1: '（池水清得看得見底。池底的石子每一顆都被人寫過字，字早就被水洗掉了。）',
+  lt2: '（白石橋的欄杆上刻著：「過了橋就不要回頭。」底下被人補了一句：「回頭也沒關係。」）',
+  lt3: '（蓮心亭的水裡照出一條路，路的盡頭掛著兩個月亮。你抬頭看，天上只有一個。）',
+  lt4: '打掃的僧人：淨水階每天都要掃。掃的不是灰，是來的人留下的心事。這幾天掃起來的，都是同一個人的。',
+  lt5: '（蓮葉迷徑很容易迷路。有人在每一片轉彎的蓮葉上劃了一道記號，劃到出口，一共十一道。）',
+  lt6: '（臺頂的淨蓮開了。花瓣上沾著一點血，顏色很淡，像是很多年前留下的。）',
+  bh1: '看花的老人：百花大地的花，一朵等一個人。人來了，花就開；人走了，花就謝。',
+  bh2: '（千花坡的花開得很亂，只有十一朵長在一起，排成一個圓，花心都朝著同一個方向。）',
+  bh3: '（迷香谷的香氣會讓人想起最想念的人。你想起的，卻是巡守司門口，溫遲低頭寫名冊的樣子。）',
+  bh4: '葬花的姑娘：這幾天有個人來，在旁邊看我葬花，看了很久。他說他也要葬一些東西，只是不在這裡。',
+  bh5: '（一隻蝴蝶停在你肩上，翅膀的花紋像一個字。牠飛走以後，你才想起那是個「歸」字。）',
+  bh6: '（十一朵花旁邊插著十一把劍。風一吹，花和劍一起晃，劍穗打在花瓣上，聲音很輕。）',
+  su1: '（廢墟裡有幾戶人家的灶還是溫的。這裡的人十八年前就搬走了，灶火卻沒有熄過。）',
+  su2: '（荒原上有兩個月亮，影子也有兩個。走著走著，其中一個影子停下來，另一個繼續往前。）',
+  su3: '（營火還留著一圈石頭。石頭中間放著一個空酒杯，杯口朝下，像是喝完了。）',
+  su4: '（月影湖裡照著十二個人的影子，慢慢變成十一個，最後只剩一個站在湖邊，是晏歸。）',
+  su5: '（裂痕裡吹出一股很舊的冷。風裡有人在喊名字，沒有一個是你認識的，卻每一個都覺得熟悉。）',
+  su6: '（石壁上刻著十一個名字，旁邊多了一個，字是攀星的，刻得很用力。再旁邊，還空著很大一片。）'
 };
 // 路上的事：w 權重；silver／exp 是「這裡一隻魔物的幾倍」；rest 補滿血和氣力；give 送道具；cost 要先付出的道具（身上沒有就不會遇到）
 GAME.road = {
@@ -1896,6 +2174,45 @@ GAME.road = {
       '（泥地上有一行腳印，跟你走的是同一條路，只是比你早了一天。）'] }
   ]
 };
+/* ---------- v0.29 主城：天霖市、鳳城 ----------
+   2026-12-03 阿布：天霖市、鳳城當主城，裡面有 NPC，買藥、技能書、爬塔、尋命都要回主城。回城點了就到（戰鬥暫停、換成城裡的畫面），
+   藥用完不會自動回城補；兩座都有全部功能，鳳城第二章才開。
+   npcs：k 是城裡的哪一攤（quest 委託、shop 百草堂、mart 萬寶齋、book 書肆、tower 塔、fate 星盤），say 依主線走到第幾章挑一句（ch 以後才說，挑最後一句符合的）。 */
+GAME.cities = [
+  { id: 'tl', name: '天霖市', sub: '巡守司總司', anchor: '天霖市',
+    npcs: [
+      { k: 'quest', name: '溫遲', title: '巡守司・總司', seal: '溫', say: [[0, '溫遲：名冊上這一頁，還有空格。'], [1, '溫遲：鳳城那邊，有葉朔照應。'], [2, '溫遲：卷宗越來越厚了。你想問的，我現在還答不出來。'], [4, '（溫遲的位子空著，桌上壓著一疊還沒拆的信。巡守司的人說，委託先由他們代收。）']] },
+      { k: 'shop', name: '宋苓', title: '百草堂', seal: '苓', say: [[0, '宋苓：缺藥就來。門我不鎖，錢要記得付。'], [1, '宋苓：止血散多帶一份，路上總會碰到用得上的人。']] },
+      { k: 'mart', name: '掌櫃', title: '萬寶齋', seal: '寶', say: [[0, '掌櫃：進來看看，酒和丹都是今早才到的貨。']] },
+      { k: 'book', name: '書肆老闆', title: '書肆', seal: '書', say: [[0, '老闆：劍譜放在最裡面那一櫃。翻舊了的，通常是好用的。']] },
+      { k: 'tower', name: '接引人', title: '蓮塔接引', seal: '塔', say: [[0, '接引人：要上塔，我送你到塔門。下來的時候，記得回這裡報個平安。']] },
+      { k: 'fate', name: '星盤館館主', title: '城南星盤館', seal: '命', say: [[0, '（星盤館的門關著。門上貼著：「先讓鳳城的尋命者替你攤過命盤，再來。」）'], [1, '館主：鳳城那位替你攤過了？坐，這裡也看得。']] }
+    ] },
+  { id: 'fc', name: '鳳城', sub: '巡守司鳳城分部', anchor: '鳳城',
+    npcs: [
+      { k: 'quest', name: '葉朔', title: '巡守司・鳳城分部', seal: '朔', say: [[1, '葉朔：十八年前那一隊人，也是從這扇門出去的。'], [2, '葉朔：分部的名冊我收好了。缺的那一頁，總有人會補上。']] },
+      { k: 'shop', name: '夥計', title: '百草堂分號', seal: '藥', say: [[1, '夥計：天霖百草堂的方子，我們這裡也配得出來。']] },
+      { k: 'mart', name: '掌櫃', title: '萬寶齋分號', seal: '寶', say: [[1, '掌櫃：北邊來的貨多，價錢跟天霖一樣。']] },
+      { k: 'book', name: '書攤老人', title: '城門書攤', seal: '書', say: [[1, '老人：天霖書肆有的，我這裡大多也有，只是書皮舊一點。']] },
+      { k: 'tower', name: '接引人', title: '蓮塔接引', seal: '塔', say: [[1, '接引人：從鳳城上塔，路近一些。']] },
+      { k: 'fate', name: '尋命者', title: '鳳城・星盤', seal: '命', say: [[1, '（尋命者閉著眼。旁邊的人說，巡守司的事走到那一步，才會替你攤命盤。）'], [1, '尋命者：命不是寫好的。坐下，我替你把它攤開來看。']] }
+    ] }
+];
+function cityById(id) { return GAME.cities.find(c => c.id === id); }
+// 鳳城：鳳城那一帶的第一個地方開放了才進得去
+function cityOpen(st, id) { const C = cityById(id); if (!C) return false; if (id === 'tl') return true; const z = GAME.zones.find(z => z.place === C.anchor); return !!z && zoneUnlocked(st, z.id); }
+// 回城回哪一座：人在第一章的地方回天霖市，其他回鳳城（還沒開就回天霖市）
+function cityNear(st) { const z = zoneById(st.zone); return z && z.chapter !== GAME.zones[0].chapter && cityOpen(st, 'fc') ? 'fc' : 'tl'; }
+function citySay(st, npc) {
+  if (npc.k === 'fate') return npc.say[st.fate && st.fate.open ? 1 : 0][1]; // 星盤：第一句是還沒開命盤，第二句是開了以後
+  const ch = st.main.done ? 99 : (st.main.ch || 0); let s = npc.say[0][1]; for (const [c, t] of npc.say) if (ch >= c) s = t; return s;
+}
+function enterTown(st, rt, id) {
+  id = id || cityNear(st); if (!cityOpen(st, id) || rt.tower) return false;
+  rt.mobs = []; rt.mob = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; rt.shield = 0; rt.storm = null;
+  st.inTown = id; emit(rt, { t: 'town', city: id }); return true;
+}
+function leaveTown(st, rt) { if (!st.inTown) return false; st.inTown = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; emit(rt, { t: 'town', city: null }); return true; }
 function trailLine(id) { return GAME.trail[id] || ''; }
 // 主線要去的地方還沒開：沿路還有幾個地方要探索完
 function trailLeft(st, id) { const T = zoneById(id); return T ? GAME.zones.filter(z => z.idx < T.idx && !explored(st, z)).length : 0; }
@@ -4102,6 +4419,7 @@ function step(st, rt, dt) {
   const R = GAME.rules;
   let d = rt.d;
   { const E = GAME.energy, f = E.low + (E.high - E.low) * Math.max(0, 1 - st.en / d.maxEn); st.en = Math.min(d.maxEn, st.en + R.energyRegen * (1 + (d.enRegen || 0)) * f * dt); } // v0.27 越空回越快：滿的時候 low 倍、空的時候 high 倍
+  if (st.inTown) { st.hp = Math.min(d.maxHp, st.hp + d.maxHp * 0.01 * (1 + d.heal) * dt); return; } // v0.29 在主城：不打怪，慢慢回血
   if (!rt.offline && !rt.tower) rt.roadT = (rt.roadT == null ? roadGap() : rt.roadT) - dt; // v0.28 路上的事
   for (const k in rt.cds) rt.cds[k] -= dt;
   for (const k in rt.icd) rt.icd[k] -= dt;
@@ -4472,6 +4790,7 @@ function simulate(st, seconds, rt) {
   rt = rt || newRuntime(st);
   if (rt.tower) towerEnd(st, rt, 'away');
   const saveEvents = rt.events; rt.events = [];
+  if (st.inTown) { st.inTown = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; } // v0.29 離線時不待在城裡，回原本的地方巡守
   const wasOffline = rt.offline; rt.offline = true;
   if (rt.mode === 'down') rt.wait = Math.min(rt.wait, GAME.rules.downSec); // 離線時照原本的速度休養
   const silver0 = st.silver, deaths0 = st.stats.deaths, totalExp0 = st.stats.totalExp, b0 = st.stats.bounties || 0;
@@ -5332,7 +5651,7 @@ function refineNamed(st, rt, id) {
   return { it, from, to: c.lv, tier: c.tier };
 }
 
-if (typeof module !== 'undefined') module.exports = { trailLine, trailLeft, roadEvent, roadGap,
+if (typeof module !== 'undefined') module.exports = { cityById, cityOpen, cityNear, citySay, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
   GAME, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, canAfford, upgradeForge,
@@ -5587,6 +5906,44 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (e) {}
   lastSaveAt = Date.now();
 }
+// v0.29 主城
+const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '技能書', tower: '上蓮塔', fate: '尋命' };
+const TOWN_SHORT = { quest: '委託', shop: '藥鋪', mart: '雜貨', book: '書肆', tower: '蓮塔', fate: '尋命' };
+function townOpen(k) { if (k === 'fate') { fateTab = 'pull'; openSheet('fate'); } else { townTab = k; openSheet('quest'); } }
+function cityNpc(k) { const C = st.inTown && cityById(st.inTown); return C ? C.npcs.find(n => n.k === k) : null; }
+// 店裡、巡守司頁面最上面那塊：在哪座城就換成哪座城的人，底下那句照主線走到哪裡說
+function cityHdr(k, N, bg, fg, line) {
+  const cn = cityNpc(k), c = cn || N, L = cn ? citySay(st, cn) : line;
+  return '<div class="npc quest"><div class="giver"><span class="seal mid" style="background:' + bg + ';color:' + fg + '">' + c.seal + '</span><div><b>' + c.name + '</b><br><span>' + (cn ? cityById(st.inTown).name + '・' : '') + c.title + '</span></div></div>' + (L ? '<p>' + L + '</p>' : '') + '</div>';
+}
+function townGate(why) {
+  return '<div class="towngate"><p>' + why + '<br>你人在外面。選一座主城，點了就到，戰鬥會先停下來；之後也可以從地圖上選。</p><div class="twgo">' +
+    GAME.cities.map(c => cityOpen(st, c.id) ? '<button class="btn" data-city="' + c.id + '">前往' + c.name + '</button>' : '<button class="btn ghost" disabled>' + c.name + '<small>' + cityLockText(c) + '</small></button>').join('') + '</div></div>';
+}
+function cityLockText(c) { return c.id === 'fc' ? '主線第二章走到鳳城以後開放' : '還沒開放'; }
+function renderTown() {
+  const f = $('#field'), el = $('#town'), id = st.inTown;
+  f.classList.toggle('intown', !!id);
+  if (!id) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  const C = cityById(id), z = zoneById(st.zone), scn = !!SC.on;
+  const k = id + ':' + (st.main.ch || 0) + ':' + !!(st.fate && st.fate.open) + ':' + st.zone + ':' + scn;
+  if (el.dataset.k === k && !el.classList.contains('hidden')) return;
+  el.dataset.k = k; el.classList.toggle('scn', scn);
+  if (scn) // v0.30 像素主城：人站在畫面上，點人就開；底下一條按鈕列（出城、地圖、六攤的捷徑）
+    el.innerHTML = '<div class="twbar"><div class="twtop"><b>' + C.name + '</b><span>' + C.sub + '・選一個人走過去</span><button class="tbtn" data-leave="1">出城</button><button class="tbtn" data-t="map">地圖</button></div><div class="twchips">' +
+      C.npcs.map(n => '<button data-npc="' + n.k + '"><span class="seal">' + n.seal + '</span>' + TOWN_SHORT[n.k] + '</button>').join('') + '</div></div>';
+  else el.innerHTML = '<div class="twhd"><b>' + C.name + '</b><span>' + C.sub + '</span></div>' +
+    C.npcs.map(n => '<button class="twnpc" data-npc="' + n.k + '"><span class="seal">' + n.seal + '</span><b>' + n.name + '<small>' + n.title + '</small></b><i>' + citySay(st, n) + '</i><span class="what">' + TOWN_WHAT[n.k] + '</span></button>').join('') +
+    '<div class="twact"><button class="btn" data-leave="1">出城・回到「' + z.name + '」</button><button class="btn ghost" data-t="map">打開地圖</button></div>';
+  el.classList.remove('hidden'); if (!scn) el.scrollTop = 0;
+}
+function townFlush() { for (const e of rt.events) handle(e); rt.events.length = 0; }
+function townGo(id) {
+  if (rt.tower) { toast('在塔裡不能回城，先離開塔'); return false; }
+  if (!enterTown(st, rt, id)) return false;
+  townFlush(); resetArena(); if (!isWide() && tab === 'map') { tab = null; renderTabs(); } renderAll(); save(); toast('抵達' + cityById(st.inTown).name); return true;
+}
+function townLeave() { if (!leaveTown(st, rt)) return; townFlush(); if (!isWide()) { tab = null; renderTabs(); } renderAll(); save(); toast('出城，回到「' + zoneById(st.zone).name + '」'); }
 // v0.28 沿路小插曲、路上的事：便條一次一張，排隊輪流出來；每張 8 秒，點一下提早收
 const tnQ = []; let tnT = 0;
 function tnLine(l) { // 「（」開頭是旁白；「誰：句子」把說話者標出來
@@ -6313,8 +6670,10 @@ function mobSprite(key) {
 }
 
 /* ----- 建立場景 ----- */
-function sceneKey() { return rt.tower ? 'T:' + rt.tower.id + ':' + rt.tower.floor : 'Z:' + st.zone; }
+function sceneKey() { return st.inTown ? 'C:' + st.inTown + ':' + SC.lw + 'x' + SC.lh : rt.tower ? 'T:' + rt.tower.id + ':' + rt.tower.floor : 'Z:' + st.zone; } // v0.30 主城：畫面大小變了就重排
 function sceneBuild(key) {
+  if (st.inTown) { SC.key = key; townBuild(st.inTown); return; }
+  SC.npcs = [];
   SC.key = key; SC.water = []; SC.props = []; SC.ents.clear(); SC.wand = []; SC.fx = []; SC.txt = []; SC.amb = [];
   let B, seed = strHash(key);
   if (rt.tower) B = towerBiome(towerById(rt.tower.id));
@@ -6475,6 +6834,7 @@ function sceneUpdate(dt) {
   const key = sceneKey(); if (key !== SC.key) sceneBuild(key);
   const pkey = st.weapon + ':' + (st.dye ? st.dye[st.weapon] : ''); // 換武器或染色都要重畫
   if (SC.pw !== pkey) { SC.pw = pkey; SC.pf = playerFrames(st.weapon); }
+  if (st.inTown) { townUpdate(dt); return; } // v0.30 主城：不打怪，主角站在街上
   const P = SC.pl, mode = rt.mode, mobs = rt.mobs || [], byUid = new Map(mobs.map(m => [m.uid, m]));
   const fresh = mobs.filter(m => !SC.ents.has(m.uid) && !(m.dead || m.hp <= 0));
   if (fresh.length && mode !== 'down') placeGroup(fresh);
@@ -6565,6 +6925,7 @@ function sceneDraw(dt) {
   x.globalAlpha = .28;
   for (const e of all) if (vis(e)) ell(x, Math.round(e.x - cam.x), Math.round(e.y - cam.y), Math.round(e.size * .3), Math.max(2, Math.round(e.size * .1)), '#000000');
   if (P.st !== 'down') ell(x, Math.round(P.x - cam.x), Math.round(P.y - cam.y), 6, 2, '#000000');
+  if (st.inTown) for (const n of SC.npcs || []) ell(x, Math.round(n.x - cam.x), Math.round(n.y - cam.y), 6, 2, '#000000');
   x.globalAlpha = 1;
   ring(x, Math.round(P.x - cam.x), Math.round(P.y - cam.y), 8, 3, 'rgba(120,200,255,.75)');
   const T = rt.mob && SC.ents.get(rt.mob.uid);
@@ -6574,11 +6935,13 @@ function sceneDraw(dt) {
   const list = [];
   for (const p of SC.props) if (p.x - p.ax < cam.x + W && p.x + p.w - p.ax > cam.x && p.y - p.ay < cam.y + H && p.y > cam.y) list.push([p.y, 0, p]);
   for (const e of all) if (vis(e)) list.push([e.y, 1, e]);
+  if (st.inTown) for (const n of SC.npcs || []) list.push([n.y, 3, n]);
   list.push([P.y, 2, P]);
   list.sort((a, b) => a[0] - b[0]);
   for (const [, k, o] of list) {
     if (k === 0) { x.drawImage(o.cv, Math.round(o.x - o.ax - cam.x), Math.round(o.y - o.ay - cam.y), o.w, o.h); if (o.glow && Math.sin(t * 2 + o.ph) > .6) { x.globalAlpha = .25; ell(x, Math.round(o.x - cam.x), Math.round(o.y - o.ay * .6 - cam.y), 5, 4, o.glow); x.globalAlpha = 1; } }
     else if (k === 1) drawMob(x, o, cam, t);
+    else if (k === 3) drawNpc(x, o, cam, t);
     else drawPlayer(x, o, cam, t);
   }
   drawFx(x, cam, t);
@@ -6880,6 +7243,7 @@ function drawLabels(c, cam, PX, t) {
     c.fillStyle = 'rgba(16,14,20,.85)'; c.fillRect(X - bw / 2 - 1, top - 1, bw + 2, 5); c.fillStyle = '#3a1a18'; c.fillRect(X - bw / 2, top, bw, 3);
     c.fillStyle = m.rank === 'boss' ? '#e8b84a' : '#d8553d'; c.fillRect(X - bw / 2, top, bw * Math.max(0, m.hp / m.maxHp), 3);
   }
+  if (st.inTown) townLabels(c, cam, PX);
   if (P.st !== 'down' && !(rt.mode === 'fight' && SC.ents.size)) plate(c, '御劍者', toX(P.x), toY(P.y) + 3, '#e6f3ee', st.weapon, '');
   drawBanner(c);
   drawTitle(c);
@@ -6966,6 +7330,221 @@ function sceneEvent(e) {
     case 'stance': if (ent && ent.m) say(ent.x, ent.y - ent.size - 4, '架勢・' + e.attr, '#c8c0e8', 11, { dx: 0 }); break;
   }
 }
+
+/* ----- v0.30 主城：像素街景。攤位排成格子，NPC 站在自己的店門口，點人就開他那一攤（12/3 阿布） ----- */
+const TOWN_LOOK = {
+  tl: { g: ['#7d776a', '#6f695d', '#8a8476'], stone: '#958e80', mort: '#5f5a51', roof: ['#2f3440', '#454c5c', '#5d6577'], wall: '#d2c4a4', wood: '#6a4a32', lamp: 'slantern', tree: { leaf: ['#3a5f2a', '#4f7d38', '#6b9a48'] }, mood: 'day' },
+  fc: { g: ['#6e5e55', '#5f5049', '#7d6c62'], stone: '#8a7c70', mort: '#5a4e46', roof: ['#5a2a26', '#7a3a32', '#9a4a3e'], wall: '#dccab0', wood: '#5a3426', lamp: 'rlantern', tree: { leaf: ['#7a3a2a', '#a8503a', '#d07a4a'] }, mood: 'lantern' }
+};
+// 招牌上的字（畫面上另外寫）
+const TOWN_SIGN = { tl: { quest: '巡守司', shop: '百草堂', mart: '萬寶齋', book: '書肆', tower: '蓮塔', fate: '星盤館' }, fc: { quest: '鳳城分部', shop: '百草堂', mart: '萬寶齋', book: '書攤', tower: '蓮塔', fate: '星盤' } };
+// NPC 長相：h 頭髮、r 衣服、t 髮帶／腰帶、acc 配件
+const NPC_LOOK = {
+  'tl:quest': { h: '#2b2420', r: '#2f4a5e', t: '#7fb0c8', acc: ['book'] },
+  'tl:shop': { h: '#1e1a1a', r: '#4f7a5a', t: '#e8d8b0', acc: ['bun', 'basket'] },
+  'tl:mart': { h: '#3a2a20', r: '#8a5a2a', t: '#e0b050', acc: ['cap', 'abacus'] },
+  'tl:book': { h: '#6a6a6a', r: '#5e6070', t: '#c8c0a8', acc: ['scholar', 'book'] },
+  'tl:tower': { h: '#2b2420', r: '#e6dccb', t: '#c9a45c', acc: ['lotus'] },
+  'tl:fate': { h: '#d8d8d8', r: '#3a2f4a', t: '#c8a8e8', acc: ['hood', 'disc'] },
+  'fc:quest': { h: '#1e1a1a', r: '#6a2e2a', t: '#7fb0c8', acc: ['book'] },
+  'fc:shop': { h: '#2b2420', r: '#6a8a5a', t: '#f0e0c0', acc: ['basket'] },
+  'fc:mart': { h: '#2a2420', r: '#7a4a3a', t: '#e0b050', acc: ['cap', 'abacus'] },
+  'fc:book': { h: '#e8e4dc', r: '#5a5040', t: '#c8b890', acc: ['beard', 'book'] },
+  'fc:tower': { h: '#3a2a20', r: '#d8c8b8', t: '#c9a45c', acc: ['lotus'] },
+  'fc:fate': { h: '#1e1a1a', r: '#4a3a5e', t: '#f2d58a', acc: ['veil', 'disc'] }
+};
+function npcFrame(L, f) {
+  const pal = { o: OL, h: L.h, H: tint(L.h, 1.6), t: L.t, s: '#f2d2ae', S: '#d6a986', e: '#1d1a17', w: '#ece4d4', r: L.r, R: tint(L.r, .78), l: tint(L.r, 1.18), b: tint(L.t, .85), p: tint(L.r, .6), k: '#2a2420',
+    d: tint(L.h, .66), E: '#ffffff', i: mixC('#1d1a17', L.t, .3), c: '#eba48e', m: '#a85a50', W: '#cfc6b4', B: tint(L.t, .7), T: tint(L.t, .72) };
+  const Q = SC.Q, [c, x] = mkCv(PO.w * Q, PO.h * Q), bob = f & 1;
+  x.scale(Q, Q); PFINE = true;
+  const ox = PO.x, oy = PO.y + bob, A = new Set(L.acc || []);
+  if (A.has('lotus')) { R(x, ox + 13, oy + 3, 1, 19 - bob, OL); R(x, ox + 13.5, oy + 3, .5, 18.5 - bob, '#7a5636'); R(x, ox + 11, oy, 5, 4, OL); R(x, ox + 11.5, oy + .5, 4, 3, '#f0c8d8'); R(x, ox + 12.5, oy + .5, 2, 2, '#fff4f8'); }
+  PBODY2.forEach((row, ry) => { for (let i = 0; i < 32; i++) { const ch = row[i]; if (ch !== '.') R(x, ox + i / Q, oy + ry / Q, 1 / Q, 1 / Q, pal[ch]); } });
+  R(x, ox + 5, oy + 21, 7, .5, OL);
+  for (const X of [ox + 5, ox + 9]) { R(x, X + .5, PO.y + 21, 2, 1.5, OL); R(x, X + .5, PO.y + 22, 2.5, 1.5, OL); R(x, X + 1, PO.y + 21, 1, 1, pal.p); R(x, X + 1, PO.y + 22, 1.5, 1, pal.k); }
+  if (A.has('bun')) { R(x, ox + 6, oy - .5, 5, 3.5, OL); R(x, ox + 6.5, oy, 4, 2.5, L.h); R(x, ox + 7, oy, 1.5, 1, tint(L.h, 1.6)); R(x, ox + 4.5, oy + .5, 8, .5, '#d8b25a'); R(x, ox + 12, oy + .5, 1, 1, '#e8735e'); }
+  if (A.has('cap')) { R(x, ox + 3, oy + 1, 11, 4, OL); R(x, ox + 3.5, oy + 1.5, 10, 3, '#3a2a22'); R(x, ox + 4, oy + 1.5, 4, 1, '#5a4434'); R(x, ox + 2.5, oy + 4.5, 12, .5, OL); R(x, ox + 8, oy, 1.5, 1.5, '#c9a45c'); }
+  if (A.has('scholar')) { R(x, ox + 4, oy - .5, 9, 5, OL); R(x, ox + 4.5, oy, 8, 4, '#1e1e26'); R(x, ox + 5, oy, 3, 1, '#34343e'); R(x, ox + 2.5, oy + 2, 2, 6, OL); R(x, ox + 3, oy + 2.5, 1, 5, '#1e1e26'); }
+  if (A.has('hood')) { R(x, ox + 2, oy + 1, 3.5, 12, OL); R(x, ox + 2.5, oy + 1.5, 3, 11, pal.R); R(x, ox + 3, oy + .5, 10, 3.5, OL); R(x, ox + 3.5, oy + 1, 9, 2.5, pal.r); R(x, ox + 4, oy + 1, 4, .5, pal.l); }
+  if (A.has('beard')) { R(x, ox + 9.5, oy + 11, 5, 3.5, OL); R(x, ox + 10, oy + 11, 4, 3, '#efe9de'); R(x, ox + 10.5, oy + 13.5, 2.5, 1, '#efe9de'); R(x, ox + 11.5, oy + 11.5, 1.5, .5, '#a85a50'); }
+  if (A.has('veil')) { R(x, ox + 9.5, oy + 8.5, 5.5, 2.5, '#f2d2ae'); R(x, ox + 10.5, oy + 9.5, 2, .5, '#1d1a17'); R(x, ox + 13, oy + 9.5, 1.5, .5, '#1d1a17'); R(x, ox + 2.5, oy + 7.5, 12, .5, '#f2d58a'); }
+  const hx = ox + 11.5, hy = oy + 15;
+  if (A.has('book')) { R(x, hx, hy, 3.5, 4.5, OL); R(x, hx + .5, hy + .5, 2.5, 3.5, '#2f3f5a'); R(x, hx + .5, hy + .5, .5, 3.5, '#e8e0cc'); }
+  if (A.has('basket')) { R(x, hx - .5, hy + 1, 4.5, 3.5, OL); R(x, hx, hy + 1.5, 3.5, 2.5, '#9a7046'); R(x, hx, hy + 1, 3.5, 1, '#5f8a4a'); R(x, hx + 1, hy + .5, 1, .5, '#7fb05a'); }
+  if (A.has('abacus')) { R(x, hx - .5, hy + .5, 4.5, 4, OL); R(x, hx, hy + 1, 3.5, 3, '#7a5636'); for (let i = 0; i < 3; i++) R(x, hx + .5 + i, hy + 1.5 + (i & 1), .5, .5, '#e0b050'); }
+  if (A.has('disc')) { R(x, hx - .5, hy, 4.5, 4.5, OL); R(x, hx, hy + .5, 3.5, 3.5, '#1e2a4a'); R(x, hx + .5, hy + 1, .5, .5, '#f2d58a'); R(x, hx + 2, hy + 2.5, .5, .5, '#f2d58a'); R(x, hx + 1.5, hy + 1, .5, .5, '#ffffff'); }
+  PFINE = false;
+  return c;
+}
+// 店面：44×40，回傳 [畫布, 錨點 x, 錨點 y（腳底）, 招牌中心]
+function townShop(kind, L, seed) {
+  const r = srand(seed), w = 44, h = 40, [c, x] = mkCv(w, h), wall = L.wall, wood = L.wood, roof = L.roof;
+  if (kind === 'tower') { // 蓮塔接引：石拱門，中間是發光的傳送陣
+    const g = ['#5c5e63', '#80838a', '#a8abb1'];
+    R(x, 5, 9, 8, 30, OL); R(x, 6, 10, 6, 28, g[1]); R(x, 6, 10, 2, 28, g[2]); R(x, 31, 9, 8, 30, OL); R(x, 32, 10, 6, 28, g[1]); R(x, 36, 10, 2, 28, g[0]);
+    for (let y = 2; y < 10; y++) { const k = Math.round(Math.sqrt(Math.max(0, 64 - (y - 10) ** 2)) * 2.2); R(x, 22 - k - 1, y, k * 2 + 2, 1, OL); R(x, 22 - k, y, k * 2, 1, y < 4 ? g[2] : g[1]); }
+    R(x, 12, 10, 20, 28, '#1a1424');
+    for (let y = 0; y < 26; y++) { const k = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 13) / 13) ** 2)) * 9); R(x, 22 - k, 11 + y, k * 2, 1, mixC('#3a2a5a', '#f0c8e8', 1 - Math.abs(y - 13) / 14)); }
+    R(x, 19, 20, 6, 6, '#fff4f8'); R(x, 17, 22, 2, 3, '#f0c8d8'); R(x, 25, 22, 2, 3, '#f0c8d8'); R(x, 20, 18, 4, 2, '#f8e0ec');
+    R(x, 3, 38, 38, 2, OL); R(x, 4, 38, 36, 1, g[0]);
+    R(x, 14, 3, 16, 6, OL); R(x, 15, 4, 14, 4, '#3a2a1e'); R(x, 15, 4, 14, .5, '#c9a45c');
+    return [c, 22, 39, [22, 6]];
+  }
+  // 屋頂
+  for (let y = 2; y < 14; y++) {
+    const x0 = Math.max(0, Math.round((13 - y) * .9) - 1), x1 = w - x0;
+    for (let xx = x0; xx < x1; xx++) R(x, xx, y, 1, 1, xx === x0 || xx === x1 - 1 || y === 13 || y === 2 ? OL : y % 3 === 0 ? roof[0] : xx < w / 2 ? roof[2] : roof[1]);
+  }
+  R(x, 0, 12, 3, 2, OL); R(x, w - 3, 12, 3, 2, OL); R(x, 20, 0, 4, 3, OL); R(x, 21, 1, 2, 1, roof[2]);
+  // 牆、柱
+  R(x, 3, 14, 38, 25, OL); R(x, 4, 14, 36, 24, wall); R(x, 4, 14, 36, 2, tint(wall, .72));
+  for (const bx of [4, 38]) { R(x, bx, 14, 2, 24, wood); R(x, bx, 14, 1, 24, tint(wood, 1.25)); }
+  // 招牌
+  R(x, 12, 15, 20, 6, OL); R(x, 13, 16, 18, 4, '#3a2a1e'); R(x, 13, 16, 18, .5, '#c9a45c'); R(x, 13, 19.5, 18, .5, '#c9a45c');
+  const inner = (x0, y0, ww, hh, col) => { R(x, x0 - 1, y0 - 1, ww + 2, hh + 1, OL); R(x, x0, y0, ww, hh, col); };
+  if (kind === 'quest') { // 巡守司：大門開著，兩邊掛青旗
+    inner(14, 22, 16, 16, '#2a221c'); R(x, 14, 22, 3, 16, '#8a3a2a'); R(x, 27, 22, 3, 16, '#8a3a2a'); R(x, 14, 22, 1, 16, '#a84a36'); R(x, 21, 22, 2, 2, '#c9a45c');
+    for (const fx of [7, 33]) { R(x, fx - 1, 21, 6, 15, OL); R(x, fx, 22, 4, 13, '#5a8aa8'); R(x, fx, 22, 1, 13, '#7fb0c8'); R(x, fx + 1, 26, 2, 3, '#e8e4dc'); R(x, fx, 35, 2, 1, OL); R(x, fx + 2, 35, 2, 1, OL); }
+    R(x, 12, 38, 20, 2, OL); R(x, 13, 38, 18, 1, '#a8a296');
+  } else if (kind === 'shop') { // 藥鋪：後面一整面藥櫃，前面是櫃檯，屋簷掛著藥草
+    inner(8, 22, 28, 9, '#a88a5a');
+    for (let yy = 22; yy < 31; yy += 3) R(x, 8, yy, 28, .5, '#6a5236'); for (let xx = 8; xx < 36; xx += 4) R(x, xx, 22, .5, 9, '#6a5236');
+    for (let yy = 23; yy < 31; yy += 3) for (let xx = 10; xx < 36; xx += 4) R(x, xx, yy, 1, 1, '#d8b25a');
+    inner(6, 31, 32, 7, wood); R(x, 6, 31, 32, 1, tint(wood, 1.35)); R(x, 12, 33, 6, 3, '#e8e0cc'); R(x, 13, 33, 4, 1, '#7aa05a');
+    for (const hx of [8, 34]) { R(x, hx, 14, .5, 4, '#4a3426'); R(x, hx - 1, 17, 3, 4, OL); R(x, hx - .5, 17.5, 2, 3, '#5f8a4a'); R(x, hx, 18, 1, 1, '#8ab86a'); }
+  } else if (kind === 'mart') { // 萬寶齋：架上擺著罐子、布匹，掛一盞燈
+    inner(7, 22, 30, 15, '#3a2c22');
+    for (const [yy, n] of [[23, 7], [29, 6]]) { R(x, 7, yy + 5, 30, 1, wood); for (let i = 0; i < n; i++) { const cx0 = 9 + i * 4 + (yy > 25 ? 2 : 0), col = ['#c8553d', '#5a8aa8', '#d8b25a', '#7aa05a', '#a88ad8', '#e8e0cc', '#c87a3a'][(i + yy) % 7]; R(x, cx0, yy + 1, 3, 4, OL); R(x, cx0 + .5, yy + 1.5, 2, 3, col); R(x, cx0 + .5, yy + 1.5, .5, 3, tint(col, 1.35)); } }
+    R(x, 7, 36, 30, 2, OL); R(x, 8, 36, 28, 1, wood);
+    R(x, 39, 14, .5, 6, '#4a3426'); R(x, 37, 19, 5, 6, OL); R(x, 38, 20, 3, 4, '#c8423a'); R(x, 38.5, 20, 1, 4, '#e8735e');
+  } else if (kind === 'book') { // 書肆：三層書架，書背五顏六色
+    inner(7, 22, 30, 15, '#3a2c22');
+    for (const yy of [23, 28, 33]) { R(x, 7, yy + 4, 30, 1, wood); let xx = 8; while (xx < 36) { const bw = r() < .3 ? 2 : 1.5, bh = 3 + (r() < .4 ? .5 : 0), col = ['#8a3a2a', '#2f4a6a', '#5a6a3a', '#c9a45c', '#e8e0cc', '#6a3a5a', '#3a5a5a'][r() * 7 | 0]; R(x, xx, yy + 4 - bh, bw, bh, col); R(x, xx, yy + 4 - bh, .5, bh, tint(col, 1.3)); xx += bw + .5; } }
+  } else if (kind === 'fate') { // 星盤館：圓窗裡是星圖，門口掛紫色布簾
+    for (let yy = -7; yy <= 7; yy++) { const k = Math.round(Math.sqrt(49 - yy * yy)); R(x, 12 - k - 1, 28 + yy, k * 2 + 2, 1, OL); R(x, 12 - k, 28 + yy, k * 2, 1, '#1e2a4a'); }
+    for (let i = 0; i < 9; i++) R(x, 7 + (r() * 10 | 0), 23 + (r() * 10 | 0), 1, 1, i < 2 ? '#ffffff' : '#f2d58a');
+    R(x, 8, 27, 9, .5, '#c9a45c'); R(x, 12, 22, .5, 12, '#c9a45c');
+    inner(24, 23, 12, 15, '#2a1e34'); R(x, 24, 23, 6, 13, '#5a3a7a'); R(x, 30, 23, 6, 13, '#4a2e6a'); R(x, 24, 23, 12, 1, '#c9a45c'); R(x, 29.5, 23, 1, 13, OL);
+  }
+  return [c, 22, 39, [22, 18]];
+}
+// 主城的配置（相對城中心的廣場，地圖像素）：店面散在四周，中間空著給主角；deco 是不能點的房子、樹、燈、井
+const TOWN_PLAN = {
+  tl: { shops: { quest: [-26, -78], tower: [72, -104], shop: [-104, -26], mart: [100, -30], fate: [-84, 70], book: [86, 74] },
+    deco: [['well', 30, 34], ['tree', -150, -70], ['tree', 156, -78], ['tree', -40, 120], ['tree', 150, 140], ['lamp', -44, -22], ['lamp', 44, -24], ['lamp', -40, 42], ['lamp', 44, 44],
+      ['house', -150, -120], ['house', 160, 30], ['house', -164, 20], ['house', 10, 150], ['house', -120, 150], ['bush', -60, 10], ['bush', 64, 4]] },
+  fc: { shops: { quest: [8, -86], tower: [-92, -100], shop: [102, -42], mart: [-104, -18], book: [-80, 72], fate: [94, 68] },
+    deco: [['bell', -30, 34], ['tree', 150, -96], ['tree', -156, 50], ['tree', 40, 130], ['lamp', -46, -20], ['lamp', 46, -20], ['lamp', -44, 44], ['lamp', 48, 46], ['lamp', 0, 100],
+      ['house', 160, -120], ['house', -160, -130], ['house', 160, 140], ['house', -150, 150], ['house', 156, 10], ['bush', 64, 10]] }
+};
+// 井、鐘樓：只有城裡用的景物
+function townDeco(kind, L, seed) {
+  if (kind === 'well') { const [c, x] = mkCv(20, 18), g = ['#5c5e63', '#80838a', '#a8abb1']; R(x, 2, 8, 16, 10, OL); R(x, 3, 9, 14, 8, g[1]); R(x, 3, 9, 14, 2, g[2]); R(x, 5, 10, 10, 3, '#1e2a34'); R(x, 6, 11, 4, 1, '#4a6a86'); R(x, 3, 1, 2, 9, OL); R(x, 15, 1, 2, 9, OL); R(x, 3, 0, 14, 2, OL); R(x, 4, 0.5, 12, 1, L.wood); R(x, 9, 2, 1, 6, '#c9a45c'); R(x, 8, 6, 3, 3, OL); R(x, 8.5, 6.5, 2, 2, '#7a5636'); return [c, 10, 18, null]; }
+  if (kind === 'bell') { const [c, x] = mkCv(26, 40), roof = L.roof; R(x, 4, 12, 4, 28, OL); R(x, 18, 12, 4, 28, OL); R(x, 5, 12, 2, 28, L.wood); R(x, 19, 12, 2, 28, L.wood);
+    for (let y = 3; y < 12; y++) { const k = Math.round((12 - y) * 1.1); R(x, k, y, 26 - k * 2, 1, y === 3 || y === 11 ? OL : y % 3 ? roof[1] : roof[0]); } R(x, 0, 10, 3, 2, OL); R(x, 23, 10, 3, 2, OL);
+    R(x, 9, 13, 8, 9, OL); R(x, 10, 13, 6, 8, '#b88a3a'); R(x, 10, 13, 2, 8, '#e0b050'); R(x, 9, 21, 8, 1, OL); R(x, 3, 38, 20, 2, OL); return [c, 13, 40, '#f2d58a']; }
+  return null;
+}
+function townBuild(id) {
+  const L = TOWN_LOOK[id], C = cityById(id), plan = TOWN_PLAN[id] || TOWN_PLAN.tl, seed = strHash('town:' + id), r = srand(seed), W = SC.WW, H = SC.WH;
+  SC.B = { g: L.g, amb: null }; SC.water = []; SC.props = []; SC.npcs = []; SC.ents.clear(); SC.wand = []; SC.fx = []; SC.txt = []; SC.amb = [];
+  // 地面：石板路，城中心那一圈廣場的石板比較亮
+  const Cx = W / 2, Cy = H / 2 + 6, [c, x] = mkCv(W, H);
+  R(x, 0, 0, W, H, L.g[0]);
+  for (let yy = 0; yy < H; yy += 7) for (let xx = (yy / 7 & 1) * 6; xx < W; xx += 12) {
+    const plaza = ((xx + 6 - Cx) / 52) ** 2 + ((yy + 3 - Cy) / 36) ** 2 < 1, col = plaza ? tint(L.g[r() * 3 | 0], 1.1) : L.g[r() * 3 | 0];
+    R(x, xx, yy, 11, 6, col); R(x, xx, yy, 11, 1, tint(col, 1.08)); R(x, xx + 11, yy, 1, 7, L.mort); R(x, xx, yy + 6, 12, 1, L.mort);
+  }
+  for (let i = 0; i < W * H / 400; i++) R(x, r() * W | 0, r() * H | 0, 1, 1, 'rgba(0,0,0,.18)');
+  SC.ground = up2(c);
+  // 店面和店裡的人
+  const SX = .8, SY = .75; // 配置表的距離再收一點：剛進城就看得到幾間店的邊
+  for (const [kd, [dx0, dy0]] of Object.entries(plan.shops)) {
+    const n = C.npcs.find(q => q.k === kd); if (!n) continue;
+    const dx = dx0 * SX, dy = dy0 * SY, bx = Cx + dx, by = Cy + dy, [cv, ax, ay, sign] = townShop(kd, L, seed + dx * 7 + dy);
+    SC.props.push({ cv: up2(cv), w: 44, h: 40, x: bx, y: by, ax, ay, glow: null, ph: r() * 6, shop: kd, sign: [bx - ax + sign[0], by - ay + sign[1]] });
+    const side = kd === 'tower' ? (dx > 0 ? -1 : 1) : dx > 0 ? -1 : 1; // 站在店門口靠廣場的那一側
+    const nx = bx + side * (kd === 'tower' ? 15 : 11), ny = by + 6, look = NPC_LOOK[id + ':' + kd] || NPC_LOOK['tl:' + kd];
+    SC.npcs.push({ k: kd, x: nx, y: ny, face: side, ph: r() * 4, fr: [0, 1].map(f => { const v = npcFrame(look, f); return [v, flipCv(v)]; }), n, box: [Math.min(bx - 22, nx - 9), by - 40, Math.max(bx + 22, nx + 9), by + 9] });
+  }
+  for (const [kind, dx0, dy0] of plan.deco) {
+    const dx = dx0 * SX, dy = dy0 * SY; let art;
+    if (kind === 'well' || kind === 'bell') art = townDeco(kind, L, seed);
+    else if (kind === 'lamp') art = PROP[L.lamp](srand(seed + dx), {});
+    else if (kind === 'tree') art = PROP.tree(srand(seed + dx * 3), L.tree);
+    else if (kind === 'house') art = PROP.house(srand(seed + dy), { wall: L.wall, roof: L.roof });
+    else if (kind === 'bush') art = PROP.bush(srand(seed + dx), {});
+    if (!art) continue;
+    const [cv, ax, ay, gl] = art;
+    SC.props.push({ cv: up2(cv), w: cv.width, h: cv.height, x: Cx + dx, y: Cy + dy, ax, ay, glow: gl, ph: r() * 6 });
+  }
+  // 主角站在廣場中間；鏡頭跟著主角
+  SC.townC = [Cx, Cy + 10];
+  SC.pl = { x: Cx, y: Cy + 10, face: 1, st: 'idle', walkT: 0, atk: 0, hurt: 0, pt: null, pause: 1, goal: null, path: [] };
+  SC.townCam = null; SC.safe = townSafe(); townCamTo(1);
+  initAmb();
+  SC.mood = Object.assign({ key: L.mood }, MOOD[L.mood] || MOOD.day); SC.lights = [];
+  SC.banner = null; SC.titleZ = ''; SC.title = { s: C.name, sub: C.sub, t: -.2, life: 2.4 };
+}
+function townCamTo(f) {
+  const P = SC.pl, k = SC.PX || 3, S = SC.safe;
+  const cx = P.x - (S.l + (SC.W - S.l - S.r) / 2) / k, cy = P.y - 12 - (S.t + (SC.H - S.t - S.b) / 2) / k;
+  SC.cam.x += (cx - SC.cam.x) * f; SC.cam.y += (cy - SC.cam.y) * f; clampCam();
+}
+// 城裡沒被介面蓋住的範圍：上面到主線列，左右是功能鍵，下面到城裡的那條按鈕列
+function townSafe() {
+  const box = $('#scene'); if (!box) return { t: 0, b: 0, l: 0, r: 0 };
+  const R0 = box.getBoundingClientRect(), on = e => e && e.offsetParent !== null && e.getBoundingClientRect().height > 0;
+  const mc = $('#mainCard'), tb = document.querySelector('.field .topbar'), sl = document.querySelector('.field .side.left'), sr = document.querySelector('.field .side.right'), bar = document.querySelector('#town .twbar');
+  let t = on(tb) ? tb.getBoundingClientRect().bottom - R0.top : 0; if (on(mc)) t = Math.max(t, mc.getBoundingClientRect().bottom - R0.top);
+  return { t: t + 4, b: on(bar) ? R0.bottom - bar.getBoundingClientRect().top + 4 : 0, l: on(sl) ? sl.getBoundingClientRect().right - R0.left : 0, r: on(sr) ? R0.right - sr.getBoundingClientRect().left : 0 };
+}
+function townUpdate(dt) {
+  const P = SC.pl; if (!P) return;
+  if ((SC.safeT -= dt) <= 0) { SC.safeT = .5; SC.safe = townSafe(); }
+  P.atk = 0; P.hurt = 0;
+  let walking = false;
+  if (P.path && P.path.length) {
+    walking = moveTo(P, P.path[0][0], P.path[0][1], 72, dt);
+    if (!walking) { P.path.shift(); walking = P.path.length > 0; if (!P.path.length && P.goal) { const n = P.goal; P.goal = null; P.face = n.x > P.x ? 1 : -1; townArrive(n); } }
+  }
+  P.st = walking ? 'walk' : 'idle'; if (walking) P.walkT += dt;
+  for (const n of SC.npcs || []) n.face = Math.hypot(P.x - n.x, P.y - n.y) < 60 ? (P.x > n.x ? 1 : -1) : n.face;
+  townCamTo(Math.min(1, dt * 4));
+  for (const f of SC.fx) f.t += dt; SC.fx = SC.fx.filter(f => f.t < f.life);
+  for (const t of SC.txt) t.t += dt; SC.txt = SC.txt.filter(t => t.t < t.life);
+  if (SC.title && (SC.title.t += dt) > SC.title.life) SC.title = null;
+}
+function drawNpc(x, n, cam, t) {
+  const fr = n.fr[(t * 1.4 + n.ph | 0) & 1][n.face > 0 ? 0 : 1];
+  x.drawImage(fr, snapQ(n.x - cam.x - PO.w / 2), snapQ(n.y - cam.y - PO.h), PO.w, PO.h);
+}
+function townLabels(c, cam, PX) {
+  const toX = v => (v - cam.x) * PX, toY = v => (v - cam.y) * PX, id = st.inTown, sz = Math.max(9, Math.min(13, 4.4 * PX));
+  for (const p of SC.props) if (p.shop) {
+    const s = TOWN_SIGN[id][p.shop], X = toX(p.sign[0]), Y = toY(p.sign[1]); if (X < -60 || X > SC.W + 60 || Y < -30 || Y > SC.H + 30) continue;
+    c.font = '600 ' + Math.round(s.length > 3 ? sz * .82 : sz) + 'px ' + (SC.serif || 'serif'); c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 3; c.strokeStyle = 'rgba(16,12,8,.8)'; c.strokeText(s, X, Y); c.fillStyle = '#f2d58a'; c.fillText(s, X, Y);
+  }
+  for (const n of SC.npcs || []) { const X = toX(n.x), Y = toY(n.y); if (X > -60 && X < SC.W + 60 && Y > -30 && Y < SC.H + 30) plate(c, n.n.name, X, Y + 3, SC.pl.goal === n ? '#f2d58a' : '#efe4cc', n.n.seal, ''); }
+}
+// 點了哪一攤：店面或站在門口的人都算
+function townHit(cx, cy) {
+  if (!st.inTown || !SC.on) return null;
+  const box = $('#scene').getBoundingClientRect(), k = SC.PX || 3, mx = SC.cam.x + (cx - box.left) / k, my = SC.cam.y + (cy - box.top) / k;
+  for (const n of SC.npcs || []) { const [x0, y0, x1, y1] = n.box; if (mx >= x0 && mx <= x1 && my >= y0 && my <= y1) return n; }
+  return null;
+}
+// 走去找那一攤的人：先回廣場再過去（不會穿過別的店），走到了才打開
+function townWalk(k) {
+  const P = SC.pl, n = (SC.npcs || []).find(q => q.k === k); if (!P || !n) return false;
+  const side = n.x > SC.townC[0] ? -1 : 1, tx = n.x + side * 17, ty = n.y + 4, C = SC.townC; // 停在那個人前面一步，不會疊在一起
+  const far = Math.hypot(P.x - tx, P.y - ty) > 30;
+  P.path = far && Math.hypot(P.x - C[0], P.y - C[1]) > 20 ? [[C[0], C[1]], [tx, ty]] : [[tx, ty]];
+  P.goal = n; return true;
+}
+function townArrive(n) { if (typeof townOpen === 'function') townOpen(n.k); }
 
 /* ----- 開關、尺寸、主迴圈 ----- */
 function sceneSize() {
@@ -7643,6 +8222,24 @@ function audPanel() {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.30.1', d: '2026-12-04', items: [
+    '主城的店面改成散在廣場四周：進城站在中間的空地（天霖市旁邊有口井，鳳城旁邊有座鐘樓），畫面跟著你走',
+    '底下的選項點了以後，主角會走過去找那個人，走到了才打開他的店；直接點畫面上的人也一樣'
+  ] },
+  { v: '0.30', d: '2026-12-04', items: [
+    '主城畫成像素街景：天霖市青瓦、鳳城紅瓦掛燈籠。巡守司、百草堂、萬寶齋、書肆、蓮塔、星盤六間店面排在街上，店裡的人站在自己的門口',
+    '點畫面上的人或店面就開那一攤，主角會走過去再走回街上；底下一排是出城、地圖和六攤的捷徑（螢幕比較矮時只留出城、地圖）',
+    '十二個人各有長相：溫遲拿著名冊、宋苓盤髮提著藥籃、掌櫃戴小帽拿算盤、書肆老闆戴方巾、接引人提蓮燈、館主披斗篷、鳳城的書攤老人留白鬍子、尋命者閉著眼'
+  ] },
+  { v: '0.29.1', d: '2026-12-03', items: [
+    '去主城改成從地圖選：左邊的「回城」換成「地圖」，地圖最上面一排是天霖市、鳳城，地圖裡的主城也有「進城」，點了就到',
+    '人在外面打開商店、書肆、蓮塔、尋命，會列出開放的主城讓你選要去哪一座'
+  ] },
+  { v: '0.29', d: '2026-12-03', items: [
+    '主城：天霖市、鳳城（第二章開）。左邊的「城鎮」改成「回城」，點了就到，戰鬥先停下來；城裡有巡守司、百草堂、萬寶齋、書肆、蓮塔接引、星盤，每個人會照主線走到哪裡說不同的話',
+    '買藥、技能書、委託、上蓮塔、尋命都要在主城裡；命盤、命匣在哪裡都能看、能換。從主城上塔，出塔會回到主城；離線時會自己出城照常巡守',
+    '沿路小插曲補到第二到第五章，現在 304 個地方都有一句'
+  ] },
   { v: '0.28', d: '2026-12-03', items: [
     '沿路小插曲：第一章 56 個地方，每探索完一個就跳出一句路上看到、聽到的話，收在圖鑑新的「沿路」分頁',
     '路上的事：找怪的路上偶爾會遇到小事（被遺落的包袱、受傷的旅人、歇腳的茶攤、石頭上的劍招⋯⋯），給一點銀兩、經驗、止血草，或把血量、氣力補滿。大約半小時一件，離線時不會遇到',
@@ -7907,7 +8504,7 @@ function handle(e) {
       renderLoc(); panelDirty = true; break;
     }
     case 'towerNext': renderLoc(); resetArena(); break;
-    case 'towerEnd': showTowerEnd(e); renderLoc(); resetArena(); panelDirty = true; break;
+    case 'towerEnd': showTowerEnd(e); if (st.townBack) { const b = st.townBack; st.townBack = null; enterTown(st, rt, b); renderTown(); } renderLoc(); resetArena(); panelDirty = true; break;
     case 'mobUlt':
       if (e.plain) { addLog('<span class="k-bad">【' + e.ult + '】</span>' + e.name + '出招'); shakeScreen(false); break; }
       addLog('<span class="k-bad">【' + e.ult + '】' + e.name + '放出了天御！</span>'); { const was = arenaSeen; arenaSeen = true; lastShake = 0; shakeScreen(true); arenaSeen = was; } toast(e.name + '放出了' + e.ult, 2); break;
@@ -7959,6 +8556,7 @@ function handle(e) {
       const tl = trailLine(z.id); if (tl) { noteShow('沿路・' + z.place + '・' + z.name, tl); addLog('<span class="k-gold">沿路・' + z.name + '：' + tl + '</span>'); } // v0.28
       pulse($('#loc'), 'lvup'); renderLoc(); panelDirty = true; break;
     }
+    case 'town': renderTown(); break; // v0.29 主城
     case 'road': { // v0.28 路上的事
       const g = roadGot(e.got); noteShow('路上・' + zoneById(st.zone).name, e.line, g);
       addLog('<span class="k-good">路上：' + e.line + (g ? '（' + g + '）' : '') + '</span>'); renderBars(); panelDirty = true; break;
@@ -8276,7 +8874,7 @@ function itemsPanel() {
     return h + '</div>';
 }
 // v0.24：功能都放在從下面拉上來的頁面裡；tab 是 null 就是關著，只看戰鬥畫面
-const SHEET_T = { map: '地圖', quest: '城鎮', codex: '圖鑑', stats: '屬性', skill: '技能', gear: '背包・裝備', weapon: '武器', fate: '命格', settings: '設定', log: '戰鬥紀錄', sword: '強化' };
+const SHEET_T = { map: '地圖', quest: '主城', codex: '圖鑑', stats: '屬性', skill: '技能', gear: '背包・裝備', weapon: '武器', fate: '命格', settings: '設定', log: '戰鬥紀錄', sword: '強化' };
 const CHAR_TABS = ['stats', 'skill', 'sword', 'fate']; // v0.24.3：背包・裝備、武器各自獨立
 // v0.24.1 寬螢幕：功能頁固定在右邊，不會關起來（設定、戰鬥紀錄關掉後回到上一頁）
 const mq = q => { try { return window.matchMedia(q); } catch (e) { return null; } };
@@ -8292,11 +8890,15 @@ function renderPanel() {
   sh.classList.toggle('closable', !isWide() || tab === 'settings' || tab === 'log');
   if (!tab) { if (!sh.classList.contains('hidden')) { sh.classList.add('hidden'); p.innerHTML = ''; } panelDirty = false; return; }
   sh.classList.remove('hidden');
-  const ttl = SHEET_T[tab] || ''; if ($('#sheetTitle').textContent !== ttl) $('#sheetTitle').textContent = ttl;
+  const ttl = tab === 'quest' && st.inTown ? cityById(st.inTown).name : SHEET_T[tab] || ''; if ($('#sheetTitle').textContent !== ttl) $('#sheetTitle').textContent = ttl;
   $('#tabs').classList.toggle('hidden', !CHAR_TABS.includes(tab));
   if (tab === 'map') {
     let h = '<label class="toggle"><span>新的狩獵區開放時自動前往<br><span class="note">升級或探索完成都算；離線時也會照這個設定移動</span></span><input type="checkbox" id="autoMove"' + (st.auto ? ' checked' : '') + '></label>';
     h += '<p class="note" style="margin:-2px 0 8px">每個小地區要先擊倒一定數量的魔物（探索度），下一個小地區才會開放。一個地方的小地區全部探索完，經驗、掉落各 +1%。</p>';
+    h += '<h3 class="serif" style="font-size:14px;margin:4px 0 6px">主城<span class="note" style="font-family:var(--sans);font-size:11.5px;margin-left:8px">買藥、技能書、委託、上蓮塔、尋命都在這裡</span></h3><div class="mapcity">' + GAME.cities.map(c => {
+      const open = cityOpen(st, c.id), here = st.inTown === c.id;
+      return '<button data-city="' + c.id + '" class="' + (here ? 'on' : '') + '"' + (open && !here ? '' : ' disabled') + '>' + c.name + '<small>' + (here ? '你在這裡' : open ? c.sub : cityLockText(c)) + '</small></button>';
+    }).join('') + '</div>';
     h += '<div class="chaps">' + GAME.chapters.map(c => '<button data-ch="' + c.id + '" class="' + (c.id === viewChap ? 'on' : '') + (c.open ? '' : ' lock') + '">' + c.no + '<small>' + c.name + '</small></button>').join('') + '</div>';
     const ch = GAME.chapters.find(c => c.id === viewChap);
     if (ch.open) {
@@ -8305,7 +8907,7 @@ function renderPanel() {
         const cur = pl.zones.some(z => z.id === st.zone), lock = !zoneUnlocked(st, pl.zones[0].id);
         const rare = pl.zones.some(z => z.spawns.some(([k]) => GAME.monsters[k].rank === 'boss')) ? '首領' : pl.zones.some(z => z.spawns.some(([k]) => GAME.monsters[k].rank === 'elite')) ? '精英' : '';
         const nDone = pl.zones.filter(z => explored(st, z)).length;
-        h += '<div class="place' + (cur ? ' cur' : '') + (lock ? ' locked' : '') + '"><div class="ph"><b>' + pl.name + (pl.hub ? '<span class="tag" style="margin-left:6px">主城</span>' : '') + (rare ? '<span class="rare">有' + rare + '</span>' : '') + '<span class="xp">探索 ' + nDone + '／' + pl.zones.length + '</span></b><span>Lv.' + pl.zones[0].lv[0] + (pl.zones[pl.zones.length - 1].lv[1] > pl.zones[0].lv[0] ? '～' + pl.zones[pl.zones.length - 1].lv[1] : '') + '</span></div><div class="subs">' +
+        h += '<div class="place' + (cur ? ' cur' : '') + (lock ? ' locked' : '') + '"><div class="ph"><b>' + pl.name + (pl.hub ? '<span class="tag" style="margin-left:6px">' + (GAME.cities.some(c => c.anchor === pl.name) ? '主城' : '大城') + '</span>' : '') + (rare ? '<span class="rare">有' + rare + '</span>' : '') + '<span class="xp">探索 ' + nDone + '／' + pl.zones.length + '</span></b><span>Lv.' + pl.zones[0].lv[0] + (pl.zones[pl.zones.length - 1].lv[1] > pl.zones[0].lv[0] ? '～' + pl.zones[pl.zones.length - 1].lv[1] : '') + '</span>' + ((cc => cc && cityOpen(st, cc.id) && st.inTown !== cc.id ? '<button class="tocity" data-city="' + cc.id + '">進城</button>' : '')(GAME.cities.find(c => c.anchor === pl.name))) + '</div><div class="subs">' +
           pl.zones.map(z => { const zl = !zoneUnlocked(st, z.id), dn = explored(st, z), pc = Math.round(exploreOf(st, z) / z.need * 100);
             const why = !zoneExploreOk(st, z.id) ? '未探索' : zoneUnlockText(z) + ' 解鎖';
             return '<button data-z="' + z.id + '" class="' + (z.id === st.zone ? 'on' : '') + (dn ? ' done' : '') + '"' + (zl ? ' disabled' : '') + '>' + z.name + '<small>' + (zl ? why : zoneLvText(z) + (dn ? '・已探索' : '・' + pc + '%')) + '</small>' + (!zl && !dn && pc ? '<span class="xb" style="width:' + pc + '%"></span>' : '') + '</button>'; }).join('') + '</div></div>';
@@ -8328,11 +8930,14 @@ function renderPanel() {
     p.innerHTML = fatePanel();
   } else if (tab === 'sword') {
     p.innerHTML = forgePanel();
+  } else if (tab === 'quest' && !st.inTown) {
+    p.innerHTML = townGate('委託、買藥、技能書、上蓮塔都在主城裡。');
   } else if (tab === 'quest') {
     let h = '<div class="subtabs five">' + [['quest', '委託'], ['shop', '百草堂'], ['mart', '萬寶齋'], ['book', '書肆'], ['tower', '天陰塔']].map(([k, n]) => '<button data-town="' + k + '" class="' + (townTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
     if (townTab === 'quest') {
       const N = GAME.npcs, B = GAME.bounty, left = B.streakEvery - ((st.bounty.streak || 0) % B.streakEvery);
-      h += rankCard() + '<div class="npc quest"><div class="giver"><span class="seal mid">' + N.quest.seal + '</span><div><b>' + N.quest.name + '</b><br><span>' + N.quest.title + '</span></div></div>' +
+      const CQ = cityNpc('quest') || N.quest, CQc = !!cityNpc('quest');
+      h += rankCard() + '<div class="npc quest"><div class="giver"><span class="seal mid">' + CQ.seal + '</span><div><b>' + CQ.name + '</b><br><span>' + (st.inTown ? cityById(st.inTown).name + '・' : '') + CQ.title + '</span></div></div>' + (CQc ? '<p class="note" style="margin-bottom:8px">' + citySay(st, CQ) + '</p>' : '') +
         '<h3 class="serif" style="font-size:15px;margin-bottom:6px">巡守司懸賞令</h3><p>各地的懸賞同時貼三張。完成一張就換一張新的，離線時的進度也算。</p>' +
         '<p class="note">已完成 ' + fmt(st.stats.bounties || 0) + ' 張。再完成 ' + left + ' 張，另外加贈還丹 5 顆。</p></div>';
       st.bounty.list.forEach((b, i) => { h += bountyCard(b, i); });
@@ -8344,8 +8949,6 @@ function renderPanel() {
           '<p style="margin-top:8px">報酬：銀兩 ' + fmt(rq.silver) + '、經驗 ' + fmt(Math.round(expRef(st.lv) * rq.expPct)) + '、' + rq.item[0] + '×' + rq.item[1] + '</p>' +
           '<div class="ptbar"><button class="btn" data-turnin="' + i + '"' + (ok ? '' : ' disabled') + '>交付</button><button class="btn ghost" data-reroll="' + i + '"' + (st.silver >= rc ? '' : ' disabled') + '>換一張（銀兩 ' + fmt(rc) + '）</button></div></div>';
       });
-      const N2 = GAME.npcs;
-      h += '<div class="npc quest locked" style="margin-top:14px"><div class="giver"><span class="seal mid" style="background:#3a2f4a;color:#e3d6f5">' + N2.fate.seal + '</span><div><b>' + N2.fate.name + '</b><br><span>' + N2.fate.title + '</span></div></div><p>' + N2.fate.text + '</p></div>';
     } else if (townTab === 'mart') {
       h += martPanel();
     } else if (townTab === 'book') {
@@ -8356,7 +8959,7 @@ function renderPanel() {
       h += '<div class="npc quest locked"><p>百草堂還沒開門。完成主線〈百草〉後開放。</p></div>';
     } else {
       const S = GAME.shopNpc;
-      h += '<div class="npc quest"><div class="giver"><span class="seal mid" style="background:#2f4a3a;color:#d6efe0">' + S.seal + '</span><div><b>' + S.name + '</b><br><span>' + S.title + '</span></div></div><p>回復藥、增益藥都用銀兩買。增益藥用的藥材越來越貴，價錢會跟著你的等級走。</p></div>';
+      h += cityHdr('shop', S, '#2f4a3a', '#d6efe0', '') + '<p class="note" style="margin:-4px 0 10px">回復藥、增益藥都用銀兩買。增益藥用的藥材越來越貴，價錢會跟著你的等級走。</p>';
       h += '<div class="sec"><h3>回復藥</h3>';
       for (const [n, it] of Object.entries(GAME.items)) if (it.price) {
         const lock = st.lv < it.lv;
@@ -8437,7 +9040,7 @@ function renderPanel() {
 function martPanel() {
   shopInit(st);
   const N = GAME.shop.npc, S = GAME.shop, sh = st.shop, hm = x => { const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60); return (h ? h + ' 小時 ' : '') + m + ' 分'; };
-  let h = '<div class="npc quest"><div class="giver"><span class="seal mid" style="background:#4a3a1e;color:#f6e2b0">' + N.seal + '</span><div><b>' + N.name + '</b><br><span>' + N.title + '</span></div></div><p>' + N.line + '</p></div>';
+  let h = cityHdr('mart', N, '#4a3a1e', '#f6e2b0', N.line);
   const row = (k, seal, name, desc, unit) => {
     const pr = S[k].price(st.lv), left = sh[k], b = S[k].batch(st.lv), n10 = Math.min(left, unit);
     return '<div class="itemrow"><span class="seal">' + seal + '</span><div><b>' + name + '<em>剩 ' + fmt(left) + ' / ' + fmt(b) + '</em></b><small>' + desc + '　每份 ' + fmt(pr) + ' 銀兩・' + hm(sh[k + 'T']) + '後補貨</small></div>' +
@@ -8604,9 +9207,10 @@ function fatePick(slot, cur) {
   return h + '</div>';
 }
 function fatePullPanel() {
-  const F = st.fate, G = GAME.fate, free = F.free || 0;
+  if (!st.inTown) return townGate('尋命要到主城的星盤（天霖市城南星盤館、鳳城尋命者）。命盤、命匣在哪裡都能看、能換。');
+  const F = st.fate, G = GAME.fate, free = F.free || 0, FN = cityNpc('fate');
   const can = k => free >= k || st.silver >= (k - Math.min(free, k)) * G.pull;
-  let h = '<div class="sec"><div class="kv"><span>銀兩</span><span>' + fmt(st.silver) + '</span>' + (free ? '<span>免費尋命</span><span>' + free + ' 次</span>' : '') + '<span>命塵</span><span>' + fmt(F.dust) + '</span><span>已尋命</span><span>' + fmt(F.pulls) + ' 次</span></div></div>';
+  let h = (FN ? cityHdr('fate', FN, '#3a2f4a', '#e3d6f5', '') : '') + '<div class="sec"><div class="kv"><span>銀兩</span><span>' + fmt(st.silver) + '</span>' + (free ? '<span>免費尋命</span><span>' + free + ' 次</span>' : '') + '<span>命塵</span><span>' + fmt(F.dust) + '</span><span>已尋命</span><span>' + fmt(F.pulls) + ' 次</span></div></div>';
   h += '<div class="fpull"><button class="btn" data-fpull="1"' + (can(1) ? '' : ' disabled') + '>尋命一次<small>' + (free ? '免費' : fmt(G.pull) + ' 銀兩') + '</small></button><button class="btn" data-fpull="10"' + (can(10) ? '' : ' disabled') + '>尋命十次<small>' + (free >= 10 ? '免費' : fmt((10 - Math.min(free, 10)) * G.pull) + ' 銀兩') + '</small></button></div>';
   h += '<label class="toggle"><span>抽到的命格，自動合成到同名的那一張</span><input type="checkbox" id="fAutoMerge"' + (F.autoMerge ? ' checked' : '') + '></label>';
   h += '<label class="toggle"><span>名字不在編組裡的 ☆1，自動分解成命塵</span><input type="checkbox" id="fAutoDust"' + (F.autoDust ? ' checked' : '') + '></label>';
@@ -8834,7 +9438,7 @@ function rankCard() {
 }
 function towerPanel() {
   let h = '';
-  h += '<p class="note" style="margin-bottom:10px">陰區的天陰區立著五座塔，每座塔頂開著一朵主蓮。天霖市的傳送陣可以直接過去。<br>每層一批魔物，每 10 層有一位守塔者。第一次通過一層才有獎勵；每 5 層得到一顆蓮子（永久 +1 屬性點）；每 10 層再加天御殘頁和一件珍品。塔裡每層最多服 ' + GAME.towerRules.pots + ' 顆回復藥，倒下只會被送出塔，不算重傷。離線時不會爬塔。</p>';
+  h += '<p class="note" style="margin-bottom:10px">陰區的天陰區立著五座塔，每座塔頂開著一朵主蓮。主城的接引人可以送你過去，從塔裡出來會回到主城。<br>每層一批魔物，每 10 層有一位守塔者。第一次通過一層才有獎勵；每 5 層得到一顆蓮子（永久 +1 屬性點）；每 10 層再加天御殘頁和一件珍品。塔裡每層最多服 ' + GAME.towerRules.pots + ' 顆回復藥，倒下只會被送出塔，不算重傷。離線時不會爬塔。</p>';
   if (!towerOpen(st)) return h + '<div class="tower lock"><p>完成第一章主線，或到 Lv.' + GAME.towerRules.openLv + '，傳送陣才會為你打開。</p></div>';
   h += '<p class="note" style="margin-bottom:10px">蓮子：已得到 ' + (st.lotus || 0) + ' 顆（屬性點 +' + (st.lotus || 0) + '）</p>';
   for (const T of GAME.towers) {
@@ -8957,7 +9561,7 @@ function skillPanel(w, d, mine) {
 function bookPanel() {
   const N = GAME.bookNpc, play = playableWeapons();
   if (!bookW || !play.includes(bookW)) bookW = st.weapon;
-  let h = '<div class="npc quest"><div class="giver"><span class="seal mid" style="background:#3a3220;color:#f2d58a">' + N.seal + '</span><div><b>' + N.name + '</b><br><span>' + N.title + '</span></div></div><p>' + N.line + '</p></div>';
+  let h = cityHdr('book', N, '#3a3220', '#f2d58a', N.line);
   h += '<label class="toggle"><span>看哪一把武器的書</span><select id="bookW">' + play.map(w => '<option value="' + w + '"' + (w === bookW ? ' selected' : '') + '>' + wName(w) + (w === st.weapon ? '（目前）' : '') + '</option>').join('') + '</select></label>';
   const dw = derive(bookW === st.weapon ? st : Object.assign({}, st, { weapon: bookW }));
   const row = (i) => {
@@ -9171,7 +9775,7 @@ function storyReplay(key) {
   if (!isWide()) { tab = null; renderTabs(); renderPanel(); }
   talkPlay(stepTalk(s).concat(cur ? [] : stepBack(s)), '〈' + s.title + '〉');
 }
-function renderAll() { if (SC.on !== !!(st.fx && st.fx.scene)) sceneApply(); lastSk = lastPot = lastBoost = ''; renderBars(); renderUlt(); renderHero(); renderLoc(); lastMain = ''; renderMain(); renderArena(); renderLog(); renderTabs(); renderPanel(); renderSide(true); }
+function renderAll() { if (SC.on !== !!(st.fx && st.fx.scene)) sceneApply(); lastSk = lastPot = lastBoost = ''; renderBars(); renderUlt(); renderHero(); renderLoc(); lastMain = ''; renderMain(); renderArena(); renderLog(); renderTabs(); renderPanel(); renderSide(true); renderTown(); }
 
 /* ---------- 離線戰報 ---------- */
 function showReport(sum, awaySec) {
@@ -9231,6 +9835,9 @@ document.addEventListener('change', ev => {
 });
 $('#potBar').addEventListener('scroll', potPage, { passive: true });
 $('#sheetBg').addEventListener('click', () => closeSheet());
+// v0.30 主城：點畫面上的人或店面，開他那一攤
+$('#scene').addEventListener('click', ev => { const n = townHit(ev.clientX, ev.clientY); if (!n) return; audPlay('ui'); townWalk(n.k); });
+$('#scene').addEventListener('mousemove', ev => { if (st.inTown) $('#scene').style.cursor = townHit(ev.clientX, ev.clientY) ? 'pointer' : ''; });
 // v0.24.5 換招式組：dir = 1 下一組、-1 上一組；或直接給組號
 function useSet(k, dir) {
   const w = st.weapon, S = skillSets(st, w), shown = setsShown(st, w);
@@ -9292,7 +9899,8 @@ document.addEventListener('click', ev => {
   if (t.dataset.matinfo) { matInfo(t.dataset.matinfo); return; }
   if (t.dataset.dev) { devAct(t.dataset.dev); return; } // v0.19.2 測試模式
   if (t.dataset.tower) {
-    if (towerStart(st, rt, t.dataset.tower)) { for (const e of rt.events) handle(e); rt.events.length = 0; save(); tab = null; }
+    const back = st.inTown; st.inTown = null; // v0.29 從主城上塔：出塔以後回到這座城
+    if (towerStart(st, rt, t.dataset.tower)) { st.townBack = back; for (const e of rt.events) handle(e); rt.events.length = 0; renderTown(); save(); tab = null; } else st.inTown = back;
     renderAll(); return;
   }
   if (t.id === 'towerLeave') { towerEnd(st, rt, 'leave'); for (const e of rt.events) handle(e); rt.events.length = 0; save(); renderAll(); return; }
@@ -9347,10 +9955,14 @@ document.addEventListener('click', ev => {
   if (t.dataset.replay) { storyReplay(t.dataset.replay); return; }
   if (t.dataset.cxt) { cxTab = t.dataset.cxt; renderPanel(); animPanel(); return; }
   if (t.id === 'tNote') { noteNext(); return; }
+  if (t.dataset.npc) { if (SC.on && st.inTown && townWalk(t.dataset.npc)) return; townOpen(t.dataset.npc); return; } // v0.30.1 像素主城：走過去找人，到了才開
+  if (t.dataset.leave) { townLeave(); return; }
+  if (t.dataset.city) { townGo(t.dataset.city); return; }
   if (t.dataset.main) {
     const a = t.dataset.main, s = mainStep(st);
     if (a === 'detail') showStep();
     else if (a === 'go' && s && s.zone && zoneUnlocked(st, s.zone)) {
+      if (st.inTown) { leaveTown(st, rt); townFlush(); } // v0.29
       if (rt.tower) { towerEnd(st, rt, 'leave'); for (const e of rt.events) handle(e); rt.events.length = 0; }
       st.zone = s.zone; if (rt.mode === 'fight') { rt.mob = null; rt.mobs = []; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; }
       resetArena(); addLog('前往' + zoneTxt(s.zone)); $('#modal').classList.add('hidden'); tab = null; save();
@@ -9426,6 +10038,7 @@ document.addEventListener('click', ev => {
     if (dd > 0 && left > 0) pend[i]++; else if (dd < 0 && pend[i] > 0) pend[i]--;
     renderPanel(); return;
   }
+  if (t.dataset.z && st.inTown) { leaveTown(st, rt); townFlush(); } // v0.29 在城裡點地圖：出城到那裡
   if (t.dataset.z) { if (rt.tower) { towerEnd(st, rt, 'leave'); for (const e of rt.events) handle(e); rt.events.length = 0; } if (st.zone !== t.dataset.z) { st.zone = t.dataset.z; if (rt.mode === 'fight') { rt.mob = null; rt.mobs = []; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; } const z = zoneById(st.zone); addLog('前往' + z.place + '・' + z.name); resetArena(); renderLoc(); tab = null; renderTabs(); renderPanel(); save(); } return; }
   if (t.dataset.w) { selWeapon = t.dataset.w; renderPanel(); pulse($('.wdetail'), 'enter'); return; }
   switch (t.id) {
