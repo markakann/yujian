@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.32.3</title>
+<title>天星界・御劍者 v0.33.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -919,7 +919,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.32.3', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.33.3', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1355,7 +1355,7 @@ const GAME = {
     // v0.23 等級壓縮：新等級 L 換成成長值 g＝1＋(L−1)÷lvK（= v0.22 的等級尺度）。魔物強度、經驗、銀兩這些成長公式都吃 g
     //   天霖國第五章結束約 Lv.48（原本 Lv.105）、陰區走完約 Lv.60；之後的國家可以讓 g 長得更慢
     lvK: 0.45,
-    skillCoef: 2.2, skillCd: 6, skillCost: 15, energyRegen: 2, baseInterval: 1.2,
+    skillCoef: 2.2, skillCd: 6, skillCost: 15, energyRegen: 2 /* v0.33 起沒在用，看 GAME.energy.regen */, baseInterval: 1.2,
     expBase: 40, expPow: 2.6,
     mobHp: 4.31, mobAtk: 0.85, mobHpGrow: 0.025, mobAtkGrow: 0.01, mobGrowTo: 120,   // v0.19 魔物強度：直線 ×（1＋成長 ×（等級−1））；成長那段只算到 Lv.120，之後只跟著直線走
     // v0.23 百分比改成天花板＋成長曲線（天霖國裡爆擊、攻速、閃避、藥效這些都變很小）：mobHp 5.75 → 4.31（×0.75）、mobAtk 1.1 → 0.85，打怪速度、吃藥量維持 v0.22
@@ -1833,23 +1833,30 @@ GAME.skills = {
    - 出招變多（第四章每分鐘多 2～3 招），範圍招放得勤，一般區域打得比較快；精英、首領單挑只快一點點。
      dmgW 重新校（tools/cdcal/）：一般區域擊倒和精英單挑時間一起看，壓回 v0.30.2。最多砍到 ×0.67（＝1÷1.5，第二招以後每分鐘總傷害不變），
      m＝1 時多不到 3% 的不動（必、神、霸、慧、閃、闇）。術、星砍到 ×0.67 還多，再往下壓（術 ×0.55、星 ×0.57）。量的時候每把武器照等級學會全部招式 */
+/* v0.33（12/5 阿布）：條子打怪時停在一半左右、用不到，回復調慢——每秒基礎 2 → 1.5（皇、誅耗氣最兇，1.55）。
+   測過：現在招式是冷卻卡住、不是氣力卡住，所以回得慢只讓條子停得比較低（第三、四章 53% → 約 27%），出招、擊倒、精英單挑都不變。
+   第一招的冷卻公式裡「每秒回氣」固定用 cdRef＝2（原本的值），回復調慢不會連帶讓第一招冷卻變長。
+   同一版冷卻全部再少一成（第一招也算，cdMul1、cdMul 0.9）：每分鐘多 1～2 招、強度多 2～4% → 所有招式傷害 ×0.95（dmgAll）抵掉，擊倒、精英單挑回到 v0.32.3。
+   冷卻縮短以後耗氣變兇，皇、星、玉、弓、神、天、閃第三、四章條子掉到 6～9%（常常等氣）→ 這七把回復少減一點，讓條子停在 15～20%（tools/cdcal/regen.md）。
+   cdMul1：第一招冷卻再乘的倍率 */
 GAME.energy = Object.assign({
-  base: 100, costMul: 0.6, cdMul: 1, low: 0.5, high: 2,
+  base: 100, costMul: 0.6, cdMul: 0.9, cdMul1: 0.9, cdRef: 2, low: 0.5, high: 2, dmgAll: 0.95,
+  regen: 1.5, regenW: { '誅': 1.55, '閃': 1.6, '神': 1.65, '天': 1.65, '星': 1.7, '玉': 1.7, '弓': 1.7, '皇': 1.8 }, // 每秒基礎回復（v0.27～v0.32 是 GAME.rules.energyRegen＝2）
   // 傷害倍率（v0.27 tools/energycal.js 對 v0.26.1 校；v0.31 冷卻縮短後再對 v0.30.2 校一次，見 tools/cdcal.md）
   dmgW1: { '慧': 0.8, '星': 0.8 }, // 第一招：後期不再被氣力擠掉、每次冷卻好就放，這兩把多太多
   dmgW: { '萬': 0.85, '天': 0.8, '皇': 0.8, '暗': 0.85, '武': 0.95, '術': 0.55, '神': 0.75, '聖': 0.7, '銀': 0.75, '弓': 0.5, '玉': 0.6, '慧': 0.7, '降': 0.65, '閃': 1.1, '星': 0.4, '誅': 0.5, '闇': 1.05, '仙': 0.5 } // 第二招以後（v0.30.2：萬 1.25 天 1 皇 .95 暗 1.3 武 1.3 術 1 聖 1 銀 1 弓 .75 玉 .75 降 1 星 .7 誅 .75 仙 .75）
 }, (typeof globalThis !== 'undefined' && globalThis.ENERGY_OVERRIDE) || {});
 (function () {
-  const E = GAME.energy, rg = GAME.rules.energyRegen;
+  const E = GAME.energy, rg = E.cdRef;
   for (const w in GAME.skills) {
     const acts = GAME.skills[w].filter(s => s.type === 'active').sort((a, b) => a.lv - b.lv);
     acts.forEach((s, k) => {
       s.cost0 = s.cost; s.cd0 = s.cd;
       s.cost = Math.max(3, Math.round(s.cost * E.costMul));
       // 第一招：冷卻改成「原本的冷卻」和「原本回氣撐得住的間隔（耗氣÷每秒回氣）」取長的，前期只有一招時出招次數跟原本一樣
-      // 第二招以後：冷卻乘 cdMul（v0.27～v0.30.2 是 1.5，v0.31 起 1）
-      s.cd = k === 0 ? Math.ceil(Math.max(s.cd0, s.cost0 / rg) * 2) / 2 : Math.round(s.cd0 * E.cdMul * 2) / 2;
-      const m = (k === 0 ? E.dmgW1[w] : E.dmgW[w]) || 1;
+      // 第二招以後：冷卻乘 cdMul（v0.27～v0.30.2 是 1.5，v0.31 起 1，v0.33 起 0.9）
+      s.cd = k === 0 ? (E.cdMul1 === 1 ? Math.ceil(Math.max(s.cd0, s.cost0 / rg) * 2) / 2 : Math.round(Math.max(s.cd0, s.cost0 / rg) * E.cdMul1 * 2) / 2) : Math.round(s.cd0 * E.cdMul * 2) / 2;
+      const m = ((k === 0 ? E.dmgW1[w] : E.dmgW[w]) || 1) * (E.dmgAll || 1); // v0.33 dmgAll：冷卻再降一成，全部招式傷害 ×0.95
       if (m !== 1) for (const key of ['dmg', 'dot', 'vuln']) if (Array.isArray(s[key])) s[key] = s[key].map(v => +(v * m).toFixed(3));
     });
   }
@@ -2395,10 +2402,14 @@ GAME.books = {
 };
 GAME.bookNpc = { name: '沈硯', title: '天霖市・墨香書肆掌櫃', seal: '硯', land: '天霖國', line: '書裡的招式，看得懂的人才帶得走。' };
 // 施放條件：每一招主動技可以各自設定
+// v0.33 加：魔物 4、5 隻以上、只對首領、目標血量一半以上（大招不浪費在快倒的魔物）、目標血量低於 30%（收尾）、血量低於 80%（補血不浪費）、30%（保命）
 GAME.conds = [
-  ['always', '一有空就放'], ['hp50', '血量低於 50% 時'], ['mobs2', '魔物 2 隻以上時'], ['mobs3', '魔物 3 隻以上時'],
-  ['rare', '只對精英和首領'], ['counter', '目標架勢被我剋制時']
+  ['always', '一有空就放'], ['mobs2', '魔物 2 隻以上時'], ['mobs3', '魔物 3 隻以上時'], ['mobs4', '魔物 4 隻以上時'], ['mobs5', '魔物 5 隻以上時'],
+  ['rare', '只對精英和首領'], ['boss', '只對首領'], ['tgHigh', '目標血量還有一半以上'], ['tgLow', '目標血量低於 30% 時'], ['counter', '目標架勢被我剋制時'],
+  ['hp80', '我的血量低於 80% 時'], ['hp50', '我的血量低於 50% 時'], ['hp30', '我的血量低於 30% 時']
 ];
+// v0.33 每一招各自的留氣：放完要剩下這麼多才放（null＝照全部的「留氣」設定；0＝這招不留、有氣就放）
+GAME.skillKeep = [null, 0, 0.2, 0.3, 0.5, 0.7];
 /* ---------- 天御：每把武器一招，集氣滿了才能放（離線也照樣集），只能手動施放 ----------
    hit：aoe 打所有魔物（waves 次）、single 打目標（n 次）、random 隨機打 n 次、each 每隻各打 n 次、storm 一段時間內持續打
    v0.21 改成集氣（0～100）：戰鬥中每秒、受到傷害、擊倒魔物三個來源各占約三分之一，一般刷怪約 20 分鐘集滿
@@ -2422,7 +2433,7 @@ GAME.fate = {
     zhong:     { name: '眾生皆滅', sys: '群', x: [0.022, 0.029, 0.035, 0.043, 0.055], desc: '擊倒一般魔物時爆開，其他魔物各受到牠最大血量 {x} 的傷害', cost: '精英、首領倒下不會爆' },
     mingjian:  { name: '鳴劍騰風', sys: '群', x: [0.03, 0.04, 0.05, 0.06, 0.075], desc: '場上每多一隻魔物，傷害 +{x}（最多 4 層）', cost: '只剩一隻時傷害 −{x}' },
     jinfeng:   { name: '金風踏野', sys: '群', x: [0.15, 0.20, 0.25, 0.30, 0.40], desc: '普攻有 {x} 機率波及另一隻（50% 傷害）', cost: '中程、遠程武器機率減半' },
-    pianxian:  { name: '翩躚紅舞', sys: '群', x: [0.015, 0.02, 0.025, 0.03, 0.04], desc: '擊倒魔物後 3 秒，攻擊速度 +{x}', cost: '詞條型：跟裝備的攻擊速度共用上限 5%' },
+    pianxian:  { name: '翩躚紅舞', sys: '群', x: [0.015, 0.02, 0.025, 0.03, 0.04], desc: '擊倒魔物後，戰鬥中 3 秒攻擊速度 +{x}', cost: '詞條型：跟裝備的攻擊速度共用上限 5%' },
     liuying:   { name: '流螢渡夜', sys: '群', x: [0.15, 0.20, 0.25, 0.30, 0.40], desc: '招式命中時有 {x} 機率跳到另一隻（40% 傷害）', cost: '每次出招最多跳一次' },
     qiufeng:   { name: '秋風掃葉', sys: '群', x: [0.05, 0.065, 0.08, 0.10, 0.12], desc: '一般魔物血量低於 {x} 時直接倒下', cost: '精英、首領無效' },
     xuanyin:   { name: '玄陰厲刺', sys: '鋒', x: [0.03, 0.04, 0.05, 0.06, 0.075], desc: '連續打同一隻，每一下讓牠的防禦 −{x}（最多 5 層）', cost: '換目標就重算' },
@@ -2432,10 +2443,10 @@ GAME.fate = {
     pojun:     { name: '破軍', sys: '鋒', x: [1.5, 1.8, 2.1, 2.4, 3.0], desc: '每一批魔物的第一擊，傷害 ×{m}', cost: '只有第一擊' },
     yingfeng:  { name: '迎鋒不折', sys: '鋒', x: [0.06, 0.08, 0.10, 0.12, 0.15], desc: '被剋制時受到的傷害 −{x}', cost: '詞條型：跟裝備的「被剋時受到的傷害」共用上限 50%' },
     ningxi:    { name: '凝息歸元', sys: '御', x: [0.04, 0.06, 0.08, 0.10, 0.13], desc: '天御充能速度 +{x}', cost: '純加成，所以數字小' },
-    yujin:     { name: '餘燼未熄', sys: '御', x: [0.10, 0.14, 0.18, 0.22, 0.28], desc: '放完天御後 10 秒，傷害 +{x}', cost: '一次天御一次' },
+    yujin:     { name: '餘燼未熄', sys: '御', x: [0.10, 0.14, 0.18, 0.22, 0.28], desc: '放完天御後，戰鬥中 10 秒傷害 +{x}', cost: '一次天御一次' },
     baichuan:  { name: '百川歸海', sys: '御', x: [0.01, 0.0125, 0.015, 0.0175, 0.022], desc: '天御每擊倒一隻一般魔物，返還 {x} 的天御充能', cost: '精英、首領不算' },
     jiutian:   { name: '九天引雷', sys: '御', x: [0.40, 0.55, 0.70, 0.85, 1.10], desc: '天御放完再落一道雷，傷害是天御一段的 {x}；☆5 再多一道', cost: '只打主要目標，單體天御比較划算' },
-    yunyi:     { name: '雲衣護身', sys: '御', x: [0.10, 0.14, 0.18, 0.22, 0.28], desc: '放天御時得到最大血量 {x} 的護盾', cost: '護盾 10 秒後消失' },
+    yunyi:     { name: '雲衣護身', sys: '御', x: [0.10, 0.14, 0.18, 0.22, 0.28], desc: '放天御時得到最大血量 {x} 的護盾', cost: '護盾在戰鬥中 10 秒後消失' },
     chengshi:  { name: '乘勢而起', sys: '御', x: [0.03, 0.04, 0.05, 0.06, 0.08], desc: '擊倒精英、首領時，天御充能 +{x}', cost: '一般魔物不算' },
     yixi:      { name: '一息尚存', sys: '守', x: [6, 5, 4, 3.5, 3], desc: '受到致命一擊時留一口氣，1 秒內不受傷害', cost: '每 {n} 分鐘一次' },
     shifeng:   { name: '拾鋒為盾', sys: '守', x: [0.012, 0.015, 0.018, 0.021, 0.027], desc: '擊倒魔物時得到最大血量 {x} 的護盾', cost: '這個護盾最多疊到 3 倍' },
@@ -2461,7 +2472,7 @@ GAME.ults = {
   '武': { name: '震山河', stat: '體力', hit: 'aoe', waves: 4, coef: 6.5, seal: 3, defDown: 0.4, dur: 8, desc: '重槌連砸四下，對所有魔物造成四次 650% 傷害，震懾 3 秒，物理防禦降低 40%，持續 8 秒。', flavor: '山先晃了一下，河才跟著響。' },
   '術': { name: '九雷', stat: '智慧', hit: 'random', n: 9, coef: 7.5, desc: '九道雷隨機落在魔物身上，每道造成 750% 魔法傷害。', flavor: '第九道雷落下時，雲才剛聚好。' },
   '神': { name: '百裂', stat: '敏捷', hit: 'single', n: 11, coef: 3.6, lastCrit: 12, desc: '連打 11 拳，每拳 360% 傷害，最後一拳 1200% 傷害且必定爆擊。', flavor: '數到一百之前，它就倒了。' },
-  '聖': { name: '合擊', stat: '敏捷', hit: 'aoe', waves: 4, coef: 6.5, perBoost: 8, desc: '機關獸跟你輪流合擊，對所有魔物造成四次 650% 傷害，之後 8 秒機關獸撲擊速度加倍。', flavor: '齒輪和心跳，第一次對上同一個拍子。' },
+  '聖': { name: '合擊', stat: '敏捷', hit: 'aoe', waves: 4, coef: 6.5, perBoost: 8, desc: '機關獸跟你輪流合擊，對所有魔物造成四次 650% 傷害，之後戰鬥中 8 秒機關獸撲擊速度加倍。', flavor: '齒輪和心跳，第一次對上同一個拍子。' },
   '霸': { name: '霸王掃', stat: '抵擋', hit: 'aoe', waves: 4, coef: 6.5, delay: 3, desc: '掄棍連掃四圈，對所有魔物造成四次 650% 傷害，把牠們打退，下一次出手延後 3 秒。', flavor: '棍子停下的時候，四周已經空了。' },
   '銀': { name: '開天', stat: '力量', hit: 'single', n: 8, coef: 8.1, counterX: 1.5, desc: '蓄力一劍劈下，劍氣分八段落在單一魔物身上，每段 810% 傷害；目標的架勢被你剋制時，傷害再 ×1.5。', flavor: '天從中間分開，劍還在往下。' },
   '弓': { name: '萬箭', stat: '力量', hit: 'aoe', waves: 5, coef: 5.2, desc: '五波箭雨覆蓋所有魔物，每波造成 520% 傷害。', flavor: '天暗了一下，是箭遮住了。' },
@@ -2788,6 +2799,7 @@ GAME.main2 = {
     { title: '柳下', zone: 'lq3', lv: 12, npc: '柳青臺・說書人',
       lines: ['柳妖身上纏著紙，撕下來看，是同一本書的後半。', '我說書的時候總愛說：招式是活的。現在我不太敢這樣說了。'],
       goal: { type: 'counter', n: 15 }, goalText: '在魔物的架勢被你剋制時擊倒牠 15 次',
+      hint: '這一步進行時，臺後柳林的柳妖會多擺一個你剋得到的架勢，輪到那個架勢時擊倒就算。魔物資訊顯示綠色的「被你剋制」就是。',
       reward: { silver: 4000, expPct: 0.15, mats: { '柳絲': 5 } } },
     { title: '轉頭', zone: 'hy1', lv: 12, npc: '華月村・釀酒人',
       lines: ['花田的花，夜裡會跟著月亮轉頭。', '上個月開始，它們全朝著北邊。北邊什麼都沒有，只有一條往古道的路。'],
@@ -2952,6 +2964,7 @@ GAME.main3 = {
     { title: '借住', zone: 'll3', lv: 22, npc: '龍掠山村・村長',
       lines: ['十八年前，有十二個御劍者在村裡借住一晚，說要往息區去。', '回來的只有一個。渾身是傷，一句話也沒說。'],
       goal: { type: 'counter', n: 30 }, goalText: '在魔物的架勢被你剋制時擊倒牠 30 次',
+      hint: '這一步進行時，龍爪溝的龍蜥會多擺一個你剋得到的架勢，輪到那個架勢時擊倒就算。魔物資訊顯示綠色的「被你剋制」就是。',
       reward: { silver: 24000, expPct: 0.15, mats: { '龍鱗': 5 } } },
     { title: '渡譚', zone: 'lf4', lv: 22, npc: '履風譚・擺渡人',
       lines: ['那個人回來的時候，是我渡他過譚的。', '他在船上一直看著水，說水底下有人在叫他的名字。'],
@@ -3029,6 +3042,7 @@ GAME.main4 = {
     { title: '水鬼', zone: 'lu5', lv: 30, npc: '崙閭譚・採珠人',
       lines: ['水鬼不害人，只是拉人下去看那條街。', '最近牠們拉的，都是佩劍的。'],
       goal: { type: 'counter', n: 40 }, goalText: '在魔物的架勢被你剋制時擊倒牠 40 次',
+      hint: '這一步進行時，斷橋的閭譚水鬼會多擺一個你剋得到的架勢，輪到那個架勢時擊倒就算。魔物資訊顯示綠色的「被你剋制」就是。',
       reward: { silver: 48000, expPct: 0.15, mats: { '閭珠': 5 } } },
     { title: '燒劍', zone: 'hd3', lv: 31, npc: '寒迭村・燒窯人',
       lines: ['他們在村裡燒過一窯劍。十一把，一把一個名字。', '窯開的那天，劍全不見了。'],
@@ -3128,6 +3142,7 @@ GAME.main5 = {
     { title: '假星', zone: 'xe4', lv: 40, npc: '晏歸',
       lines: ['你跟到這裡了。', '星夜大地的星是假的。每一顆，都是從門那邊漏過來的光。'],
       goal: { type: 'counter', n: 60 }, goalText: '在魔物的架勢被你剋制時擊倒牠 60 次',
+      hint: '這一步進行時，觀星石陣的輪甲蟲會多擺一個你剋得到的架勢，輪到那個架勢時擊倒就算。魔物資訊顯示綠色的「被你剋制」就是。',
       reward: { silver: 100000, expPct: 0.15, mats: { '星砂': 5 } } },
     { title: '退潮', zone: 'xw3', lv: 41, npc: '汐萬臺・拾貝女',
       lines: ['潮水一天退兩次，一次比一次遠。', '老人說，退到最遠的那一天，門就全開了。'],
@@ -3655,6 +3670,7 @@ function migrate(st) {
   if (st.fx.light === undefined) st.fx.light = true;
   if (st.autoRevive === undefined) st.autoRevive = false;
   if (![0, 0.3, 0.5].includes(st.enKeep)) st.enKeep = 0; // v0.27 留氣
+  if (st.skillCfg) for (const w in st.skillCfg) for (const i in st.skillCfg[w]) { const c = st.skillCfg[w][i]; if (c && 'keep' in c && !GAME.skillKeep.includes(c.keep)) delete c.keep; if (c && !GAME.conds.some(x => x[0] === c.cond)) c.cond = 'always'; } // v0.33
   if ((st.v || 0) < 10 || !st.learned) {
     // v0.10 以前的存檔：照等級已經學會的招式全部保留（每把武器都是）
     st.learned = {};
@@ -4089,10 +4105,17 @@ function moveSkill(st, d, i, dir) {
 function condOk(st, rt, cond) {
   const live = alive(rt);
   switch (cond) {
+    case 'hp80': return st.hp < rt.d.maxHp * 0.8;
     case 'hp50': return st.hp < rt.d.maxHp * 0.5;
+    case 'hp30': return st.hp < rt.d.maxHp * 0.3;
     case 'mobs2': return live.length >= 2;
     case 'mobs3': return live.length >= 3;
+    case 'mobs4': return live.length >= 4;
+    case 'mobs5': return live.length >= 5;
     case 'rare': return live.some(m => m.rank);
+    case 'boss': return live.some(m => m.rank === 'boss');
+    case 'tgHigh': { const m = pickTarget(rt, rt.mob); return !!m && m.hp >= m.maxHp * 0.5; }
+    case 'tgLow': { const m = pickTarget(rt, rt.mob); return !!m && m.hp < m.maxHp * 0.3; }
     case 'counter': { const m = pickTarget(rt, rt.mob); return !!m && matchup(st.weapon, m.attrs[m.stance]) === 'counter'; }
     default: return true;
   }
@@ -4130,7 +4153,11 @@ function skillValue(st, rt, r) {
 }
 // v0.27 留氣：打傷害的招放完要剩下這麼多氣力/靈氣才放，留給補血、護盾、緩速（這些招、血少才放的招和手動放招不受影響）
 const isUtil = r => (r.heal && r.s.type === 'active') || (r.shield && !r.dmg) || (r.slow && !r.dmg);
-const keepOk = (st, rt, r) => isUtil(r) || r.s.hpBelow || st.en - r.s.cost >= (st.enKeep || 0) * rt.d.maxEn; // 血少才放的招（背水一劍）也不擋
+const keepOk = (st, rt, r) => {
+  const k = skillCfg(st, st.weapon, r.i).keep; // v0.33 這招自己設了留氣：照它的（補助招、血少才放的招也照算）
+  if (k != null) return st.en - r.s.cost >= k * rt.d.maxEn;
+  return isUtil(r) || r.s.hpBelow || st.en - r.s.cost >= (st.enKeep || 0) * rt.d.maxEn; // 血少才放的招（背水一劍）也不擋
+};
 function pickActive(st, rt) {
   const custom = st.skillOrder && st.skillOrder[st.weapon];
   if (!custom) { // v0.21 預設：補助招照順序先看，其他挑最划算的
@@ -4143,6 +4170,7 @@ function pickActive(st, rt) {
       if (r.shield && !r.dmg && rt.shield > 0) continue;
       if (r.s.needDot && !alive(rt).some(x => x.dot && x.dot.t > 0)) continue;
       if (r.slow && !r.dmg && alive(rt).every(x => x.slow && x.slow.t > 0)) continue;
+      if (c.keep != null && st.en >= r.s.cost && !keepOk(st, rt, r)) continue; // v0.33 這招自己的留氣不夠，看別招
       const util = isUtil(r);
       if (util) return st.en >= r.s.cost ? r : null;
       const v = skillValue(st, rt, r);
@@ -4412,6 +4440,12 @@ function spawnGroup(st) {
   // v0.25〈看勢〉：這一步進行時，指定的魔物擺出玩家目前兵器剋得到的架勢（不用換兵器）
   const ms = mainStep(st);
   if (ms && ms.goal.dyn && st.zone === ms.zone) { const b = counterTargets(st.weapon).beats; for (const m of list) if (m.key === ms.goal.dyn) { m.attrs = [b]; m.stance = 0; } }
+  // v0.33.3（12/14 阿布：主線卡很久）：第二章以後「剋制擊倒」的任務沒有指定魔物，很多兵器在任務地點一隻都剋不到（龍爪溝：慧、銀等 14 把每小時 0 隻）。
+  // 這一步進行時，任務地點第一種魔物的架勢裡多加一個你剋得到的（輪到那個架勢時擊倒才算），哪把兵器都做得到，但不會一下就做完
+  else if (ms && ms.goal.type === 'counter' && st.zone === ms.zone) {
+    const b = counterTargets(st.weapon).beats, key = zoneById(ms.zone).spawns[0][0];
+    for (const m of list) if (m.key === key && !m.attrs.includes(b)) m.attrs = m.attrs.concat([b]);
+  }
   const cnt = {}, idx = {}, delay = GAME.ranges[GAME.weapons[st.weapon].range || '近'].delay;
   for (const m of list) cnt[m.name] = (cnt[m.name] || 0) + 1;
   list.forEach((m, i) => {
@@ -4449,12 +4483,14 @@ function startFight(st, rt) {
   reap(st, rt);
 }
 
+function enRegenBase(st) { const E = GAME.energy, v = E.regenW && E.regenW[st.weapon]; return v != null ? v : E.regen; } // v0.33 每秒基礎回復（看武器）
 function step(st, rt, dt) {
   const R = GAME.rules;
   let d = rt.d;
-  { const E = GAME.energy, f = E.low + (E.high - E.low) * Math.max(0, 1 - st.en / d.maxEn); st.en = Math.min(d.maxEn, st.en + R.energyRegen * (1 + (d.enRegen || 0)) * f * dt); } // v0.27 越空回越快：滿的時候 low 倍、空的時候 high 倍
-  if (st.inTown) { st.hp = Math.min(d.maxHp, st.hp + d.maxHp * 0.01 * (1 + d.heal) * dt); return; } // v0.29 在主城：不打怪，慢慢回血
-  if (!rt.offline && !rt.tower) rt.roadT = (rt.roadT == null ? roadGap() : rt.roadT) - dt; // v0.28 路上的事
+  { const E = GAME.energy, f = E.low + (E.high - E.low) * Math.max(0, 1 - st.en / d.maxEn); st.en = Math.min(d.maxEn, st.en + enRegenBase(st) * (1 + (d.enRegen || 0)) * f * dt); } // v0.27 越空回越快：滿的時候 low 倍、空的時候 high 倍
+  // v0.33.1（12/6 阿布：回城招式會停止冷卻，不合常理）：城裡時間照樣走——招式冷卻、吃藥的間隔、增益藥水、命格的計時、商店補貨、懸賞換新都照算；
+  // 不算的只有打怪相關的：路上的事、天御集氣、主線「撐過幾秒」、巡守懸賞的待命時間
+  if (!st.inTown && !rt.offline && !rt.tower) rt.roadT = (rt.roadT == null ? roadGap() : rt.roadT) - dt; // v0.28 路上的事
   for (const k in rt.cds) rt.cds[k] -= dt;
   for (const k in rt.icd) rt.icd[k] -= dt;
   if (rt.haste.t > 0 && (rt.haste.t -= dt) <= 0) rt.haste.n = 0;
@@ -4462,20 +4498,23 @@ function step(st, rt, dt) {
   if (rt.mode === 'fight') ultGain(st, rt, GAME.ult.gain.fightSec * dt); // v0.21 天御集氣：戰鬥中才集（找怪、休息不算），離線也照樣集
   // 命格的計時
   rt.sinceCast = (rt.sinceCast || 0) + dt;
-  if (rt.pianT > 0) rt.pianT -= dt;
-  if (rt.yujinT > 0) rt.yujinT -= dt;
+  // v0.33.2（12/6 阿布）：命格、天御給的「幾秒內」效果只算戰鬥中的時間——找怪、休息、回城、重傷時暫停，不然 10 秒裡好幾秒都花在路上
+  const inFight = rt.mode === 'fight';
+  if (inFight && rt.pianT > 0) rt.pianT -= dt;
+  if (inFight && rt.yujinT > 0) rt.yujinT -= dt;
   if (rt.yixiCd > 0) rt.yixiCd -= dt;
   if (rt.invuln > 0) rt.invuln -= dt;
   if (rt.kumuCd > 0) rt.kumuCd -= dt;
-  if (rt.yunyi && (rt.yunyi.t -= dt) <= 0) { rt.shield = Math.max(0, rt.shield - rt.yunyi.amt); rt.yunyi = null; }
-  if (rt.perBoost > 0) rt.perBoost -= dt;
+  if (rt.yunyi && inFight && (rt.yunyi.t -= dt) <= 0) { rt.shield = Math.max(0, rt.shield - rt.yunyi.amt); rt.yunyi = null; }
+  if (inFight && rt.perBoost > 0) rt.perBoost -= dt;
   tickBuffs(st, rt, dt);
-  mainTick(st, rt, dt);
+  if (!st.inTown) mainTick(st, rt, dt);
   bountyTick(st, rt, dt);
   shopTick(st, dt);
   tickHot(st, rt, dt);
   d = rt.d;
   if (rt.drBuff.t > 0) rt.drBuff.t -= dt;
+  if (st.inTown) { st.hp = Math.min(d.maxHp, st.hp + d.maxHp * 0.01 * (1 + d.heal) * dt); return; } // v0.29 在主城：不打怪，慢慢回血
   if (rt.mode === 'down') {
     rt.wait -= dt;
     if (rt.wait <= 0) { st.hp = d.maxHp; rt.mode = 'search'; rt.wait = R.searchSec; emit(rt, { t: 'revive' }); }
@@ -5587,7 +5626,7 @@ function bountyTick(st, rt, dt) {
   for (let i = 0; i < L.length; i++) if (L[i].type === 'wait' && (L[i].t -= dt) <= 0) L[i] = genBounty(st, L.filter((_, j) => j !== i)); // 新的一張貼出來了
   for (const b of L) if (b.type === 'patrol' && (b.surv || 0) < b.n) {
     if (rt.mode === 'down') b.surv = 0;                       // 重傷就重來
-    else if (!rt.tower && (st.zone === b.zone || (b.place && zoneById(st.zone).place === b.place))) b.surv += dt;  // 離開只是暫停
+    else if (!rt.tower && !st.inTown && (st.zone === b.zone || (b.place && zoneById(st.zone).place === b.place))) b.surv += dt;  // 離開、進城只是暫停
   }
 }
 // 給畫面用的文字
@@ -5699,7 +5738,7 @@ function refineNamed(st, rt, id) {
 if (typeof module !== 'undefined') module.exports = { cityById, cityOpen, cityNear, citySay, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
   GAME, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
-  spawn, newRuntime, step, simulate, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, canAfford, upgradeForge,
+  spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, canAfford, upgradeForge,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
   itemPrice, skillUpCost, upgradeSkill, namedTier, shopInit, buyShop, buyDye, setDye, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
   zoneUnlockText, zoneLvOk, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
@@ -8517,6 +8556,24 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.33.3', d: '2026-12-14', items: [
+    '修正：第二章以後「在魔物的架勢被你剋制時擊倒」的主線，很多兵器在任務地點一隻都剋不到，會一直卡著（第三章〈借住〉在龍爪溝，慧、銀、弓等 14 把每小時 0 隻）',
+    '現在這一步進行時，任務地點的魔物會多擺一個你剋得到的架勢（柳下：柳妖、借住：龍蜥、水鬼：閭譚水鬼、假星：輪甲蟲），輪到那個架勢時擊倒就算。〈借住〉30 次大約 10～20 分鐘'
+  ] },
+  { v: '0.33.2', d: '2026-12-06', items: [
+    '命格和天御給的「幾秒內」效果改成只算戰鬥中的時間：找怪、休息、回城、重傷時先暫停，不會白白耗掉',
+    '包括：餘燼未熄（天御後 10 秒傷害提高）、雲衣護身（護盾 10 秒）、翩躚紅舞（擊倒後 3 秒攻擊速度）、聖的天御合擊（之後 8 秒機關獸撲擊加倍）'
+  ] },
+  { v: '0.33.1', d: '2026-12-06', items: [
+    '在主城裡時間照樣走：招式冷卻、吃藥的間隔、增益藥水的時間、命格的計時、商店補貨都繼續算，回城不會再卡住冷卻',
+    '天御集氣、主線「撐過幾秒」、巡守懸賞的待命時間在城裡還是暫停（這些要在外面打怪才算）'
+  ] },
+  { v: '0.33', d: '2026-12-05', items: [
+    '氣力、靈氣回復變慢：每秒基礎從 2 降到 1.5（皇 1.8、星・玉・弓 1.7、神・天 1.65、閃 1.6、誅 1.55）。打怪時條子會掉到兩三成，不再一直停在一半以上',
+    '所有招式（包括第一招）冷卻再少一成，例如慧的迷霧 13 → 11.5 秒、羽扇綸巾 16 → 14.5 秒；出招變多，所有招式傷害 ×0.95，整體強度跟之前一樣',
+    '施放條件多了：魔物 4 隻、5 隻以上，只對首領，目標血量還有一半以上（大招不浪費在快倒的魔物），目標血量低於 30%（收尾），我的血量低於 80%（補血不浪費）、低於 30%（保命）',
+    '每一招可以各自設留氣：放完要剩 20%、30%、50%、70% 以上才放，或是有氣就放；沒設的照整體的留氣設定'
+  ] },
   { v: '0.32.3', d: '2026-12-04', items: [
     'App 圖示換成像素畫：星空裡一把斜飛的發光劍、一彎月，跟開場動畫同一套顏色（已經加到主畫面的話，要刪掉重新加一次才會換）'
   ] },
@@ -9732,6 +9789,8 @@ function statsPanel(d) {
 }
 const TYPE_TXT = { active: ['主動', 'act'], passive: ['被動', 'pas'], trigger: ['觸發', 'trg'] };
 // 招式頁的小字：什麼傷害、效果吃哪一項、冷卻和耗氣
+// v0.33 每一招的留氣選項文字
+function keepTxt(v, en) { return v == null ? '留' + en + '照整體設定' : v === 0 ? '有' + en + '就放' : '放完剩 ' + Math.round(v * 100) + '% ' + en + '以上才放'; }
 function skillSm(w, s, d) {
   const W = GAME.weapons[w], dmgK = ['dmg', 'strike', 'counter', 'dot', 'carryPoison', 'bite'].some(k => s[k]);
   const mag = s.dtype ? s.dtype === '魔' : W.magic;
@@ -9872,14 +9931,15 @@ function skillPanel(w, d, mine) {
       const c = skillCfg(st, w, i), k = order.indexOf(i);
       const inSet = emem.includes(i);
       h += '<div class="scfg"><label><input type="checkbox" data-son="' + i + '"' + (inSet ? ' checked' : '') + '>' + (eCur ? '放進招式欄' : '放進第' + SET_NO[ek] + '組') + '</label>' +
-        '<select data-scond="' + i + '"' + (inSet ? '' : ' disabled') + '>' + GAME.conds.map(([v, t]) => '<option value="' + v + '"' + (c.cond === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
+        '<select data-scond="' + i + '"' + (inSet ? '' : ' disabled') + ' aria-label="施放條件">' + GAME.conds.map(([v, t]) => '<option value="' + v + '"' + (c.cond === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
+        '<select data-skeep="' + i + '"' + (inSet ? '' : ' disabled') + ' aria-label="這招的留' + d.enName + '">' + GAME.skillKeep.map(v => '<option value="' + (v == null ? '' : v) + '"' + ((c.keep == null ? null : c.keep) === v ? ' selected' : '') + '>' + keepTxt(v, d.enName) + '</option>').join('') + '</select>' +
         (order.length > 1 ? '<span class="ord">' + (custom ? '順序 ' + (k + 1) : '排順序') + '<button data-sord="' + i + '" data-dir="-1"' + (k > 0 ? '' : ' disabled') + ' aria-label="提前">↑</button><button data-sord="' + i + '" data-dir="1"' + (k < order.length - 1 ? '' : ' disabled') + ' aria-label="延後">↓</button></span>' : '') + '</div>';
     }
     h += '<div class="sf">「' + s.flavor + '」</div></div>';
   });
   if (mine) h += '<p class="note">' + (custom ? '主動招照你排的順序判斷：輪到的招式冷卻好了、條件也符合就放，只差氣力就先等氣力；條件不符合就看下一招。<button class="btn ghost sm" data-sordreset="' + w + '" style="margin-left:6px">改回自動挑</button>'
     : '主動招目前是「自動挑」：補血、護盾、緩速先看，其他招挑當下每點' + d.enName + '打得最多的那一招（魔物多就放打全體的，剩一隻就放打一隻的），氣力不夠就先等。按 ↑↓ 排順序以後，就改照你的順序。') + '</p>';
-  if (mine) h += '<div class="sec"><label class="toggle"><span>留' + d.enName + '<br><span class="note">打傷害的招放完，還要剩下這麼多' + d.enName + '才放，留給補血、護盾、緩速這類招。血少才放的招和手動點招不受影響</span></span><select id="enKeep">' + [[0, '不留'], [0.3, '留三成'], [0.5, '留一半']].map(([v, t]) => '<option value="' + v + '"' + ((st.enKeep || 0) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label></div>';
+  if (mine) h += '<div class="sec"><label class="toggle"><span>留' + d.enName + '<br><span class="note">打傷害的招放完，還要剩下這麼多' + d.enName + '才放，留給補血、護盾、緩速這類招。血少才放的招和手動點招不受影響。每一招也可以在上面自己設，自己設的優先</span></span><select id="enKeep">' + [[0, '不留'], [0.3, '留三成'], [0.5, '留一半']].map(([v, t]) => '<option value="' + v + '"' + ((st.enKeep || 0) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label></div>';
   return h;
 }
 function bookPanel() {
@@ -10146,6 +10206,7 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'gOther') { st.gearSet.other = ev.target.checked; save(); }
   if (ev.target.dataset.son !== undefined) { if (!setToggle(st, st.weapon, setEditK(st.weapon), +ev.target.dataset.son, ev.target.checked)) toast('一組最多 ' + GAME.skillBar + ' 招，先拿掉一招'); rt.d = derive(st); save(); renderPanel(); renderBars(); return; }
   if (ev.target.dataset.sshow !== undefined) { const S = skillSets(st, st.weapon), x = S.sets[+ev.target.dataset.sshow]; if (x) x.show = ev.target.checked; save(); renderBars(); return; }
+  if (ev.target.dataset.skeep !== undefined) { const v = ev.target.value === '' ? null : +ev.target.value, en = rt.d.enName; setSkillCfg(st, st.weapon, +ev.target.dataset.skeep, { keep: v }); save(); toast(GAME.skills[st.weapon][+ev.target.dataset.skeep].name + '：' + keepTxt(v, en)); return; }
   if (ev.target.dataset.scond !== undefined) { setSkillCfg(st, st.weapon, +ev.target.dataset.scond, { cond: ev.target.value }); save(); toast('施放條件：' + GAME.conds.find(c => c[0] === ev.target.value)[1]); return; }
   if (ev.target.id === 'bookW') { bookW = ev.target.value; renderPanel(); return; }
   if (ev.target.id === 'fxScene') { st.fx.scene = ev.target.checked; save(); sceneApply(); renderAll(); return; }
