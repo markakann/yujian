@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.38.1</title>
+<title>天星界・御劍者 v0.39.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -961,7 +961,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.38.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.39.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -2629,6 +2629,85 @@ function tierLine(fx) {
   return Object.entries(fx).map(([k, v]) => GAME.tiers.text[k].replace('{p}', round3(v * 100) + '%').replace('{n}', v)).join('、');
 }
 
+/* ---------- v0.39 怪物行為型態（數值為本次新定，待美加確認）----------
+   每種魔物固定一種行為（照原型＋種類決定，圖鑑註明），與陰區精英詞綴可疊加。
+   行為讓擊倒變慢／變危險的部分，用經驗、銀兩倍率補回來。 */
+GAME.behaviors = {
+  flee:   { name: '逃竄', desc: '血量低於 35% 時開始逃竄，普攻與招式有 25% 打空（必中效果除外）。', reward: 1.30 },
+  summon: { name: '召喚', desc: '每 12 秒召喚一隻小怪助陣（最多 3 隻，小怪沒有獎勵）。', reward: 1.25 },
+  shield: { name: '護盾', desc: '開場帶著最大血量 12% 的護盾，先打破護盾牠會暈眩 1 秒。', reward: 1.15 },
+  bomb:   { name: '自爆', desc: '血量低於 25% 時開始倒數 3 秒，倒數完自爆重創你（倒數前擊倒牠就沒事）。', reward: 1.30 },
+  heal:   { name: '治療', desc: '每 8 秒治療血量最低的同伴（回復其最大血量 3%，不治療自己）。', reward: 1.20 },
+  rage:   { name: '狂暴', desc: '血量低於 50% 時狂暴：攻擊 +30%、出手加快 20%。', reward: 1.15 }
+};
+// 照原型分配：弱小會逃、甲蟲傀儡有盾、施法者治療或自爆、快速型逃竄或狂暴、蠻力型狂暴或護盾、精英召喚為主
+function behOf(key) {
+  const b = GAME.monsters[key]; if (!b) return null;
+  let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const pool = { weak: ['flee'], fast: ['flee', 'rage'], caster: ['heal', 'bomb'], tank: ['shield'], brute: ['rage', 'shield'],
+    elite: ['summon', 'rage', 'heal', 'shield'], boss: ['rage', 'shield'] }[b.arch] || ['rage'];
+  return pool[h % pool.length];
+}
+
+/* ---------- v0.39 加點里程碑（流派效果，數值為本次新定）----------
+   既有門檻（1/2/4/6/9/12 點）之上再加 16、22 點兩階行為型效果，讓加點有流派選擇：
+   Lv.55 約 54 點，可以主修一項到 22、副修一項到 16，還剩點數。洗點照舊（重新分配）。 */
+GAME.milestones = {
+  at: [16, 22],
+  fx: {
+    '力量': [{ pierce: 0.02, name: '破防', desc: '每次命中疊一層破防，目標物理防禦 -2%（最多 5 層，換目標重算）' },
+             { patkPct: 0.04, name: '力拔山兮', desc: '物理攻擊 +4%' }],
+    '抵擋': [{ thorns: 0.15, name: '荊棘甲', desc: '受到傷害時反彈 15% 給攻擊者' },
+             { drPhys: 0.03, name: '金剛不壞', desc: '受到的物理傷害 -3%' }],
+    '體力': [{ regenLow: 0.005, name: '生生不息', desc: '血量低於 30% 時，每秒回復最大血量 0.5%' },
+             { hpPct: 0.05, name: '血氣方剛', desc: '血量 +5%' }],
+    '敏捷': [{ doubleHit: 0.10, name: '連擊', desc: '普攻有 10% 機率追加一次 50% 傷害的攻擊' },
+             { aspd: 0.03, name: '疾風步', desc: '攻擊速度 +3%' }],
+    '智慧': [{ pierce: 0.02, name: '法術穿透', desc: '每次命中疊一層穿透，目標魔法防禦 -2%（最多 5 層，換目標重算）' },
+             { matkPct: 0.04, name: '通天徹地', desc: '魔法攻擊 +4%' }],
+    '守護': [{ startShield: 0.06, name: '護體罡氣', desc: '每場戰鬥開始時，獲得最大血量 6% 的護盾' },
+             { drMagic: 0.03, name: '萬法不侵', desc: '受到的魔法傷害 -3%' }],
+    '靈力': [{ enRegen: 0.08, name: '靈泉湧動', desc: '氣力、靈氣回復 +8%' },
+             { heal: 0.05, potion: 0.05, name: '妙手回春', desc: '治療提升 +5%、藥效 +5%' }],
+    '控制': [{ stunDur: 0.15, stunnedDmg: 0.05, name: '定身咒', desc: '控場時間 +15%，對被控制的魔物傷害 +5%' },
+             { stun: 0.01, name: '天羅地網', desc: '控場機率 +1%' }]
+  }
+};
+function milestoneFx(bonus) {
+  const fx = {}, got = [];
+  GAME.statNames.forEach((n, i) => {
+    let c = 0;
+    GAME.milestones.at.forEach((at, j) => { if (bonus[i] >= at) { c++; for (const k in GAME.milestones.fx[n][j]) if (!['name', 'desc'].includes(k)) fx[k] = (fx[k] || 0) + GAME.milestones.fx[n][j][k]; } });
+    got.push(c);
+  });
+  return { fx, got };
+}
+
+/* ---------- v0.39 武器專屬被動（每把一個，數值為本次新定）----------
+   依武器定位設計，總量壓在約 2~5% 等效，不跟命格、招式被動重複同名效果。 */
+GAME.weaponFx = {
+  '萬': { name: '橫掃千軍', desc: '受到的傷害 -3%', dr: 0.03 },
+  '天': { name: '寒燈護體', desc: '每場戰鬥開始時，獲得最大血量 8% 的護盾', startShield: 0.08 },
+  '皇': { name: '槍出如龍', desc: '每批魔物的第一擊傷害 +15%', firstHitX: 0.15 },
+  '必': { name: '盾後藏鋒', desc: '格擋時反擊，造成 50% 傷害', blockCounter: 0.5 },
+  '暗': { name: '暗影收割', desc: '對血量低於 30% 的魔物傷害 +8%', lowHpX: 0.08 },
+  '武': { name: '震山槌', desc: '普攻有 8% 機率震懾目標 1 秒', stunProc: 0.08 },
+  '術': { name: '先發制人', desc: '對血量高於 70% 的魔物傷害 +8%', highHpX: 0.08 },
+  '神': { name: '拳拳到肉', desc: '爆擊後下一擊傷害 +20%', critChain: 0.20 },
+  '聖': { name: '機關連弩', desc: '普攻有 25% 機率波及另一隻魔物，造成 40% 傷害', splash: 0.25, splashCoef: 0.4 },
+  '霸': { name: '霸王卸甲', desc: '對精英與首領傷害 +8%', eliteX: 0.08 },
+  '銀': { name: '劍心通明', desc: '剋制時造成的傷害 +6%', counterX: 0.06 },
+  '弓': { name: '百步穿楊', desc: '對血量高於 70% 的魔物，爆擊率 +10%', highCrit: 0.10 },
+  '玉': { name: '玉清靈氣', desc: '氣力、靈氣回復 +8%', enRegen: 0.08 },
+  '慧': { name: '扇底生風', desc: '控場時間 +10%', stunDur: 0.10 },
+  '降': { name: '見血封喉', desc: '一般魔物血量低於 8% 時直接斬殺', execute: 0.08 },
+  '閃': { name: '蠱毒反哺', desc: '造成傷害的 2% 轉為血量', lifesteal: 0.02 },
+  '星': { name: '星輪疾轉', desc: '攻擊速度 +3%', aspd: 0.03 },
+  '誅': { name: '雙劍合璧', desc: '普攻有 12% 機率追加一次 50% 傷害的攻擊', doubleHit: 0.12 },
+  '闇': { name: '丹成九轉', desc: '擊倒魔物時回復最大血量 1%', killHeal: 0.01 },
+  '仙': { name: '琴音療傷', desc: '造成傷害的 3% 轉為血量', lifesteal: 0.03 }
+};
+
 /* ---------- 技能書：第一招入門就會，其他招式都要讀書；天御要讀天御書 ----------
    v0.21：每個國家的書肆賣的書不一樣（招式的 land，沒寫就是天霖國）；價錢照學會等級 */
 GAME.books = {
@@ -3994,6 +4073,8 @@ function derive(st) {
   const s = base.map((b, i) => b + bonus[i] + g.stats[i]);
   const [STR, BLK, VIT, AGI, INT, GRD, SPI, CTL] = s, F = GAME.formula;
   const tf = tierFx(bonus), T = tf.fx, t = k => T[k] || 0;
+  const msf = milestoneFx(bonus), MS = msf.fx, ms = k => MS[k] || 0; // v0.39 加點里程碑
+  const WF = GAME.weaponFx[st.weapon] || {}; // v0.39 武器專屬被動
   const L = st.lv, R = (k, S) => F.rate(k, S, L), P = (k, S) => F.pct(k, S), C = F.C;
   const magic = !!w.magic; // v0.19.9：每把武器寫明物理或魔法，不再比力量、智慧大小
   const main = s[statIdx(w.atkStat)];
@@ -4003,11 +4084,11 @@ function derive(st) {
   const RS = resonanceFx(st), GM = gemTotals(st); // v0.36 共鳴、部位寶石
   const common = GAME.ranks.bonus * rk + GAME.codex.bonus * cx;
   const atkPoolX = g.atkPct + common + bv('atk') + (RS.atkPct || 0);
-  const hpPool = g.hpPct + t('hpPct') + common + (FT.guru || 0) + (RS.hpPct || 0);
+  const hpPool = g.hpPct + t('hpPct') + ms('hpPct') + common + (FT.guru || 0) + (RS.hpPct || 0);
   const d = {
     lv: L, stats: s, base, bonus, gearStats: g.stats, gear: g, tiers: tf.got, tfx: T, magic, main, wAtk: g.atk, fAtk: fb.atk, atkPoolX, atkPct: g.atkPct, tAtkP: t('patkPct'), tAtkM: t('matkPct'), fate: FT,
-    patk: Math.round((F.atk(atkSum(s, false)) + g.atk + fb.atk) * (1 + atkPoolX + t('patkPct'))),
-    matk: Math.round((F.atk(atkSum(s, true)) + g.atk + fb.atk) * (1 + atkPoolX + t('matkPct'))),
+    patk: Math.round((F.atk(atkSum(s, false)) + g.atk + fb.atk) * (1 + atkPoolX + t('patkPct') + ms('patkPct'))),
+    matk: Math.round((F.atk(atkSum(s, true)) + g.atk + fb.atk) * (1 + atkPoolX + t('matkPct') + ms('matkPct'))),
     crit: Math.min(F.critCap, 0.05 + P('crit', main) + (magic ? t('mcrit') : t('pcrit')) + g.crit + f('crit')),
     critDmg: Math.min(C.cd, P('cd', main) + (magic ? t('mcd') : t('pcd')) + f('cd')),
     critIgnore: magic ? t('mIgnore') : t('pIgnore'),
@@ -4022,15 +4103,15 @@ function derive(st) {
     enName: magic ? '靈氣' : '氣力',
     hit: Math.min(F.hitBase + C.hit, F.hitBase + P('hit', AGI) + t('hit') + f('hit') + (RS.hit || 0)),
     cdr: Math.min(C.cdr, P('cdr', AGI) + g.cdr + t('cdr') + f('cdr') + (RS.cdr || 0)),
-    aspd: P('aspd', AGI) + g.aspd + t('aspd') + f('aspd'), enRegen: f('enRegen') + (RS.enRegen || 0) + (GM.enRegen || 0),
+    aspd: P('aspd', AGI) + g.aspd + t('aspd') + f('aspd') + ms('aspd') + (WF.aspd || 0), enRegen: f('enRegen') + (RS.enRegen || 0) + (GM.enRegen || 0) + ms('enRegen') + (WF.enRegen || 0),
     dodge: Math.min(C.dodge, P('dodge', AGI) + t('dodge') + f('dodge')),
     castSpeed: 1, ctr: Math.min(0.6, g.ctr + (RS.ctr || 0) + (GM.ctr || 0)), ctd: g.ctd,
-    heal: Math.min(C.heal, P('heal', SPI) + t('heal')),
-    potion: Math.min(C.potion, P('potion', SPI) + t('potion') + (FT.baicao || 0) + f('potion') + (RS.potion || 0)), restUp: t('restUp'), potCd: t('potCd'), healDouble: t('healDouble'),
-    shieldUp: Math.min(C.shield, P('shield', GRD) + t('shieldUp')), startShield: t('startShield'),
-    stun: Math.min(C.stun, P('stun', CTL) + t('stun') + f('stun')),
+    heal: Math.min(C.heal, P('heal', SPI) + t('heal') + ms('heal')),
+    potion: Math.min(C.potion, P('potion', SPI) + t('potion') + ms('potion') + (FT.baicao || 0) + f('potion') + (RS.potion || 0)), restUp: t('restUp'), potCd: t('potCd'), healDouble: t('healDouble'),
+    shieldUp: Math.min(C.shield, P('shield', GRD) + t('shieldUp')), startShield: t('startShield') + ms('startShield') + (WF.startShield || 0),
+    stun: Math.min(C.stun, P('stun', CTL) + t('stun') + f('stun') + ms('stun')),
     resist: Math.min(C.resist, P('resist', CTL) + t('resist')),
-    stunDur: Math.min(C.stunDur, P('stunDur', CTL) + t('stunDur')),
+    stunDur: Math.min(C.stunDur, P('stunDur', CTL) + t('stunDur') + ms('stunDur') + (WF.stunDur || 0)),
     downCut: Math.min(0.5, t('downCut')),
     range: GAME.ranges[w.range || '近'], w: st.weapon, roleX: GAME.roleDmg[w.role] || 1, skX: w.skX || 1,
     skillName: st.weapon + '・初式'
@@ -4040,7 +4121,9 @@ function derive(st) {
   d.atkBuff = bv('atk'); d.expBuff = bv('exp') + g.exp + ex + (RS.exp || 0) + (GM.exp || 0); d.dropBuff = bv('drop') + g.drop + ex + (RS.drop || 0) + (GM.drop || 0); d.gems = GM; d.resonance = RS;
   d.boost = { exp: { buff: bv('exp'), gear: g.exp, explore: ex, gem: GM.exp || 0, reso: RS.exp || 0 }, drop: { buff: bv('drop'), gear: g.drop, explore: ex, gem: GM.drop || 0, reso: RS.drop || 0 }, places: nPl };
   applySkills(st, d, 0);
-  d.stunnedBonus += t('stunnedDmg');
+  d.stunnedBonus += t('stunnedDmg') + ms('stunnedDmg');
+  d.ms = MS; d.milestones = msf.got; d.wfx = WF; // v0.39
+  if (WF.lifesteal) d.lifesteal = (d.lifesteal || 0) + WF.lifesteal;
   d.crit = Math.min(GAME.formula.critCap, d.crit);
   if (bv('crit')) { d.crit = Math.min(GAME.formula.critCapBuff, d.crit + bv('crit')); d.critAlt.crit = Math.min(GAME.formula.critCapBuff, d.critAlt.crit + bv('crit')); }
   if (bv('dr')) d.drs.push({ v: bv('dr'), when: 'always' });
@@ -4048,6 +4131,9 @@ function derive(st) {
   if (t('drPhys')) d.drs.push({ v: t('drPhys'), when: 'phys' });
   if (t('drMagic')) d.drs.push({ v: t('drMagic'), when: 'magic' });
   if (t('lowDr')) d.drs.push({ v: t('lowDr'), when: 'hpBelow30' });
+  if (ms('drPhys')) d.drs.push({ v: ms('drPhys'), when: 'phys' });
+  if (ms('drMagic')) d.drs.push({ v: ms('drMagic'), when: 'magic' });
+  if (WF.dr) d.drs.push({ v: WF.dr, when: 'always' });
   d.rank = rk; d.codex = cx;
   d.aspd = Math.min(GAME.formula.C.aspd, d.aspd);
   d.interval = GAME.rules.baseInterval / (1 + d.aspd);
@@ -4066,7 +4152,7 @@ function powerOf(d, lv) {
 
 function newState() {
   return {
-    v: 23, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
+    v: 24, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
     main: { step: 0, base: 0, surv: 0, gated: true, done: false }, skillVar: {}, // v0.37 變招選擇（升 Lv.3 時二選一）
     items: { '小還丹': 10, '止血草': 15 }, herbGiven: true, potion: { auto: { '止血草': true, '小還丹': true, '中還丹': true, '大還丹': true, '凝神丹': false }, thr: 0.4 }, buffs: {}, buffAuto: {}, board: [], boardDone: 0, silver: 0, mats: {}, zone: GAME.zones[0].id, auto: true,
     hp: null, en: null,
@@ -4227,7 +4313,7 @@ function migrate(st) {
   if (!st.skillVar) st.skillVar = {}; // v0.37 變招欄位（冪等補齊）
   if (!st.hiddenClaimed) st.hiddenClaimed = {}; // v0.38 隱藏地點：老存檔依既有探索度直接現形可領，不重刷
   if (!st.secret) st.secret = newSecret(false);
-  st.v = 23;
+  st.v = 24; // v0.39 怪物行為／加點里程碑／武器專屬被動：無新存檔欄位，老存檔依現有加點與武器直接生效
   return st;
 }
 
@@ -4283,6 +4369,12 @@ function makeMob(key, Lv, opts) {
     drops: b.drops, timer: a.interval * 0.6, stunned: 0,
     ult: b.ult ? Object.assign({}, b.ult) : null, ultT: b.ult ? b.ult.every * 0.6 : 0
   };
+  if (!opts || !opts.noBeh) { // v0.39 行為型態（教學戰另外關掉）
+    mob.beh = behOf(key);
+    const B = GAME.behaviors[mob.beh];
+    if (B) { mob.exp = Math.round(mob.exp * B.reward); mob.silver = Math.round(mob.silver * B.reward); }
+    mob.behT = mob.beh === 'summon' ? 12 : mob.beh === 'heal' ? 8 : 0;
+  }
   if (opts && opts.yin) { // v0.37.1 陰區難度＋詞綴
     const Y = GAME.yin, D = Y.diff[mob.rank || 'normal'];
     mob.hp = mob.maxHp = Math.round(mob.hp * D.hp); mob.atk = Math.round(mob.atk * D.atk);
@@ -4301,6 +4393,7 @@ function makeMob(key, Lv, opts) {
       mob.exp = Math.round(mob.exp * rw); mob.silver = Math.round(mob.silver * rw); mob.dropMult *= 1.5;
     }
   }
+  if (mob.beh === 'shield') mob.mShield = Math.round(mob.maxHp * 0.12); // 護盾在所有血量縮放之後算
   return mob;
 }
 function expPenalty(plv, mlv) {
@@ -4438,15 +4531,17 @@ function hitMob(st, rt, atk, magic, coef, o, target) {
   const d = rt.d, m = pickTarget(rt, target || rt.mob), FT = d.fate || {};
   if (!m) return 0;
   if (!o.sure && rng() > d.hit) { emit(rt, { t: 'miss', who: 'p', skill: o.skill || '', name: m.label, uid: m.uid, quiet: o.quiet }); return 0; }
+  if (m.beh === 'flee' && !o.sure && m.hp < m.maxHp * 0.35 && rng() < 0.25) { emit(rt, { t: 'miss', who: 'p', skill: o.skill || '', name: m.label, uid: m.uid, quiet: o.quiet, flee: true }); return 0; } // v0.39 逃竄
   const kind = matchup(st.weapon, m.attrs[m.stance]);
   const C = !!magic !== !!d.magic && d.critAlt ? d.critAlt : d; // 跟武器不同類的傷害（閃的魔法招式），爆擊照那一類算
   // 命格・傷及要害：盯著同一隻超過 8 秒，爆擊率提高（跟裝備的爆擊率共用上限）
   const focusCrit = FT.shangji && rt.focus && rt.focus.uid === m.uid && rt.focus.t >= 8 ? Math.min(FT.shangji, Math.max(0, GAME.gear.caps.crit - ((d.gear && d.gear.crit) || 0))) : 0;
-  const crit = !!(o.forceCrit || (o.critIfCounter && kind === 'counter') || (o.critBelow && m.hp < m.maxHp * o.critBelow) || (o.critAbove && m.hp > m.maxHp * o.critAbove) || rng() < C.crit + (o.critBonus || 0) + focusCrit);
+  const crit = !!(o.forceCrit || (o.critIfCounter && kind === 'counter') || (o.critBelow && m.hp < m.maxHp * o.critBelow) || (o.critAbove && m.hp > m.maxHp * o.critAbove) || rng() < C.crit + (o.critBonus || 0) + focusCrit + ((d.wfx && d.wfx.highCrit && m.hp > m.maxHp * 0.7) ? d.wfx.highCrit : 0));
   let def = magic ? m.mdef : m.pdef;
   // 命格・玄陰厲刺：連續打同一隻，每一下防禦再降一層（最多 5 層），換目標就重算
   if (FT.xuanyin) { const P = rt.pierce || (rt.pierce = { uid: 0, n: 0 }); if (P.uid !== m.uid) { P.uid = m.uid; P.n = 0; } def *= 1 - FT.xuanyin * P.n; P.n = Math.min(5, P.n + 1); }
   if (!magic && m.defDown && m.defDown.t > 0) def *= 1 - m.defDown.v;
+  if (d.ms && d.ms.pierce && m.msPierce) def *= 1 - d.ms.pierce * m.msPierce; // v0.39 破防／法術穿透疊層
   if (o.ignoreDef) def *= 1 - o.ignoreDef;
   if (crit && C.critIgnore) def *= 1 - C.critIgnore;
   let mult = rollMult(kind, crit) * coef;
@@ -4466,9 +4561,21 @@ function hitMob(st, rt, atk, magic, coef, o, target) {
   if (FT.pojun && rt.firstHit) { mult *= FT.pojun; rt.firstHit = false; }
   if (FT.yujin && rt.yujinT > 0) mult *= 1 + FT.yujin;
   if (o.fmul) mult *= o.fmul;
+  { const WF = d.wfx || {}; // v0.39 武器專屬被動（傷害類）
+    if (WF.counterX && kind === 'counter') mult *= 1 + WF.counterX;
+    if (WF.lowHpX && m.hp < m.maxHp * 0.3) mult *= 1 + WF.lowHpX;
+    if (WF.highHpX && m.hp > m.maxHp * 0.7) mult *= 1 + WF.highHpX;
+    if (WF.eliteX && m.rank) mult *= 1 + WF.eliteX;
+    if (WF.firstHitX && rt.firstHit && !o.proc) mult *= 1 + WF.firstHitX;
+  }
   if (m.guardP && !o.proc && rng() < m.guardP) { mult *= 0.3; o = Object.assign({}, o, { guarded: true }); }
-  const dmg = dmgCalc(atk, def, mult, st.lv);
+  let dmg = dmgCalc(atk, def, mult, st.lv);
+  if (m.mShield > 0) { const ab = Math.min(m.mShield, dmg); m.mShield -= ab; dmg -= ab; // v0.39 護盾先破
+    if (m.mShield <= 0 && m.beh === 'shield' && !m.shieldBroken) { m.shieldBroken = true; m.stunned = Math.max(m.stunned, stunTime(m, 1)); emit(rt, { t: 'proc', name: '護盾破裂', text: m.label + '的護盾被打破，暈眩了' }); } }
   m.hp -= dmg;
+  if (d.ms && d.ms.pierce) m.msPierce = Math.min(5, (m.msPierce || 0) + 1);
+  if (d.wfx && d.wfx.execute && !m.rank && m.hp > 0 && m.hp < m.maxHp * d.wfx.execute) { m.hp = 0; emit(rt, { t: 'proc', name: d.wfx.name, text: '斬殺' + m.label }); }
+  if (crit && d.wfx && d.wfx.critChain && !o.proc) rt.nextBonus = Math.max(rt.nextBonus || 0, d.wfx.critChain);
   rt.firstHit = false;
   // 命格・秋風掃葉：一般魔物血量掉到門檻以下直接倒下
   if (FT.qiufeng && !m.rank && m.hp > 0 && m.hp < m.maxHp * FT.qiufeng) { m.hp = 0; emit(rt, { t: 'proc', name: '秋風掃葉', text: m.label + '像枯葉一樣倒下', quiet: true, fate: true }); }
@@ -4512,6 +4619,11 @@ function normalAttack(st, rt) {
   const d = rt.d, m = rt.mob, FT = d.fate || {};
   rt.atkCount++;
   hitMob(st, rt, d.atk, d.magic, 1, {}, m);
+  { const dh = ((d.ms && d.ms.doubleHit) || 0) + ((d.wfx && d.wfx.doubleHit) || 0); // v0.39 連擊（里程碑＋誅）
+    if (dh && m.hp > 0 && rng() < dh) hitMob(st, rt, d.atk, d.magic, 0.5, { skill: '連擊', proc: true, sure: true, quiet: true }, m);
+    if (d.wfx && d.wfx.splash && rng() < d.wfx.splash) { const pool = alive(rt).filter(x => x !== m); if (pool.length) hitMob(st, rt, d.atk, d.magic, d.wfx.splashCoef, { skill: d.wfx.name, proc: true, sure: true, quiet: true }, pool[Math.floor(rng() * pool.length)]); }
+    if (d.wfx && d.wfx.stunProc && m.hp > 0 && rng() < d.wfx.stunProc) { m.stunned = Math.max(m.stunned, stunTime(m, 1)); emit(rt, { t: 'proc', name: d.wfx.name, text: m.label + '被震懾', quiet: true }); }
+  }
   // 命格・金風踏野：普攻波及另一隻（中程、遠程機率減半）
   if (FT.jinfeng && rng() < FT.jinfeng * ((GAME.weapons[st.weapon].range || '近') === '近' ? 1 : 0.5)) {
     const pool = alive(rt).filter(x => x !== m);
@@ -4795,6 +4907,7 @@ function mobAttack(st, rt, m) {
     else {
       if (half) dmg *= 0.5;
       const guard = m.type === 'phys' && d.block && rng() < d.block;
+      if (guard && d.wfx && d.wfx.blockCounter && m.hp > 0) hitMob(st, rt, d.atk, d.magic, d.wfx.blockCounter, { skill: d.wfx.name, proc: true, sure: true, quiet: true }, m); // v0.39 必・盾後藏鋒
       if (guard) dmg *= 0.5;
       let mul = 1; const frac = st.hp / d.maxHp;
       for (const x of d.drs) if (x.when === 'always' || (x.when === 'hpBelow50' && frac < 0.5) || (x.when === 'hpAbove70' && frac > 0.7) || (x.when === 'hpBelow30' && frac < 0.3) ||
@@ -4808,6 +4921,7 @@ function mobAttack(st, rt, m) {
       let absorbed = 0;
       if (rt.shield > 0) { absorbed = Math.min(rt.shield, dmg); rt.shield -= absorbed; dmg -= absorbed; }
       st.hp -= dmg;
+      if (d.ms && d.ms.thorns && dmg > 0 && m.hp > 0) { const rf = Math.max(1, Math.round(dmg * d.ms.thorns)); m.hp -= rf; if (m.hp <= 0 && !m.killKind) m.killKind = 'neutral'; emit(rt, { t: 'hit', who: 'p', dmg: rf, kind: 'neutral', crit: false, skill: '荊棘甲', name: m.label, uid: m.uid, proc: true, quiet: true }); } // v0.39 反傷
       if (m.affixHeal && m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + dmg * m.affixHeal); // v0.37.1 吸血詞綴
       ultGain(st, rt, GAME.ult.gain.hurt * (dmg + absorbed) / d.maxHp); // v0.21 天御集氣：被打越痛集得越快
       if (st.hp <= 0 && FT.yixi && (rt.yixiCd || 0) <= 0) { st.hp = 1; rt.yixiCd = FT.yixi * 60; rt.invuln = 1; emit(rt, { t: 'proc', name: '一息尚存', text: '留住一口氣', fate: true }); } // 命格・一息尚存
@@ -4834,6 +4948,8 @@ function mobAttack(st, rt, m) {
 
 // 一隻魔物倒下：給獎勵、處理擊倒觸發
 function onKillOne(st, rt, m) {
+  if (m.summoned) { emit(rt, { t: 'kill', key: m.key, name: m.name, label: m.label, uid: m.uid, exp: 0, silver: 0, got: {}, rank: '' }); return; } // v0.39 召喚小怪無獎勵、不算探索
+  if (rt.d.wfx && rt.d.wfx.killHeal) healHp(st, rt, rt.d.maxHp * rt.d.wfx.killHeal); // v0.39 闇・丹成九轉
   if (m.intro) { // v0.34 教學精英：只給劇本獎勵，不登圖鑑、不算功績、不掉書和裝備（名品和十連另外保底發）
     st.silver += GAME.intro.silver;
     emit(rt, { t: 'kill', key: m.key, name: m.name, label: m.label, uid: m.uid, exp: GAME.intro.exp, silver: GAME.intro.silver, got: {}, rank: m.rank });
@@ -4944,7 +5060,7 @@ function spawnGroup(st, wave) {
   }
   const k = list.length, f = k === 1 ? 1 : 1 / (0.5 + 0.5 * k); // 2 隻各 67%、3 隻各 50%
   for (const m of list) if (!m.rank && k > 1) {
-    m.maxHp = m.hp = Math.max(1, Math.round(m.maxHp * f)); m.atk = Math.max(1, Math.round(m.atk * f));
+    m.maxHp = m.hp = Math.max(1, Math.round(m.maxHp * f)); m.atk = Math.max(1, Math.round(m.atk * f)); if (m.mShield) m.mShield = Math.round(m.mShield * f);
     m.exp = Math.max(1, Math.round(m.exp * f)); m.silver = Math.round(m.silver * f); m.dropMult = (m.dropMult || 1) * f;
   }
   // v0.25〈看勢〉：這一步進行時，指定的魔物擺出玩家目前兵器剋得到的架勢（不用換兵器）
@@ -5117,6 +5233,37 @@ function step(st, rt, dt) {
       }
     }
   }
+  // v0.39 怪物行為：治療／召喚／自爆倒數／狂暴
+  for (const m of alive(rt)) {
+    if (m.beh === 'rage' && !m.raged && m.hp < m.maxHp * 0.5) { m.raged = true; m.atk = Math.round(m.atk * 1.3); m.interval *= 0.8; emit(rt, { t: 'proc', name: '狂暴', text: m.label + '狂暴了，攻擊變強、出手變快' }); }
+    if (m.beh === 'bomb' && m.hp < m.maxHp * 0.25) {
+      if (m.bombT == null) { m.bombT = 3; emit(rt, { t: 'proc', name: '自爆倒數', text: m.label + '開始倒數，快擊倒牠！' }); }
+      else if ((m.bombT -= dt) <= 0) {
+        m.dead = true; m.hp = 0;
+        const bd = dmgCalc(m.atk, m.type === 'magic' ? d.mdef : d.pdef, 2.5, m.lv);
+        if (rt.shield > 0) { const ab = Math.min(rt.shield, bd); rt.shield -= ab; st.hp -= bd - ab; } else st.hp -= bd;
+        emit(rt, { t: 'proc', name: '自爆', text: m.label + '自爆了，你受到 ' + bd + ' 傷害' });
+        emit(rt, { t: 'hit', who: 'm', dmg: bd, kind: 'neutral', crit: false, name: m.label, uid: m.uid });
+        if (st.hp <= 0) { if (rt.tower) { towerEnd(st, rt, 'fall', m.label); return; } st.hp = 0; st.stats.deaths++; if (rt.secretRun) secretFail(st, rt); rt.mode = 'down'; rt.wait = (rt.offline ? R.downSec : R.downSecOnline * (1 - (d.downCut || 0))); rt.mob = null; rt.mobs = []; rt.shield = 0; emit(rt, { t: 'down', name: m.label }); return; }
+        if (!alive(rt).length) { rt.mob = null; if (rt.secretRun && !rt.tower) { secretWaveDone(st, rt); return; } if (rt.tower) { towerFloorDone(st, rt); return; } rt.mode = st.hp < d.maxHp * R.restBelow ? 'rest' : 'search'; rt.wait = R.searchSec; return; }
+        if (!rt.mob || rt.mob.dead) rt.mob = alive(rt)[0];
+        continue;
+      }
+    }
+    if ((m.beh === 'heal' || m.beh === 'summon') && m.stunned <= 0) {
+      m.behT -= dt;
+      if (m.behT <= 0) {
+        if (m.beh === 'heal') { m.behT = 8; const pool = alive(rt).filter(x => x !== m); const tg = pool.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+          if (tg && tg.hp < tg.maxHp) { const v = Math.round(tg.maxHp * 0.03); tg.hp = Math.min(tg.maxHp, tg.hp + v); emit(rt, { t: 'proc', name: '治療', text: m.label + '治療了' + tg.label + ' ' + v, quiet: true }); } }
+        else { m.behT = 12; if ((m.summonedN || 0) < 3 && alive(rt).length < 7) { m.summonedN = (m.summonedN || 0) + 1;
+          const sm = makeMob(m.key, m.lv, { noBeh: true }); sm.summoned = true; sm.rank = ''; sm.ult = null; sm.drops = [];
+          sm.maxHp = sm.hp = Math.max(1, Math.round(m.maxHp * 0.12)); sm.atk = Math.max(1, Math.round(m.atk * 0.35)); sm.exp = 0; sm.silver = 0;
+          sm.uid = ++MOB_UID; sm.label = '小' + m.name; sm.timer = sm.interval;
+          rt.mobs.push(sm); emit(rt, { t: 'proc', name: '召喚', text: m.label + '召喚了小' + m.name }); } }
+      }
+    }
+  }
+  if (d.ms && d.ms.regenLow && st.hp > 0 && st.hp < d.maxHp * 0.3) st.hp = Math.min(d.maxHp, st.hp + d.maxHp * d.ms.regenLow * dt); // v0.39 生生不息
   // 玩家出手
   if (rt.bound > 0) rt.bound -= dt;
   else {
@@ -6405,7 +6552,7 @@ function introPending(st) { return !!(st.intro && !st.intro.done); }
 function introStart(st, rt) {
   if (!introPending(st) || rt.introFight) return false;
   st.intro.step = 1;
-  const m = makeMob(GAME.intro.mobKey, GAME.intro.mobLv);
+  const m = makeMob(GAME.intro.mobKey, GAME.intro.mobLv, { noBeh: true });
   m.intro = true; m.rank = 'elite'; m.name = GAME.intro.mobName; m.label = GAME.intro.mobName;
   m.maxHp = m.hp = Math.max(50, Math.round(rt.d.atk * GAME.intro.hpAtkX));
   m.atk = Math.max(1, Math.round(m.atk * GAME.intro.atkMul));
@@ -6766,7 +6913,7 @@ if (typeof module !== 'undefined') module.exports = { dailyEnsure, dailyClaim, d
   skillKnown, ultKnown, hasBook, bookName, bookLv, buyBook, exchangePages, gainBook, readBooks, castUlt, ultReady, castManual, skillCfg, setSkillCfg, activeOrder, moveSkill, learnBook,
   atkShare, shareWord, atkSum,
   skillUpLv, barCount, setSlots, skillSets, onList, setMembers, setToggle, setsShown, switchSet, addSet, setPrice, shopBooks, skillLand, ultLv, ultMult, ultUpCost, upgradeUlt, ultGain, skillT, skillDmgX,
-  castActive, hitMob, dmgCalc, pickActive, skillValue, equipCount, rollIdx, playableWeapons, autoSalvageable, gearOwner, salvageValue, namedDir
+  castActive, hitMob, dmgCalc, behOf, milestoneFx, pickActive, skillValue, equipCount, rollIdx, playableWeapons, autoSalvageable, gearOwner, salvageValue, namedDir
 };
 
 </script>
@@ -9605,6 +9752,11 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.39.0', d: '2026-12-24', items: [
+    '怪物有行為了：逃竄（低血會躲）、召喚（叫小怪助陣）、護盾（先打破護盾牠會暈）、自爆（低血倒數，快擊倒牠）、治療（治療同伴）、狂暴（低血變強變快）。每種魔物固定一種，圖鑑裡看得到，行為怪的經驗、銀兩也比較多',
+    '加點流派里程碑：同一項屬性加到 16／22 點，解鎖行為型效果——力量破防、敏捷連擊、體力低血回復、抵擋反傷、智慧法術穿透、守護開場護盾、靈力回氣、控制定身。屬性頁點開一項就看得到進度，重新分配可以改流派',
+    '20 把武器各有一個專屬被動：銀剋制更痛、降低血斬殺、必格擋反擊、聖機關獸波及、闇擊倒回血、仙琴音療傷……武器頁看得到說明'
+  ] },
   { v: '0.38.1', d: '2026-12-24', items: [
     '強化頁文字統一：六個部位每次強化都是三選一，武器、衣甲的卡片也照這樣寫（攻擊 +22 或少 5 換攻擊速度／爆擊率；血量 +80 或少 20 換格擋率／藥效）',
     '強化卡片會顯示該部位目前累積的效果，武器、衣甲的累積攻擊、血量也看得到'
@@ -10516,6 +10668,7 @@ function renderPanel() {
       h += selWeapon === st.weapon ? '<p class="note">目前使用中。</p>' :
         '<button class="btn ghost" id="doSwap" style="margin-top:10px">換成' + wName(selWeapon) + '</button>';
     } else h += '<p class="note" style="margin-top:8px">這把武器的星數還在設定中。</p>';
+    { const WF = GAME.weaponFx[selWeapon]; if (WF) h += '<p class="note" style="margin-top:6px">專屬被動・<b style="color:var(--gold)">' + WF.name + '</b>：' + WF.desc + '</p>'; }
     if (w.heal) h += '<p class="note" style="margin-top:6px">' + (w.role === '防' ? '防禦型治療：靠煉丹回血、減少受到的魔法傷害，打得慢但倒得少。' : '輸出型治療：琴音打出去的傷害會轉成血量，越能打越能回。') + '</p>';
     h += '</div><p class="note" style="margin-top:8px">設定上御劍者原則上一人一把武器，遊戲裡先開放更換方便測試。等級、防具、部位強化、命格共用，兵器每把分開。名器的方向：' + Object.entries(GAME.gear.dirs).map(([k, v]) => k + '＝' + v.desc).join('、') + '。</p>';
     p.innerHTML = h;
@@ -10701,6 +10854,7 @@ function codexDetail(k) {
     '<div class="lore">' + (GAME.codexText[k] || '') + '</div><div class="kv">' +
     '<span>架勢</span><span>' + m.attrs.join('・') + '</span>' +
     (m.ult ? '<span>天御</span><span>' + m.ult.name + '</span>' : '') + (m.bind ? '<span>特性</span><span>會纏住你</span>' : '') +
+    (() => { const B = GAME.behaviors[behOf(k)]; return B ? '<span>行為・' + B.name + '</span><span>' + B.desc + '</span>' : ''; })() +
     '<span>出沒</span><span>' + whereTxt + '</span><span>掉落</span><span>' + drops + (s < 2 ? '<span class="note">（二星後看得到機率）</span>' : '') + '</span>' +
     '<span>擊倒</span><span>' + fmt(n) + ' 隻' + (s < 3 ? '（下一顆星：' + fmt(T[s]) + '）' : '（三星）') + '</span><span>圖鑑效果</span><span>' + fx + '</span></div></div>';
 }
@@ -11004,6 +11158,11 @@ function statDetail(pv, i, w) {
     const on = pv.bonus[i] >= at, need = at - pv.bonus[i];
     h += '<div class="tier' + (on ? ' on' : '') + '"><b>' + at + '</b><span>' + tierLine(GAME.tiers.fx[n][j]) + '</span><em>' + (on ? '已解鎖' : '還差 ' + need + ' 點') + '</em></div>';
   });
+  h += '<h4>流派里程碑<span class="note" style="font-weight:400">　加到 16／22 點解鎖行為型效果，重新分配可以改流派</span></h4>';
+  GAME.milestones.at.forEach((at, j) => {
+    const on = pv.bonus[i] >= at, need = at - pv.bonus[i], F = GAME.milestones.fx[n][j];
+    h += '<div class="tier' + (on ? ' on' : '') + '"><b>' + at + '</b><span><b style="color:var(--gold)">' + F.name + '</b>　' + F.desc + '</span><em>' + (on ? '已解鎖' : '還差 ' + need + ' 點') + '</em></div>';
+  });
   return h + '</div>';
 }
 function statsPanel(d) {
@@ -11034,7 +11193,7 @@ function statsPanel(d) {
   }
   if (st.lotus) h += '<p class="note" style="color:var(--gold)">蓮子帶來的屬性點：+' + st.lotus + '（每把武器都有）</p>';
   h += '<p class="note">點一項資源，可以看它影響哪些數值、哪些招式，以及加點門檻。金色字是這一項算進攻擊多少、有幾招的效果吃它。每升一級拿 ' + GAME.points.perLevel + ' 點，每點 +1；星數決定升級時自動長多少（星數越高長越多）。同一項加到 ' + GAME.tiers.at.join('、') +
-    ' 點會各解鎖一個門檻獎勵。點數每把武器各自一套，每把武器第一次重新分配免費。</p></div>';
+    ' 點會各解鎖一個門檻獎勵，加到 16／22 點再解鎖流派里程碑（破防、連擊、反傷這類行為型效果）。點數每把武器各自一套，每把武器第一次重新分配免費。</p></div>';
   const row = (name, a, b, txt) => '<span>' + name + '</span><span' + up(a, b) + '>' + txt + '</span>';
   // v0.22：攻擊依比例算，一把武器一個攻擊數字；閃物理、魔法都打，各列一行
   const skAtk = w.mix ? [['魔法攻擊', d.matk, pv.matk]] : [];
