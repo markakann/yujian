@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.36.0</title>
+<title>天星界・御劍者 v0.38.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -171,6 +171,27 @@ textarea{width:100%;height:80px;background:#0c0d0e;color:var(--text);border:1px 
 .place .subs button.on{border-color:var(--jade);background:var(--jade-d);color:#e6f3ee}
 .place .subs button.on small{color:#b9dccf}
 .place .subs button:disabled{opacity:.4;cursor:default}
+/* v0.38 探索地圖：霧區節點＋隱藏地點＋秘境入口 */
+.fogmap{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:10px 2px 6px;margin-bottom:6px}
+.fognode{flex:0 0 auto;width:52px;text-align:center;position:relative}
+.fognode i{display:block;width:30px;height:30px;margin:0 auto;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle at 35% 35%,#8a93a6,#3a3f4a);font-style:normal;font-size:13px;line-height:27px;color:#cfd6e4}
+.fognode.open i{background:radial-gradient(circle at 35% 35%,#7fd6b2,#1f5c44);border-color:var(--jade);color:#eafff5}
+.fognode.part i{background:radial-gradient(circle at 35% 35%,#c9b458,#5c4d1f);border-color:#a98f3a;color:#fff6d8}
+.fognode small{display:block;margin-top:3px;font-size:10px;color:var(--muted);line-height:1.25}
+.fognode.cur small{color:#8fe0c4}
+.foglink{flex:1 1 8px;min-width:8px;height:2px;margin-top:15px;background:var(--line)}
+.foglink.open{background:var(--jade)}
+.fogbar{height:8px;border-radius:5px;background:#262a30;overflow:hidden;margin:4px 0 8px}
+.fogbar i{display:block;height:100%;background:linear-gradient(90deg,#2e7d5f,#7fd6b2)}
+.hspots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.hspot{padding:7px 8px;border-radius:8px;border:1px dashed #6e5a2f;background:#221f16;font-size:12px;line-height:1.4;text-align:left;color:var(--text)}
+.hspot small{display:block;color:var(--muted);font-size:10.5px}
+.hspot.ready{border-style:solid;border-color:var(--gold);background:#2b2413;cursor:pointer}
+.hspot.done{opacity:.55;border-color:var(--line);background:var(--panel)}
+.hspot.lock{opacity:.6;border-color:var(--line);background:var(--panel)}
+.secretbar{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:7;display:flex;align-items:center;gap:10px;max-width:min(94%,450px);padding:10px 12px;border:1px solid #7a5fd0;border-radius:12px;background:#1d1830ee;color:#e6defc;font-size:13.5px;line-height:1.45;box-shadow:0 6px 28px #000a,0 0 18px #7a5fd055}
+.secretbar b{color:#c4aefc}
+.secretbar button{flex:0 0 auto;padding:8px 14px;border-radius:9px;border:0;background:#7a5fd0;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
 .place.locked{opacity:.5}
 .place .rare{font-size:10px;color:#ffb9ad;margin-left:4px}
 .place .subs button{position:relative;overflow:hidden}
@@ -893,6 +914,7 @@ body{min-height:0;padding:0}
     <button class="logtk" id="log" data-t="log" aria-label="展開戰鬥紀錄"></button>
     <button class="ultbtn hidden" id="ultBtn"></button>
     <div class="introbar hidden" id="introBar" role="status"><b>御晨曦</b><span id="introTx"></span><button id="introSkip">跳過教學</button></div>
+    <div class="secretbar hidden" id="secretBar" role="status"><span id="secretTx"></span><button id="secretGo">進入秘境</button></div>
     <div class="devhud hidden" id="devHud"></div>
     <button class="tnote hidden" id="tNote" aria-live="polite"><span class="tnhd" id="tnHd"></span><span class="tntx" id="tnTx"></span><span class="tngot" id="tnGot"></span></button>
     <div class="talk hidden" id="talk" role="dialog" aria-label="劇情對話" aria-live="polite"><div class="tkbox"><div class="tkhd"><span class="seal" id="tkSeal"></span><b class="tkwho" id="tkWho"></b><span class="tktag" id="tkTag"></span><button class="tkskip" data-tk="skip">略過</button></div><div class="tktx" id="tkTx"></div><i class="tknext"></i></div></div>
@@ -939,7 +961,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.36.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.38.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1041,6 +1063,17 @@ const GAME = {
     '丹砂': { seal: '丹', desc: '古丹城煉剩的丹砂，五百年來沒人收' },
     '花魄': { seal: '花', desc: '百花大地的花魂，開在有人倒下的地方' },
     '蝕月鱗': { seal: '蝕', desc: '蝕月身上的鱗，背面映著另一個月亮' },
+    // 陰區（第六章）材料
+    '照砂': { seal: '照', desc: '孤照村燈下掃出來的砂，夜裡會自己亮一下' },
+    '淩霜': { seal: '淩', desc: '小淩村井口結的霜，劍刃碰到會響' },
+    '假星屑': { seal: '屑', desc: '假星照過的地方落下的屑，亮得不像真的' },
+    '玥珠': { seal: '玥', desc: '遙玥譚底的珠子，照得出水底那把劍' },
+    '幽香': { seal: '香', desc: '幽蘊鎮的香灰，點起來聞得到很遠的路' },
+    '凜鐵': { seal: '凜', desc: '蕭獨凜道的鐵，握久了手心會冷' },
+    '凍晶': { seal: '凍', desc: '凍原大地深處的冰晶，裡面封著一口氣' },
+    '寮炭': { seal: '炭', desc: '寮山區守夜人燒剩的炭，還留著一點溫' },
+    '蓮瓣': { seal: '瓣', desc: '天陰區落下的蓮瓣，是五塔那朵蓮的邊' },
+    '門石': { seal: '門', desc: '魔峰門前撿的石頭，貼在耳邊聽得見風' },
     // 天陰塔
     '天陰蓮心': { seal: '蓮', desc: '守塔者倒下時留下的一點蓮心，極少見。名品淬鍊要用' }
   },
@@ -1219,7 +1252,30 @@ const GAME = {
     yuanshou:{ name: '原初之獸', rank: 'elite', art: 'hound', pal: 'primalbeast', arch: 'elite', attrs: ['萬', '誅', '降', '霸'], type: 'phys', ult: { name: '裂地', every: 14, mult: 3 }, drops: [['靈骨', 1], ['精魄', 1]] },
     danshi:   { name: '丹城煉師', rank: 'elite', art: 'hood', pal: 'alchemist', arch: 'elite', attrs: ['闇', '術', '仙', '天'], type: 'magic', ult: { name: '九轉', every: 14, mult: 3 }, drops: [['丹砂', 1], ['精魄', 1]] },
     huahun:   { name: '百花魂', rank: 'elite', art: 'vine', pal: 'flowersoul', arch: 'elite', attrs: ['仙', '慧', '玉', '神'], type: 'magic', bind: 0.10, drops: [['花魄', 1], ['精魄', 1]] },
-    xianfeng: { name: '魔界先鋒・蝕月', rank: 'boss', art: 'serpent', pal: 'eclipse', arch: 'boss', attrs: ['暗', '闇', '誅', '霸'], type: 'phys', ult: { name: '蝕月', every: 12, mult: 3 }, drops: [['蝕月鱗', 1], ['精魄', 1]] }
+    xianfeng: { name: '魔界先鋒・蝕月', rank: 'boss', art: 'serpent', pal: 'eclipse', arch: 'boss', attrs: ['暗', '闇', '誅', '霸'], type: 'phys', ult: { name: '蝕月', every: 12, mult: 3 }, drops: [['蝕月鱗', 1], ['精魄', 1]] },
+    // 陰區（第六章）：魔物用的是御劍者的架勢，起手都比別處慢一點，也準一點
+    guzhaoying: { name: '孤照影', art: 'hood', pal: 'guzhao', arch: 'brute', attrs: ['銀', '誅', '降'], type: 'phys', drops: [['照砂', 0.12], ['精魄', 0.12]] },
+    zhaodenge:  { name: '照燈蛾', art: 'moth', pal: 'zhaodeng', arch: 'fast', attrs: ['天', '星', '閃'], type: 'magic', drops: [['照砂', 0.10], ['精魄', 0.12]] },
+    lingshuangshi:{ name: '淩霜劍侍', art: 'hood', pal: 'lingshuang', arch: 'caster', attrs: ['暗', '慧', '仙'], type: 'magic', drops: [['淩霜', 0.12], ['精魄', 0.12]] },
+    xiaolinghu: { name: '小淩狐', art: 'hound', pal: 'xiaoling', arch: 'fast', attrs: ['弓', '降', '星'], type: 'phys', drops: [['淩霜', 0.10], ['獸牙', 0.08], ['精魄', 0.12]] },
+    jiaxingying:{ name: '假星螢', art: 'wisp', pal: 'jiaxing', arch: 'caster', attrs: ['星', '天', '玉'], type: 'magic', drops: [['假星屑', 0.12], ['精魄', 0.12]] },
+    yuetanli:   { name: '玥譚劍鯉', art: 'fish', pal: 'yuetan', arch: 'tank', attrs: ['玉', '神', '聖'], type: 'magic', drops: [['玥珠', 0.12], ['精魄', 0.12]] },
+    zhongjianying:{ name: '塚劍影', art: 'blade', pal: 'zhongjian', arch: 'fast', attrs: ['銀', '必', '皇'], type: 'phys', drops: [['玥珠', 0.08], ['殘鐵', 0.08], ['精魄', 0.12]] },
+    youyunxiang:{ name: '幽蘊香靈', art: 'sprite', pal: 'youyun', arch: 'caster', attrs: ['仙', '慧', '闇'], type: 'magic', bind: 0.06, drops: [['幽香', 0.12], ['精魄', 0.12]] },
+    lindaojianlang:{ name: '凜道劍狼', art: 'hound', pal: 'lindao', arch: 'fast', attrs: ['降', '誅', '皇'], type: 'phys', drops: [['凜鐵', 0.10], ['精魄', 0.12]] },
+    xiaojianke: { name: '蕭風劍客', art: 'hood', pal: 'xiaofengke', arch: 'brute', attrs: ['銀', '弓', '誅'], type: 'phys', drops: [['凜鐵', 0.12], ['精魄', 0.12]] },
+    dongyuanjianshou:{ name: '凍原劍獸', art: 'golem', pal: 'dongyuan', arch: 'brute', attrs: ['萬', '武', '霸'], type: 'phys', drops: [['凍晶', 0.12], ['精魄', 0.12]] },
+    liaoshanjianke:{ name: '寮山劍客', art: 'hood', pal: 'liaoshan', arch: 'brute', attrs: ['必', '萬', '皇'], type: 'phys', drops: [['寮炭', 0.12], ['精魄', 0.12]] },
+    shanliaoying:{ name: '山寮劍影', art: 'blade', pal: 'shanliao', arch: 'fast', attrs: ['閃', '星', '降'], type: 'phys', drops: [['寮炭', 0.10], ['精魄', 0.12]] },
+    tianyinlianshi:{ name: '天陰蓮侍', art: 'vine', pal: 'tianyinlian', arch: 'caster', attrs: ['仙', '聖', '玉'], type: 'magic', bind: 0.08, drops: [['蓮瓣', 0.12], ['精魄', 0.12]] },
+    mofengjianmo:{ name: '魔峰劍魔', art: 'hood', pal: 'mofeng', arch: 'brute', attrs: ['暗', '誅', '霸'], type: 'phys', drops: [['門石', 0.12], ['精魄', 0.12]] },
+    menqianjian:{ name: '門前劍影', art: 'blade', pal: 'menqian', arch: 'fast', attrs: ['銀', '闇', '降'], type: 'phys', drops: [['門石', 0.10], ['精魄', 0.12]] },
+    jiaxingshou:{ name: '假星獸', rank: 'elite', art: 'hound', pal: 'jiaxingshou', arch: 'elite', attrs: ['星', '天', '閃', '玉'], type: 'magic', ult: { name: '假星照', every: 14, mult: 3 }, drops: [['假星屑', 1], ['精魄', 1]] },
+    shouzhong:  { name: '守塚劍影', rank: 'elite', art: 'blade', pal: 'shouzhong', arch: 'elite', attrs: ['銀', '必', '皇', '萬'], type: 'phys', ult: { name: '守塚', every: 15, mult: 2.8 }, drops: [['玥珠', 1], ['精魄', 1]] },
+    huamingzhe: { name: '劃名者', rank: 'elite', art: 'hood', pal: 'huaming', arch: 'elite', attrs: ['暗', '闇', '慧', '仙'], type: 'magic', ult: { name: '劃名', every: 14, mult: 3 }, drops: [['幽香', 1], ['精魄', 1]] },
+    shoumenyin: { name: '守門石獸・陰', rank: 'elite', art: 'golem', pal: 'shoumenyin', arch: 'elite', attrs: ['萬', '武', '霸', '聖'], type: 'phys', ult: { name: '鎮門', every: 15, mult: 2.8 }, drops: [['凍晶', 1], ['精魄', 1]] },
+    lianbanshou:{ name: '蓮瓣守', rank: 'elite', art: 'vine', pal: 'lianbanshou', arch: 'elite', attrs: ['仙', '聖', '玉', '慧'], type: 'magic', bind: 0.10, ult: { name: '合瓣', every: 14, mult: 3 }, drops: [['蓮瓣', 1], ['精魄', 1]] },
+    yanguimen:  { name: '門那邊的晏歸', rank: 'boss', art: 'hood', pal: 'yanguimen', arch: 'boss', attrs: ['銀', '誅', '降', '闇'], type: 'phys', ult: { name: '起手要慢', every: 12, mult: 3 }, drops: [['門石', 1], ['天陰蓮心', 1], ['精魄', 1]] }
   },
 
   // 天霖國六區：首區先開放，其他區先列出地名
@@ -1331,7 +1387,18 @@ const GAME = {
       { name: '百花大地', pre: 'bh', bg: '#36283a', lv: [44, 45], group: [4, 6], mobs: ['qinglian', 'huadie', 'huazhu'], elite: 'huahun', zn: ['花海入口', '千花坡', '迷香谷', '花冢', '蝶谷', '百花深處'] },
       { name: '宿月區', pre: 'su', bg: '#1e1e2c', lv: [45, 46], group: [4, 6], mobs: ['huazhu', 'yuehun', 'molie'], boss: 'xianfeng', zn: ['宿月村廢墟', '月下荒原', '宿營舊址', '月影湖', '魔界裂痕', '宿月之頂'] }
     ] },
-    { id: 'yin', no: '六', name: '陰區', open: false, places: ['魔峰區', '遙玥譚', '江水霞臺', '孤照村', '小淩村', '蕭獨凜道', '幽蘊鎮', '天陰區', '寮山區', '凍原大地'], note: '魔峰區是天霖國最後一張地圖' }
+    { id: 'yin', no: '六', name: '陰區', open: true, desc: '陰區的路都往魔峰收。越往裡走，假星越亮，真的星越少。', places: [
+      { name: '孤照村', pre: 'gz', bg: '#2e2a24', lv: [46, 47], group: [4, 6], mobs: ['molie', 'guzhaoying', 'zhaodenge'], zn: ['村口孤燈', '照影巷', '廢井', '村後燈田', '無人祠', '孤照臺'] },
+      { name: '小淩村', pre: 'xl', bg: '#263038', lv: [47, 48], group: [4, 6], mobs: ['zhaodenge', 'lingshuangshi', 'xiaolinghu'], zn: ['淩霜井', '村口石劍', '結霜的田', '小淩祠', '狐徑', '村後劍坪'] },
+      { name: '江水霞臺', pre: 'jx', bg: '#34283a', lv: [48, 49], group: [4, 6], mobs: ['xiaolinghu', 'jiaxingying', 'yuehun'], elite: 'jiaxingshou', zn: ['江邊霞階', '假星臺下', '倒影江面', '霞臺長廊', '觀星舊座', '假星臺'] },
+      { name: '遙玥譚', pre: 'yy', bg: '#22303a', lv: [49, 50], group: [4, 6], mobs: ['jiaxingying', 'yuetanli', 'zhongjianying'], elite: 'shouzhong', zn: ['譚口石門', '玥珠淺灘', '沉劍譚底', '譚邊劍塚', '無名碑林', '劍塚・陰'] },
+      { name: '幽蘊鎮', pre: 'yw', hub: true, bg: '#2c2a30', lv: [50, 51], group: [4, 6], mobs: ['zhongjianying', 'youyunxiang', 'yuying'], elite: 'huamingzhe', zn: ['接引站', '幽香街', '鎮口名牆', '巡守分站', '香灰巷', '舊名冊庫', '鎮後燈塔', '劃名臺'] },
+      { name: '蕭獨凜道', pre: 'xd', bg: '#2a3038', lv: [51, 52], group: [4, 6], mobs: ['youyunxiang', 'lindaojianlang', 'xiaojianke'], zn: ['凜道入口', '獨行石階', '蕭風隘口', '斷劍坡', '凜鐵礦道', '道盡頭'] },
+      { name: '凍原大地', pre: 'dy', bg: '#2c3642', lv: [52, 53], group: [4, 6], mobs: ['lindaojianlang', 'dongyuanjianshou', 'xuedie'], elite: 'shoumenyin', zn: ['凍原邊緣', '冰劍原', '守夜冰屋', '凍晶裂谷', '石獸足跡', '守門石陣'] },
+      { name: '寮山區', pre: 'lo', bg: '#2e3226', lv: [53, 54], group: [4, 6], mobs: ['dongyuanjianshou', 'liaoshanjianke', 'shanliaoying'], zn: ['山寮入口', '守夜寮', '炭窯坡', '劍客舊寮', '寮山棧道', '山頂瞭望'] },
+      { name: '天陰區', pre: 'ty', bg: '#242a36', lv: [54, 55], group: [4, 6], mobs: ['shanliaoying', 'tianyinlianshi', 'qinglian'], elite: 'lianbanshou', zn: ['五塔山腳', '蓮瓣石階', '塔根', '蓮光邊界', '無光走廊', '五瓣臺'] },
+      { name: '魔峰區', pre: 'mf', bg: '#1e1c2a', lv: [55, 55], group: [4, 6], mobs: ['tianyinlianshi', 'mofengjianmo', 'menqianjian'], boss: 'yanguimen', zn: ['魔峰山腳', '半山劍痕', '門前石階', '守門坪', '門縫', '魔峰・門前'] }
+    ] }
   ],
 
   // 天霖市的人（暫代，可以改）
@@ -1367,7 +1434,8 @@ const GAME = {
       { at: 30, opts: [{ k: 'cdr', v: 0.003, name: '招隨心轉', desc: '技能冷卻縮減 +0.3%' }, { k: 'hit', v: 0.003, name: '眼明手快', desc: '命中 +0.3%' }] },
       { at: 40, opts: [{ k: 'exp', v: 0.03, name: '悟性通明', desc: '獲得的經驗 +3%' }, { k: 'drop', v: 0.04, name: '眼尖手勤', desc: '材料掉落率 +4%' }] },
       { at: 50, opts: [{ k: 'atkPct', v: 0.01, name: '鋒芒畢露', desc: '攻擊 +1%' }, { k: 'hpPct', v: 0.015, name: '根基深厚', desc: '血量 +1.5%' }] },
-      { at: 60, opts: [{ k: 'ult', v: 0.05, name: '人劍合一', desc: '天御集氣 +5%' }, { k: 'ctr', v: 0.04, name: '輪迴盡破', desc: '剋制時造成的傷害 +4%' }] }
+      { at: 60, opts: [{ k: 'ult', v: 0.05, name: '人劍合一', desc: '天御集氣 +5%' }, { k: 'ctr', v: 0.04, name: '輪迴盡破', desc: '剋制時造成的傷害 +4%' }] },
+      { at: 70, opts: [{ k: 'atkPct', v: 0.015, name: '門前鋒芒', desc: '攻擊 +1.5%' }, { k: 'hpPct', v: 0.02, name: '守門根基', desc: '血量 +2%' }] } // v0.37 第六章 +12 的共鳴
     ],
     // v0.23：兵器、衣甲照舊加攻擊、血量（護腕、佩飾原本的攻擊，頭冠、靴履、佩飾原本的血量併過來）；
     //   其他四個部位每次強化骰一條詞條、疊上去，突破那一次數值加倍。詞條每次平均是天花板的 0.5%（命中 0.2%），上下 ±20%
@@ -1377,7 +1445,7 @@ const GAME = {
     fxName: { aspd: '攻擊速度', cdr: '技能冷卻縮減', block: '格擋率', dodge: '閃避', enRegen: '氣力、靈氣回復', stun: '控場機率', potion: '藥效', cd: '爆擊傷害', crit: '爆擊率', hit: '命中' },
     spread: [0.8, 1.2], btMul: 2,
     breakthroughs: { 5: { '草芯': 8, '獸牙': 8 }, 10: { '甲片': 12, '火燼': 12 }, 15: { '石核': 15, '蝠翼': 15 }, 20: { '殘鐵': 15, '鋒鐵': 3 }, 25: { '柳絲': 15, '月露': 15 }, 30: { '霜晶': 15, '血珀': 3 },
-      35: { '曲弦': 15, '鷲羽': 15 }, 40: { '凝蓮': 15, '籐心': 3 }, 45: { '燈芯': 15, '殤骨': 15 }, 50: { '夢砂': 15, '界晶': 3 }, 55: { '星砂': 15, '靈骨': 15 }, 60: { '花魄': 15, '蝕月鱗': 3 }, 65: { '花魄': 20, '蝕月鱗': 5 }, 70: { '花魄': 25, '蝕月鱗': 8 } } // 65、70 是第六章 +12 的預留（材料屆時換陰區的）
+      35: { '曲弦': 15, '鷲羽': 15 }, 40: { '凝蓮': 15, '籐心': 3 }, 45: { '燈芯': 15, '殤骨': 15 }, 50: { '夢砂': 15, '界晶': 3 }, 55: { '星砂': 15, '靈骨': 15 }, 60: { '花魄': 15, '蝕月鱗': 3 }, 65: { '幽香': 20, '假星屑': 5 }, 70: { '蓮瓣': 20, '門石': 8 } } // v0.37 65、70 是第六章 +12 的突破，材料用陰區的
   },
 
   rules: {
@@ -1403,6 +1471,48 @@ const GAME = {
     atkEarly: { mul: 0.8, full: 8, to: 30 },                         // v0.23 前期的百分比（治療、藥效、閃避）幾乎是 0，魔物攻擊另外打折，到成長值 30 回到 ×1                        // v0.23 百分比縮小後第一章變快約一成：成長值 21 以前魔物血量 +12%，到 40 慢慢降回 0
     newbieAtk: 0.7, newbieHp: 0.75, newbieTo: 8                                        // v0.18.1 Lv.1 魔物攻擊 ×0.7，到 Lv.8 回到 ×1
   }
+};
+
+/* ---------- v0.37.1 陰區難度與變化（美加：難度高一點點、不要這麼無聊；數值為麻糬所定，待確認） ----------
+   只套在陰區狩獵區（塔裡的陰區魔物不套）；獎勵同步上調，推進速度不被難度吃掉 */
+GAME.yin = {
+  diff: { normal: { hp: 1.35, atk: 1.08, reward: 1.18 }, elite: { hp: 1.08, atk: 1.15, reward: 1.20 }, boss: { hp: 1.00, atk: 1.05, reward: 1.25 } },
+  affixChance: 0.04,          // 一般魔物變異機率（精英必帶詞綴）
+  affixes: [
+    { id: 'swift', name: '疾風', desc: '出手快很多，攻擊稍弱', interval: 0.78, atk: 0.92 },
+    { id: 'armor', name: '厚甲', desc: '血厚防高，攻擊稍弱', hp: 1.25, def: 1.20, atk: 0.95 },
+    { id: 'rage', name: '狂怒', desc: '攻擊大漲，血稍薄、更容易爆擊', atk: 1.28, hp: 0.92, crit: 0.08 },
+    { id: 'drain', name: '吸血', desc: '打中你會回自己的血', heal: 0.25, hp: 1.05 },
+    { id: 'mirror', name: '鏡影', desc: '架勢切換跳兩格，剋制關係一直變', hp: 1.05, stanceStep: 2 }
+  ],
+  affixReward: 1.6,           // 詞綴魔物經驗/銀兩倍率（一般變異怪另外再乘，見 makeMob）
+  waveEvery: [75, 105],       // 陰潮波次：陰區每 75~105 秒下一批多 2 隻、稍強、獎勵較好
+  waveExtra: 2, waveHp: 1.10, waveAtk: 1.10, waveReward: 1.6,
+  counterReward: 1.25, counterSoul: 0.30   // 陰區剋制擊倒：經驗/銀兩 +25%，30% 額外精魄
+};
+
+/* ---------- v0.38 地圖探索：探索地圖＋隱藏地點、隨機秘境（美加選「兩個都做」；數值為麻糬所定，待確認） ----------
+   隱藏地點：每個地方 2 個——探索進度過半現形第一個、全部探索完現形第二個（深處）。
+   獎勵照該地方等級算（不照玩家等級），老存檔依既有探索度直接現形可領，不用重刷；每個只領一次。
+   秘境：狩獵中（不在城裡、不在塔裡）計時刷出，間隔 60~120 分鐘隨機（平均約 90 分鐘一次）；
+   入口停留 10 分鐘，錯過消失並重新計時。離線不刷入口，但離線時間照樣累積進計時，
+   回來後很快就會刷出（不讓離線玩家吃虧、也不在離線結算裡偷打秘境）。
+   秘境三波：魔物稍強（血/攻 ×1.15）、經驗銀兩 ×2.5、掉落 ×2，第三波有守秘者；
+   通關再給一份獎勵（銀兩、精魄，機率寶石/殘頁/免費尋命）。重傷＝秘境失敗，已拿的擊倒獎勵保留。 */
+GAME.exploreMap = {
+  spotsPerPlace: 2, revealAt: [0.5, 1],           // 地方探索進度（擊倒數/需求總和）到這裡現形
+  types: [
+    { k: 'zhong', name: '劍塚', line: '土裡插著一把斷劍，劍穗早就爛了，劍身還亮。旁邊壓著一包前人留下的東西。' },
+    { k: 'ci', name: '古祠', line: '祠裡的香灰積了很厚，神像的手裡放著一隻舊木匣，匣蓋沒有鎖。' },
+    { k: 'quan', name: '靈泉', line: '泉水從石縫裡滲出來，甜得不像水。泉邊的石頭下，埋著巡守司的補給袋。' },
+    { k: 'ku', name: '石窟', line: '窟裡乾燥，牆上有前人刻的記號：一道、兩道……最後一道刻得特別深。' },
+    { k: 'tai', name: '觀星臺', line: '臺子塌了一半，星盤還在。盤面對著的不是現在的天，是很多年前的。' },
+    { k: 'pu', name: '藥圃', line: '沒人照顧的藥圃，藥草自己長成一畦一畦的，像還有人在澆水。' },
+    { k: 'chuan', name: '沉船', line: '船身埋在泥裡，船艙還沒進水。貨單上的字跡，停在出發那一天。' },
+    { k: 'ta', name: '燈塔', line: '塔頂的燈早就熄了，燈油還剩半壺。守燈人留的字條寫著：「夜裡回來的人，先喝口水。」' }
+  ],
+  secret: { every: [3600, 7200], first: [900, 1800], portalSec: 600, waves: 3,
+    mobHp: 1.15, mobAtk: 1.15, reward: 2.5, drop: 2, keeperHp: 3, keeperAtk: 1.3 }
 };
 
 /* ---------- 圖鑑上的一句話 ---------- */
@@ -1561,7 +1671,29 @@ GAME.codexText = {
   yuanshou: '起源之坑裡睡著的獸。門開著，牠就醒了。',
   danshi: '古丹城最老的煉師，煉丹煉到把自己也煉了進去。',
   huahun: '百花大地最大的那一朵花，會咬人。',
-  xianfeng: '魔界的先鋒。牠過來的那一晚，天上有兩個月亮。'
+  xianfeng: '魔界的先鋒。牠過來的那一晚，天上有兩個月亮。',
+  guzhaoying: '孤照村的影子，起手是巡守司的第一式，慢得讓人看得見。',
+  zhaodenge: '繞著孤燈飛的蛾，翅膀上的光不是自己的。',
+  lingshuangshi: '小淩村的劍侍，劍還沒出鞘，霜先結滿了刃。',
+  xiaolinghu: '小淩村的狐，跑起來像有人在後面遞劍。',
+  jiaxingying: '假星照下來的螢，亮一陣，滅一陣，滅的時候才是真的。',
+  yuetanli: '遙玥譚的鯉，背鰭劃過水面，像一劍分開了譚。',
+  zhongjianying: '劍塚邊的劍影，只守著一把劍，誰靠近就出鞘。',
+  youyunxiang: '幽蘊鎮的香靈，聞起來像很遠的地方有人在燒香。',
+  lindaojianlang: '凜道上的狼，爪痕一道一道，都是劍痕的樣子。',
+  xiaojianke: '蕭獨凜道的劍客，獨行了六十多年，還在走。',
+  dongyuanjianshou: '凍原大地的石獸，身上插滿了沒拔出來的劍。',
+  liaoshanjianke: '寮山區的劍客，守夜守到忘了自己在等誰。',
+  shanliaoying: '山寮裡的劍影，夜裡會自己練一遍第一式。',
+  tianyinlianshi: '天陰區的蓮侍，站在蓮光照得到的地方，不往外走。',
+  mofengjianmo: '魔峰上的劍魔，出招之前會先看一眼門。',
+  menqianjian: '門前的劍影，起手很慢。慢到你以為它在等你。',
+  jiaxingshou: '假星臺上的獸，架勢跟著假星變，星滅了它才停。',
+  shouzhong: '守著劍塚・陰的劍影，六十多年沒離開過那一把劍。',
+  huamingzhe: '劃名者。名冊上被劃掉的名字，都經過它的手。',
+  shoumenyin: '守門石獸在陰區的樣子。初始大地那一隻，是它的影子。',
+  lianbanshou: '五瓣臺上的守者，蓮瓣合起來的時候，門就照不進來。',
+  yanguimen: '門那邊的晏歸。不是他，是門記住的他的劍意。'
 };
 
 /* ---------- 第三章以後的地方用精簡寫法：zn 是小地區名稱，mobs 三種魔物照固定排法分到各區 ----------
@@ -1636,6 +1768,16 @@ for (const ch of GAME.chapters) if (ch.open) ch.places.forEach((pl, pi) => pl.zo
   GAME.zones.push(z);
 }));
 for (const z of GAME.zones) z.need = GAME.explore.need(z);
+// v0.38 隱藏地點：每地方 2 個，種類照順序輪替（相鄰地方不重複）；id 用地方第一區 id + h0/h1，老存檔也對得上
+GAME.hiddenSpots = [];
+for (const ch of GAME.chapters) if (ch.open) for (const pl of ch.places) {
+  const lv = Math.max(...pl.zones.map(z => z.lv[1]));
+  for (let i = 0; i < GAME.exploreMap.spotsPerPlace; i++) {
+    const t = GAME.exploreMap.types[(GAME.hiddenSpots.length + i * 3) % GAME.exploreMap.types.length];
+    GAME.hiddenSpots.push({ id: pl.zones[0].id + 'h' + i, chapter: ch.name, place: pl.name, idx: i, type: t.k,
+      name: pl.name + '・' + t.name, line: t.line, lv, revealAt: GAME.exploreMap.revealAt[i] });
+  }
+}
 
 /* ---------- 技能：每把武器的招式 ----------
    type：active 主動（冷卻好就自動放）、passive 被動（一直有效）、trigger 觸發（條件成立時發動）
@@ -1645,14 +1787,18 @@ for (const z of GAME.zones) z.need = GAME.explore.need(z);
    ic：招式欄圖示用的字（沒寫就用名稱第一個字） */
 // v0.21 招式等級：長期的路，最高 30 級；天霖國第三章左右到 Lv.2，陰區（第六章）開 Lv.3
 // 傷害每級 +15%（Lv.1 約等於舊版的 Lv.4）；減傷、治療、機率這類效果照 tAt 往上限走
-GAME.mastery = { max: 2, cap: 30, dmgPer: 0.15, base: 0.45, tAt: [0.45, 0.8, 1], needLv: { 2: 19 } };
+GAME.mastery = { max: 3, cap: 30, dmgPer: 0.15, base: 0.45, tAt: [0.45, 0.8, 1], needLv: { 2: 19, 3: 50 }, needCh: { 3: 5 },
+  // v0.37 變招：升到 Lv.3 時二選一（st.skillVar[w][i]＝0 鋒／1 守），選了不能改；20 把武器通用
+  vars: [{ name: '鋒', desc: '傷害類係數（傷害、追擊、反擊、持續傷害等）×1.18' }, { name: '守', desc: '效果類（護盾、回復、減傷、緩速、易傷、觸發與震懾機率等）×1.25' }],
+  varDmgX: 1.18, varFxX: 1.25 };
 GAME.skillUp = {
-  bands: [['草芯', '獸牙', '火燼', '甲片', '石核', '蝠翼', '殘鐵'], ['鴉羽', '柳絲', '月露', '古銅', '赤羽', '霜晶'], ['曲弦', '鷲羽', '龍鱗', '參鬚', '影絲', '凝蓮']],
+  bands: [['草芯', '獸牙', '火燼', '甲片', '石核', '蝠翼', '殘鐵'], ['鴉羽', '柳絲', '月露', '古銅', '赤羽', '霜晶'], ['曲弦', '鷲羽', '龍鱗', '參鬚', '影絲', '凝蓮'], ['照砂', '淩霜', '假星屑', '玥珠', '幽香']],
   cost(w, i, L) { // 升到 L 級要花的：大量精魄、首區～柳區材料各一種、原本御心的突破材料（血珀）、銀兩
     let h = 0; for (const ch of w) h += ch.charCodeAt(0);
     const pick = (list, k) => list[(h + i * 3 + k) % list.length];
     if (L === 2) return { silver: 60000, mats: { '精魄': 500, [pick(this.bands[0], 0)]: 30, [pick(this.bands[1], 1)]: 30, [pick(this.bands[2], 2)]: 30, '血珀': 5 } };
-    return null; // Lv.3 以後跟著陰區開放
+    if (L === 3) return { silver: 180000, mats: { '精魄': 1500, [pick(this.bands[3], 3)]: 40, '天陰蓮心': 1 } }; // v0.37 Lv.3：陰區材料＋天陰蓮心，量級高於 Lv.2
+    return null;
   },
   // v0.18～v0.20 的升級花費：舊存檔退還用
   oldBands: [[2, 6, ['草芯', '獸牙', '火燼', '甲片', '石核', '蝠翼', '殘鐵']], [7, 8, ['鴉羽', '柳絲', '月露', '古銅', '赤羽', '霜晶']], [9, 10, ['曲弦', '鷲羽', '龍鱗', '參鬚', '影絲', '凝蓮']]],
@@ -2215,7 +2361,70 @@ GAME.trail = {
   su3: '（營火還留著一圈石頭。石頭中間放著一個空酒杯，杯口朝下，像是喝完了。）',
   su4: '（月影湖裡照著十二個人的影子，慢慢變成十一個，最後只剩一個站在湖邊，是晏歸。）',
   su5: '（裂痕裡吹出一股很舊的冷。風裡有人在喊名字，沒有一個是你認識的，卻每一個都覺得熟悉。）',
-  su6: '（石壁上刻著十一個名字，旁邊多了一個，字是攀星的，刻得很用力。再旁邊，還空著很大一片。）'
+  su6: '（石壁上刻著十一個名字，旁邊多了一個，字是攀星的，刻得很用力。再旁邊，還空著很大一片。）',
+  // 第六章 陰區
+  gz1: '（孤照村的燈只有一盞，掛在村口。燈下站著御晨曦，她說這盞燈六十多年前就在了。）',
+  gz2: '（照影巷的牆上全是影子，數一數，比巷子裡的人多一個。）',
+  gz3: '守井人：井底的水照不出人臉，只照得出劍。你的劍在水裡，比手上這把舊。',
+  gz4: '（燈田裡插滿小燈，一盞是一個出門的人。最邊上那盞，燈芯是新的。）',
+  gz5: '（無人祠的牌位上沒有名字，只有一排劍痕，一道比一道淺。）',
+  gz6: '（孤照臺上能看見魔峰。御晨曦站在臺邊看了很久，說：就是那裡。）',
+  xl1: '（淩霜井的水結著薄冰，冰面下有一把劍的影子，劍尖朝北。）',
+  xl2: '（村口的石劍插了幾百年，劍身上刻著巡守司的第一式，起手那一筆最深。）',
+  xl3: '種田的老人：霜只結在田的北邊。南邊的苗，長得跟沒事一樣。',
+  xl4: '（小淩祠裡供著一條白劍穗，穗頭繡著「御」字，跟鷲王爪上那條一模一樣。）',
+  xl5: '（狐徑上的腳印走到一半變成了人的，步子很大，一次也沒停。）',
+  xl6: '（村後劍坪的地上全是劍痕，起手都朝同一個方向，像一排人同時出劍。）',
+  jx1: '（江邊的霞階一級一級往水裡去，走到最後一級，水裡也有人往上走。）',
+  jx2: '觀星的老人：假星臺的星是假的。真的星在那邊，暗的那一顆才是。',
+  jx3: '（江面倒映著兩個天，一個有星，一個沒有。你站在哪一邊，哪一邊就是真的。）',
+  jx4: '（霞臺長廊的柱子上刻滿名字，刻到一半的最多，像是刻的人被叫走了。）',
+  jx5: '（觀星舊座上放著一本星圖，最後一頁畫的不是星，是一扇門。）',
+  jx6: '（假星臺上，假星的光落在地上，影子卻往天上走。）',
+  yy1: '（譚口石門上刻著：「過了這裡，劍要自己記得路。」）',
+  yy2: '撿珠的姑娘：玥珠照得出水底的劍。有一把劍在譚底躺了六十多年，沒人敢撈。',
+  yy3: '（譚底的沉劍一把挨著一把，劍尖全朝著魔峰，像一排沒說完的話。）',
+  yy4: '（譚邊劍塚的劍比凝鋒頂城的舊，舊到劍穗都化成了土，只剩穗頭的結。）',
+  yy5: '（無名碑林的碑上本來有字，被人一筆一筆刮掉了。刮得很仔細，像怕傷到碑。）',
+  yy6: '（劍塚・陰最裡面那把劍，攀星站在它面前很久，最後只說了一句：爺爺。）',
+  yw1: '（接引站的燈亮著，桌上放著一本新的名冊，第一頁還是空的。）',
+  yw2: '賣香的老婦：幽香點起來，煙往魔峰飄。哪天煙往回飄，就是有人回來了。',
+  yw3: '（鎮口名牆上刻滿名字，新刻的和舊刻的混在一起，分不出哪個是哪年。）',
+  yw4: '（巡守分站的牆上掛著十二把備用劍，劍穗都是新的，像一直在等主人來拿。）',
+  yw5: '（香灰巷的灰掃不完，掃開一層，底下還有一層，灰裡有沒燒完的字。）',
+  yw6: '（舊名冊庫的門鎖著，鎖孔裡插著一截劍尖，斷口很新。）',
+  yw7: '（鎮後燈塔的燈照向魔峰，守塔人說，燈不是給活人看的，是給回來的人認路的。）',
+  yw8: '（劃名臺的石面上全是刮痕，一道一道，像有人在這裡劃掉過很多名字。）',
+  xd1: '（凜道入口的石碑只刻了兩個字：獨行。底下有人補了一行小字：也可以一起。）',
+  xd2: '（獨行石階一級比一級窄，走到最後，只容一個人側身過。）',
+  xd3: '（蕭風隘口的風會叫名字，叫的都是很久以前的名字。攀星說，他聽見爺爺的了。）',
+  xd4: '（斷劍坡上插滿斷劍，斷口朝向一致，像一排人同時把劍折斷在這裡。）',
+  xd5: '（凜鐵礦道的鐵壁上有一道劍痕，痕裡結著霜，六十多年沒化。）',
+  xd6: '（凜道盡頭站著一個人影，你走近，他退一步。退到凍原邊上，他就不退了。）',
+  dy1: '（凍原的雪下埋著一條路，路邊每隔一段插一根竹竿，竿頭綁著褪色的青布。）',
+  dy2: '（冰劍原的冰裡封著很多劍，劍尖朝上，像一片沒長完的林子。）',
+  dy3: '守夜人：冰屋裡的火不能熄。熄了，門那邊的東西就知道這裡沒人了。',
+  dy4: '（凍晶裂谷的冰壁裡封著一口氣，貼近了聽，是有人在念名字，念到十一個就停。）',
+  dy5: '（石獸的足跡從初始大地一路走到這裡，腳印越來越深，最後停在守門石陣前。）',
+  dy6: '（守門石陣的石頭排成一個圓，圓心放著一顆蓮子，已經發了芽。）',
+  lo1: '（山寮入口掛著一排劍穗，青的、白的都有，風一吹，像一排人在點頭。）',
+  lo2: '守夜的老人：寮裡的床一直鋪著，鋪了六十多年。回來的人，總要有地方睡。',
+  lo3: '（炭窯坡的炭還溫著，窯口邊放著一碗水，水面結了薄冰。）',
+  lo4: '（劍客舊寮的牆上刻著劍招，從第一式刻到最後一式，最後一式只刻了一半。）',
+  lo5: '（寮山棧道的木板換過很多次，最舊的那幾塊上刻著名字，踩的人都放輕了腳步。）',
+  lo6: '（山頂瞭望能看見五座塔，塔頂的蓮在夜裡發光，光的邊緣，就是門的邊緣。）',
+  ty1: '（五塔山腳的石階往上分五路，每條路的盡頭都有一朵蓮的光。）',
+  ty2: '（蓮瓣石階上落滿蓮瓣，踩上去沒有聲音，像走在別人沒說完的話上。）',
+  ty3: '（塔根纏著五條根，往五個方向去，根的盡頭是五座塔。蓮是一朵，塔是花瓣。）',
+  ty4: '（蓮光邊界很清楚：光裡暖，光外冷。門開在光照不到的那一邊。）',
+  ty5: '（無光走廊裡聽得見自己的心跳，也聽得見另一個心跳，慢半拍。）',
+  ty6: '（五瓣臺上，五朵蓮的光在頭頂合攏，只剩正中間一小塊天是暗的。）',
+  mf1: '（魔峰山腳的石頭全是劍痕，一道疊著一道，有深有淺。最淺的那道，是十八年前的。）',
+  mf2: '（半山劍痕裡有一道是新的，起手很慢，是巡守司的第一式。攀星的劍還沾著石粉。）',
+  mf3: '（門前石階一級一級往上，階面被很多人踩過，腳印的方向只有一個：往上。）',
+  mf4: '（守門坪上放著十一個酒杯，杯口朝下。旁邊多了一個，杯口朝上，酒還沒倒。）',
+  mf5: '（門縫裡透出一點光，風從裡面往外吹。風裡有人在喊名字，這一次，你聽得清清楚楚。）',
+  mf6: '（魔峰・門前，門開著一條縫。縫的那邊站著一個人，起手很慢，像在等你先出劍。）'
 };
 // 路上的事：w 權重；silver／exp 是「這裡一隻魔物的幾倍」；rest 補滿血和氣力；give 送道具；cost 要先付出的道具（身上沒有就不會遇到）
 GAME.road = {
@@ -2580,7 +2789,17 @@ GAME.requests = {
   '靈骨': { giver: '降靈臺・守臺老人', text: '靈骨帶回來，我再試著送它們一次。' },
   '丹砂': { giver: '古丹城・藥王廟', text: '丹砂是煉丹的底，城裡的爐不能停。' },
   '花魄': { giver: '百花大地・採花人', text: '花魄裝進香囊，能在瘴氣裡多撐半天。' },
-  '瘴晶': { giver: '燎原山・守火人', text: '瘴晶丟進火裡燒乾淨，瘴氣就少一分。' }
+  '瘴晶': { giver: '燎原山・守火人', text: '瘴晶丟進火裡燒乾淨，瘴氣就少一分。' },
+  '照砂': { giver: '孤照村・守燈人', text: '照砂鋪在燈下，燈就照得遠一點。' },
+  '淩霜': { giver: '小淩村・鐵匠', text: '淩霜淬過的刃，砍霜不捲口。' },
+  '假星屑': { giver: '江水霞臺・觀星人', text: '假星屑收起來，別讓它落進江裡。' },
+  '玥珠': { giver: '遙玥譚・撿珠姑娘', text: '玥珠串成簾，掛在門口能擋假星的光。' },
+  '幽香': { giver: '幽蘊鎮・賣香老婦', text: '幽香點給回來的人認路，多少都收。' },
+  '凜鐵': { giver: '蕭獨凜道・礦工', text: '凜鐵打的劍穗扣，握久了也不熱。' },
+  '凍晶': { giver: '凍原大地・守夜人', text: '凍晶放進冰屋，火就不用燒那麼旺。' },
+  '寮炭': { giver: '寮山區・守夜老人', text: '寮炭留給夜裡回來的人，床邊要有一盆溫的。' },
+  '蓮瓣': { giver: '天陰區・守塔人', text: '蓮瓣收回塔根，蓮才開得完整。' },
+  '門石': { giver: '幽蘊鎮・接引站', text: '門石帶回來，我們數一數門又開了多少。' }
 };
 GAME.board = { slots: 3, rerollCost(lv) { return Math.round(50 * gOf(lv)); } };
 
@@ -2662,7 +2881,13 @@ GAME.gear = {
   bagMax: 60,
   salvSilver: 2, // 分解時每一級裝備等級給的銀兩
   // v0.36 洗練：重骰一件裝備的一條詞條（名器的固定詞條不能洗）；鎖住其他詞條要加錢，鎖越多越貴
-  wash: { soul: [0, 5, 12, 30, 80], silver(lv, q) { return Math.round(10 * (gOf(lv) + 4) * (q + 1)); } }
+  wash: { soul: [0, 5, 12, 30, 80], silver(lv, q) { return Math.round(10 * (gOf(lv) + 4) * (q + 1)); } },
+  // v0.37 套裝（陰區掉落）：2 件、4 件各一階，效果只用既有詞條鍵，進 gearTotals 在 caps 封頂前計
+  sets: {
+    guard: { name: '守門套', desc: '站在門前的人穿的。', fx2: { hpPct: 0.03, dr: 0.02 }, fx4: { hpPct: 0.04, ctr: 0.04 } },
+    falsestar: { name: '假星套', desc: '假星照過的地方撿的，亮得不像真的。', fx2: { atkPct: 0.03, crit: 0.005 }, fx4: { atkPct: 0.05, cdr: 0.005 } }
+  },
+  setDrop: { normal: 0.3, elite: 0.7, boss: 1 } // 陰區掉裝備時帶套裝的機率（精英、首領較高）
 };
 
 /* ---------- v0.36 寶石：鑲在部位上（換裝不掉，跟部位強化同邏輯）----------
@@ -3467,7 +3692,172 @@ GAME.main5.tagline = '門還開著，我們還來得及。';
     log: '晏歸在宿月之頂刻下十一個名字，攀星刻上了爺爺的。御晨曦說，真正的門在陰區魔峰。' }
 ].forEach((x, i) => Object.assign(GAME.main5.steps[i], x));
 
-GAME.mains = [GAME.main, GAME.main2, GAME.main3, GAME.main4, GAME.main5];
+GAME.main6 = {
+  chapter: '第六章　回頭',
+  tagline: '這一次，我們一起回頭。',
+  steps: [
+    { title: '接引', zone: 'gz1', lv: 46, npc: '御晨曦',
+      lines: ['陰區的路我走過一次，六十多年前。', '這一次，我陪你們走完。'],
+      goal: { type: 'kill', keys: ['guzhaoying', 'zhaodenge'], n: 50 }, goalText: '擊倒孤照影或照燈蛾 50 隻',
+      reward: { silver: 200000, expPct: 0.15, items: { '大還丹': 10 } } },
+    { title: '孤燈', zone: 'gz4', lv: 47, npc: '孤照村・守燈人',
+      lines: ['村裡的燈一盞是一個出門的人。', '燈還亮著，人就還沒走遠。'],
+      goal: { type: 'survive', zone: 'gz4', sec: 600 }, goalText: '在孤照村・村後燈田巡守 10 分鐘，中途不重傷',
+      reward: { silver: 205000, expPct: 0.15, mats: { '照砂': 5 } } },
+    { title: '小淩', zone: 'xl3', lv: 47, npc: '小淩村・鐵匠',
+      lines: ['小淩村的霜只結在北邊。', '北邊，就是魔峰那邊。'],
+      goal: { type: 'kill', keys: ['lingshuangshi', 'xiaolinghu'], n: 60 }, goalText: '擊倒淩霜劍侍或小淩狐 60 隻',
+      reward: { silver: 210000, expPct: 0.15, mats: { '淩霜': 5 } } },
+    { title: '霞臺', zone: 'jx2', lv: 48, npc: '晏歸',
+      lines: ['江水霞臺的星，亮得不對。', '看架勢。假星照過的東西，架勢會換。'],
+      goal: { type: 'counter', n: 60 }, goalText: '在魔物的架勢被你剋制時擊倒牠 60 次',
+      hint: '這一步進行時，假星臺下的小淩狐會多擺一個你剋得到的架勢，輪到那個架勢時擊倒就算。魔物資訊顯示綠色的「被你剋制」就是。',
+      reward: { silver: 220000, expPct: 0.15, mats: { '假星屑': 5 } } },
+    { title: '假星獸', zone: 'jx6', lv: 49, npc: '晏歸',
+      lines: ['假星臺上那一隻，是門在天上的投影養出來的。', '宿月區的第二個月亮，就是它漏出來的光。'],
+      goal: { type: 'kill', keys: ['jiaxingshou'], n: 1 }, goalText: '擊倒精英「假星獸」',
+      hint: '假星獸會放天御。',
+      reward: { silver: 300000, expPct: 0.3, mats: { '假星屑': 5 } } },
+    { title: '遙玥', zone: 'yy3', lv: 49, npc: '攀星',
+      lines: ['遙玥譚底有很多劍。', '我爺爺的劍，也在這裡。'],
+      goal: { type: 'kill', keys: ['yuetanli', 'zhongjianying'], n: 60 }, goalText: '擊倒玥譚劍鯉或塚劍影 60 隻',
+      reward: { silver: 230000, expPct: 0.15, mats: { '玥珠': 5 } } },
+    { title: '劍塚・陰', zone: 'yy6', lv: 50, npc: '攀星',
+      lines: ['劍塚・陰，是六十多年前御家那一代的劍塚。', '守塚的那個影子，不讓人靠近最裡面那把劍。'],
+      goal: { type: 'kill', keys: ['shouzhong'], n: 1 }, goalText: '擊倒精英「守塚劍影」',
+      hint: '守塚劍影會放天御。',
+      reward: { silver: 320000, expPct: 0.3 } },
+    { title: '幽蘊', zone: 'yw2', lv: 50, npc: '幽蘊鎮・賣香老婦',
+      lines: ['幽蘊鎮是陰區最後一個鎮。', '再往裡，就只有接引站和守夜的人了。'],
+      goal: { type: 'collect', mat: '幽香', n: 20 }, goalText: '交付幽香 20 份',
+      reward: { silver: 240000, expPct: 0.15, items: { '大還丹': 10 } } },
+    { title: '劃名', zone: 'yw8', lv: 51, npc: '溫遲',
+      lines: ['我來了。十八年沒出過天霖市。', '那一頁，我要親手寫回去。'],
+      goal: { type: 'kill', keys: ['huamingzhe'], n: 1 }, goalText: '擊倒精英「劃名者」',
+      hint: '劃名者會放天御。',
+      reward: { silver: 340000, expPct: 0.3, mats: { '天陰蓮心': 1 } } },
+    { title: '變招', lv: 51, npc: '御羽煉',
+      lines: ['招式練到第三層，路就分岔了。', '鋒是往前遞，守是站穩了再遞。選一個，別回頭改。'],
+      goal: { type: 'mastery', n: 3 }, goalText: '任一招式升到 Lv.3（變招二選一）',
+      hint: '到「技能」頁升級：Lv.3 要角色 Lv.50、進第六章，花銀兩、精魄、陰區材料和天陰蓮心，並選「鋒」或「守」。',
+      reward: { silver: 250000, expPct: 0.15, mats: { '精魄': 300 } } },
+    { title: '凜道', zone: 'xd3', lv: 52, npc: '攀星',
+      lines: ['蕭獨凜道，名字裡有個「獨」字。', '這一次，我們一起走。'],
+      goal: { type: 'kill', keys: ['lindaojianlang', 'xiaojianke'], n: 70 }, goalText: '擊倒凜道劍狼或蕭風劍客 70 隻',
+      reward: { silver: 260000, expPct: 0.15, mats: { '凜鐵': 5 } } },
+    { title: '門潮', zone: 'yw1', lv: 52, npc: '御晨曦',
+      lines: ['門潮來了。門那邊的東西，趁潮往這邊走。', '接引站不能丟。站穩了。'],
+      goal: { type: 'survive', zone: 'yw1', sec: 900 }, goalText: '在幽蘊鎮・接引站巡守 15 分鐘，中途不重傷',
+      reward: { silver: 280000, expPct: 0.2, items: { '大還丹': 12 } } },
+    { title: '凍原', zone: 'dy3', lv: 53, npc: '凍原大地・守夜人',
+      lines: ['凍原的冰屋一間是一個守夜人。', '火不能熄，熄了，門那邊就知道這裡沒人了。'],
+      goal: { type: 'collect', mat: '凍晶', n: 20 }, goalText: '交付凍晶 20 塊',
+      reward: { silver: 270000, expPct: 0.15, mats: { '凍晶': 5 } } },
+    { title: '守門石獸', zone: 'dy6', lv: 53, npc: '晏歸',
+      lines: ['初始大地的石獸，是這一隻的影子。', '真正的守門石獸，在陰區。'],
+      goal: { type: 'kill', keys: ['shoumenyin'], n: 1 }, goalText: '擊倒精英「守門石獸・陰」',
+      hint: '守門石獸・陰會放天御。',
+      reward: { silver: 360000, expPct: 0.3 } },
+    { title: '寮山', zone: 'lo3', lv: 54, npc: '寮山區・守夜老人',
+      lines: ['寮山區的床一直鋪著。', '回來的人，總要有地方睡。'],
+      goal: { type: 'kill', keys: ['liaoshanjianke', 'shanliaoying'], n: 70 }, goalText: '擊倒寮山劍客或山寮劍影 70 隻',
+      reward: { silver: 280000, expPct: 0.15, mats: { '寮炭': 5 } } },
+    { title: '五瓣', zone: 'ty2', lv: 54, npc: '晏歸',
+      lines: ['天陰五塔，是一朵蓮的五片花瓣。', '夏星翔封的蓮，根在這裡。門開在蓮光照不到的地方。'],
+      goal: { type: 'kill', keys: ['tianyinlianshi', 'qinglian'], n: 70 }, goalText: '擊倒天陰蓮侍或清蓮妖 70 隻',
+      reward: { silver: 290000, expPct: 0.15, mats: { '蓮瓣': 5 } } },
+    { title: '蓮瓣守', zone: 'ty6', lv: 55, npc: '御晨曦',
+      lines: ['五瓣臺上那個守者，守的是蓮光的邊界。', '過了這裡，就是魔峰。'],
+      goal: { type: 'kill', keys: ['lianbanshou'], n: 1 }, goalText: '擊倒精英「蓮瓣守」',
+      hint: '蓮瓣守會放天御。',
+      reward: { silver: 380000, expPct: 0.3, gear: { q: 3, set: 'guard' } } },
+    { title: '白銀上品', zone: 'mf3', lv: 55, npc: '御晨曦',
+      lines: ['白銀上品的試煉，不打誰。', '站在門前，撐過這一陣。撐住了，階就是你的。'],
+      goal: { type: 'survive', zone: 'mf3', sec: 1200 }, goalText: '在魔峰區・門前石階巡守 20 分鐘，中途不重傷',
+      reward: { silver: 320000, expPct: 0.2, items: { '大還丹': 12 } } },
+    { title: '魔峰', zone: 'mf4', lv: 55, npc: '晏歸',
+      lines: ['魔峰到了。', '十八年前我站在這裡，沒有關門。這一次，我們一起。'],
+      goal: { type: 'kill', keys: ['mofengjianmo', 'menqianjian'], n: 80 }, goalText: '擊倒魔峰劍魔或門前劍影 80 隻',
+      reward: { silver: 300000, expPct: 0.15, mats: { '門石': 5 } } },
+    { title: '門那邊的晏歸', zone: 'mf6', lv: 55, npc: '晏歸',
+      lines: ['門前站著的那個，是我。', '不是我，是門記住的我的劍意。打贏它，不是殺死它，是讓它把劍放下。'],
+      goal: { type: 'kill', keys: ['yanguimen'], n: 1 }, goalText: '擊倒首領「門那邊的晏歸」',
+      hint: '門那邊的晏歸會放天御。戰鬥前把藥備齊。',
+      reward: { silver: 500000, expPct: 0.5, mats: { '門石': 2 } } },
+    { title: '關門', zone: 'mf6', lv: 55, npc: '御晨曦',
+      lines: ['門還開著一條縫。', '最後一陣，守住了，門就關上了。'],
+      goal: { type: 'survive', zone: 'mf6', sec: 900 }, goalText: '在魔峰區・魔峰・門前巡守 15 分鐘，中途不重傷',
+      reward: { silver: 400000, expPct: 0.3, mats: { '天陰蓮心': 1 } } }
+  ],
+  epilogue: null
+};
+[
+  { talk: ['御晨曦：息區只是門流出來的地方。真正的門，在陰區，魔峰。', '御晨曦：六十多年前，我就是從那裡回來的。走吧，這一次我陪你們走完。', '攀星：我也去。爺爺的劍，還在那邊。'],
+    back: ['（孤照村的燈下，御晨曦站著，影子比人長。）', '御晨曦：陰區的魔物，用的是御劍者的架勢。起手慢，是因為它們在學人。', '御晨曦：學得越像，越要小心。'],
+    log: '御晨曦帶路進陰區。她說陰區的魔物用的是御劍者的架勢。' },
+  { talk: ['守燈人：孤照村的燈一盞是一個出門的人，燈還亮著，人就還沒走遠。', '守燈人：最邊上那盞是六十多年前掛的，燈芯我換了幾十次，它一直亮著。'],
+    back: ['（你在燈田站了十分鐘。風往魔峰吹，燈一盞也沒滅。）', '守燈人：那盞最邊上的燈，今晚燒得特別穩。', '御晨曦：那是我師兄的燈。他沒回來，燈就一直掛著。'],
+    log: '孤照村最邊上那盞燈，是御晨曦師兄的。六十多年了，還亮著。' },
+  { talk: ['鐵匠：小淩村的霜只結在北邊，劍侍也是從北邊來的。', '鐵匠：它們的劍還沒出鞘，霜先結滿了刃，像在等誰先動手。'],
+    back: ['鐵匠：淩霜我收下了。', '鐵匠：村口石劍上刻的第一式，你看過了？起手那一筆最深，是刻的人停了很久。', '攀星：起手要慢。晏歸本子上也是這樣寫的。'],
+    log: '小淩村口石劍上刻著巡守司第一式，起手那一筆最深。' },
+  { talk: ['晏歸：江水霞臺的星是假的。每一顆，都是門在天上的投影。', '晏歸：假星照過的東西，架勢會換。看準了再出劍。'],
+    back: ['晏歸：看見了？架勢換的那一下，影子先動。', '攀星：宿月區的第二個月亮，也是這樣來的？', '晏歸：是。門漏出來的光，照到哪裡，哪裡就多一個假的。'],
+    log: '假星是門在天上的投影。宿月區的第二個月亮，是它漏出來的光。' },
+  { talk: ['晏歸：假星臺上那一隻，是假星養出來的。', '晏歸：它的架勢跟著假星變。星滅的那一下，就是它停的那一下。'],
+    back: ['（假星獸倒下，假星臺上的光暗了一陣，真的星露了出來。）', '觀星的老人：六十多年了，第一次看見真的星。', '御晨曦：假的滅了，真的還在。走吧。'],
+    log: '假星獸倒下，江水霞臺第一次看見真的星。' },
+  { talk: ['攀星：遙玥譚底有很多劍，我爺爺的也在。', '攀星：他沒死在息區。他死在陰區，死在這裡。'],
+    back: ['（譚底的沉劍一把挨著一把，劍尖全朝著魔峰。）', '攀星：他們到最後，都還朝著門的方向。', '攀星：我爺爺也是。'],
+    log: '攀星的爺爺沒死在息區，是死在陰區。遙玥譚底的劍，劍尖都朝著魔峰。' },
+  { talk: ['攀星：劍塚・陰最裡面那把劍，是我爺爺的。', '攀星：守塚的影子守了六十多年。它不讓人靠近，是怕劍被拿走，就沒人記得了。'],
+    back: ['（守塚劍影散了。攀星走到最裡面，雙手捧起那把劍。）', '攀星：爺爺，我來了。', '（他把劍背在背上，劍穗是白的，穗頭繡著「御」字。）', '攀星：這一次，我帶你回去。'],
+    log: '攀星在劍塚・陰找到爺爺的劍，背在背上，說要帶他回去。' },
+  { talk: ['賣香老婦：幽蘊鎮是陰區最後一個鎮，再往裡只有接引站和守夜的人。', '賣香老婦：幽香點起來，煙往魔峰飄。哪天煙往回飄，就是有人回來了。'],
+    back: ['賣香老婦：幽香收齊了，今晚的煙燒得穩。', '賣香老婦：鎮上來了個客人，十八年沒出過城的人，坐在接引站寫東西，寫了很久。'],
+    log: '幽蘊鎮接引站來了個十八年沒出過城的客人，在寫東西。' },
+  { talk: ['溫遲：我來了。十八年沒出過天霖市，路比我想的長。', '溫遲：那一頁是我劃的，我要親手寫回去。可是劃名者在這裡，它不讓人寫。'],
+    back: ['（劃名者倒下，劃名臺上的刮痕一道一道淡了下去。）', '（溫遲打開名冊，一筆一筆，把十一個名字寫回去。最後寫上晏歸。）', '溫遲：寫回去了。十八年，總算寫回去了。', '晏歸：⋯⋯謝謝。'],
+    log: '溫遲離開天霖市來到幽蘊鎮，親手把名冊那一頁寫了回去，包括晏歸的名字。' },
+  { talk: ['御羽煉：招式練到第三層，路就分岔了。鋒是往前遞，守是站穩了再遞。', '御羽煉：變招選了就不能改。想清楚，你的劍是往前走的，還是站著守的。'],
+    back: ['御羽煉：選好了？好。', '御羽煉：劍招分岔，人不分岔。往前也好，站穩也好，都是往門那邊走。'],
+    log: '御羽煉教了變招：招式 Lv.3 二選一，鋒或守，選了不能改。' },
+  { talk: ['攀星：蕭獨凜道，名字裡有個「獨」字。', '攀星：以前走這條路的人，都是一個人走的。這一次，我們一起。'],
+    back: ['（凜道盡頭的人影退到了凍原邊上，就不退了。）', '攀星：它在等我們。等了六十多年，也沒等到人回頭。', '晏歸：這一次，有人回頭了。'],
+    log: '蕭獨凜道盡頭的人影在等。晏歸說，這一次有人回頭了。' },
+  { talk: ['御晨曦：門潮來了，一天兩次，門那邊的東西趁潮往這邊走。', '御晨曦：接引站不能丟。站穩了，潮退了就好。'],
+    back: ['（門潮退了，接引站的燈還亮著。）', '御晨曦：守住了。六十多年前那一次，我們沒守住，退到了孤照村。', '御晨曦：這一次，站住了。'],
+    log: '第一次門潮，守住了幽蘊鎮接引站。六十多年前那一次，他們退到了孤照村。' },
+  { talk: ['守夜人：凍原的冰屋一間是一個守夜人，火不能熄。', '守夜人：凍晶放進冰屋，火就不用燒那麼旺，人能多睡一會兒。'],
+    back: ['守夜人：凍晶收下了。今晚能多睡一會兒。', '守夜人：冰壁裡那口氣，你聽見了嗎？念名字，念到十一個就停。最近，它念到第十二個了。'],
+    log: '凍晶裂谷冰壁裡的聲音，念名字念到第十二個了。' },
+  { talk: ['晏歸：初始大地的石獸，是這一隻的影子。', '晏歸：真正的守門石獸在陰區，守了五百年。打贏它，它才讓路。'],
+    back: ['（守門石獸・陰倒下，石陣圓心的蓮子發了芽，芽尖朝著魔峰。）', '御晨曦：它讓路了。五百年來，第一次。'],
+    log: '守門石獸・陰讓了路。石陣圓心的蓮子發了芽。' },
+  { talk: ['守夜老人：寮山區的床一直鋪著，鋪了六十多年。', '守夜老人：回來的人，總要有地方睡。'],
+    back: ['守夜老人：今晚寮裡有人睡了，睡得很沉。', '守夜老人：是攀星那孩子，背著他爺爺的劍。劍放在床邊，劍尖朝門，像還在守夜。'],
+    log: '攀星在寮山區睡了一夜，爺爺的劍放在床邊，劍尖朝門。' },
+  { talk: ['晏歸：天陰五塔，是一朵蓮的五片花瓣。夏星翔五百多年前封的蓮，根在這裡。', '晏歸：門開在蓮光照不到的地方。要關門，得站在光的邊界上。'],
+    back: ['（蓮光邊界很清楚：光裡暖，光外冷。）', '攀星：五塔是花瓣，那蓮心在哪裡？', '御晨曦：在門那邊。蓮心被門壓著，所以花瓣才散成五座塔。'],
+    log: '天陰五塔是夏星翔封的蓮的五片花瓣，蓮心被門壓在那一邊。' },
+  { talk: ['御晨曦：五瓣臺上那個守者，守的是蓮光的邊界。', '御晨曦：過了這裡，就是魔峰。準備好了嗎？'],
+    back: ['（蓮瓣守倒下，五朵蓮的光在頭頂合攏，只剩正中間一小塊天是暗的。）', '御晨曦：那一小塊暗的，就是門。走吧。'],
+    log: '過了五瓣臺，魔峰就在前面。蓮光合攏，只剩門那一小塊天是暗的。' },
+  { talk: ['御晨曦：白銀上品的試煉，不打誰。站在門前，撐過這一陣。', '御晨曦：六十多年前我回來的時候，門是我讓它開著的。跟晏歸十八年前一樣，關不下手。'],
+    back: ['（你在門前石階站了二十分鐘，一步都沒退。）', '御晨曦：撐住了。白銀上品，天霖國能給你的，大概都給你了。', '御晨曦：剩下的，是你自己要走的路。'],
+    log: '守門試煉通過，御晨曦授白銀上品。她說六十多年前，門是她讓它開著的。' },
+  { talk: ['晏歸：魔峰到了。十八年前我站在這裡，沒有關門。', '晏歸：這一次，我們一起。起手要慢。'],
+    back: ['（守門坪上放著十一個酒杯，杯口朝下。旁邊多了一個，杯口朝上。）', '晏歸：那一個，是給最後一個隊友的。他走進門裡，叫我回頭。', '晏歸：這一次，我回頭了，也帶著人回來了。'],
+    log: '魔峰守門坪上，第十一個酒杯旁邊多了一個杯口朝上的，是給最後一個隊友的。' },
+  { talk: ['晏歸：門前站著的那個，是我。不是我，是門記住的我的劍意。', '晏歸：打贏它，不是殺死它，是讓它把劍放下。'],
+    back: ['（門那邊的晏歸把劍放下了。它看著晏歸，又看著你和攀星，慢慢散了。）', '晏歸：⋯⋯我放下了。', '（溫遲走上來，在名冊上寫下最後一個隊友的名字，寫得很用力。）', '溫遲：都寫回去了。十二個，一個不少。'],
+    log: '門那邊的晏歸把劍放下了。溫遲把最後一個隊友的名字寫回名冊，十二個，一個不少。' },
+  { talk: ['御晨曦：門還開著一條縫。最後一陣，守住了，門就關上了。', '御晨曦：這一次，我們一起回頭，也一起把門關上。'],
+    back: ['（守門的波次退了。門縫一點一點合上，假星的光滅了，天上只剩真的星。）', '（溫遲打開名冊，最後一頁還是空的。他把筆遞給你。）', '溫遲：名冊上這一頁，還是空的。寫上你的名字吧。', '（魔峰頂上站著一個人，不知道什麼時候來的。御星晨看著關上的門，說了一句話就走了。）', '御星晨：門關上了。下一站，玄夜。', '（他留下一把劍，插在魔峰頂上，劍尖朝著玄夜的方向。）'],
+    log: '門關上了。溫遲把筆遞給我，名冊最後一頁寫上我的名字。御星晨在魔峰頂出現，說下一站是玄夜。' }
+].forEach((x, i) => Object.assign(GAME.main6.steps[i], x));
+
+GAME.mains = [GAME.main, GAME.main2, GAME.main3, GAME.main4, GAME.main5, GAME.main6];
 
 /* ---------- 天陰五大塔：立在陰區・天陰區，每座塔頂開著一朵主蓮 ----------
    每層一批魔物，每 10 層一隻守塔者；第一次通過某一層才有獎勵；只能在線上挑戰 */
@@ -3676,8 +4066,8 @@ function powerOf(d, lv) {
 
 function newState() {
   return {
-    v: 22, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
-    main: { step: 0, base: 0, surv: 0, gated: true, done: false },
+    v: 23, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
+    main: { step: 0, base: 0, surv: 0, gated: true, done: false }, skillVar: {}, // v0.37 變招選擇（升 Lv.3 時二選一）
     items: { '小還丹': 10, '止血草': 15 }, herbGiven: true, potion: { auto: { '止血草': true, '小還丹': true, '中還丹': true, '大還丹': true, '凝神丹': false }, thr: 0.4 }, buffs: {}, buffAuto: {}, board: [], boardDone: 0, silver: 0, mats: {}, zone: GAME.zones[0].id, auto: true,
     hp: null, en: null,
     quest: { progress: 0, done: 0 },
@@ -3690,6 +4080,7 @@ function newState() {
     daily: null, // v0.35 每日回流包：freshState 建立新手版，migrate 給老存檔補償版
     gems: {}, gemSlot: {}, resonance: {}, forgeOffer: null, // v0.36 寶石（庫存/鑲嵌部位）、共鳴選擇、強化三選一待選
     intro: { done: 1 }, // v0.34 開局教學：預設完成（老存檔讀進來不會觸發），新角色在 freshState 改成待進行
+    hiddenClaimed: {}, secret: null, // v0.38 隱藏地點領取紀錄、秘境計時/入口（freshState/migrate 補）
     lastSave: Date.now()
   };
 }
@@ -3697,6 +4088,7 @@ function newState() {
 function freshState() {
   const st = newState();
   st.intro = { step: 0 };
+  st.secret = newSecret(true); // v0.38 第一個秘境早一點來（15~30 分鐘），讓新玩家知道有這回事
   st.daily = newDaily(false); // v0.35 新手 7 日目標從今天起算 // v0.34 新遊戲：先走開局教學（御晨曦帶打→天御收尾→尋命十連→名品保底）
   ensureWeaponGear(st, st.weapon);
   st.equip['衣甲'] = genGear(st, 1, 0, { slot: '衣甲' });
@@ -3832,7 +4224,10 @@ function migrate(st) {
     if (old) st.rankBack = { from: old, to: m, name: rankName(rankOf(st)), exam: examReady(st) };
   }
   if (!st.gems) st.gems = {}; if (!st.gemSlot) st.gemSlot = {}; if (!st.resonance) st.resonance = {}; // v0.36 老存檔補欄位（已有強化詞條原樣保留）
-  st.v = 22;
+  if (!st.skillVar) st.skillVar = {}; // v0.37 變招欄位（冪等補齊）
+  if (!st.hiddenClaimed) st.hiddenClaimed = {}; // v0.38 隱藏地點：老存檔依既有探索度直接現形可領，不重刷
+  if (!st.secret) st.secret = newSecret(false);
+  st.v = 23;
   return st;
 }
 
@@ -3863,11 +4258,11 @@ function spawn(st) {
   const total = z.spawns.reduce((a, s) => a + s[1], 0);
   let r = rng() * total, key = z.spawns[0][0];
   for (const [k, w] of z.spawns) { if ((r -= w) < 0) { key = k; break; } }
-  return makeMob(key, GAME.monsters[key].rank ? z.lv[1] + GAME.rules.lvK : randInt(z.lv[0], z.lv[1]));
+  return makeMob(key, GAME.monsters[key].rank ? z.lv[1] + GAME.rules.lvK : randInt(z.lv[0], z.lv[1]), { yin: z.chapter === '陰區' });
 }
 // 照魔物種類和等級做出一隻魔物（狩獵區和塔共用）
 // v0.23：Lv 是新等級（可以有小數：精英、首領高 0.45 級，塔每層 +0.45 級），裡面的強度照成長值 g 算
-function makeMob(key, Lv) {
+function makeMob(key, Lv, opts) {
   const b = GAME.monsters[key], a = GAME.archetypes[b.arch], L = gOf(Lv);
   const f = lvScale(L), R = GAME.rules;
   const late = Math.max(0, L - R.lateFrom);        // 第三章以後
@@ -3877,7 +4272,7 @@ function makeMob(key, Lv) {
   const gL = Math.min(L, R.mobGrowTo) - 1;
   const HE = R.hpEarly, early = 1 + HE.add * Math.max(0, Math.min(1, (HE.to - L) / (HE.to - HE.full)));
   const hp = Math.round(a.hp * f * (1 + R.mobHpGrow * gL) * nb(R.newbieHp) * R.mobHp * early);
-  return {
+  const mob = {
     key, name: b.name, rank: b.rank || '', lv: Lv, attrs: b.attrs.slice(), stance: 0, type: b.type,
     hp, maxHp: hp,
     atk: Math.round(a.atk * f * (1 + R.mobAtkGrow * gL) * newbie * R.mobAtk * (1 - (1 - R.atkEarly.mul) * Math.max(0, Math.min(1, (R.atkEarly.to - L) / (R.atkEarly.to - R.atkEarly.full))))),
@@ -3886,8 +4281,27 @@ function makeMob(key, Lv) {
     exp: Math.round(a.exp * Math.pow(f, 1.6) * GAME.rules.expMul * earlyMul(L) * (1 + R.expLate * Math.min(R.expLateCap, Math.max(0, L - R.expFrom)))), silver: Math.round(a.silver * f * earlyMul(L)), dropMult: earlyMul(L),
     soul: R.soulBase + R.soulLate * late,
     drops: b.drops, timer: a.interval * 0.6, stunned: 0,
-    ult: b.ult || null, ultT: b.ult ? b.ult.every * 0.6 : 0
+    ult: b.ult ? Object.assign({}, b.ult) : null, ultT: b.ult ? b.ult.every * 0.6 : 0
   };
+  if (opts && opts.yin) { // v0.37.1 陰區難度＋詞綴
+    const Y = GAME.yin, D = Y.diff[mob.rank || 'normal'];
+    mob.hp = mob.maxHp = Math.round(mob.hp * D.hp); mob.atk = Math.round(mob.atk * D.atk);
+    mob.exp = Math.round(mob.exp * D.reward); mob.silver = Math.round(mob.silver * D.reward); mob.dropMult *= 1.1;
+    if (mob.rank === 'elite' || (!mob.rank && rng() < Y.affixChance)) {
+      const af = Y.affixes[Math.floor(rng() * Y.affixes.length)];
+      mob.affix = { id: af.id, name: af.name };
+      if (af.hp) mob.hp = mob.maxHp = Math.round(mob.hp * af.hp);
+      if (af.atk) mob.atk = Math.round(mob.atk * af.atk);
+      if (af.def) { mob.pdef = Math.round(mob.pdef * af.def); mob.mdef = Math.round(mob.mdef * af.def); }
+      if (af.interval) { mob.interval *= af.interval; mob.timer *= af.interval; }
+      if (af.crit) mob.crit += af.crit;
+      if (af.heal) mob.affixHeal = af.heal;
+      if (af.stanceStep) mob.stanceStep = af.stanceStep;
+      const rw = Y.affixReward * (mob.rank ? 1 : 1.9); // 一般變異怪稀有，獎勵約三倍
+      mob.exp = Math.round(mob.exp * rw); mob.silver = Math.round(mob.silver * rw); mob.dropMult *= 1.5;
+    }
+  }
+  return mob;
 }
 function expPenalty(plv, mlv) {
   const gap = gOf(plv) - gOf(mlv);
@@ -3906,7 +4320,8 @@ function skillT(ml) { const A = GAME.mastery.tAt; return ml <= A.length ? A[ml -
 // v0.21：傷害每級 +15%，起點是舊版 Lv.4 左右的數值
 function skillDmgX(ml) { return 1 + GAME.mastery.dmgPer * (ml - 1); }
 // ml：招式等級；回傳這一招目前的數值
-function resolveSkill(d, sw, s, i, ml) {
+function skillVarOf(st, w, i) { const v = st && st.skillVar && st.skillVar[w] && st.skillVar[w][i]; return v === 0 || v === 1 ? v : null; }
+function resolveSkill(d, sw, s, i, ml, varIdx) {
   const t = skillT(ml), dx = skillDmgX(ml);
   const sv = d.stats[statIdx(s.stat)];
   const sf = 1 + GAME.formula.rate('sf', sv, d.lv); // 吃的屬性越高，非傷害效果越強（評等，最多約 1.8 倍）
@@ -3916,12 +4331,14 @@ function resolveSkill(d, sw, s, i, ml) {
   r.atk = s.atkMix ? Math.round((d.patk + d.matk) / 2) : s.atkFrom ? (s.atkFrom === '魔' ? d.matk : d.patk) : (r.magic ? d.matk : d.patk);
   if (s.dotType) r.dotAtk = s.dotType === '魔' ? d.matk : d.patk; // 放蠱：一針物理，之後的毒是魔法
   const kx = s.type ? (d.skX || 1) : 1;
-  for (const k of COEF_KEYS) if (s[k]) r[k] = lerp(s[k], GAME.mastery.base) * dx * kx;
-  for (const k of SCALE_KEYS) if (s[k]) r[k] = lerp(s[k], t) * sf;
+  const vx = ml >= 3 && varIdx === 0 ? GAME.mastery.varDmgX : 1, fx = ml >= 3 && varIdx === 1 ? GAME.mastery.varFxX : 1; // v0.37 變招：鋒放大傷害類、守放大效果類
+  r.varIdx = ml >= 3 ? varIdx : null;
+  for (const k of COEF_KEYS) if (s[k]) r[k] = lerp(s[k], GAME.mastery.base) * dx * kx * vx;
+  for (const k of SCALE_KEYS) if (s[k]) r[k] = lerp(s[k], t) * sf * fx;
   for (const k of PLAIN_KEYS) if (s[k]) r[k] = lerp(s[k], t);
-  if (s.heal) r.heal = lerp(s.heal, t);
-  if (s.chance) r.chance = Math.min(0.85, lerp(s.chance, t) * sf);
-  if (s.stun) r.stun = Math.min(0.85, lerp(s.stun, t) + d.stun);
+  if (s.heal) r.heal = lerp(s.heal, t) * fx;
+  if (s.chance) r.chance = Math.min(0.85, lerp(s.chance, t) * sf * fx);
+  if (s.stun) r.stun = Math.min(0.85, (lerp(s.stun, t) + d.stun) * fx);
   return r;
 }
 function applySkills(st, d, sw) {
@@ -3929,7 +4346,7 @@ function applySkills(st, d, sw) {
   d.lowRegen = 0; d.lifesteal = 0; d.stunnedBonus = 0; d.leech = 0; d.killHaste = null;
   (GAME.skills[st.weapon] || []).forEach((s, i) => {
     if (st.lv < s.lv || !skillKnown(st, st.weapon, i)) return;
-    const r = resolveSkill(d, sw, s, i, masteryOf(st, st.weapon, i)[0]);
+    const r = resolveSkill(d, sw, s, i, masteryOf(st, st.weapon, i)[0], skillVarOf(st, st.weapon, i));
     d.skills.push(r);
     if (s.type === 'active') d.actives.push(r);
     else if (s.type === 'trigger') d.triggers.push(r);
@@ -3995,14 +4412,19 @@ function gainMastery() {} // v0.18 起招式改用材料升級（upgradeSkill）
 function skillUpCost(st, w, i) { const ml = masteryOf(st, w, i)[0]; return ml >= GAME.mastery.max ? null : GAME.skillUp.cost(w, i, ml + 1); }
 // v0.21：升到下一級要的角色等級（Lv.2 要到柳區）
 function skillUpLv(st, w, i) { const ml = masteryOf(st, w, i)[0]; return GAME.mastery.needLv[ml + 1] || 0; }
-function upgradeSkill(st, rt, w, i) {
+function skillUpCh(st, w, i) { const ml = masteryOf(st, w, i)[0]; return (GAME.mastery.needCh || {})[ml + 1] || 0; }
+function upgradeSkill(st, rt, w, i, choice) {
   const s = GAME.skills[w] && GAME.skills[w][i];
   if (!s || !skillKnown(st, w, i) || st.lv < s.lv || st.lv < skillUpLv(st, w, i)) return false;
+  if ((st.main && st.main.ch || 0) < skillUpCh(st, w, i)) return false; // v0.37 Lv.3 要進第六章（陰區）
+  const ml = masteryOf(st, w, i)[0];
+  if (ml + 1 === 3 && choice !== 0 && choice !== 1) return false; // 升 Lv.3 必須選變招（0 鋒／1 守）
   const c = skillUpCost(st, w, i); if (!c || !canAfford(st, c)) return false;
   st.silver -= c.silver; for (const k in c.mats) st.mats[k] -= c.mats[k];
   if (!st.mastery[w]) st.mastery[w] = [];
   while (st.mastery[w].length <= i) st.mastery[w].push([1, 0]);
   const m = st.mastery[w][i]; m[0]++; m[1] = 0;
+  if (m[0] === 3) { if (!st.skillVar) st.skillVar = {}; if (!st.skillVar[w]) st.skillVar[w] = []; st.skillVar[w][i] = choice; }
   if (rt) { if (w === st.weapon) rt.d = derive(st); emit(rt, { t: 'mastery', name: s.name, lv: m[0], w }); }
   return true;
 }
@@ -4342,6 +4764,10 @@ function castActive(st, rt, r) {
 
 function mobAttack(st, rt, m) {
   const d = rt.d, FT = d.fate || {};
+  if (m.key === 'yanguimen') { // v0.37.1 門那邊的晏歸階段變化
+    if (!m.phase2 && m.hp < m.maxHp * 0.5) { m.phase2 = true; m.interval *= 0.95; if (m.ult) m.ult.every = 10; emit(rt, { t: 'proc', name: '起手變快', text: '門那邊的晏歸起手變快了' }); }
+    if (!m.phase3 && m.hp < m.maxHp * 0.25) { m.phase3 = true; const bb = counterTargets(st.weapon).beatenBy; if (!m.attrs.includes(bb)) m.attrs = m.attrs.concat([bb]); emit(rt, { t: 'proc', name: '門的架勢', text: '晏歸的架勢裡，多了專剋你的那一式' }); }
+  }
   const ult = m.ult && m.ultT <= 0; // 這一擊是魔物的天御：不會落空，也閃不掉
   if (ult) { m.ultT = m.ult.every; emit(rt, { t: 'mobUlt', name: m.label, ult: m.ult.plain ? m.ult.name : GAME.ult.name + '・' + m.ult.name, plain: !!m.ult.plain, uid: m.uid }); }
   const ev = ult ? 1 : rng();
@@ -4382,6 +4808,7 @@ function mobAttack(st, rt, m) {
       let absorbed = 0;
       if (rt.shield > 0) { absorbed = Math.min(rt.shield, dmg); rt.shield -= absorbed; dmg -= absorbed; }
       st.hp -= dmg;
+      if (m.affixHeal && m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + dmg * m.affixHeal); // v0.37.1 吸血詞綴
       ultGain(st, rt, GAME.ult.gain.hurt * (dmg + absorbed) / d.maxHp); // v0.21 天御集氣：被打越痛集得越快
       if (st.hp <= 0 && FT.yixi && (rt.yixiCd || 0) <= 0) { st.hp = 1; rt.yixiCd = FT.yixi * 60; rt.invuln = 1; emit(rt, { t: 'proc', name: '一息尚存', text: '留住一口氣', fate: true }); } // 命格・一息尚存
       emit(rt, { t: 'hit', who: 'm', dmg, kind, crit, name: m.label, uid: m.uid, absorbed, guard });
@@ -4399,7 +4826,7 @@ function mobAttack(st, rt, m) {
   // 命格・拂袖而退：中程、遠程武器被近身出手後，有機率把魔物推開
   if (FT.fuxiu && st.hp > 0 && m.hp > 0 && (GAME.weapons[st.weapon].range || '近') !== '近' && rng() < FT.fuxiu) { m.timer += 1; emit(rt, { t: 'proc', name: '拂袖而退', text: '把' + m.label + '推開', quiet: true, fate: true }); }
   if (m.hp > 0 && st.hp > 0 && m.attrs.length > 1) {
-    m.stance = (m.stance + 1) % m.attrs.length;
+    m.stance = (m.stance + (m.stanceStep || 1)) % m.attrs.length; // v0.37.1 鏡影詞綴跳兩格
     emit(rt, { t: 'stance', attr: m.attrs[m.stance], name: m.label, uid: m.uid });
     for (const r of rt.d.triggers) if (r.s.on === 'stance') procStrike(st, rt, r, null, m);
   }
@@ -4415,8 +4842,9 @@ function onKillOne(st, rt, m) {
     return;
   }
   const TB = tideMul(); // v0.35 門潮時段：經驗/銀兩/掉落加成
-  const exp = Math.max(1, Math.round(m.exp * expPenalty(st.lv, m.lv) * (1 + rt.d.expBuff) * (1 + (TB ? TB.exp : 0))));
-  const silver = Math.round(m.silver * (0.8 + rng() * 0.4) * (1 + (TB ? TB.silver : 0)));
+  const yinCounter = !rt.tower && (zoneById(st.zone) || {}).chapter === '陰區' && m.killKind === 'counter'; // v0.37.1 陰區剋制擊倒獎勵
+  const exp = Math.max(1, Math.round(m.exp * expPenalty(st.lv, m.lv) * (1 + rt.d.expBuff) * (1 + (TB ? TB.exp : 0)) * (yinCounter ? GAME.yin.counterReward : 1)));
+  const silver = Math.round(m.silver * (0.8 + rng() * 0.4) * (1 + (TB ? TB.silver : 0)) * (yinCounter ? GAME.yin.counterReward : 1));
   st.silver += silver;
   const nk = st.stats.kills[m.key] = (st.stats.kills[m.key] || 0) + 1;
   if (nk === 1) emit(rt, { t: 'codexNew', key: m.key, name: m.name });
@@ -4426,6 +4854,7 @@ function onKillOne(st, rt, m) {
   if (m.rank) st.stats.eliteKills = (st.stats.eliteKills || 0) + 1; // v0.35 每日委託「懸首」用
   if (m.killKind === 'counter') st.stats.counterKills = (st.stats.counterKills || 0) + 1;
   const got = {};
+  if (yinCounter && rng() < GAME.yin.counterSoul) { st.mats['精魄'] = (st.mats['精魄'] || 0) + 1; got['精魄'] = (got['精魄'] || 0) + 1; }
   const cxDrop = 1 + GAME.codex.drop[m.cs || 0];
   for (const [mat, p] of m.drops) if (rng() < p * (1 + rt.d.dropBuff) * (m.dropMult || 1) * cxDrop * (1 + (TB ? TB.drop : 0))) {
     const q = mat === '精魄' && m.soul > 1 ? Math.floor(m.soul) + (rng() < m.soul % 1 ? 1 : 0) : 1; // 高等魔物的精魄比較多
@@ -4450,7 +4879,7 @@ function onKillOne(st, rt, m) {
     }
   }
   emit(rt, { t: 'kill', key: m.key, name: m.name, label: m.label, uid: m.uid, exp, silver, got, rank: m.rank });
-  if (st.equip) { const D = gearDropFor(m); if (rng() < D.chance * (1 + rt.d.dropBuff) * (m.rank ? 1 : (m.dropMult || 1)) * (1 + (TB ? TB.drop : 0))) receiveGear(st, rt, genGear(st, m.lv, rollIdx(D.q)), m.label); }
+  if (st.equip) { const D = gearDropFor(m); if (rng() < D.chance * (1 + rt.d.dropBuff) * (m.rank ? 1 : (m.dropMult || 1)) * (1 + (TB ? TB.drop : 0))) { const inYin = !rt.tower && (zoneById(st.zone) || {}).chapter === '陰區'; const set = inYin && rng() < GAME.gear.setDrop[m.rank || 'normal'] ? (rng() < 0.5 ? 'guard' : 'falsestar') : null; receiveGear(st, rt, genGear(st, m.lv, rollIdx(D.q), set ? { set } : {}), m.label); } }
   if (st.learned) bookDrops(st, rt, m);
   if (m.dot && m.dot.t > 0 && m.dot.plague) {
     const P = m.dot.plague, others = alive(rt).filter(x => x !== m);
@@ -4492,6 +4921,7 @@ function reap(st, rt) {
   const live = alive(rt);
   if (!live.length) {
     rt.mob = null;
+    if (rt.secretRun && !rt.tower) { secretWaveDone(st, rt); return true; } // v0.38 秘境一波打完
     if (rt.tower) { towerFloorDone(st, rt); return true; }
     if (st.hp < rt.d.maxHp * GAME.rules.restBelow) { rt.mode = 'rest'; emit(rt, { t: 'rest' }); }
     else { rt.mode = 'search'; rt.wait = GAME.rules.searchSec; }
@@ -4503,9 +4933,9 @@ function reap(st, rt) {
 
 // 產生一批魔物：數量照狩獵區設定；精英、首領會帶小怪；成群時每隻變弱，整批合計比單隻強一些
 let MOB_UID = 0;
-function spawnGroup(st) {
+function spawnGroup(st, wave) {
   const z = zoneById(st.zone), g = z.group || [1, 1];
-  const n = randInt(g[0], g[1]);
+  const n = randInt(g[0], g[1]) + (wave ? GAME.yin.waveExtra : 0);
   const list = [spawn(st)];
   for (let i = 1; i < n; i++) {
     let m = spawn(st), tries = 0;
@@ -4526,11 +4956,12 @@ function spawnGroup(st) {
     const b = counterTargets(st.weapon).beats, key = zoneById(ms.zone).spawns[0][0];
     for (const m of list) if (m.key === key && !m.attrs.includes(b)) m.attrs = m.attrs.concat([b]);
   }
+  if (wave) for (const m of list) if (!m.rank) { m.wave = true; m.hp = m.maxHp = Math.round(m.hp * GAME.yin.waveHp); m.atk = Math.round(m.atk * GAME.yin.waveAtk); m.exp = Math.round(m.exp * GAME.yin.waveReward); m.silver = Math.round(m.silver * GAME.yin.waveReward); m.dropMult *= 1.4; }
   const cnt = {}, idx = {}, delay = GAME.ranges[GAME.weapons[st.weapon].range || '近'].delay;
   for (const m of list) cnt[m.name] = (cnt[m.name] || 0) + 1;
   list.forEach((m, i) => {
     m.uid = ++MOB_UID;
-    m.label = m.name; // v0.24.4 同一批同名的不再分甲乙丙
+    m.label = (m.affix ? m.affix.name + '・' : '') + m.name; // v0.24.4 同一批同名的不再分甲乙丙；v0.37.1 詞綴寫在名字前
     m.timer = m.interval * (0.6 + 0.3 * i) + delay; // 錯開出手時間；遠程武器多一段接近時間
   });
   return list;
@@ -4538,12 +4969,15 @@ function spawnGroup(st) {
 
 // v0.19.2 測試模式：指定下一場出現的魔物（精英、首領），等級跟這一區的精英一樣
 function devGroup(st, key) {
-  const z = zoneById(st.zone), m = makeMob(key, z.lv[1] + GAME.rules.lvK), delay = GAME.ranges[GAME.weapons[st.weapon].range || '近'].delay;
-  m.uid = ++MOB_UID; m.label = m.name; m.timer = m.interval * 0.6 + delay;
+  const z = zoneById(st.zone), m = makeMob(key, z.lv[1] + GAME.rules.lvK, { yin: z.chapter === '陰區' }), delay = GAME.ranges[GAME.weapons[st.weapon].range || '近'].delay;
+  m.uid = ++MOB_UID; m.label = (m.affix ? m.affix.name + '・' : '') + m.name; m.timer = m.interval * 0.6 + delay;
   return [m];
 }
 function startFight(st, rt) {
-  rt.mobs = rt.tower ? towerGroup(st, rt) : rt.force && GAME.monsters[rt.force] ? devGroup(st, rt.force) : spawnGroup(st); rt.mob = rt.mobs[0]; rt.force = null;
+  const wave = !rt.tower && !rt.force && !rt.secretRun && rt.yinWaveNext && (zoneById(st.zone) || {}).chapter === '陰區'; rt.yinWaveNext = false;
+  rt.mobs = rt.tower ? towerGroup(st, rt) : rt.force && GAME.monsters[rt.force] ? devGroup(st, rt.force) : spawnGroup(st, wave);
+  if (rt.secretRun && !rt.tower) secretBuffGroup(st, rt); // v0.38 秘境波次：稍強、獎勵更好，末波守秘者
+  if (wave) emit(rt, { t: 'proc', name: '陰潮湧動', text: '陰潮湧上來了，這一批魔物更多、也更兇，獎勵更好' }); rt.mob = rt.mobs[0]; rt.force = null;
   rt.mode = 'fight'; rt.pTimer = 0.3; rt.atkCount = 0; rt.firstHit = true;
   const keep = {}; // 治療、煉丹的計時跨場累積；機關獸撲擊每場重新計時
   for (const r of rt.d.triggers) if ((r.s.on === 'periodic' && r.heal) || r.s.on === 'brew') if (rt.per[r.i] !== undefined) keep[r.i] = rt.per[r.i];
@@ -4571,6 +5005,11 @@ function step(st, rt, dt) {
   // v0.33.1（12/6 阿布：回城招式會停止冷卻，不合常理）：城裡時間照樣走——招式冷卻、吃藥的間隔、增益藥水、命格的計時、商店補貨、懸賞換新都照算；
   // 不算的只有打怪相關的：路上的事、天御集氣、主線「撐過幾秒」、巡守懸賞的待命時間
   if (!st.inTown && !rt.offline && !rt.tower) rt.roadT = (rt.roadT == null ? roadGap() : rt.roadT) - dt; // v0.28 路上的事
+  if (!st.inTown && !rt.tower && (zoneById(st.zone) || {}).chapter === '陰區') { // v0.37.1 陰潮波次計時（離線也算）
+    if (rt.yinWaveT == null) rt.yinWaveT = GAME.yin.waveEvery[0] + rng() * (GAME.yin.waveEvery[1] - GAME.yin.waveEvery[0]);
+    if ((rt.yinWaveT -= dt) <= 0) { rt.yinWaveT = GAME.yin.waveEvery[0] + rng() * (GAME.yin.waveEvery[1] - GAME.yin.waveEvery[0]); rt.yinWaveNext = true; }
+  }
+  secretTick(st, rt, dt); // v0.38 秘境計時/入口倒數（城裡、塔裡暫停；離線累積計時不刷入口）
   for (const k in rt.cds) rt.cds[k] -= dt;
   for (const k in rt.icd) rt.icd[k] -= dt;
   if (rt.haste.t > 0 && (rt.haste.t -= dt) <= 0) rt.haste.n = 0;
@@ -4701,7 +5140,7 @@ function step(st, rt, dt) {
       m.timer += m.interval * (1 + (m.slow && m.slow.t > 0 ? m.slow.v : 0));
       if (st.hp <= 0) {
         if (rt.tower) { towerEnd(st, rt, 'fall', m.label); return; }
-        st.hp = 0; st.stats.deaths++; rt.mode = 'down'; rt.wait = (rt.offline ? R.downSec : R.downSecOnline * (1 - (d.downCut || 0))) * (1 - (FT.shangyu || 0)); rt.mob = null; rt.mobs = []; rt.shield = 0; rt.yunyi = null;
+        st.hp = 0; st.stats.deaths++; if (rt.secretRun) secretFail(st, rt); rt.mode = 'down'; rt.wait = (rt.offline ? R.downSec : R.downSecOnline * (1 - (d.downCut || 0))) * (1 - (FT.shangyu || 0)); rt.mob = null; rt.mobs = []; rt.shield = 0; rt.yunyi = null;
         emit(rt, { t: 'down', name: m.label });
         if (!rt.offline && st.autoRevive) { const c = reviveCost(st, rt); if (st.silver >= c) { st.silver -= c; rt.wait = 0.6; emit(rt, { t: 'revivePaid', cost: c, auto: true }); } }
         return;
@@ -5226,7 +5665,7 @@ function mainClaim(st, rt, skip) {
     got.silver = R.silver; got.exp = Math.round(expRef(st.lv) * (R.expPct || 0));
     for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
     for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; }
-    if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear.q, { slot: R.gear.slot }); it.isNew = true; st.gear.push(it); got.gear = gearName(it); }
+    if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear.q, { slot: R.gear.slot, set: R.gear.set }); it.isNew = true; st.gear.push(it); got.gear = gearName(it); }
     if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
     if (R.fate) { st.fate.free = (st.fate.free || 0) + R.fate; got.fate = R.fate; }
     if (R.book) { if (!skillKnown(st, st.weapon, R.book) && !hasBook(st, st.weapon, R.book)) { gainBook(st, rt, st.weapon, R.book, 'main'); got.book = bookName(st.weapon, R.book); } else { const pr = GAME.books.priceOf(st.weapon, R.book); st.silver += pr; got.silver += pr; } }
@@ -5604,6 +6043,7 @@ function genGear(st, lv, q, opt = {}) {
   const s = opt.slot || G.slots[rollIdx(G.slotWeight)];
   st.gearSeq = (st.gearSeq || 0) + 1;
   const it = { id: st.gearSeq, s, q, lv: Math.max(1, Math.round(lv)) }; // v0.23：精英、塔的魔物等級可能有小數
+  if (opt.set && GAME.gear.sets[opt.set]) it.set = opt.set; // v0.37 套裝
   if (s === '武器') { const play = playableWeapons(); it.w = opt.w || (rng() < G.ownWeapon && play.includes(st.weapon) ? st.weapon : play[Math.floor(rng() * play.length)]); }
   else if (it.q > 3) it.q = 3; // 名品只有兵器
   it.a = [];
@@ -5624,12 +6064,20 @@ function equippedList(st, w) {
   const wi = E.weapons && E.weapons[w || st.weapon]; if (wi) list.push(wi);
   return list;
 }
+function gearSetCounts(st) { const c = {}; for (const it of equippedList(st)) if (it.set && GAME.gear.sets[it.set]) c[it.set] = (c[it.set] || 0) + 1; return c; }
+function gearSetFx(st) { // 已啟動的套裝效果（2 件、4 件疊加）
+  const fx = {}, counts = gearSetCounts(st);
+  for (const k in counts) { const S = GAME.gear.sets[k]; if (counts[k] >= 2) for (const f in S.fx2) fx[f] = (fx[f] || 0) + S.fx2[f]; if (counts[k] >= 4) for (const f in S.fx4) fx[f] = (fx[f] || 0) + S.fx4[f]; }
+  return fx;
+}
 function gearTotals(st) {
   const g = emptyGear();
   for (const it of equippedList(st)) {
     const b = gearBase(it); for (const k in b) g[k] += b[k];
     for (const a of it.a) { const v = affixVal(it, a[0], a[1], a[2]); if (a[0][0] === 's') g.stats[+a[0][1]] += v; else g[a[0]] += v; }
   }
+  const sfx = gearSetFx(st); for (const k in sfx) g[k] = (g[k] || 0) + sfx[k]; // v0.37 套裝效果在 caps 封頂前計
+  g.setCounts = gearSetCounts(st);
   for (const k in GAME.gear.caps) g[k] = Math.min(GAME.gear.caps[k], g[k]);
   return g;
 }
@@ -5666,7 +6114,7 @@ function salvageGear(st, ids) {
 }
 // 自動分解的條件：品質低於設定、或是別把武器的兵器（名品、上鎖的不會分解）
 function autoSalvageable(st, it) {
-  if (it.lock || it.q >= 4) return false;
+  if (it.lock || it.q >= 4 || it.set) return false; // v0.37 套裝件不自動分解（湊套用，手動分解照舊）
   const S = st.gearSet;
   if (it.q < S.salv) return true;
   return !!(S.other && it.s === '武器' && it.w !== st.weapon);
@@ -5765,7 +6213,8 @@ GAME.bounty = {
     qing: ['鳳城分部・葉朔', '靜宇村・守夜人', '古道・驛丞', '冷遠道・冰窖主'],
     liu: ['柳區分部・段霜', '思曲村・唱曲的阿婆', '履風譚・擺渡人', '燮影鎮・皮影匠'],
     gu: ['葉城・城守 顧衡', '獨古城・點燈人', '蟬風御村・柯杳', '夢華江區・船娘'],
-    xi: ['古丹城・城主 姜寧', '明羽村・塾師', '燎原山・守火人', '降靈臺・守臺老人']
+    xi: ['古丹城・城主 姜寧', '明羽村・塾師', '燎原山・守火人', '降靈臺・守臺老人'],
+    yin: ['幽蘊鎮・接引站', '孤照村・守燈人', '凍原大地・守夜人', '寮山區・守夜老人']
   }
 };
 function chapterOf(z) { return GAME.chapters.find(c => c.name === z.chapter) || GAME.chapters[0]; }
@@ -6184,18 +6633,135 @@ function dailyHint(st) { // 每日頁有東西可領（紅點用）
   return false;
 }
 
+/* ---------- v0.38 地圖探索：隱藏地點＋隨機秘境 ---------- */
+function placeOf(name) { for (const ch of GAME.chapters) if (ch.open) { const pl = ch.places.find(p => p.name === name); if (pl) return pl; } return null; }
+// 地方探索進度 0~1（各區擊倒數/需求總和）；霧區開圖與隱藏地點現形都看這個
+function placeProgress(st, pl) {
+  let got = 0, need = 0;
+  for (const z of pl.zones) { got += exploreOf(st, z); need += z.need; }
+  return need ? got / need : 0;
+}
+function chapterProgress(st, ch) { // 章節霧區：已探索完的區數/總區數
+  let done = 0, all = 0;
+  for (const pl of ch.places) for (const z of pl.zones) { all++; if (explored(st, z)) done++; }
+  return { done, all, pct: all ? done / all : 0 };
+}
+function hiddenSpotById(id) { return GAME.hiddenSpots.find(s => s.id === id); }
+function hiddenRevealed(st, spot) { const pl = placeOf(spot.place); return !!pl && placeProgress(st, pl) >= spot.revealAt; }
+function hiddenClaimed(st, spot) { return !!(st.hiddenClaimed && st.hiddenClaimed[spot.id]); }
+function hiddenReady(st) { return GAME.hiddenSpots.filter(s => hiddenRevealed(st, s) && !hiddenClaimed(st, s)); } // 已現形未領（地圖紅點用）
+// 獎勵照地方等級算：銀兩/經驗/精魄為底，輪替給寶石、免費尋命、天御殘頁、材料（深處那個加倍）
+function hiddenReward(st, spot) {
+  const g = gOf(spot.lv), deep = spot.idx === 1, mul = deep ? 2 : 1;
+  const R = { silver: Math.round(30 * Math.pow(g + 4, 1.5)) * mul, exp: Math.round(expRef(spot.lv) * 0.08) * mul,
+    soul: Math.round(10 + g * 2) * mul };
+  const kind = (GAME.hiddenSpots.indexOf(spot) + (deep ? 1 : 0)) % 4;
+  if (kind === 0) R.gem = 1; else if (kind === 1) R.fateFree = deep ? 3 : 1;
+  else if (kind === 2) R.pages = deep ? 2 : 1;
+  else { const pl = placeOf(spot.place), mats = [];
+    for (const z of pl.zones) for (const [k] of z.spawns) for (const [mat] of GAME.monsters[k].drops) if (mat !== '精魄' && !mats.includes(mat)) mats.push(mat);
+    if (mats.length) R.mats = { [mats[GAME.hiddenSpots.indexOf(spot) % mats.length]]: (5 + Math.round(g)) * mul }; }
+  return R;
+}
+function grantExploreReward(st, rt, R) {
+  const got = { silver: 0, exp: 0, soul: 0, pages: 0, fateFree: 0, gem: null, mats: {} };
+  if (R.silver) { st.silver += R.silver; got.silver = R.silver; }
+  if (R.soul) { st.mats['精魄'] = (st.mats['精魄'] || 0) + R.soul; got.soul = R.soul; }
+  if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
+  if (R.fateFree && st.fate) { st.fate.free = (st.fate.free || 0) + R.fateFree; got.fateFree = R.fateFree; }
+  if (R.gem) { const gk = gainGem(st); got.gem = GAME.gems.types[gk].name; }
+  for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; }
+  if (R.exp) { got.exp = R.exp; gainExp(st, rt, R.exp); }
+  return got;
+}
+function hiddenClaim(st, rt, id) {
+  const spot = hiddenSpotById(id);
+  if (!spot || hiddenClaimed(st, spot) || !hiddenRevealed(st, spot)) return null;
+  if (!st.hiddenClaimed) st.hiddenClaimed = {};
+  st.hiddenClaimed[spot.id] = 1; // 先記下，防重複領
+  const got = grantExploreReward(st, rt, hiddenReward(st, spot));
+  emit(rt, { t: 'hiddenSpot', id: spot.id, name: spot.name, line: spot.line, got });
+  return { spot, got };
+}
+// 秘境
+function secretGap(first) { const E = GAME.exploreMap.secret, r = first ? E.first : E.every; return Math.round(r[0] + rng() * (r[1] - r[0])); }
+function newSecret(first) { return { cd: first ? 1200 : 5400, portal: null, found: 0, runs: 0, missed: 0, cleared: 0 }; } // 初始計時固定不吃隨機數（不影響開局十連等既有隨機序列）；之後每次重置才隨機 60~120 分
+function secretEnsure(st) { if (!st.secret) st.secret = newSecret(false); return st.secret; }
+function secretTick(st, rt, dt) {
+  const S = secretEnsure(st), E = GAME.exploreMap.secret;
+  if (rt.secretRun) return; // 秘境進行中不計時
+  if (S.portal) {
+    if (rt.offline) return; // 離線時入口不倒數（回來還在；離線結算不會把入口耗掉）
+    S.portal.left -= dt;
+    if (S.portal.left <= 0) { S.portal = null; S.missed++; S.cd = secretGap(false); emit(rt, { t: 'secretGone' }); }
+    return;
+  }
+  if (st.inTown || rt.tower) return; // 城裡、塔裡不累積
+  S.cd -= dt;
+  if (S.cd <= 0 && !rt.offline) { // 離線只累積計時，入口等上線才刷（回來很快就出現）
+    const z = zoneById(st.zone);
+    S.portal = { zone: st.zone, left: E.portalSec }; S.found++;
+    emit(rt, { t: 'secretPortal', zone: st.zone, place: z ? z.place : '', name: z ? z.name : '', left: E.portalSec });
+  }
+}
+function secretEnter(st, rt) {
+  const S = secretEnsure(st);
+  if (!S.portal || st.inTown || rt.tower || rt.secretRun || rt.mode === 'down') return null;
+  S.portal = null; S.runs++;
+  rt.secretRun = { waves: GAME.exploreMap.secret.waves, total: GAME.exploreMap.secret.waves, zone: st.zone };
+  rt.mobs = []; rt.mob = null; rt.mode = 'search'; rt.wait = 0.5;
+  emit(rt, { t: 'secretEnter', waves: rt.secretRun.total });
+  return rt.secretRun;
+}
+function secretBuffGroup(st, rt) {
+  const E = GAME.exploreMap.secret, last = rt.secretRun.waves === 1;
+  for (const m of rt.mobs) {
+    m.secret = true;
+    m.hp = m.maxHp = Math.round(m.maxHp * E.mobHp); m.atk = Math.round(m.atk * E.mobAtk);
+    m.exp = Math.round(m.exp * E.reward); m.silver = Math.round(m.silver * E.reward); m.dropMult = (m.dropMult || 1) * E.drop;
+    m.label = '秘境・' + m.label;
+  }
+  if (last && rt.mobs.length) { // 末波守秘者：第一隻變成守秘者（血攻大漲，獎勵再加）
+    const k = rt.mobs[0];
+    k.keeper = true; k.hp = k.maxHp = Math.round(k.maxHp * E.keeperHp); k.atk = Math.round(k.atk * E.keeperAtk);
+    k.exp = Math.round(k.exp * 2); k.silver = Math.round(k.silver * 2);
+    k.label = '守秘者・' + k.name;
+  }
+  emit(rt, { t: 'secretWave', wave: rt.secretRun.total - rt.secretRun.waves + 1, total: rt.secretRun.total, last });
+}
+function secretWaveDone(st, rt) {
+  const run = rt.secretRun; run.waves--;
+  if (run.waves > 0) { rt.mode = 'search'; rt.wait = 1; return; }
+  rt.secretRun = null;
+  const S = secretEnsure(st); S.cleared++; S.cd = secretGap(false);
+  const g = gOf(st.lv);
+  const R = { silver: Math.round(10 * Math.pow(g + 4, 1.5)), soul: Math.round(10 + g * 2) }; // 約半小時刷怪收入＋擊倒 ×2.5，90 分鐘一次不爆經濟
+  if (rng() < 0.5) R.gem = 1;
+  if (rng() < 0.4) R.pages = 1;
+  if (rng() < 0.4) R.fateFree = 2;
+  const got = grantExploreReward(st, rt, R);
+  emit(rt, { t: 'secretDone', got });
+  if (st.hp < rt.d.maxHp * GAME.rules.restBelow) { rt.mode = 'rest'; emit(rt, { t: 'rest' }); }
+  else { rt.mode = 'search'; rt.wait = GAME.rules.searchSec; }
+}
+function secretFail(st, rt) {
+  rt.secretRun = null;
+  const S = secretEnsure(st); S.cd = secretGap(false);
+  emit(rt, { t: 'secretFail' });
+}
+
 if (typeof module !== 'undefined') module.exports = { dailyEnsure, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
   GAME, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
-  itemPrice, skillUpCost, upgradeSkill, namedTier, shopInit, buyShop, buyDye, setDye, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
+  itemPrice, skillUpCost, upgradeSkill, skillVarOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, buyDye, setDye, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
   zoneUnlockText, zoneLvOk, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
   useBuff, buyItem, canCraft, craftItem, genRequest, fillBoard, turnIn, rerollRequest, MAT_LV,
   mainStep, mainProgress, mainClaim, mainCanSkip, featureOpen, mainBegin,
   freshState, genGear, gearName, gearBase, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
   receiveGear, bestGear, ensureWeaponGear, reviveCost, revive, tierFx, tierLine, mainCh,
-  exploreOf, explored, zoneLvOk, zoneExploreOk, placesDone, drinkItem,
+  exploreOf, explored, zoneLvOk, zoneExploreOk, placesDone, drinkItem, placeOf, placeProgress, chapterProgress, hiddenSpotById, hiddenRevealed, hiddenClaimed, hiddenReady, hiddenReward, hiddenClaim, newSecret, secretEnsure, secretTick, secretEnter, secretGap,
   rankOf, rankName, rankByMerit, examReady, examStart, deeds, towerOpen, towerNext, towerById, towerBest, towerUnlocked, towerStart, towerEnd, makeMob,
   skillKnown, ultKnown, hasBook, bookName, bookLv, buyBook, exchangePages, gainBook, readBooks, castUlt, ultReady, castManual, skillCfg, setSkillCfg, activeOrder, moveSkill, learnBook,
   atkShare, shareWord, atkSum,
@@ -6381,7 +6947,29 @@ const PAL = {
   primalbeast:{ body: '#6a5a3a', dark: '#4a3e26', deep: '#342a18', bone: '#9af0b0', eye: '#c8ffd0' },
   alchemist:  { body: '#7a2a22', dark: '#501a14', mask: '#f2d58a', mark: '#e04a2a', blade: '#f8c070' },
   flowersoul: { body: '#7a3a5e', deep: '#52263e', vine: '#5a8a4a', leaf: '#ff90c0', eye: '#fff0f8' },
-  eclipse:    { body: '#2a2236', light: '#8a6ad0', dark: '#1a1424', deep: '#e8503a', eye: '#ff7a4a', accent: '#c8a8f8', horn: '#c8a8f8' }
+  eclipse:    { body: '#2a2236', light: '#8a6ad0', dark: '#1a1424', deep: '#e8503a', eye: '#ff7a4a', accent: '#c8a8f8', horn: '#c8a8f8' },
+  guzhao:     { body: '#4a4234', dark: '#332c20', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0' },
+  zhaodeng:   { body: '#e8d8a0', light: '#fff4c8', dark: '#b8a060', deep: '#8a743e', accent: '#f2d58a', eye: '#3a2e14' },
+  lingshuang: { body: '#5a6a7a', dark: '#3e4c5a', mask: '#eef4f8', mark: '#8ac8e8', blade: '#cfe8f4' },
+  xiaoling:   { body: '#c8d4da', dark: '#8a9aa4', deep: '#5e6e78', bone: '#f4f8fa', eye: '#4a7a9a' },
+  jiaxing:    { body: '#f2d58a', light: '#fff8d8', dark: '#c8a84e', eye: '#5a4414' },
+  yuetan:     { body: '#3a6a7a', light: '#7ab8c8', dark: '#264a56', deep: '#16303a', accent: '#f2d58a', eye: '#f8f070' },
+  zhongjian:  { body: '#8a94a0', light: '#d8e0e8', dark: '#5a646e', accent: '#c9a45c', blade: '#e8eef4' },
+  youyun:     { body: '#7a6a8a', light: '#b8a8c8', dark: '#54465e', deep: '#382e42', leaf: '#c8b8d8', accent: '#f2e8f8' },
+  lindao:     { body: '#6a7682', dark: '#48525c', deep: '#2e363e', bone: '#e8eef2', eye: '#bfe4ff' },
+  xiaofengke: { body: '#3e4a56', dark: '#2a343e', mask: '#d8dee4', mark: '#7a9ab0', blade: '#c8d4de' },
+  dongyuan:   { body: '#a8bcc8', dark: '#748a98', deep: '#4c5e6a', crack: '#bfe8ff', eye: '#eaf6ff' },
+  liaoshan:   { body: '#5e5240', dark: '#423a2c', mask: '#e0d4b8', mark: '#a88a5a', blade: '#c8b898' },
+  shanliao:   { body: '#7a8a6a', light: '#c8d8b0', dark: '#54624a', accent: '#e8d49a', blade: '#d8e4c8' },
+  tianyinlian:{ body: '#e8eef4', deep: '#a8b8c8', vine: '#6a8a9a', leaf: '#ffffff', eye: '#8ac8e8' },
+  mofeng:     { body: '#3a2c44', dark: '#281e32', mask: '#d8c8e0', mark: '#a86ad0', blade: '#c8a8d8' },
+  menqian:    { body: '#5a5468', light: '#b8b0c8', dark: '#3e3a4a', accent: '#f2d58a', blade: '#e0d8f0' },
+  jiaxingshou:{ body: '#8a7a4a', dark: '#5e522e', deep: '#3e361c', bone: '#f2d58a', eye: '#fff8d8' },
+  shouzhong:  { body: '#6a7682', light: '#c8d4de', dark: '#48525c', accent: '#c9a45c', blade: '#eef4f8' },
+  huaming:    { body: '#2e2a34', dark: '#1e1c24', mask: '#f0ead8', mark: '#3a3a3a', blade: '#8a8a92' },
+  shoumenyin: { body: '#5a6068', dark: '#3e444a', deep: '#282e34', crack: '#8ac8e8', eye: '#cfe8ff' },
+  lianbanshou:{ body: '#d8e4ec', deep: '#9ab0c0', vine: '#5a7a8a', leaf: '#ffffff', eye: '#6ab8d8' },
+  yanguimen:  { body: '#241e2e', dark: '#16121e', mask: '#e8e0d0', mark: '#c8423a', blade: '#f0e8d8' }
 };
 function mobSvg(key) { const m = GAME.monsters[key]; return ART[m.art](Object.assign({}, PAL_DEF, PAL[m.pal] || {})); }
 
@@ -7022,7 +7610,18 @@ const BIOME = {
   '古丹城': { g: ['#6a4a3a', '#5c3e30', '#7a5846'], tuft: null, patch: [['pave', { c: '#7a6250', m: '#4e3c30', all: true }], ['cracks', { n: 6 }]], props: [['house', 4, { wall: '#b8a088', roof: ['#4a1e18', '#6a2a22', '#8a3a2e'] }], ['rlantern', 4], ['ruin', 2], ['stele', 1]], amb: 'embers' },
   '蓮清臺': { g: ['#5a7a70', '#4e6c62', '#688a80'], tuft: '#7aa090', patch: [['water', { c: '#4a8a8a', n: 3, edge: '#f4f8f6' }], ['flowers', { c: ['#ffffff', '#f4e8f0'], n: 8 }]], props: [['fbush', 4, { f: '#ffffff' }], ['willow', 3], ['slantern', 2], ['rock', 2]], amb: 'fluff' },
   '百花大地': { g: ['#5a7a48', '#4e6c3e', '#688a56'], tuft: '#7aa05a', patch: [['flowers', { c: ['#e888b8', '#f8e870', '#ffffff', '#c8a0e8', '#f08a5a'], n: 22 }]], props: [['fbush', 8, { f: '#e888b8' }], ['fbush', 4, { f: '#f8e870' }], ['tree', 3, { leaf: ['#8a4a6a', '#c070a0', '#f0a8cc'] }]], amb: 'petals' },
-  '宿月區': { g: ['#2a2436', '#221e2e', '#342e42'], tuft: '#3e3650', patch: [['cracks', { n: 14 }], ['water', { c: '#3a3a6a', n: 1, edge: '#c8c0f0' }], ['dirt', { c: '#1a1424', n: 4 }]], props: [['ruin', 4, { c: ['#241e30', '#3a3248', '#524a64'] }], ['dead', 4, { c: '#140e1a' }], ['rock', 3, { c: ['#2a2436', '#443c54', '#5e5674'] }]], amb: 'miasma' }
+  '宿月區': { g: ['#2a2436', '#221e2e', '#342e42'], tuft: '#3e3650', patch: [['cracks', { n: 14 }], ['water', { c: '#3a3a6a', n: 1, edge: '#c8c0f0' }], ['dirt', { c: '#1a1424', n: 4 }]], props: [['ruin', 4, { c: ['#241e30', '#3a3248', '#524a64'] }], ['dead', 4, { c: '#140e1a' }], ['rock', 3, { c: ['#2a2436', '#443c54', '#5e5674'] }]], amb: 'miasma' },
+  // 陰區
+  '孤照村': { g: ['#4a4234', '#3e382c', '#584e3e'], tuft: '#6a5e46', patch: [['path', { c: '#7a6a50', w: 10 }], ['dirt', { c: '#332c20', n: 4 }]], props: [['slantern', 6], ['house', 2, { wall: '#b8a888' }], ['fence', 3], ['dead', 2]], amb: 'wisps' },
+  '小淩村': { g: ['#b8c4cc', '#a8b4be', '#c8d2da'], tuft: '#8a9aa4', patch: [['snow', { n: 6 }], ['path', { c: '#9aa6ae', w: 9 }]], props: [['house', 3, { wall: '#c0b8a8' }], ['sword', 4], ['pine', 3, { snow: true }], ['ice', 2]], amb: 'snow' },
+  '江水霞臺': { g: ['#4a3a4e', '#3e3042', '#58465e'], tuft: '#6a546e', patch: [['river', { c: '#3a4a6a', w: 18, edge: '#c8b8d8' }], ['pave', { c: '#7a6a80', m: '#4e4254' }]], props: [['pillar', 5, { c: ['#3a3042', '#5a4a64', '#7a6486'], glow: '#f2d58a' }], ['slantern', 2], ['stele', 2]], amb: 'sparks' },
+  '遙玥譚': { g: ['#3e5a5e', '#345054', '#4a686c'], tuft: '#5a7a72', patch: [['water', { c: '#2a5a6a', n: 3, edge: '#a8c8c8' }], ['pave', { c: '#7a8280', m: '#4e5654' }]], props: [['sword', 7], ['tomb', 4], ['reeds', 5], ['slantern', 2]], amb: 'mist' },
+  '幽蘊鎮': { g: ['#4e4a52', '#423e46', '#5e5a62'], tuft: null, patch: [['pave', { c: '#6e6a72', m: '#46424a', all: true }]], props: [['house', 5, { wall: '#a89a88', roof: ['#2a2430', '#3e3446', '#54485e'] }], ['rlantern', 6], ['slantern', 3]], amb: 'wisps' },
+  '蕭獨凜道': { g: ['#5a6068', '#4c525a', '#6a7078'], tuft: '#747a72', patch: [['cracks', { n: 12 }], ['path', { c: '#7e848c', w: 8 }]], props: [['rock', 7, { big: true, c: ['#42484e', '#5e666e', '#7e868e'] }], ['sword', 4], ['dead', 3]], amb: 'dust' },
+  '凍原大地': { g: ['#d2dce2', '#c0ccd4', '#e2eaef'], tuft: '#a4b2ba', patch: [['snow', { n: 8 }], ['water', { c: '#7fa8c0', n: 2, edge: '#f4f8fa' }]], props: [['ice', 5], ['rock', 5, { snow: true }], ['pine', 3, { snow: true }], ['ruin', 2]], amb: 'snow' },
+  '寮山區': { g: ['#4e5e3e', '#425234', '#5c6e4a'], tuft: '#6a8052', patch: [['path', { c: '#8a7a5a', w: 10 }], ['dirt', { c: '#3a3226', n: 4 }]], props: [['house', 3, { wall: '#c8b898' }], ['tree', 5, { leaf: ['#2e4a22', '#3e622c', '#567e3a'] }], ['fence', 3], ['slantern', 2]], amb: 'fireflies' },
+  '天陰區': { g: ['#3a4252', '#303848', '#464e62'], tuft: '#525e72', patch: [['pave', { c: '#5e687c', m: '#3a4252', all: true }], ['flowers', { c: ['#ffffff', '#f4e8f0'], n: 6 }]], props: [['pillar', 6, { c: ['#303848', '#4a5468', '#6a768c'], glow: '#cfe8ff' }], ['fbush', 3, { f: '#ffffff' }], ['slantern', 2]], amb: 'sparks' },
+  '魔峰區': { g: ['#322c3e', '#2a2634', '#3e384c'], tuft: '#4a4258', patch: [['cracks', { n: 16 }], ['dirt', { c: '#1e1a28', n: 5 }]], props: [['sword', 8], ['ruin', 4, { c: ['#282234', '#40384e', '#584e68'] }], ['rock', 4, { big: true }], ['dead', 2]], amb: 'miasma' }
 };
 const TOWER_AMB = { star: 'sparks', moon: 'mist', shadow: 'wisps', origin: 'embers', sword: 'dust' };
 function towerBiome(T) {
@@ -7607,9 +8206,9 @@ const MOOD = {
 };
 const MOOD_OF = {
   autumn: '仙緣鎮 蓮凝楓臺 葉城 秋逢鎮', mist: '明臺 月靈峰 水清臺 履風譚 冷繁城 崙閭譚 汐萬臺',
-  dust: '梁山城 凝鋒頂城 古道 鷲鋒區 獨古城 風臺', snow: '冷遠道 寒霜村 寒迭村',
-  dusk: '夜蘭山城 華月村 神參道 蟬風御村 夢華江區', lantern: '鳳城郊外 古丹城', ember: '烈血譚 殤陽區 燎原山',
-  miasma: '明羽村 姑息大地 初始大地', deep: '陰籐道', night: '冥月鎮 降靈臺 燮影鎮 影界臺 星夜大地 宿月區'
+  dust: '梁山城 凝鋒頂城 古道 鷲鋒區 獨古城 風臺 蕭獨凜道', snow: '冷遠道 寒霜村 寒迭村 小淩村 凍原大地',
+  dusk: '夜蘭山城 華月村 神參道 蟬風御村 夢華江區 江水霞臺 遙玥譚 寮山區', lantern: '鳳城郊外 古丹城 孤照村 幽蘊鎮', ember: '烈血譚 殤陽區 燎原山',
+  miasma: '明羽村 姑息大地 初始大地 魔峰區', deep: '陰籐道', night: '冥月鎮 降靈臺 燮影鎮 影界臺 星夜大地 宿月區 天陰區'
 };
 const MOOD_PLACE = {}; for (const [k, v] of Object.entries(MOOD_OF)) for (const p of v.split(' ')) MOOD_PLACE[p] = k;
 const MOOD_TOWER = { star: 'night', moon: 'dusk', shadow: 'night', origin: 'ember', sword: 'dust' };
@@ -9006,6 +9605,30 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.38.1', d: '2026-12-24', items: [
+    '強化頁文字統一：六個部位每次強化都是三選一，武器、衣甲的卡片也照這樣寫（攻擊 +22 或少 5 換攻擊速度／爆擊率；血量 +80 或少 20 換格擋率／藥效）',
+    '強化卡片會顯示該部位目前累積的效果，武器、衣甲的累積攻擊、血量也看得到'
+  ] },
+  { v: '0.38.0', d: '2026-12-24', items: [
+    '地圖探索改版：地圖頁上方有探索地圖，霧區節點照每個地方的探索進度一點點打開，章節開圖百分比看得見',
+    '隱藏地點：每個地方藏著 2 個（劍塚、古祠、靈泉、石窟、觀星臺、藥圃、沉船、燈塔），探索過半現形第一個、全部探索完現形深處那個，點下去領獎勵（銀兩、經驗、精魄，還有寶石、免費尋命、天御殘頁或材料）。已經探索過的地方，隱藏地點直接現形，不用重刷',
+    '隨機秘境：狩獵中約每 1～2 小時會出現秘境入口（戰鬥畫面有橫幅、地圖按鈕有紅點），10 分鐘內點「進入秘境」打三波強敵，經驗銀兩 ×2.5、掉落 ×2，第三波有守秘者，通關另有獎勵。錯過入口就消失；離線時不會刷出，但時間照樣累積，回來很快就會出現',
+    '秘境裡重傷會被送出來，已經拿到的擊倒獎勵還在。城裡和塔裡不會累積秘境計時'
+  ] },
+  { v: '0.37.1', d: '2026-12-24', items: [
+    '陰區難度上調一點：魔物血量、攻擊提高，經驗、銀兩、掉落也跟著提高，推進速度不會被吃掉',
+    '陰區精英必帶詞綴（疾風、厚甲、狂怒、吸血、鏡影），名字前面會寫；一般魔物有 4% 機率變異帶詞綴，獎勵約三倍',
+    '陰潮湧動：陰區每隔一分多鐘湧上一波，下一批魔物更多、更兇，獎勵更好',
+    '陰區剋制擊倒有額外獎勵：經驗、銀兩 +25%，還可能多掉精魄。換對兵器、看準架勢更划算',
+    '門那邊的晏歸會變招：血量過半起手變快，剩四分之一時架勢裡多一式專剋你的'
+  ] },
+  { v: '0.37.0', d: '2026-12-23', items: [
+    '第六章〈回頭〉開放：陰區十個地方（孤照村→小淩村→江水霞臺→遙玥譚→幽蘊鎮→蕭獨凜道→凍原大地→寮山區→天陰區→魔峰區），主線 21 步。這一次，我們一起回頭',
+    '招式 Lv.3＋變招：第六章、角色 Lv.50 以後，招式能升到 Lv.3，升級時二選一——「鋒」傷害類係數 ×1.18，或「守」效果類（護盾、回復、減傷、緩速、易傷、機率）×1.25，選了不能改。花銀兩、精魄、陰區材料和天陰蓮心',
+    '陰區套裝：守門套（2 件血量 +3%、減傷 +2%；4 件再血量 +4%、剋制 +4%）與假星套（2 件攻擊 +3%、爆擊 +0.5%；4 件再攻擊 +5%、冷卻 +0.5%）。陰區掉的裝備有機會帶套裝，精英、首領機率較高；套裝件不會被自動分解',
+    '部位強化上限開到 +12（第六章），65、70 次突破改用陰區材料；合計 +70 解鎖新共鳴（攻擊 +1.5% 或血量 +2%）',
+    '白銀上品守門試煉在魔峰門前。打完第六章，天霖國篇完，下一站玄夜'
+  ] },
   { v: '0.36.0', d: '2026-12-23', items: [
     '部位強化改三選一：點部位先出三個選項，自己選一個才扣費（還沒選可以取消）。兵器、衣甲可以照舊拿攻擊、血量，或少拿一點換一條詞條。命格是抽的、強化是選的、裝備是掉的',
     '新增共鳴：六個部位合計每 +10 解鎖一階，二選一（回氣/藥效、天御集氣/剋制、冷卻/命中、經驗/掉落、攻擊/血量…），選了不能改。已經練過的可以直接在強化頁補選',
@@ -9413,6 +10036,13 @@ function handle(e) {
       const tl = trailLine(z.id); if (tl) { noteShow('沿路・' + z.place + '・' + z.name, tl); addLog('<span class="k-gold">沿路・' + z.name + '：' + tl + '</span>'); } // v0.28
       pulse($('#loc'), 'lvup'); renderLoc(); panelDirty = true; break;
     }
+    case 'hiddenSpot': addLog('<span class="k-gold">隱藏地點「' + e.name + '」：' + e.line + '</span>'); panelDirty = true; break;
+    case 'secretPortal': addLog('<span class="k-lv">✦ 秘境入口出現了！在「' + e.place + '・' + e.name + '」附近，' + Math.round(e.left / 60) + ' 分鐘內可以進入（三波強敵，獎勵豐厚）</span>'); toast('✦ 秘境入口出現了，限時進入！', 2); audPlay('quest'); renderSecretBar(); panelDirty = true; break;
+    case 'secretGone': addLog('秘境入口消失了，下次再留意。'); renderSecretBar(); panelDirty = true; break;
+    case 'secretEnter': addLog('<span class="k-lv">踏進秘境——共 ' + e.waves + ' 波，魔物更兇，獎勵更好。重傷就會被送出來。</span>'); renderSecretBar(); resetArena(); break;
+    case 'secretWave': addLog('<span class="k-gold">秘境第 ' + e.wave + '／' + e.total + ' 波' + (e.last ? '——守秘者出現了！' : '') + '</span>'); resetArena(); break;
+    case 'secretDone': addLog('<span class="k-lv">秘境通關！' + gotText(e.got) + '</span>'); toast('秘境通關！', 2); audPlay('quest'); panelDirty = true; break;
+    case 'secretFail': addLog('<span class="k-bad">秘境失敗，被送了出來。已經拿到的獎勵還在。</span>'); panelDirty = true; break;
     case 'town': renderTown(); break; // v0.29 主城
     case 'road': { // v0.28 路上的事
       const g = roadGot(e.got); noteShow('路上・' + zoneById(st.zone).name, e.line, g);
@@ -9698,10 +10328,18 @@ function bookHint() {
   return st.lv >= GAME.ult.lv && !ultKnown(st, w) && (st.pages || 0) >= GAME.books.pages;
 }
 function gearHint() { return st.gear.some(it => it.isNew && (it.q === 4 || (gearOwner(st, it) === st.weapon && gearDelta(st, it) > 0))); }
+function renderSecretBar() { // v0.38 秘境入口橫幅（戰鬥畫面上，限時倒數）
+  const bar = $('#secretBar'); if (!bar || !st) return;
+  const S = st.secret;
+  if (S && S.portal && !st.inTown) {
+    bar.classList.remove('hidden');
+    $('#secretTx').innerHTML = '<b>✦ 秘境入口</b>出現了（剩 ' + Math.ceil(S.portal.left / 60) + ' 分鐘）——三波強敵，經驗銀兩 ×2.5，通關另有獎勵';
+  } else bar.classList.add('hidden');
+}
 function renderTabs() {
   document.querySelectorAll('#tabs button, .side .fn, .setbtn').forEach(b => {
     b.classList.toggle('on', b.dataset.t === tab);
-    const dot = (b.dataset.t === 'quest' && (questReady() || (featureOpen(st, 'board') && st.board.some(r => (st.mats[r.mat] || 0) >= r.n)))) || (b.dataset.t === 'gear' && gearHint()) || (b.dataset.t === 'sword' && forgeReady()) || (b.dataset.t === 'fate' && fateHint()) || (b.dataset.t === 'stats' && pointsFree(st, st.weapon) > 0) || (b.dataset.t === 'skill' && bookHint()) || (b.dataset.t === 'quest' && towerOpen(st) && !GAME.towers.some(T => towerBest(st, T.id) > 0)) || (b.dataset.t === 'codex' && codexReady()) || (b.dataset.t === 'daily' && dailyHint(st)) || (b.dataset.t === 'settings' && changelogSeen() !== GAME.meta.version);
+    const dot = (b.dataset.t === 'quest' && (questReady() || (featureOpen(st, 'board') && st.board.some(r => (st.mats[r.mat] || 0) >= r.n)))) || (b.dataset.t === 'gear' && gearHint()) || (b.dataset.t === 'sword' && forgeReady()) || (b.dataset.t === 'fate' && fateHint()) || (b.dataset.t === 'stats' && pointsFree(st, st.weapon) > 0) || (b.dataset.t === 'skill' && bookHint()) || (b.dataset.t === 'quest' && towerOpen(st) && !GAME.towers.some(T => towerBest(st, T.id) > 0)) || (b.dataset.t === 'codex' && codexReady()) || (b.dataset.t === 'daily' && dailyHint(st)) || (b.dataset.t === 'map' && (hiddenReady(st).length > 0 || !!(st.secret && st.secret.portal))) || (b.dataset.t === 'settings' && changelogSeen() !== GAME.meta.version);
     const has = b.querySelector('.dot');
     if (dot && !has) b.insertAdjacentHTML('beforeend', '<span class="dot"></span>');
     if (!dot && has) has.remove();
@@ -9762,6 +10400,15 @@ function renderPanel() {
     const ch = GAME.chapters.find(c => c.id === viewChap);
     if (ch.open) {
       h += '<p class="note" style="margin-bottom:8px">' + ch.desc + '</p>';
+      { // v0.38 探索地圖：霧區節點（地方探索進度）＋章節開圖進度＋秘境狀態
+        const cp = chapterProgress(st, ch), S = secretEnsure(st);
+        h += '<div class="sec"><h3>探索地圖・' + ch.name + ' <span class="note">已探索 ' + cp.done + '／' + cp.all + ' 區（' + Math.round(cp.pct * 100) + '%）・隱藏地點 ' + GAME.hiddenSpots.filter(x => x.chapter === ch.name && hiddenClaimed(st, x)).length + '／' + GAME.hiddenSpots.filter(x => x.chapter === ch.name).length + '</span></h3>' +
+          '<div class="fogbar"><i style="width:' + Math.round(cp.pct * 100) + '%"></i></div><div class="fogmap">' +
+          ch.places.map((pl, i) => { const pr = placeProgress(st, pl), cls = pr >= 1 ? 'open' : pr > 0 ? 'part' : '', cur = pl.zones.some(z => z.id === st.zone);
+            return (i ? '<span class="foglink' + (pr > 0 ? ' open' : '') + '"></span>' : '') + '<span class="fognode ' + cls + (cur ? ' cur' : '') + '"><i>' + (pr >= 1 ? '✓' : pr > 0 ? Math.round(pr * 100) + '%' : '霧') + '</i><small>' + pl.name + '</small></span>'; }).join('') + '</div>' +
+          '<p class="note">' + (S.portal ? '✦ <b>秘境入口開著</b>（剩 ' + Math.ceil(S.portal.left / 60) + ' 分鐘）：<button class="btn" data-secret="1" style="padding:4px 12px">進入秘境</button>' : rt.secretRun ? '秘境進行中：第 ' + (rt.secretRun.total - rt.secretRun.waves + 1) + '／' + rt.secretRun.total + ' 波' : '秘境：狩獵中約每 1～2 小時隨機出現入口，限時 10 分鐘進入，三波強敵、獎勵豐厚（已通關 ' + (S.cleared || 0) + ' 次）') + '</p>' +
+          '<p class="note">每個地方藏著 2 個隱藏地點：探索過半現形第一個，全部探索完現形深處那個。獎勵有銀兩、經驗、精魄，還有寶石、免費尋命、天御殘頁或材料。</p></div>';
+      }
       for (const pl of ch.places) {
         const cur = pl.zones.some(z => z.id === st.zone), lock = !zoneUnlocked(st, pl.zones[0].id);
         const rare = pl.zones.some(z => z.spawns.some(([k]) => GAME.monsters[k].rank === 'boss')) ? '首領' : pl.zones.some(z => z.spawns.some(([k]) => GAME.monsters[k].rank === 'elite')) ? '精英' : '';
@@ -9769,7 +10416,12 @@ function renderPanel() {
         h += '<div class="place' + (cur ? ' cur' : '') + (lock ? ' locked' : '') + '"><div class="ph"><b>' + pl.name + (pl.hub ? '<span class="tag" style="margin-left:6px">' + (GAME.cities.some(c => c.anchor === pl.name) ? '主城' : '大城') + '</span>' : '') + (rare ? '<span class="rare">有' + rare + '</span>' : '') + '<span class="xp">探索 ' + nDone + '／' + pl.zones.length + '</span></b><span>Lv.' + pl.zones[0].lv[0] + (pl.zones[pl.zones.length - 1].lv[1] > pl.zones[0].lv[0] ? '～' + pl.zones[pl.zones.length - 1].lv[1] : '') + '</span>' + ((cc => cc && cityOpen(st, cc.id) && st.inTown !== cc.id ? '<button class="tocity" data-city="' + cc.id + '">進城</button>' : '')(GAME.cities.find(c => c.anchor === pl.name))) + '</div><div class="subs">' +
           pl.zones.map(z => { const zl = !zoneUnlocked(st, z.id), dn = explored(st, z), pc = Math.round(exploreOf(st, z) / z.need * 100);
             const why = !zoneExploreOk(st, z.id) ? '未探索' : zoneUnlockText(z) + ' 解鎖';
-            return '<button data-z="' + z.id + '" class="' + (z.id === st.zone ? 'on' : '') + (dn ? ' done' : '') + '"' + (zl ? ' disabled' : '') + '>' + z.name + '<small>' + (zl ? why : zoneLvText(z) + (dn ? '・已探索' : '・' + pc + '%')) + '</small>' + (!zl && !dn && pc ? '<span class="xb" style="width:' + pc + '%"></span>' : '') + '</button>'; }).join('') + '</div></div>';
+            return '<button data-z="' + z.id + '" class="' + (z.id === st.zone ? 'on' : '') + (dn ? ' done' : '') + '"' + (zl ? ' disabled' : '') + '>' + z.name + '<small>' + (zl ? why : zoneLvText(z) + (dn ? '・已探索' : '・' + pc + '%')) + '</small>' + (!zl && !dn && pc ? '<span class="xb" style="width:' + pc + '%"></span>' : '') + '</button>'; }).join('') + '</div>' +
+          '<div class="hspots">' + GAME.hiddenSpots.filter(x => x.place === pl.name).map(x => {
+            if (hiddenClaimed(st, x)) return '<span class="hspot done">✦ ' + x.name + '<small>已探索過</small></span>';
+            if (hiddenRevealed(st, x)) return '<button class="hspot ready" data-hidden="' + x.id + '">✦ ' + x.name + '<small>隱藏地點現形了——點我探索領獎</small></button>';
+            return '<span class="hspot lock">？？？<small>' + (x.idx ? '這個地方全部探索完，霧裡還有東西' : '這個地方探索過半，霧裡有東西') + '</small></span>';
+          }).join('') + '</div></div>';
       }
     } else {
       h += '<p class="note">' + ch.name + '尚未開放。' + (ch.note ? ch.note + '。' : '') + '</p><div class="lockplaces">' + ch.places.map(n => '<span>' + n + '</span>').join('') + '</div>';
@@ -9955,6 +10607,8 @@ function gotText(g) {
   if (g.fateFree) a.push('免費尋命 +' + g.fateFree + ' 次');
   if (g.gear) a.push('裝備「' + g.gear + '」');
   if (g.fateCard) a.push('☆' + g.fateCard.star + ' 命格「' + GAME.fate.list[g.fateCard.k].name + '」');
+  if (g.gem) a.push(g.gem + ' +1');
+  for (const k in g.mats || {}) a.push(k + '×' + g.mats[k]);
   return a.join('、');
 }
 function tideText() {
@@ -10082,9 +10736,18 @@ function forgePanel() {
   else h += '<h3 class="serif" style="font-size:14px;margin-top:6px">第 ' + (n + 1) + ' 次強化' + (c.breakthrough ? '（突破，需要特殊材料）' : '') + '</h3><div class="cost">' + costRows(c) + '</div>';
   h += '<div class="forge">' + GAME.gear.slots.map(s => {
     const lv = forgeLv(st, s), P = GAME.forge.per[s], full = lv >= forgeCap(st);
-    const pool = GAME.forge.pool[s], gives = pool ? '三選一：' + pool.map(k => GAME.forge.fxName[k]).join('、') : '每次 ' + [P.atk ? '攻擊 +' + P.atk : '', P.hp ? '血量 +' + P.hp : ''].filter(x => x).join('、') + '（或換詞條）';
+    const pool = GAME.forge.pool[s];
+    // v0.38.1 六個部位統一寫法：每次強化都是三選一（武器/衣甲是固定值，或少一點換詞條）
+    const gives = pool ? '三選一：' + pool.map(k => GAME.forge.fxName[k]).join('、')
+      : s === '武器' ? '三選一：攻擊 +' + P.atk + '，或少 5 換攻擊速度／爆擊率'
+      : '三選一：血量 +' + P.hp + '，或少 20 換格擋率／藥效';
     const got = {}; for (const [k, v] of forgeRolls(st, s)) got[k] = (got[k] || 0) + v;
-    const have = pool && Object.keys(got).length ? '<em class="fgx">' + pool.filter(k => got[k]).map(k => GAME.forge.fxName[k] + ' +' + pc2(got[k] * 100) + '%').join('<br>') + '</em>' : '';
+    // 累積效果六部位都顯示：武器/衣甲含固定值（扣掉換詞條少拿的部分），其餘顯示詞條合計
+    const haveLines = [];
+    if (P.atk && lv) haveLines.push('攻擊 +' + fmt(P.atk * lv + (got.atk || 0)));
+    if (P.hp && lv) haveLines.push('血量 +' + fmt(P.hp * lv + (got.hp || 0)));
+    for (const k of Object.keys(GAME.forge.fxName)) if (got[k]) haveLines.push(GAME.forge.fxName[k] + ' +' + pc2(got[k] * 100) + '%');
+    const have = haveLines.length ? '<em class="fgx">' + haveLines.join('<br>') + '</em>' : '';
     return '<button data-forge="' + s + '"' + (full || !ok ? ' disabled' : '') + '><b>' + s + '</b><span class="fgl">+' + lv + '<small> / ' + forgeCap(st) + '</small></span><small>' + (full ? '已到上限' : gives) + '</small>' + have + '</button>';
   }).join('') + '</div>';
   const L = st.forgeLast; if (L && L.roll) h += '<p class="note" style="color:var(--gold)">上一次：' + L.slot + ' 選了「' + GAME.forge.fxName[L.roll[0]] + ' +' + pc2(L.roll[1] * 100) + '%' + (L.roll[2] ? '（突破，加倍）' : '') + '」</p>';
@@ -10105,7 +10768,7 @@ function forgePanel() {
     else h += '<p class="note">合計 +' + R.at + '：' + R.opts.map(o => o.name).join(' / ') + '（還差 ' + (R.at - n) + ' 次）</p>';
   }
   h += '</div>' + gemPanel();
-  h += '<p class="note" style="margin-top:8px">點一個部位，出三個選項自己選一個（還沒選不扣費）。兵器、衣甲可以照舊拿固定攻擊、血量，或少拿一點換一條詞條。花費看六個部位加起來是第幾次：第 5、10、15…次是突破，要特殊材料，那一次的詞條數值加倍。強化綁在部位上，換裝備、換武器都不用重練。目前每個部位最多 +' + forgeCap(st) + '。</p>';
+  h += '<p class="note" style="margin-top:8px">點一個部位，出三個選項自己選一個（還沒選不扣費）。武器、衣甲也一樣三選一：照舊拿固定攻擊、血量，或少拿一點換一條詞條。花費看六個部位加起來是第幾次：第 5、10、15…次是突破，要特殊材料，那一次的詞條數值加倍。強化綁在部位上，換裝備、換武器都不用重練。目前每個部位最多 +' + forgeCap(st) + '。</p>';
   return h;
 }
 
@@ -10233,8 +10896,10 @@ function fateAfter(msg) { rt.d = derive(st); save(); if (msg) toast(msg); render
 /* ---------- 裝備畫面 ---------- */
 const QC = q => GAME.gear.quality[q].color;
 function gearBaseText(it) { return Object.entries(gearBase(it)).map(([k, v]) => GAME.gear.baseNames[k] + ' +' + v).join('、'); }
+function gearSetText(k) { const S = GAME.gear.sets[k], f = fx => Object.entries(fx).map(([a, v]) => affixLabel(a) + (GAME.gear.affixes[a].neg ? ' -' : ' +') + (Math.round(v * 1000) / 10) + '%').join('、'); return '2 件：' + f(S.fx2) + '；4 件再：' + f(S.fx4); }
 function gearDescHtml(it) {
   let h = gearBaseText(it);
+  if (it.set && GAME.gear.sets[it.set]) { const n = gearSetCounts(st)[it.set] || 0; h += '<br><span class="fx">' + GAME.gear.sets[it.set].name + '（穿戴 ' + n + ' 件）</span><br><span class="note">' + gearSetText(it.set) + '</span>'; }
   if (it.q === 4) { const dir = namedDir(it); h += '<br><span class="fx">名器・' + dir + '（' + GAME.gear.dirs[dir].desc + '）</span>'; }
   if (it.a.length) h += '<br>' + it.a.map(a => '<span' + (a[2] ? ' class="fx"' : '') + '>' + affixText(it, a) + '</span>').join('、');
   return h;
@@ -10262,6 +10927,8 @@ function gearWear() {
       (it ? gearNameHtml(it) + '<small>' + gearDescHtml(it) + '</small>' : '<b class="gn empty">未穿戴</b><small>' + (cand ? '行囊裡有 ' + cand + ' 件可以穿' : '打倒魔物有機會掉落') + '</small>') +
       '</div><div class="ctl"><span class="slotn">' + (slot === '武器' ? '兵器' : slot) + '</span></div></div>';
   }
+  const scounts = gearSetCounts(st), sfx = gearSetFx(st);
+  for (const k in GAME.gear.sets) if (scounts[k]) h += '<p class="note" style="margin-top:8px"><span class="fx">' + GAME.gear.sets[k].name + ' ' + scounts[k] + ' 件</span>：' + gearSetText(k) + (scounts[k] >= 2 ? '（已啟動' + (scounts[k] >= 4 ? ' 2 件＋4 件' : ' 2 件') + '）' : '（再穿 ' + (2 - scounts[k]) + ' 件啟動）') + '</p>';
   h += '<p class="note" style="margin-top:8px">兵器每把武器各穿各的；頭冠、衣甲、護腕、靴履、佩飾所有武器共用。品質由低到高：' +
     GAME.gear.quality.map(Q => '<span style="color:' + Q.color + '">' + Q.name + '</span>').join('、') + '。名品是有名字的名器，只會是兵器。</p>';
   return h + refinePanel();
@@ -10519,19 +11186,23 @@ function skillPanel(w, d, mine) {
   const list = GAME.skills[w] || [], sw = 0;
   const ek = mine ? setEditK(w) : 0, emem = mine ? setMembers(st, w, ek) : [], eCur = mine && ek === skillSets(st, w).cur;
   const custom = !!(st.skillOrder && st.skillOrder[w]);
-  let h = '<div class="sec"><h3>' + wName(w) + '的招式</h3><p class="note">第一招入門就會，其他招式要讀技能書才學得會（書肆買得到，魔物也會掉）。天霖國每把武器學得到 3 個主動招；被動、觸發學會就一直有效，不佔招式欄。<br>招式等級：第三章柳區（Lv.' + GAME.mastery.needLv[2] + '）以後能升到 Lv.2，每級傷害 +15%；Lv.3 跟著陰區開放。→ 後面是 Lv.' + GAME.mastery.max + ' 的數值。</p>' +
+  let h = '<div class="sec"><h3>' + wName(w) + '的招式</h3><p class="note">第一招入門就會，其他招式要讀技能書才學得會（書肆買得到，魔物也會掉）。天霖國每把武器學得到 3 個主動招；被動、觸發學會就一直有效，不佔招式欄。<br>招式等級：第三章柳區（Lv.' + GAME.mastery.needLv[2] + '）以後能升到 Lv.2，第六章陰區（Lv.' + GAME.mastery.needLv[3] + '）能升到 Lv.3 並選變招（鋒：傷害類 ×1.18／守：效果類 ×1.25，選了不能改），每級傷害 +15%。→ 後面是 Lv.' + GAME.mastery.max + ' 的數值。</p>' +
     (mine ? '<p class="note">招式欄 ' + barCount(st, w) + '／' + GAME.skillBar + ' 格：使用中那一組的招，全部會自動施放，點一下也能手動放。</p>' : '') + '</div>';
   if (mine) h += setsCard(w);
   h += ultCard(w, d);
   const order = activeOrder(st, d, w).map(r => r.i);
   list.forEach((s, i) => {
     const known = skillKnown(st, w, i), lvOk = st.lv >= s.lv, learned = known && lvOk, [ml, xp] = masteryOf(st, w, i);
-    const cur = resolveSkill(d, sw, s, i, ml), max = resolveSkill(d, sw, s, i, GAME.mastery.max), ty = TYPE_TXT[s.type];
+    const varIdx = skillVarOf(st, w, i);
+    const cur = resolveSkill(d, sw, s, i, ml, varIdx), max = resolveSkill(d, sw, s, i, GAME.mastery.max, varIdx), ty = TYPE_TXT[s.type];
     const maxed = ml >= GAME.mastery.max, up = learned && !maxed ? skillUpCost(st, w, i) : null, needLv = learned && !maxed ? skillUpLv(st, w, i) : 0;
     h += '<div class="skill' + (learned ? '' : ' lock') + '"><div class="sh"><b>' + s.name + '</b><span class="pill ' + ty[1] + '">' + ty[0] + '</span><span class="lvreq">' + (learned ? '招式 Lv.' + ml + (maxed ? '（目前最高）' : '') : known ? 'Lv.' + s.lv + ' 學會' : 'Lv.' + s.lv + ' 可研讀') + '</span></div>' +
       '<div class="sm">' + skillSm(w, s, d) + '</div>' +
       '<div class="sd">' + skillDesc(s, cur, max) + '</div>' +
-      (up ? (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：角色 Lv.' + needLv + '（柳區）以後開放</div></div>' :
+      (ml >= 3 && varIdx !== null ? '<div class="skup"><div class="cost">變招・' + GAME.mastery.vars[varIdx].name + '：' + GAME.mastery.vars[varIdx].desc + '</div></div>' : '') +
+      (up ? (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：角色 Lv.' + needLv + ' 以後開放</div></div>' :
+        (ml + 1 === 3 && (st.main.ch || 0) < skillUpCh(st, w, i)) ? '<div class="skup"><div class="cost">升到 Lv.3：第六章陰區開放（變招二選一）</div></div>' :
+        ml + 1 === 3 ? '<div class="skup"><div class="cost">升到 Lv.3 並選變招（選了不能改）：' + costRows(up) + '</div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="0"' + (canAfford(st, up) ? '' : ' disabled') + '>鋒・傷害 ×1.18</button><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="1"' + (canAfford(st, up) ? '' : ' disabled') + '>守・效果 ×1.25</button></div>' :
         '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：' + costRows(up) + '</div><button class="btn" data-skup="' + i + '" data-skw="' + w + '"' + (canAfford(st, up) ? '' : ' disabled') + '>升級</button></div>') : '') +
       (!known ? bookLine(w, i) : '');
     if (mine && learned && s.type === 'active') {
@@ -10591,7 +11262,7 @@ function renderMain() {
   const box = $('#mainCard');
   if (st.main.done) {
     const k = 'done';
-    if (lastMain !== k) { lastMain = k; box.className = 'maincard'; box.innerHTML = '<div class="mstrip"><span class="tag main">主線</span><b>' + mainCh(st).chapter.split('　')[0] + '　完</b><span class="mg">第' + '一二三四五六'[GAME.mains.length] + '章製作中</span></div>'; }
+    if (lastMain !== k) { lastMain = k; box.className = 'maincard'; box.innerHTML = '<div class="mstrip"><span class="tag main">主線</span><b>' + mainCh(st).chapter.split('　')[0] + '　完</b><span class="mg">天霖國篇完・下一站玄夜</span></div>'; }
     return;
   }
   const s = mainStep(st), p = mainProgress(st), skip = !p.done && mainCanSkip(st);
@@ -10624,7 +11295,7 @@ function showStep(prefix, fresh) {
       '<div class="ptbar' + (go ? '' : ' one') + '">' + (go ? '<button class="btn" data-main="go">前往' + zoneById(s.zone).name + '</button>' : '') + '<button class="btn ghost" id="closeModal">' + (go ? '稍後' : '知道了') + '</button></div>' +
       '<button class="tkagain" data-story="again">重看對話</button>';
   } else {
-    h += '<h2>' + mainCh(st).chapter + '　完</h2><p class="note" style="margin-bottom:12px">第' + '一二三四五六'[GAME.mains.length] + '章製作中。</p><button class="btn" id="closeModal">繼續巡守</button>';
+    h += '<h2>' + mainCh(st).chapter + '　完</h2><p class="note" style="margin-bottom:12px">天霖國篇完。下一站，玄夜。</p><button class="btn" id="closeModal">繼續巡守</button>';
   }
   $('#modalBody').innerHTML = h; $('#modal').classList.remove('hidden');
 }
@@ -10692,7 +11363,7 @@ function titleCard(a, b, c, done) {
 function titleEnd() { clearTimeout(TT.tm); $('#ttl').classList.add('hidden'); const d = TT.done; TT.done = null; if (d) d(); }
 $('#ttl').addEventListener('click', () => { if (Date.now() - TT.at > 600) titleEnd(); });
 function chapStartCard(C, done) { const [a, b] = C.chapter.split('　'); titleCard(a, b, C.tagline || '', done); }
-function chapEndCard(C, N, done) { titleCard(C.chapter, '完', N ? '下一章　' + N.chapter : '第' + '一二三四五六'[GAME.mains.length] + '章製作中', done); }
+function chapEndCard(C, N, done) { titleCard(C.chapter, '完', N ? '下一章　' + N.chapter : '天霖國篇完・下一站玄夜', done); }
 /* ---------- v0.34 開局教學（前 30 秒）：御晨曦帶打精英 → 按天御收尾 → 尋命十連 → 名品保底 → 第一章 ----------
    只對新遊戲觸發（老存檔 intro.done）；對話和教學戰都可以跳過，跳過照樣領獎勵 */
 function introBarShow(text, ult) {
@@ -10987,6 +11658,8 @@ document.addEventListener('click', ev => {
   if (t.dataset.intro === 'pull') { introPullGo(t); return; }
   if (t.dataset.intro === 'gear') { introGearShow(); return; }
   if (t.dataset.intro === 'done') { $('#modal').classList.add('hidden'); storyIntro(); return; }
+  if (t.id === 'secretGo' || t.dataset.secret) { const r = secretEnter(st, rt); for (const e of rt.events) handle(e); rt.events.length = 0; if (r) { tab = null; renderTabs(); renderPanel(); } renderSecretBar(); save(); renderAll(); return; }
+  if (t.dataset.hidden) { const r = hiddenClaim(st, rt, t.dataset.hidden); for (const e of rt.events) handle(e); rt.events.length = 0; if (r) { noteShow('隱藏地點・' + r.spot.name, r.spot.line, gotText(r.got)); toast('發現隱藏地點：' + r.spot.name, 1); audPlay('quest'); save(); } renderAll(); return; }
   if (t.id === 'introSkip') { const r = introSkip(st, rt); introBarHide(); for (const e of rt.events) handle(e); rt.events.length = 0; if (!r && st.intro.step >= 2) introPullShow(); else if (!r) storyIntro(); save(); renderAll(); return; }
   if (t.id === 'ultBtn') {
     const r = castUlt(st, rt);
@@ -11077,7 +11750,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.bpost !== undefined) { if (postBounty(st, +t.dataset.bpost)) { toast('新的懸賞令貼出來了'); save(); } renderAll(); return; }
   if (t.dataset.mart) { const n = +t.dataset.n; if (buyShop(st, t.dataset.mart, n)) { toast('買了' + (t.dataset.mart === 'soul' ? '精魄' : '天御殘頁') + ' ×' + n); save(); } renderAll(); return; }
   if (t.dataset.dye !== undefined) { const i = +t.dataset.dye; if (i < 0) setDye(st, st.weapon, null); else if (st.dyes.includes(i)) setDye(st, st.weapon, i); else if (buyDye(st, i)) { setDye(st, st.weapon, i); toast('買下' + GAME.shop.dyes[i][0] + '，已經換上'); } save(); renderAll(); return; }
-  if (t.dataset.skup !== undefined) { if (upgradeSkill(st, rt, t.dataset.skw, +t.dataset.skup)) { for (const e of rt.events) handle(e); rt.events.length = 0; save(); } renderAll(); return; }
+  if (t.dataset.skup !== undefined) { if (upgradeSkill(st, rt, t.dataset.skw, +t.dataset.skup, t.dataset.skvar === undefined ? undefined : +t.dataset.skvar)) { for (const e of rt.events) handle(e); rt.events.length = 0; save(); } renderAll(); return; }
   if (t.dataset.refine !== undefined) { const r = refineNamed(st, rt, +t.dataset.refine); if (r) { addLog('<span class="k-lv">淬鍊「' + gearName(r.it) + '」：Lv.' + r.from + ' → Lv.' + r.to + '（' + GAME.gear.tiers.names[r.tier] + '）</span>'); toast('淬鍊完成'); save(); } renderAll(); return; }
   if (t.dataset.breroll !== undefined) { if (rerollBounty(st, +t.dataset.breroll)) { toast('換了一張新的懸賞'); save(); } renderAll(); return; }
   // v0.20 部位強化、命格
@@ -11212,6 +11885,7 @@ function tick() {
   if (rt.events.length) { for (const e of rt.events) handle(e); rt.events.length = 0; renderLog(); }
   storyAutoTick();
   if (now - (tick.dailyAt || 0) > 30000) { tick.dailyAt = now; const before = st.daily && st.daily.date; dailyEnsure(st); const T = tideAt(); if (tick.tideOn !== undefined && T.on !== tick.tideOn) { toast(T.on ? '🌊 門潮來了：經驗、銀兩、掉落 +' + Math.round(GAME.daily.tideBonus.exp * 100) + '%' : '門潮退了', 2); addLog(T.on ? '<span class="k-gold">門潮來了，一小時內經驗、銀兩、掉落加成。</span>' : '門潮退了。'); } tick.tideOn = T.on; if (st.daily.date !== before) { addLog('<span class="k-gold">新的一天：每日委託重置了，記得簽到。</span>'); save(); } panelDirty = true; renderTabs(); }
+  if (now - (tick.secAt || 0) > 1000) { tick.secAt = now; renderSecretBar(); if (tab === 'map' && st.secret && st.secret.portal) panelDirty = true; }
   renderHero(); renderArena(); renderMain(); renderUlt(); renderBars(); renderSide(); sceneWake();
   const ae = document.activeElement, typing = ae && (['SELECT', 'TEXTAREA'].includes(ae.tagName) || (ae.tagName === 'INPUT' && ['range', 'number', 'text'].includes(ae.type)));
   if (panelDirty && Date.now() - lastPanelAt > 400 && !typing) { renderTabs(); renderPanel(); }
