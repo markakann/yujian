@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.39.0</title>
+<title>天星界・御劍者 v0.41.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -149,6 +149,10 @@ textarea{width:100%;height:80px;background:#0c0d0e;color:var(--text);border:1px 
 .modal h2{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:.1em;margin-bottom:4px}
 .modal .sub{font-size:12px;color:var(--muted);margin-bottom:12px}
 .big{font-family:var(--serif);font-size:22px;color:#f2d58a;margin:4px 0 10px}
+.rewlist{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:6px}
+.rewlist li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:14.5px}
+.rewlist li::before{content:'✦';color:var(--gold);flex:0 0 auto}
+.rewlist li span{flex:1}
 .loc{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .loc .where{flex:1;min-width:0}
 .loc .where small{display:block;font-size:11px;color:var(--muted)}
@@ -961,7 +965,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.39.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.41.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1449,7 +1453,7 @@ const GAME = {
   },
 
   rules: {
-    offlineCapSec: 12 * 3600, restBelow: 0.4, restUntil: 0.95, downSec: 15, downSecOnline: 180, searchSec: 1.0,
+    offlineCapSec: 12 * 3600, waveHeal: 0.15, waveFloor: 0.65, searchRegen: 0.02, hpScale: { from: 12, to: 24, min: 0.58, recoverFrom: 38, recoverTo: 48, max: 0.85 }, downSec: 15, downSecOnline: 180, searchSec: 1.0,
     reviveCost(lv) { const g = gOf(lv) + 4; return Math.round(1.5 * g * g); }, // 線上重傷立即恢復要花的銀兩（照剩下的時間打折）
     // v0.23 等級壓縮：新等級 L 換成成長值 g＝1＋(L−1)÷lvK（= v0.22 的等級尺度）。魔物強度、經驗、銀兩這些成長公式都吃 g
     //   天霖國第五章結束約 Lv.48（原本 Lv.105）、陰區走完約 Lv.60；之後的國家可以讓 g 長得更慢
@@ -2621,7 +2625,7 @@ GAME.tiers = {
     pIgnore: '物理爆擊時無視 {p} 物理防禦', mIgnore: '魔法爆擊時無視 {p} 魔法防禦', pdefPct: '物理防禦 +{p}', mdefPct: '魔法防禦 +{p}', block: '格擋率 +{p}',
     drPhys: '受到的物理傷害 -{p}', drMagic: '受到的魔法傷害 -{p}', hpPct: '血量 +{p}', regenPct: '戰鬥中每秒回復 {p} 血量', lowDr: '血量低於 30% 時受到的傷害 -{p}',
     downCut: '線上重傷的休養時間 -{p}', hit: '命中 +{p}', aspd: '攻擊速度 +{p}', dodge: '閃避 +{p}', cdr: '技能冷卻縮減 +{p}', shieldUp: '護盾強度 +{p}',
-    startShield: '每場戰鬥開始時，獲得最大血量 {p} 的護盾', heal: '治療提升 +{p}', potion: '藥效 +{p}', restUp: '調息時的回復速度 +{p}', potCd: '回復藥冷卻 -{n} 秒',
+    startShield: '每場戰鬥開始時，獲得最大血量 {p} 的護盾', heal: '治療提升 +{p}', potion: '藥效 +{p}', restUp: '戰鬥結束與搜尋魔物時的回復 +{p}', potCd: '回復藥冷卻 -{n} 秒',
     healDouble: '治療時有 {p} 機率效果加倍', stun: '控場機率 +{p}', resist: '閃避控制 +{p}', stunDur: '控場時間 +{p}', stunnedDmg: '對被控制的魔物傷害 +{p}'
   }
 };
@@ -2945,10 +2949,16 @@ GAME.gear = {
     '迅': { keys: ['aspd', 'cdr'], desc: '攻擊速度、技能冷卻' }
   },
   namedBoost: 1.3,
-  // v0.18 名品分階：照裝備等級分五階（首區、青區、柳區、孤區、息區），越後面的詞條越強
-  tiers: { at: [10, 19, 28, 37], mult: [0.9, 1.0, 1.12, 1.25, 1.4], names: ['一階', '二階', '三階', '四階', '五階'], area: ['首區', '青區', '柳區', '孤區', '息區'] },
+  // v0.40 裝備階級：每章一階（裝備等級 1-9 一階、10-18 二階、19-27 三階、28-36 四階、37-45 五階、46+ 六階）。
+  // 詞條強度照階放大——同品質紫裝，新章掉的詞條比舊章強約一成多，舊裝備自然淘汰；
+  // 倍率以三階≈舊制 1.0 校準，老玩家現有高階裝備不貶值（六階還略強），低階詞條本來就小。
+  tier: { names: ['一階', '二階', '三階', '四階', '五階', '六階'], lvStep: 9,
+    affixMult: [0.70, 0.82, 0.94, 1.06, 1.18, 1.30], baseMult: [0.96, 0.98, 1.00, 1.02, 1.04, 1.06],
+    area: ['首區', '青區', '柳區', '孤區', '息區', '陰區'] },
+  // 名品分階與裝備階級同一套（v0.40 統一六階，淬鍊升階）
+  tiers: { at: [10, 19, 28, 37, 46], mult: [0.70, 0.82, 0.94, 1.06, 1.18, 1.30], names: ['一階', '二階', '三階', '四階', '五階', '六階'], area: ['首區', '青區', '柳區', '孤區', '息區', '陰區'] },
   // 名品淬鍊：把名品的等級拉到自己目前的等級，詞條保留；要銀兩、該階地區材料和天陰蓮心
-  refine: { minGap: 1, n: 15, mats: [['石核', '殘鐵'], ['柳絲', '霜晶'], ['影絲', '凝蓮'], ['葉紋', '夢砂'], ['丹砂', '花魄']], heart: [0, 1, 2, 3, 4], silver(lv) { const g = gOf(lv) + 4; return Math.round(40 * g * g); } },
+  refine: { minGap: 1, n: 15, mats: [['石核', '殘鐵'], ['柳絲', '霜晶'], ['影絲', '凝蓮'], ['葉紋', '夢砂'], ['丹砂', '花魄'], ['門石', '蓮瓣']], heart: [0, 1, 2, 3, 4, 5], silver(lv) { const g = gOf(lv) + 4; return Math.round(40 * g * g); } },
   // 掉落：q 是凡、良、精、珍、名的權重；名品只會是兵器
   drop: {
     normal: { chance: 0.02, q: [62, 28, 9, 1, 0] },
@@ -4064,6 +4074,17 @@ function tierFx(bonus) {
   });
   return { fx, got };
 }
+// v0.41 角色血量分段縮放：美加定方向——打怪傷害與速度已是理想狀態，中段太輕鬆是角色血太多。
+// 首區（Lv.12 以前）不動，Lv.12→24 線性降到 min，中段維持，Lv.38→48 回升到 max（第五章末到第六章入口不打崩）。
+function hpScaleOf(lv) {
+  const H = GAME.rules.hpScale; if (!H) return 1;
+  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  if (lv <= H.from) return 1;
+  if (lv < H.to) return lerp(1, H.min, (lv - H.from) / (H.to - H.from));
+  if (lv < H.recoverFrom) return H.min;
+  if (lv < H.recoverTo) return lerp(H.min, H.max, (lv - H.recoverFrom) / (H.recoverTo - H.recoverFrom));
+  return H.max;
+}
 function derive(st) {
   const w = GAME.weapons[st.weapon];
   const al = allocOf(st, st.weapon);
@@ -4097,7 +4118,7 @@ function derive(st) {
     pdef: Math.round((F.def(BLK) + g.pdef) * (1 + t('pdefPct') + GAME.ranks.bonus * rk)), mdef: Math.round((F.def(GRD) + g.mdef) * (1 + t('mdefPct') + GAME.ranks.bonus * rk)),
     ptough: Math.min(C.tough, P('tough', BLK)), mtough: Math.min(C.tough, P('tough', GRD)),
     block: Math.min(C.block, P('block', BLK) + t('block') + f('block')),
-    maxHp: Math.round((F.hp(VIT, L) + g.hp + fb.hp) * (1 + hpPool)),
+    maxHp: Math.round((F.hp(VIT, L) + g.hp + fb.hp) * (1 + hpPool) * hpScaleOf(L)), hpScale: hpScaleOf(L), // v0.41 血量分段縮放
     regen: VIT * F.regenK, regenPct: t('regenPct'),
     maxEn: Math.round(GAME.energy.base + R('en', magic ? SPI : VIT)),
     enName: magic ? '靈氣' : '氣力',
@@ -4152,7 +4173,7 @@ function powerOf(d, lv) {
 
 function newState() {
   return {
-    v: 24, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
+    v: 25, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
     main: { step: 0, base: 0, surv: 0, gated: true, done: false }, skillVar: {}, // v0.37 變招選擇（升 Lv.3 時二選一）
     items: { '小還丹': 10, '止血草': 15 }, herbGiven: true, potion: { auto: { '止血草': true, '小還丹': true, '中還丹': true, '大還丹': true, '凝神丹': false }, thr: 0.4 }, buffs: {}, buffAuto: {}, board: [], boardDone: 0, silver: 0, mats: {}, zone: GAME.zones[0].id, auto: true,
     hp: null, en: null,
@@ -4313,7 +4334,11 @@ function migrate(st) {
   if (!st.skillVar) st.skillVar = {}; // v0.37 變招欄位（冪等補齊）
   if (!st.hiddenClaimed) st.hiddenClaimed = {}; // v0.38 隱藏地點：老存檔依既有探索度直接現形可領，不重刷
   if (!st.secret) st.secret = newSecret(false);
-  st.v = 24; // v0.39 怪物行為／加點里程碑／武器專屬被動：無新存檔欄位，老存檔依現有加點與武器直接生效
+  // v0.40 裝備階級：老裝備照等級給等值階級（不貶值），身上與行囊都補
+  for (const it of (st.gear || [])) if (!it.tier) it.tier = gearTierOfLv(it.lv);
+  if (st.equip) { for (const s of GAME.gear.slots) { const it = s === '武器' ? null : st.equip[s]; if (it && !it.tier) it.tier = gearTierOfLv(it.lv); }
+    for (const w in st.equip.weapons || {}) { const it = st.equip.weapons[w]; if (it && !it.tier) it.tier = gearTierOfLv(it.lv); } }
+  st.v = 25; // v0.40 裝備階級（每章一階、詞條照階放大、傳承詞條）
   return st;
 }
 
@@ -5039,8 +5064,8 @@ function reap(st, rt) {
     rt.mob = null;
     if (rt.secretRun && !rt.tower) { secretWaveDone(st, rt); return true; } // v0.38 秘境一波打完
     if (rt.tower) { towerFloorDone(st, rt); return true; }
-    if (st.hp < rt.d.maxHp * GAME.rules.restBelow) { rt.mode = 'rest'; emit(rt, { t: 'rest' }); }
-    else { rt.mode = 'search'; rt.wait = GAME.rules.searchSec; }
+    if (!rt.tower) { healHp(st, rt, rt.d.maxHp * GAME.rules.waveHeal * (1 + rt.d.heal) * (1 + rt.d.restUp)); st.hp = Math.max(st.hp, rt.d.maxHp * GAME.rules.waveFloor); } // v0.40.1 打完一批邊走邊回、血量至少回到六成五，不再原地調息（塔裡照舊只有層間回復）
+    rt.mode = 'search'; rt.wait = GAME.rules.searchSec;
     return true;
   }
   if (!rt.mob || rt.mob.dead) rt.mob = live[0];
@@ -5117,6 +5142,7 @@ function enRegenBase(st) { const E = GAME.energy, v = E.regenW && E.regenW[st.we
 function step(st, rt, dt) {
   const R = GAME.rules;
   let d = rt.d;
+  if (st.hp != null && st.hp > d.maxHp) st.hp = d.maxHp; // v0.41 血量縮放後舊存檔血量不超過上限
   { const E = GAME.energy, f = E.low + (E.high - E.low) * Math.max(0, 1 - st.en / d.maxEn); st.en = Math.min(d.maxEn, st.en + enRegenBase(st) * (1 + (d.enRegen || 0)) * f * dt); } // v0.27 越空回越快：滿的時候 low 倍、空的時候 high 倍
   // v0.33.1（12/6 阿布：回城招式會停止冷卻，不合常理）：城裡時間照樣走——招式冷卻、吃藥的間隔、增益藥水、命格的計時、商店補貨、懸賞換新都照算；
   // 不算的只有打怪相關的：路上的事、天御集氣、主線「撐過幾秒」、巡守懸賞的待命時間
@@ -5155,11 +5181,7 @@ function step(st, rt, dt) {
     if (rt.wait <= 0) { st.hp = d.maxHp; rt.mode = 'search'; rt.wait = R.searchSec; emit(rt, { t: 'revive' }); }
     return;
   }
-  if (rt.mode === 'rest') {
-    st.hp = Math.min(d.maxHp, st.hp + d.maxHp * 0.06 * (1 + d.heal) * (1 + d.restUp) * dt);
-    if (st.hp >= d.maxHp * R.restUntil) { rt.mode = 'search'; rt.wait = R.searchSec; }
-    return;
-  }
+  if (rt.mode === 'rest') { rt.mode = 'search'; rt.wait = R.searchSec; } // v0.40.1 原地調息已取消，舊的 rest 狀態直接接著巡守
   if (rt.mode === 'clear') {
     st.hp = Math.min(d.maxHp, st.hp + d.maxHp * 0.01 * (1 + d.heal) * dt);
     rt.wait -= dt;
@@ -5167,7 +5189,7 @@ function step(st, rt, dt) {
     return;
   }
   if (rt.mode === 'search') {
-    st.hp = Math.min(d.maxHp, st.hp + d.maxHp * 0.01 * (1 + d.heal) * dt);
+    st.hp = Math.min(d.maxHp, st.hp + d.maxHp * R.searchRegen * (1 + d.heal) * (1 + d.restUp) * dt); // v0.40.1 邊走邊回
     rt.wait -= dt;
     if (rt.wait <= 0) {
       if (st.auto && rt.autoMove && !rt.tower) { rt.autoMove = false; const b = bestZone(st); if (b.id !== st.zone && b.idx > zoneById(st.zone).idx) { st.zone = b.id; emit(rt, { t: 'move', zone: b.id }); } } // 只在升級或探索完成後往前換區，手動前往的地方不會被拉走
@@ -5245,7 +5267,7 @@ function step(st, rt, dt) {
         emit(rt, { t: 'proc', name: '自爆', text: m.label + '自爆了，你受到 ' + bd + ' 傷害' });
         emit(rt, { t: 'hit', who: 'm', dmg: bd, kind: 'neutral', crit: false, name: m.label, uid: m.uid });
         if (st.hp <= 0) { if (rt.tower) { towerEnd(st, rt, 'fall', m.label); return; } st.hp = 0; st.stats.deaths++; if (rt.secretRun) secretFail(st, rt); rt.mode = 'down'; rt.wait = (rt.offline ? R.downSec : R.downSecOnline * (1 - (d.downCut || 0))); rt.mob = null; rt.mobs = []; rt.shield = 0; emit(rt, { t: 'down', name: m.label }); return; }
-        if (!alive(rt).length) { rt.mob = null; if (rt.secretRun && !rt.tower) { secretWaveDone(st, rt); return; } if (rt.tower) { towerFloorDone(st, rt); return; } rt.mode = st.hp < d.maxHp * R.restBelow ? 'rest' : 'search'; rt.wait = R.searchSec; return; }
+        if (!alive(rt).length) { rt.mob = null; if (rt.secretRun && !rt.tower) { secretWaveDone(st, rt); return; } if (rt.tower) { towerFloorDone(st, rt); return; } healHp(st, rt, d.maxHp * R.waveHeal * (1 + d.heal) * (1 + d.restUp)); st.hp = Math.max(st.hp, d.maxHp * R.waveFloor); rt.mode = 'search'; rt.wait = R.searchSec; return; }
         if (!rt.mob || rt.mob.dead) rt.mob = alive(rt)[0];
         continue;
       }
@@ -5370,12 +5392,12 @@ function towerFloorDone(st, rt) {
     rew.merit = boss ? GAME.ranks.merit.towerBoss : 0; addMerit(st, rt, rew.merit); g.merit += rew.merit; // v0.24：功績只給守塔者那幾層
     rew.silver = 100 * F; st.silver += rew.silver; g.silver += rew.silver;
     rew.soul = 2 + Math.floor(F / 2); st.mats['精魄'] = (st.mats['精魄'] || 0) + rew.soul; g.soul += rew.soul;
-    gainExp(st, rt, Math.round(expRef(st.lv) * 0.02));
+    rew.exp = Math.round(expRef(st.lv) * 0.02); gainExp(st, rt, rew.exp); g.exp = (g.exp || 0) + rew.exp;
     if (F % R.lotusEvery === 0) { st.lotus = (st.lotus || 0) + 1; rew.lotus = 1; g.lotus++; }
-    if (boss || rng() < 0.10) { const gk = gainGem(st); rew.gem = GAME.gems.types[gk].name; g.gems = (g.gems || 0) + 1; } // v0.36 寶石：守塔者必掉、一般層首次通過 10%
+    if (boss || rng() < 0.10) { const gk = gainGem(st); rew.gem = GAME.gems.types[gk].name; g.gems = (g.gems || 0) + 1; (g.gemNames = g.gemNames || []).push(rew.gem); } // v0.36 寶石：守塔者必掉、一般層首次通過 10%
     if (boss) {
       st.pages = (st.pages || 0) + 1; rew.pages = 1; g.pages += 1;
-      if (st.equip) receiveGear(st, rt, genGear(st, R.lv(F), 3), T.name);
+      if (st.equip) { const ge = receiveGear(st, rt, genGear(st, R.lv(F), 3), T.name); rew.gear = ge.name; rew.gearQ = ge.q; (g.gearNames = g.gearNames || []).push(ge.name); }
     }
   }
   if (F % R.bossEvery === 0 && (first || rng() < R.heartRepeat)) { st.mats['天陰蓮心'] = (st.mats['天陰蓮心'] || 0) + 1; rew.heart = 1; } // 天陰蓮心：守塔者第一次必掉，之後 25%
@@ -5396,7 +5418,7 @@ function towerEnd(st, rt, why, by) {
   if (!rt.tower) return null;
   const T = towerById(rt.tower.id), r = { t: 'towerEnd', id: T.id, name: T.name, why, by: by || '', reached: rt.tower.floor, from: rt.tower.from, cleared: rt.tower.cleared, best: towerBest(st, T.id), got: rt.tower.got };
   rt.tower = null; rt.mob = null; rt.mobs = []; rt.storm = null; rt.guard = null;
-  if (why === 'fall') { st.hp = Math.max(1, rt.d.maxHp * 0.3); rt.mode = 'rest'; }
+  if (why === 'fall') { st.hp = Math.max(1, rt.d.maxHp * 0.3); rt.mode = 'search'; rt.wait = GAME.rules.searchSec; } // v0.40.1 塔裡倒下送出來直接接著巡守，邊走邊回
   else { rt.mode = 'search'; rt.wait = GAME.rules.searchSec; }
   emit(rt, r);
   return r;
@@ -5812,7 +5834,7 @@ function mainClaim(st, rt, skip) {
     got.silver = R.silver; got.exp = Math.round(expRef(st.lv) * (R.expPct || 0));
     for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
     for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; }
-    if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear.q, { slot: R.gear.slot, set: R.gear.set }); it.isNew = true; st.gear.push(it); got.gear = gearName(it); }
+    if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear.q, { slot: R.gear.slot, set: R.gear.set }); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; got.gearTier = gearTier(it); }
     if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
     if (R.fate) { st.fate.free = (st.fate.free || 0) + R.fate; got.fate = R.fate; }
     if (R.book) { if (!skillKnown(st, st.weapon, R.book) && !hasBook(st, st.weapon, R.book)) { gainBook(st, rt, st.weapon, R.book, 'main'); got.book = bookName(st.weapon, R.book); } else { const pr = GAME.books.priceOf(st.weapon, R.book); st.silver += pr; got.silver += pr; } }
@@ -6158,15 +6180,18 @@ function gearName(it) {
   if (it.s === '武器') { const W = GAME.weapons[it.w]; return it.q === 4 ? W.named[it.n][0] : GAME.gear.weaponPrefix[it.q] + W.item; }
   return GAME.gear.armorNames[it.s][Math.min(3, it.q)];
 }
+function gearTierOfLv(lv) { return Math.min(6, 1 + Math.floor((Math.max(1, lv) - 1) / GAME.gear.tier.lvStep)); }
+function gearTier(it) { return it.tier || gearTierOfLv(it.lv); }
+function gearTierName(it) { return GAME.gear.tier.names[gearTier(it) - 1]; }
 function gearBase(it) {
-  const b = GAME.gear.base[it.s], f = (gOf(it.lv) + 4) * GAME.gear.quality[it.q].mult, r = {};
+  const b = GAME.gear.base[it.s], f = (gOf(it.lv) + 4) * GAME.gear.quality[it.q].mult * GAME.gear.tier.baseMult[gearTier(it) - 1], r = {};
   for (const k in b) r[k] = Math.max(1, Math.round(b[k] * f));
   return r;
 }
 // 一條詞條的實際數值：roll 是 0～1 的骰值；fixed 是名器的固定詞條
 function namedTier(lv) { let t = 0; for (const a of GAME.gear.tiers.at) if (lv >= a) t++; return t; }
 function affixVal(it, k, roll, fixed) {
-  const G = GAME.gear, boost = (fixed ? G.namedBoost : 1) * (it.q === 4 && k[0] !== 's' ? G.tiers.mult[namedTier(it.lv)] : 1);
+  const G = GAME.gear, boost = (fixed ? G.namedBoost : 1) * G.tier.affixMult[gearTier(it) - 1]; // v0.40 詞條照階放大
   if (k[0] === 's') return Math.max(1, Math.round((gOf(it.lv) + 4) * G.statUnit * lerp(G.statAffix, roll) * boost));
   return Math.round(lerp(G.affixes[k].range, roll) * boost * 10000) / 10000;
 }
@@ -6189,7 +6214,7 @@ function genGear(st, lv, q, opt = {}) {
   const G = GAME.gear;
   const s = opt.slot || G.slots[rollIdx(G.slotWeight)];
   st.gearSeq = (st.gearSeq || 0) + 1;
-  const it = { id: st.gearSeq, s, q, lv: Math.max(1, Math.round(lv)) }; // v0.23：精英、塔的魔物等級可能有小數
+  const it = { id: st.gearSeq, s, q, lv: Math.max(1, Math.round(lv)) }; it.tier = gearTierOfLv(it.lv); // v0.40 階級照裝備等級（掉落地區決定）
   if (opt.set && GAME.gear.sets[opt.set]) it.set = opt.set; // v0.37 套裝
   if (s === '武器') { const play = playableWeapons(); it.w = opt.w || (rng() < G.ownWeapon && play.includes(st.weapon) ? st.weapon : play[Math.floor(rng() * play.length)]); }
   else if (it.q > 3) it.q = 3; // 名品只有兵器
@@ -6249,7 +6274,26 @@ function equipGear(st, id) {
   if (old) st.gear.push(old);
   return { it, old };
 }
-function salvageValue(it) { return { soul: GAME.gear.quality[it.q].salvage, silver: Math.round(GAME.gear.salvSilver * gOf(it.lv)) }; }
+function salvageValue(it) { const t = gearTier(it); return { soul: Math.round(GAME.gear.quality[it.q].salvage * (0.5 + 0.5 * t)), silver: Math.round(GAME.gear.salvSilver * gOf(it.lv) * (0.7 + 0.3 * t)) }; } // v0.40 分解價值照階放大，舊裝備淘汰也有價值
+// v0.40 傳承詞條：把舊裝備最好的一條詞條傳到同部位新裝備（同名詞條取較高骰值，否則換掉新裝備最弱的一條），舊裝備消耗、花精魄
+function inheritCost(src) { return { soul: [0, 3, 8, 20, 50][src.q] * gearTier(src) }; }
+function inheritAffix(st, srcId, dstId) {
+  const si = bagIndex(st, srcId), di = bagIndex(st, dstId);
+  if (si < 0 || di < 0 || srcId === dstId) return null;
+  const src = st.gear[si], dst = st.gear[di];
+  if (src.s !== dst.s || src.lock || !src.a.length || !dst.a.length) return null;
+  if (src.s === '武器' && src.w !== dst.w) return null;
+  const c = inheritCost(src);
+  if ((st.mats['精魄'] || 0) < c.soul) return null;
+  const best = src.a.slice().sort((a, b) => b[1] - a[1])[0];
+  const same = dst.a.findIndex(a => a[0] === best[0] && !a[2]);
+  let replaced;
+  if (same >= 0) { if (dst.a[same][1] >= best[1]) return null; replaced = dst.a[same]; dst.a[same] = [best[0], best[1]]; }
+  else { let wi = -1, wv = 2; dst.a.forEach((a, i) => { if (!a[2] && a[1] < wv) { wv = a[1]; wi = i; } }); if (wi < 0) return null; replaced = dst.a[wi]; dst.a[wi] = [best[0], best[1]]; }
+  st.mats['精魄'] -= c.soul;
+  st.gear.splice(si, 1); st.stats.salvaged = (st.stats.salvaged || 0) + 1;
+  return { src, dst, affix: best, replaced, cost: c };
+}
 function salvageGear(st, ids) {
   const got = { n: 0, soul: 0, silver: 0 };
   st.gear = st.gear.filter(it => {
@@ -6263,6 +6307,7 @@ function salvageGear(st, ids) {
 function autoSalvageable(st, it) {
   if (it.lock || it.q >= 4 || it.set) return false; // v0.37 套裝件不自動分解（湊套用，手動分解照舊）
   const S = st.gearSet;
+  if (gearTier(it) <= gearTierOfLv(st.lv) - 2 && it.q <= 2) return true; // v0.40 低兩階以上的低品質裝備自動分解（套裝/名品/上鎖除外，上面已擋）
   if (it.q < S.salv) return true;
   return !!(S.other && it.s === '武器' && it.w !== st.weapon);
 }
@@ -6311,7 +6356,14 @@ function ensureWeaponGear(st, w) {
   st.equip.weapons[w] = it;
   return it;
 }
-function gearDropFor(m) { return GAME.gear.drop[m.rank || 'normal']; }
+function gearDropFor(m) { // v0.40 掉落地區分級：階級越高的地區，品質權重越往上移（新章更容易掉好裝備）
+  const D = GAME.gear.drop[m.rank || 'normal'], t = gearTierOfLv(m.lv) - 1;
+  if (!t) return D;
+  const q = D.q.slice();
+  for (let i = 0; i < t; i++) { const move = Math.round(q[0] * 0.18); q[0] -= move; q[1] += Math.round(move * 0.6); q[2] += move - Math.round(move * 0.6);
+    const move2 = Math.round(q[1] * 0.10); q[1] -= move2; q[2] += Math.round(move2 * 0.7); q[3] += move2 - Math.round(move2 * 0.7); }
+  return { chance: D.chance, q };
+}
 function equipCount(st) { return equippedList(st).length; }
 
 /* ---------- 魔物圖鑑：擊倒就登錄，同一種擊倒越多，星數越高 ----------
@@ -6461,7 +6513,7 @@ function claimBounty(st, rt, i) {
   if (R.soul) { const sv = Math.round(R.soul * bx); st.mats['精魄'] = (st.mats['精魄'] || 0) + sv; got.soul = sv; }
   if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
   for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
-  if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; }
+  if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; got.gearTier = gearTier(it); }
   if (R.fate && st.fate) { st.fate.free = (st.fate.free || 0) + R.fate; got.fate = R.fate; } // 白銀令：送一次尋命
   if (rng() < 0.15) { const gk = gainGem(st); got.gem = GAME.gems.types[gk].name; } // v0.36 寶石：懸賞完成 15%
   if (R.merit) addMerit(st, rt, R.merit);
@@ -6540,7 +6592,7 @@ function refineNamed(st, rt, id) {
   const it = st.gear.find(x => x.id === id) || Object.values(st.equip.weapons || {}).find(x => x && x.id === id);
   const c = refineCost(st, it); if (!c || !canAfford(st, c)) return null;
   st.silver -= c.silver; for (const k in c.mats) st.mats[k] -= c.mats[k];
-  const from = it.lv; it.lv = c.lv;
+  const from = it.lv; it.lv = c.lv; it.tier = gearTierOfLv(it.lv); // v0.40 淬鍊升階
   if (rt) rt.d = derive(st);
   return { it, from, to: c.lv, tier: c.tier };
 }
@@ -6697,7 +6749,7 @@ function dailyGrant(st, rt, R) {
   if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
   for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
   if (R.fateFree && st.fate) { st.fate.free = (st.fate.free || 0) + R.fateFree; got.fateFree = R.fateFree; }
-  if (R.gearQ && st.equip) { const it = genGear(st, st.lv, R.gearQ); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; }
+  if (R.gearQ && st.equip) { const it = genGear(st, st.lv, R.gearQ); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; got.gearTier = gearTier(it); }
   if (R.fateStar) { // 直接給一張指定星數命格（同名自動合成，命盤未開也進命匣）
     const G = GAME.fate, k = G.pool[Math.floor(rng() * G.pool.length)], v = G.value[R.fateStar];
     const same = st.fate.bag.filter(it => it.k === k && it.v < G.value[5]).sort((a, b) => b.v - a.v)[0];
@@ -6888,8 +6940,7 @@ function secretWaveDone(st, rt) {
   if (rng() < 0.4) R.fateFree = 2;
   const got = grantExploreReward(st, rt, R);
   emit(rt, { t: 'secretDone', got });
-  if (st.hp < rt.d.maxHp * GAME.rules.restBelow) { rt.mode = 'rest'; emit(rt, { t: 'rest' }); }
-  else { rt.mode = 'search'; rt.wait = GAME.rules.searchSec; }
+  rt.mode = 'search'; rt.wait = GAME.rules.searchSec; // v0.40.1 秘境打完直接接著巡守（每波結束已回復）
 }
 function secretFail(st, rt) {
   rt.secretRun = null;
@@ -6897,16 +6948,57 @@ function secretFail(st, rt) {
   emit(rt, { t: 'secretFail' });
 }
 
-if (typeof module !== 'undefined') module.exports = { dailyEnsure, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
+
+/* ---------- v0.39.1 統一獎勵明細：所有領獎入口共用，逐項列名稱＋數量 ----------
+   got 是各系統實際發放的結果（不是預覽）：銀兩/經驗/功績/精魄/殘頁/尋命次數/
+   藥品/材料/裝備（名字＋品質）/命格（星級＋名字）/寶石/技能書/蓮子/天陰蓮心/連續獎勵。
+   預覽（還沒抽出名字的）用 gearQ/fateStar/silverX/expPct，寫品質與星級。 */
+function rewardLines(got) {
+  if (!got) return [];
+  const a = [], num = n => Math.floor(n).toLocaleString('zh-TW');
+  if (got.n) a.push('獎勵 ' + got.n + ' 份');
+  if (got.silver) a.push('銀兩 +' + num(got.silver));
+  if (got.silverX) a.push('銀兩（照等級）');
+  if (got.exp) a.push('經驗 +' + num(got.exp));
+  if (got.expPct) a.push('經驗（目前等級的 ' + Math.round(got.expPct * 100) + '%）');
+  if (got.merit) a.push('功績 +' + num(got.merit));
+  const soul = (got.soul || 0) + ((got.mats && got.mats['精魄']) || 0);
+  if (soul) a.push('精魄 +' + num(soul));
+  if (got.pages) a.push('天御殘頁 +' + num(got.pages) + ' 張');
+  const fateFree = (got.fateFree || 0) + (typeof got.fate === 'number' ? got.fate : 0);
+  if (fateFree) a.push('免費尋命 +' + fateFree + ' 次');
+  for (const k in got.items || {}) if (got.items[k]) a.push(k + ' ×' + num(got.items[k]));
+  for (const k in got.mats || {}) if (k !== '精魄' && got.mats[k]) a.push(k + ' ×' + num(got.mats[k]));
+  if (got.heart) a.push('天陰蓮心 +' + got.heart);
+  if (got.lotus) a.push('蓮子 +' + got.lotus + '（屬性點 +' + got.lotus + '）');
+  if (got.gem) a.push((typeof got.gem === 'string' ? got.gem : '寶石') + ' +1');
+  for (const gname of got.gemNames || []) a.push(gname + ' +1');
+  if (got.gear) {
+    const gname = typeof got.gear === 'string' ? got.gear : got.gear.name;
+    const q = got.gearQ !== undefined ? got.gearQ : (typeof got.gear === 'object' ? got.gear.q : undefined);
+    a.push('裝備「' + gname + '」' + ((got.gearTier || q !== undefined) ? '（' + (got.gearTier ? GAME.gear.tier.names[got.gearTier - 1] + '・' : '') + (q !== undefined && GAME.gear.quality[q] ? GAME.gear.quality[q].name : '') + '）' : ''));
+  } else if (got.gearQ !== undefined && GAME.gear.quality[got.gearQ]) a.push(GAME.gear.quality[got.gearQ].name + '裝備一件');
+  for (const gname of got.gearNames || []) a.push('裝備「' + gname + '」');
+  if (got.fateCard) a.push('☆' + got.fateCard.star + ' 命格「' + GAME.fate.list[got.fateCard.k].name + '」');
+  if (got.fateStar) a.push('☆' + got.fateStar + ' 命格一張');
+  if (Array.isArray(got.fate)) for (const x of got.fate) a.push('☆' + x.star + ' 命格「' + GAME.fate.list[x.k].name + '」' + (x.to === 'merge' ? '（合成' + (x.up ? '，升到 ☆' + x.up : '') + '）' : x.to === 'dust' ? '（分解成命塵）' : '（新）'));
+  if (got.book) a.push('技能書 ' + got.book);
+  if (got.dust) a.push('命塵 +' + num(got.dust));
+  if (got.streak) a.push('連續獎勵：' + got.streak.item + ' ×' + got.streak.n);
+  return a;
+}
+function rewardTextOf(got) { return rewardLines(got).join('、'); }
+
+if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf, dailyEnsure, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
   GAME, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
   itemPrice, skillUpCost, upgradeSkill, skillVarOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, buyDye, setDye, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
-  zoneUnlockText, zoneLvOk, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
+  zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
   useBuff, buyItem, canCraft, craftItem, genRequest, fillBoard, turnIn, rerollRequest, MAT_LV,
   mainStep, mainProgress, mainClaim, mainCanSkip, featureOpen, mainBegin,
-  freshState, genGear, gearName, gearBase, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
+  freshState, genGear, gearName, gearBase, gearTier, gearTierOfLv, gearTierName, inheritAffix, inheritCost, gearDropFor, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
   receiveGear, bestGear, ensureWeaponGear, reviveCost, revive, tierFx, tierLine, mainCh,
   exploreOf, explored, zoneLvOk, zoneExploreOk, placesDone, drinkItem, placeOf, placeProgress, chapterProgress, hiddenSpotById, hiddenRevealed, hiddenClaimed, hiddenReady, hiddenReward, hiddenClaim, newSecret, secretEnsure, secretTick, secretEnter, secretGap,
   rankOf, rankName, rankByMerit, examReady, examStart, deeds, towerOpen, towerNext, towerById, towerBest, towerUnlocked, towerStart, towerEnd, makeMob,
@@ -7148,7 +7240,7 @@ const KIND_TXT = { counter: '剋制', countered: '被剋', neutral: '' };
 const wName = ch => ch + '（' + GAME.weapons[ch].weapon + '）';
 
 let pend = [0, 0, 0, 0, 0, 0, 0, 0], resetPtArm = 0, townTab = 'quest', lastChips = '', recTab = 'rec', cxChap = 'shou', cxSel = null, cxTab = 'mob';
-let bookW = null, gearTab = 'wear', bagFilter = 'mine', bulkQ = 2, bulkArm = 0, salvArm = { id: 0, t: 0 }, sawBag = false, washSel = 0, washLocks = []; // v0.36 洗練展開中的裝備與鎖定詞條
+let bookW = null, gearTab = 'wear', bagFilter = 'mine', bulkQ = 2, bulkArm = 0, salvArm = { id: 0, t: 0 }, sawBag = false, washSel = 0, washLocks = [], inheritSrc = 0; // v0.40 傳承來源裝備 // v0.36 洗練展開中的裝備與鎖定詞條
 const f3 = x => x.toLocaleString('zh-TW', { maximumFractionDigits: 3 });
 const f1 = x => x.toLocaleString('zh-TW', { maximumFractionDigits: 1 }); // v0.23 屬性有小數（升級自動長的不四捨五入），細項顯示到小數一位
 let st, rt, tab = null, viewChap = 'shou', selWeapon = null, logs = [], lastWall = Date.now(), acc = 0, lastSaveAt = Date.now(), resetArm = 0;
@@ -7233,11 +7325,11 @@ function roadGot(g) {
   for (const k in g) if (k !== 'silver' && k !== 'exp' && k !== 'rest' && k[0] !== '-') a.push(k + ' +' + g[k]);
   return a.join('　');
 }
-function toast(t, pri = 0) {
+function toast(t, pri = 0, ms = 1600) {
   if (toast.pri > pri && toast.until > Date.now()) return; // 名器的提示不會被一般提示蓋掉
-  toast.pri = pri; toast.until = Date.now() + 1600;
+  toast.pri = pri; toast.until = Date.now() + ms;
   const el = $('#toast'); el.textContent = t; el.classList.remove('hidden'); el.style.opacity = 1;
-  clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.classList.add('hidden'), 300); }, 1600);
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.classList.add('hidden'), 300); }, ms);
 }
 
 /* ---------- 雲端存檔：Google 登入後存到 Firebase（tianxingjie 專案）的 yujianSaves/{uid} ----------
@@ -8153,7 +8245,6 @@ function sceneUpdate(dt) {
   const T = rt.mob && SC.ents.get(rt.mob.uid);
   let walking = false;
   if (mode === 'down') P.st = 'down';
-  else if (mode === 'rest') P.st = 'sit';
   else if (mode === 'clear') P.st = 'idle';
   else if (mode === 'fight' && T && !T.die) {
     const dx = T.x - P.x, dy = T.y - P.y, d = Math.hypot(dx, dy), want2 = Math.max(reach + T.size * .22, ringR(T));
@@ -9125,7 +9216,7 @@ function devAct(a) {
       addLog('<span class="k-lv">測試：叫出' + GAME.monsters[key].name + '</span>'); renderLog(); save(); return;
     }
     case 'hp': { const p = Number(devVal('dvHp')) || 1; st.hp = Math.max(1, Math.round(rt.d.maxHp * p)); msg = '血量設為 ' + Math.round(p * 100) + '%'; $('#modal').classList.add('hidden'); save(); renderAll(); toast(msg); return; }
-    case 'revive': if (rt.mode === 'down' || rt.mode === 'rest') { st.hp = rt.d.maxHp; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; msg = '重傷已恢復'; } else msg = '目前沒有重傷'; keep = true; break;
+    case 'revive': if (rt.mode === 'down') { st.hp = rt.d.maxHp; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; msg = '重傷已恢復'; } else msg = '目前沒有重傷'; keep = true; break;
     case 'offline': {
       const hrs = Number(devVal('dvOff')) || 1, secs = Math.min(hrs * 3600, GAME.rules.offlineCapSec);
       $('#modal').classList.add('hidden');
@@ -9752,6 +9843,24 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.41.0', d: '2026-12-24', items: [
+    '中段難度調整：打怪的傷害和速度不變，改成調低角色血量——Lv.12 以前不變，之後慢慢降，中段（約 Lv.24～38）血量是原本的 58%，Lv.38 之後慢慢回升，Lv.48 以後是 85%',
+    '中段一般區現在會需要吃回復藥、血量會掉到有壓力的程度，精英也更威脅；第一章新手和第六章不受影響（第六章只小幅變難）'
+  ] },
+  { v: '0.40.1', d: '2026-12-24', items: [
+    '取消原地調息：血量低的時候不再停下來坐著回血，打完一批魔物直接回復最大血量 15%、血量至少回到六成五，搜尋下一批的路上也會邊走邊回（每秒 2%）',
+    '靈力加點的「調息回復」改成加成這兩種回復；塔裡照舊只有層與層之間回復，秘境每波打完也照樣回復'
+  ] },
+  { v: '0.40.0', d: '2026-12-24', items: [
+    '裝備分等級了：六階，每章一階（一階首區、二階青區、三階柳區、四階孤區、五階息區、六階陰區），裝備名字旁邊會寫階級',
+    '階級越高的裝備詞條越強：同樣是紫裝，新章掉的比舊章強一成多，一套紫裝不再穿到底，要慢慢換新章的裝備。越後面的地區也越容易掉好品質',
+    '舊裝備不浪費：分解的精魄照階級放大；行囊裡點「傳承」，可以把舊裝備最好的一條詞條傳到同部位的新裝備上（舊裝備消耗、花一點精魄）',
+    '你現有的裝備照等級直接給等值階級，不會貶值；名器淬鍊會一起升階，六階名器也開放了'
+  ] },
+  { v: '0.39.1', d: '2026-12-24', items: [
+    '領獎明細：所有領獎都會跳出獎勵窗，逐項寫清楚領到什麼——銀兩、經驗、精魄、材料、藥品各多少，裝備寫名字和品質，命格寫星級和名字，寶石、殘頁、免費尋命次數也都列出來',
+    '每日委託、全勤獎、簽到、新手目標、懸賞、委託交付、圖鑑獎勵、隱藏地點、主線獎勵都適用；秘境通關、塔的獎勵、主線自動回報會在提示和紀錄裡寫明明細'
+  ] },
   { v: '0.39.0', d: '2026-12-24', items: [
     '怪物有行為了：逃竄（低血會躲）、召喚（叫小怪助陣）、護盾（先打破護盾牠會暈）、自爆（低血倒數，快擊倒牠）、治療（治療同伴）、狂暴（低血變強變快）。每種魔物固定一種，圖鑑裡看得到，行為怪的經驗、銀兩也比較多',
     '加點流派里程碑：同一項屬性加到 16／22 點，解鎖行為型效果——力量破防、敏捷連擊、體力低血回復、抵擋反傷、智慧法術穿透、守護開場護盾、靈力回氣、控制定身。屬性頁點開一項就看得到進度，重新分配可以改流派',
@@ -10125,10 +10234,8 @@ function handle(e) {
     case 'exam': addLog('<span class="k-gold">白銀晉階考核通過。</span>'); panelDirty = true; lastChips = ''; break;
     case 'towerStart': addLog('<span class="k-gold">踏進' + towerById(e.id).name + '，從第 ' + e.floor + ' 層開始</span>'); renderLoc(); resetArena(); break;
     case 'towerFloor': {
-      const r = e.rew, a = [];
-      if (e.first) { a.push('功績 +' + r.merit); a.push('銀兩 +' + fmt(r.silver)); a.push('精魄 +' + r.soul); if (r.lotus) a.push('<span class="k-lv">蓮子 +1（屬性點 +1）</span>'); if (r.pages) a.push('天御殘頁 +' + r.pages); }
-      if (r.heart) a.push('<span class="k-lv">天陰蓮心 +1</span>');
-      addLog('<span class="k-good">通過' + e.name + '第 ' + e.floor + ' 層</span>' + (a.length ? '：' + a.join('、') : '（已通過過，沒有獎勵）'));
+      const r = e.rew, a = rewardLines(r);
+      addLog('<span class="k-good">通過' + e.name + '第 ' + e.floor + ' 層</span>' + (a.length ? '，獲得：' + a.join('、') : '（已通過過，沒有獎勵）'));
       if (r.lotus) toast('得到一顆' + towerById(e.id).lotus + '子，屬性點 +1', 1);
       renderLoc(); panelDirty = true; break;
     }
@@ -10169,7 +10276,7 @@ function handle(e) {
       if (tab !== 'gear') panelDirty = true; break;
     }
     case 'loot': {
-      const Q = GAME.gear.quality[e.q], nm = '<span style="color:' + Q.color + '">' + e.name + '</span>（' + Q.name + '）';
+      const Q = GAME.gear.quality[e.q], nm = '<span style="color:' + Q.color + '">' + e.name + '</span>（' + (e.it ? gearTierName(e.it) + '・' : '') + Q.name + '）';
       const fate = e.fate === 'equip' ? '，<span class="k-good">已換上</span>' + (e.old ? '，換下' + e.old + (e.oldSalv ? '（分解成精魄×' + e.oldSalv + '）' : '') : '') :
         e.fate === 'salvage' ? '，自動分解成精魄×' + e.soul : e.fate === 'full' ? '，<span class="k-bad">行囊滿了</span>，分解成精魄×' + e.soul : '，放進行囊';
       addLog('獲得' + nm + fate);
@@ -10193,7 +10300,7 @@ function handle(e) {
     case 'secretGone': addLog('秘境入口消失了，下次再留意。'); renderSecretBar(); panelDirty = true; break;
     case 'secretEnter': addLog('<span class="k-lv">踏進秘境——共 ' + e.waves + ' 波，魔物更兇，獎勵更好。重傷就會被送出來。</span>'); renderSecretBar(); resetArena(); break;
     case 'secretWave': addLog('<span class="k-gold">秘境第 ' + e.wave + '／' + e.total + ' 波' + (e.last ? '——守秘者出現了！' : '') + '</span>'); resetArena(); break;
-    case 'secretDone': addLog('<span class="k-lv">秘境通關！' + gotText(e.got) + '</span>'); toast('秘境通關！', 2); audPlay('quest'); panelDirty = true; break;
+    case 'secretDone': addLog('<span class="k-lv">秘境通關！獲得：' + gotText(e.got) + '</span>'); toast('秘境通關！獲得：' + gotText(e.got), 2, 4200); audPlay('quest'); panelDirty = true; break;
     case 'secretFail': addLog('<span class="k-bad">秘境失敗，被送了出來。已經拿到的獎勵還在。</span>'); panelDirty = true; break;
     case 'town': renderTown(); break; // v0.29 主城
     case 'road': { // v0.28 路上的事
@@ -10201,7 +10308,6 @@ function handle(e) {
       addLog('<span class="k-good">路上：' + e.line + (g ? '（' + g + '）' : '') + '</span>'); renderBars(); panelDirty = true; break;
     }
     case 'levelup': pulse($('.hud .hero'), 'lvup'); addLog('<span class="k-lv">等級提升！Lv.' + e.lv + '</span>'); toast('等級提升至 Lv.' + e.lv + '，獲得 ' + (pointsAt(e.lv) - pointsAt(e.lv - 1)) + ' 點屬性點'); panelDirty = true; renderLoc(); break;
-    case 'rest': addLog('傷勢不輕，先原地調息'); break;
     case 'down': addLog('<span class="k-bad">你被' + e.name + '擊倒，重傷調養中</span>'); shakeScreen(true); break;
     case 'revivePaid': addLog('<span class="k-gold">花了 ' + fmt(e.cost) + ' 銀兩請人急救，傷勢立刻恢復</span>'); if (!e.auto) toast('花了 ' + fmt(e.cost) + ' 銀兩，傷勢恢復'); resetArena(); break;
     case 'revive': addLog('傷勢恢復，繼續巡守'); break;
@@ -10322,21 +10428,20 @@ function renderArena() {
     if (shownMob !== key) {
       shownMob = key; shownGroup = ''; shownInfo = '';
       const z = zoneById(st.zone);
-      const txt = rt.mode === 'rest' ? ['原地調息', '血量恢復到九成五後繼續巡守'] :
-        rt.mode === 'down' ? ['重傷調養中', '<span id="downT"></span> 後恢復'] : rt.tower ? [towerById(rt.tower.id).name + '　第 ' + rt.tower.floor + ' 層', '往上走的樓梯很暗'] : ['巡守' + z.name, z.place + '・魔物 ' + zoneLvText(z)];
+      const txt = rt.mode === 'down' ? ['重傷調養中', '<span id="downT"></span> 後恢復'] : rt.tower ? [towerById(rt.tower.id).name + '　第 ' + rt.tower.floor + ' 層', '往上走的樓梯很暗'] : ['巡守' + z.name, z.place + '・魔物 ' + zoneLvText(z)];
       const rv = rt.mode === 'down' ? '<button class="revive" data-revive="1" id="reviveBtn"></button>' : '';
       if (rt.mode === 'clear' && rt.tower && rt.tower.clear) {
-        const C = rt.tower.clear, r = C.rew, a = [];
-        if (C.first) { a.push('功績 +' + r.merit, '銀兩 +' + fmt(r.silver), '精魄 +' + r.soul); if (r.lotus) a.push('<span class="lo">' + towerById(rt.tower.id).lotus + '子 +1</span>'); if (r.pages) a.push('天御殘頁 +' + r.pages); }
-        const card = '<div class="vw-t">' + (C.boss ? '守塔者擊破　' : '') + '第 ' + C.floor + ' 層　通過</div><div class="vw-r">' + (C.first ? a.join('・') : '已經通過過，這次沒有獎勵') + '</div><div class="vw-c"><span><b id="clearT">' + Math.max(1, Math.ceil(rt.wait)) + '</b> 秒後前往第 ' + (C.floor + 1) + ' 層</span><button class="btn" data-tnext="1">立即前往</button></div>';
+        const C = rt.tower.clear, r = C.rew, a = []; // v0.39.1 通過卡逐項列獎勵明細
+        a.push(...rewardLines(r));
+        const card = '<div class="vw-t">' + (C.boss ? '守塔者擊破　' : '') + '第 ' + C.floor + ' 層　通過</div><div class="vw-r">' + (a.length ? '獲得：' + a.join('・') : '已經通過過，這次沒有獎勵') + '</div><div class="vw-c"><span><b id="clearT">' + Math.max(1, Math.ceil(rt.wait)) + '</b> 秒後前往第 ' + (C.floor + 1) + ' 層</span><button class="btn" data-tnext="1">立即前往</button></div>';
         if (SC.on) $('#scOv').innerHTML = '<div class="cap win">' + card + '</div>'; else stage.innerHTML = '<div class="idle win">' + card + '</div>';
         info.className = 'mobinfo quiet'; info.innerHTML = '<div class="note">第 ' + C.floor + ' 層通過。想停在這裡，按左上的「離開塔」。</div>';
         return;
       }
-      if (SC.on) $('#scOv').innerHTML = rt.mode === 'down' || rt.mode === 'rest' ? '<div class="cap">' + txt[0] + '<small>' + txt[1] + '</small>' + rv + '</div>' : rt.tower ? '<div class="cap lite">' + txt[0] + '</div>' : '';
+      if (SC.on) $('#scOv').innerHTML = rt.mode === 'down' ? '<div class="cap">' + txt[0] + '<small>' + txt[1] + '</small>' + rv + '</div>' : rt.tower ? '<div class="cap lite">' + txt[0] + '</div>' : '';
       else stage.innerHTML = '<div class="idle">' + txt[0] + '<small>' + txt[1] + '</small>' + rv + '</div>';
       info.className = 'mobinfo quiet';
-      info.innerHTML = '<div class="note">' + (rt.mode === 'search' ? '搜尋魔物中…' : rt.mode === 'rest' ? '調息中：靈力越高恢復越快' :
+      info.innerHTML = '<div class="note">' + (rt.mode === 'search' ? '搜尋魔物中…（邊走邊回復血量）' :
         '重傷不會損失任何東西。線上休養 ' + (GAME.rules.downSecOnline / 60) + ' 分鐘，越接近恢復急救越便宜') + '</div>' +
         (rt.mode === 'down' ? '<label class="toggle" style="padding-bottom:0"><span>重傷時自動花銀兩恢復</span><input type="checkbox" id="autoRevive"' + (st.autoRevive ? ' checked' : '') + '></label>' : '');
     }
@@ -10737,32 +10842,28 @@ function recTabs() {
 }
 const mmss = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
 // v0.35 每日回流包：門潮、每日委託、7 日簽到、新手 7 日目標
+// v0.39.1 統一獎勵明細：engine 的 rewardLines 逐項列名稱＋數量；領獎一律跳獎勵窗，
+// 自動發放至少 toast＋紀錄寫明。預覽（還沒領）也走同一套，expPct 先換成經驗值。
 function rewardText(R) {
-  const a = [];
-  if (R.silver) a.push('銀兩 ' + fmt(R.silver));
-  if (R.silverX) a.push('銀兩（照等級）');
-  if (R.expPct) a.push('經驗 ' + fmt(Math.round(expRef(st.lv) * R.expPct)));
-  if (R.soul) a.push('精魄 ' + R.soul);
-  if (R.pages) a.push('天御殘頁 ' + R.pages);
-  for (const k in R.items || {}) a.push(k + '×' + R.items[k]);
-  if (R.fateFree) a.push('免費尋命 ' + R.fateFree + ' 次');
-  if (R.gearQ) a.push('<span style="color:' + GAME.gear.quality[R.gearQ].color + '">' + GAME.gear.quality[R.gearQ].name + '</span>裝備一件');
-  if (R.fateStar) a.push('☆' + R.fateStar + ' 命格一張');
-  return a.join('、');
+  if (!R) return '';
+  const g = Object.assign({}, R);
+  if (g.expPct && !g.exp) { g.exp = Math.round(expRef(st.lv) * g.expPct); delete g.expPct; }
+  if (g.book === 1) g.book = '目前武器第二招的技能書';
+  if (g.gear && typeof g.gear === 'object') { g.gearQ = g.gear.q; g.gear = (g.gear.slot || '') + '一件'; }
+  return rewardTextOf(g);
 }
-function gotText(g) {
-  const a = [];
-  if (g.silver) a.push('銀兩 +' + fmt(g.silver));
-  if (g.exp) a.push('經驗 +' + fmt(g.exp));
-  if (g.soul) a.push('精魄 +' + g.soul);
-  if (g.pages) a.push('天御殘頁 +' + g.pages);
-  for (const k in g.items || {}) a.push(k + '×' + g.items[k]);
-  if (g.fateFree) a.push('免費尋命 +' + g.fateFree + ' 次');
-  if (g.gear) a.push('裝備「' + g.gear + '」');
-  if (g.fateCard) a.push('☆' + g.fateCard.star + ' 命格「' + GAME.fate.list[g.fateCard.k].name + '」');
-  if (g.gem) a.push(g.gem + ' +1');
-  for (const k in g.mats || {}) a.push(k + '×' + g.mats[k]);
-  return a.join('、');
+function gotText(g) { return rewardTextOf(g); }
+function rewardListHtml(got) {
+  const lines = rewardLines(got);
+  return lines.length ? '<ul class="rewlist">' + lines.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>'
+    : '<p class="note" style="margin:10px 0">這次沒有獎勵。</p>';
+}
+// 統一領獎窗：標題＋逐項明細＋（可選）說明，領了什麼一眼看完
+function showReward(title, got, sub, extraHtml) {
+  $('#modalBody').innerHTML = '<h2>' + esc(title) + '</h2>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
+    '<p class="note">獲得：</p>' + rewardListHtml(got) + (extraHtml || '') +
+    '<button class="btn" id="closeModal">收下</button>';
+  $('#modal').classList.remove('hidden');
 }
 function tideText() {
   const T = tideAt(), hm = s => Math.floor(s / 3600) + ' 小時 ' + Math.floor(s % 3600 / 60) + ' 分';
@@ -10818,12 +10919,7 @@ function bountyCard(b, i) {
     if (b.place) { if (here.place !== b.place) { const zs = GAME.zones.filter(x => x.place === b.place && zoneUnlocked(st, x.id)); goZ = zs.length ? zs.reduce((a, x) => Math.abs(x.lv[0] - st.lv) < Math.abs(a.lv[0] - st.lv) ? x : a) : null; } }
     else if (st.zone !== z.id && zoneUnlocked(st, z.id)) goZ = z;
   }
-  const rw = ['銀兩 ' + fmt(R.silver), '經驗 ' + fmt(Math.round(expRef(st.lv) * R.expPct)), '功績 ' + R.merit];
-  if (R.soul) rw.push('精魄 ' + R.soul);
-  for (const k in R.items || {}) rw.push(k + '×' + R.items[k]);
-  if (R.pages) rw.push('天御殘頁 ' + R.pages);
-  if (R.fate) rw.push('免費尋命 ' + R.fate + ' 次');
-  if (R.gear) rw.push('<span style="color:' + GAME.gear.quality[R.gear].color + '">' + GAME.gear.quality[R.gear].name + '</span>裝備一件');
+  const rw = [rewardText(Object.assign({}, R, { gear: undefined, gearQ: R.gear }))]; // v0.39.1 報酬預覽走統一明細
   const btns = (pr.done ? '<button class="btn" data-bclaim="' + i + '">回報' + b.giver.split('・').pop() + '</button>' : goZ ? '<button class="btn ghost" data-z="' + goZ.id + '">前往' + goZ.place + '</button>' : '') +
     (pr.done ? '' : '<button class="btn ghost" data-breroll="' + i + '"' + (st.silver < rc ? ' disabled' : '') + '>' + (stale ? '已過期，免費換' : '換一張（銀兩 ' + fmt(rc) + '）') + '</button>');
   return '<div class="npc quest bnty' + (pr.done ? ' done' : '') + '"><div class="bh"><span><span class="bt ' + b.type + '">' + T.tag + '</span>' + (b.star >= 4 ? '<span class="stars silverlg">白銀令 ★★★★</span>' : '<span class="stars">' + '★'.repeat(b.star) + '☆'.repeat(3 - b.star) + '</span>') + '</span><span class="bg">' + b.giver + '</span></div>' +
@@ -11063,7 +11159,7 @@ function gearSealHtml(it, slot) {
   return '<span class="seal gs" style="background:' + QC(it.q) + '">' + (it.s === '武器' ? it.w : GAME.gear.slotSeal[it.s]) + '</span>';
 }
 function gearNameHtml(it, extra) {
-  return '<b class="gn" style="color:' + QC(it.q) + '">' + gearName(it) + '<em>Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + (it.q === 4 ? '・' + GAME.gear.tiers.names[namedTier(it.lv)] : '') + '</em>' + (extra || '') + '</b>';
+  return '<b class="gn" style="color:' + QC(it.q) + '">' + gearName(it) + '<em>' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + '</em>' + (extra || '') + '</b>'; // v0.40 階級顯示
 }
 function deltaHtml(it) {
   const own = gearOwner(st, it), dp = gearDelta(st, it);
@@ -11084,7 +11180,7 @@ function gearWear() {
   const scounts = gearSetCounts(st), sfx = gearSetFx(st);
   for (const k in GAME.gear.sets) if (scounts[k]) h += '<p class="note" style="margin-top:8px"><span class="fx">' + GAME.gear.sets[k].name + ' ' + scounts[k] + ' 件</span>：' + gearSetText(k) + (scounts[k] >= 2 ? '（已啟動' + (scounts[k] >= 4 ? ' 2 件＋4 件' : ' 2 件') + '）' : '（再穿 ' + (2 - scounts[k]) + ' 件啟動）') + '</p>';
   h += '<p class="note" style="margin-top:8px">兵器每把武器各穿各的；頭冠、衣甲、護腕、靴履、佩飾所有武器共用。品質由低到高：' +
-    GAME.gear.quality.map(Q => '<span style="color:' + Q.color + '">' + Q.name + '</span>').join('、') + '。名品是有名字的名器，只會是兵器。</p>';
+    GAME.gear.quality.map(Q => '<span style="color:' + Q.color + '">' + Q.name + '</span>').join('、') + '。名品是有名字的名器，只會是兵器。<br>裝備分六階，每章一階（' + GAME.gear.tier.area.map((a, i) => GAME.gear.tier.names[i] + '＝' + a).join('、') + '）：階級越高的裝備詞條越強，同品質的新章裝備會慢慢換掉舊章的。舊裝備可以分解（階級越高精魄越多），或在行囊用「傳承」把最好的一條詞條傳到同部位新裝備上。</p>';
   return h + refinePanel();
 }
 function gearBag() {
@@ -11102,9 +11198,10 @@ function gearBag() {
     h += '<div class="itemrow">' + gearSealHtml(it) + '<div>' + gearNameHtml(it, tag) + '<small>' + gearDescHtml(it) + '</small>' + deltaHtml(it) + '</div>' +
       '<div class="ctl"><button data-eq="' + it.id + '">換上</button><button data-lock="' + it.id + '">' + (it.lock ? '解鎖' : '上鎖') + '</button>' +
       (it.a.some(a => !a[2]) ? '<button data-wash="' + it.id + '">洗練</button>' : '') +
+      (inheritSrc && inheritSrc !== it.id ? '<button data-inheritto="' + it.id + '">傳承到這件</button>' : it.a.length && !it.lock ? '<button data-inherit="' + it.id + '">' + (inheritSrc === it.id ? '取消傳承' : '傳承') + '</button>' : '') +
       '<button data-salv="' + it.id + '"' + (it.lock ? ' disabled' : '') + '>' + (armed ? '確定？' : '分解') + '</button></div></div>' + washPanel(it);
   }
-  const bulk = st.gear.filter(it => !it.lock && it.q < bulkQ), soul = bulk.reduce((a, it) => a + GAME.gear.quality[it.q].salvage, 0);
+  const bulk = st.gear.filter(it => !it.lock && it.q < bulkQ), soul = bulk.reduce((a, it) => a + salvageValue(it).soul, 0);
   h += '<div class="bulk"><select id="bulkQ">' + ['凡品', '良品以下', '精品以下', '珍品以下'].map((t, i) => '<option value="' + (i + 1) + '"' + (bulkQ === i + 1 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
     '<button class="btn warn" id="doBulk"' + (bulk.length ? '' : ' disabled') + '>' + (bulkArm > Date.now() ? '再按一次確定' : '分解 ' + bulk.length + ' 件（精魄 +' + soul + '）') + '</button></div>' +
     '<p class="note" style="margin-top:8px">分解會得到精魄和一點銀兩；上鎖的裝備和名品不會被一次分解。行囊最多放 ' + GAME.gear.bagMax + ' 件，滿了之後撿到的裝備會直接分解（名品例外）。</p>';
@@ -11296,8 +11393,7 @@ function matInfo(k) {
   $('#modal').classList.remove('hidden');
 }
 function showTowerEnd(e) {
-  const g = e.got, a = [];
-  if (g.merit) a.push('功績 +' + g.merit); if (g.silver) a.push('銀兩 +' + fmt(g.silver)); if (g.soul) a.push('精魄 +' + g.soul); if (g.lotus) a.push('蓮子 +' + g.lotus); if (g.pages) a.push('天御殘頁 +' + g.pages);
+  const g = e.got;
   const why = e.why === 'fall' ? '在第 ' + e.reached + ' 層被' + e.by + '擊倒，被送出了塔。' : e.why === 'leave' ? '在第 ' + e.reached + ' 層離開了塔。' : '離開遊戲時，自動離開了塔。';
   addLog('<span class="k-gold">' + e.name + '：' + why + '</span>');
   if (e.why === 'away') return;
@@ -11305,7 +11401,7 @@ function showTowerEnd(e) {
     $('#modalBody').innerHTML = '<h2>' + e.name + '</h2><div class="sub">' + why + '</div>' +
       '<div class="big">' + (e.cleared ? '這一趟通過 ' + e.cleared + ' 層' : '這一趟沒有通過新的樓層') + '</div>' +
       '<div class="kv"><span>最高紀錄</span><span>第 ' + e.best + ' 層</span><span>位階</span><span>' + rankName(rankOf(st)) + '</span></div>' +
-      (a.length ? '<p class="note" style="margin:10px 0">獲得：' + a.join('、') + '</p>' : '<div style="height:10px"></div>') +
+      '<p class="note" style="margin-top:10px">這一趟獲得：</p>' + rewardListHtml(g) +
       '<button class="btn" id="closeModal">回去巡守</button>';
     $('#modal').classList.remove('hidden');
   };
@@ -11402,19 +11498,6 @@ function bookPanel() {
   h += '<p class="note">買到的書，等級夠了會馬上研讀，不夠就先收著，升級時自動研讀。魔物偶爾也會掉技能書（只掉等級快到的書）。每個國家的書肆賣的書不一樣。</p>';
   return h;
 }
-function rewardText(got) {
-  const a = [];
-  if (got.silver) a.push('銀兩 ' + fmt(got.silver));
-  if (got.exp) a.push('經驗 ' + fmt(got.exp));
-  for (const k in got.items || {}) a.push(k + '×' + got.items[k]);
-  for (const k in got.mats || {}) a.push(k + '×' + got.mats[k]);
-  if (got.gear) a.push(got.gear);
-  if (got.book) a.push(got.book);
-  if (got.pages) a.push('天御殘頁×' + got.pages);
-  if (got.fate) a.push('免費尋命×' + got.fate);
-  if (got.merit) a.push('功績 +' + got.merit);
-  return a.join('、');
-}
 function zoneTxt(id) { const z = zoneById(id); return z.place + '・' + z.name; }
 let lastMain = '';
 function renderMain() {
@@ -11442,7 +11525,7 @@ function stepBody(s) {
   return '<div class="goalbox">目標：' + s.goalText + (s.zone ? '<small>地點：' + zoneTxt(s.zone) + '（建議 Lv.' + s.lv + '）</small>' : '<small>建議 Lv.' + s.lv + '</small>') +
     (left > 0 ? '<small>還沒開放：沿路還要探索完 ' + left + ' 個地方，「' + Z.name + '」才會開。</small>' : left === 0 ? '<small>還沒開放：' + zoneUnlockText(Z) + ' 才能前往。</small>' : '') +
     (s.hint ? '<small>提示：' + s.hint + '</small>' : '') +
-    '<small>獎勵：' + rewardText({ silver: s.reward.silver, items: s.reward.items, mats: s.reward.mats, gear: s.reward.gear ? GAME.gear.quality[s.reward.gear.q].name + s.reward.gear.slot + '一件' : '', book: s.reward.book ? '目前武器第二招的技能書' : '', pages: s.reward.pages }) + (s.reward.expPct ? '、經驗（目前等級的 ' + Math.round(s.reward.expPct * 100) + '%）' : '') + '</small></div>';
+    '<small>獎勵：' + rewardText(s.reward) + '</small></div>';
 }
 // fresh：剛播完接任務的對話，任務卡就不再列一次台詞
 function showStep(prefix, fresh) {
@@ -11605,6 +11688,7 @@ function introGearShow() {
     '<div class="big" style="font-size:17px">' + (it ? gearNameHtml(it) : e.gearName) + '</div>' +
     (it ? '<p class="note" style="margin:8px 0">' + gearDescHtml(it) + '</p>' : '') +
     '<p class="note">已經換上並上鎖。戰力 ' + fmt(e.powerBefore) + ' → <b style="color:var(--gold)">' + fmt(e.powerAfter) + '</b>。名器可以淬鍊，跟著你的等級一起長大。</p>' +
+    '<p class="note">這次領到的全部獎勵：</p>' + rewardListHtml({ fate: e.fate, gear: e.gearName, gearQ: 4 }) +
     '<button class="btn" data-intro="done">前往巡守司報到</button>';
   $('#modal').classList.remove('hidden');
   audPlay('quest');
@@ -11617,7 +11701,7 @@ function storyStart() {
 }
 let storyNext = null; // 獎勵卡按「繼續」之後要接的東西
 function claimLog(r, auto) {
-  addLog('<span class="k-lv">主線〈' + r.step.title + '〉' + (r.skipped ? '略過' : '完成') + (auto ? '（自動回報）：' + rewardText(r.got) : '') + '</span>');
+  addLog('<span class="k-lv">主線〈' + r.step.title + '〉' + (r.skipped ? '略過' : '完成') + '，獲得：' + gotText(r.got) + '</span>');
   if (r.step.log) addLog('<span class="k-gold">劇情日誌：' + dlgFill(r.step.log) + '</span>');
   if (auto && r.step.unlock) addLog('<span class="k-lv">' + r.step.unlockText + '</span>');
   if (r.chapterEnd) addLog('<span class="k-lv">' + r.chapterEnd.chapter + '　完。' + (st.main.done ? '' : mainCh(st).chapter + '開始') + '</span>');
@@ -11631,7 +11715,7 @@ function storyClaim(skip) {
 function storyReward(r) {
   storyNext = r;
   $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">' + (r.chapterEnd || mainCh(st)).chapter + '</div><h2>〈' + r.step.title + '〉' + (r.skipped ? '已略過' : '完成') + '</h2>' +
-    '<div class="big" style="font-size:16px">' + rewardText(r.got) + '</div>' + (r.step.unlock ? '<div class="unlockline">' + r.step.unlockText + '</div>' : '') +
+    '<p class="note">獲得：</p>' + rewardListHtml(r.got) + (r.step.unlock ? '<div class="unlockline">' + r.step.unlockText + '</div>' : '') +
     (r.step.log ? '<div class="slogline">劇情日誌：' + dlgFill(r.step.log) + '</div>' : '') + '<button class="btn" data-story="next">繼續</button>';
   $('#modal').classList.remove('hidden');
 }
@@ -11647,7 +11731,7 @@ function storyAutoTick() {
   const p = mainProgress(st); if (!p || !p.done) return;
   const r = mainClaim(st, rt, false); if (!r) return;
   for (const e of rt.events) handle(e); rt.events.length = 0;
-  claimLog(r, true); toast('主線〈' + r.step.title + '〉完成', 1); audPlay('quest'); renderLog(); save(); lastMain = '';
+  claimLog(r, true); toast('主線〈' + r.step.title + '〉完成，獲得：' + gotText(r.got), 1, 4200); audPlay('quest'); renderLog(); save(); lastMain = '';
 }
 function storyPanel() {
   const ch = st.main.ch || 0, last = st.main.done ? GAME.mains.length - 1 : ch;
@@ -11818,7 +11902,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.intro === 'gear') { introGearShow(); return; }
   if (t.dataset.intro === 'done') { $('#modal').classList.add('hidden'); storyIntro(); return; }
   if (t.id === 'secretGo' || t.dataset.secret) { const r = secretEnter(st, rt); for (const e of rt.events) handle(e); rt.events.length = 0; if (r) { tab = null; renderTabs(); renderPanel(); } renderSecretBar(); save(); renderAll(); return; }
-  if (t.dataset.hidden) { const r = hiddenClaim(st, rt, t.dataset.hidden); for (const e of rt.events) handle(e); rt.events.length = 0; if (r) { noteShow('隱藏地點・' + r.spot.name, r.spot.line, gotText(r.got)); toast('發現隱藏地點：' + r.spot.name, 1); audPlay('quest'); save(); } renderAll(); return; }
+  if (t.dataset.hidden) { const r = hiddenClaim(st, rt, t.dataset.hidden); for (const e of rt.events) handle(e); rt.events.length = 0; if (r) { addLog('<span class="k-gold">隱藏地點・' + r.spot.name + '，獲得：' + gotText(r.got) + '</span>'); showReward('隱藏地點・' + r.spot.name, r.got, r.spot.line); audPlay('quest'); save(); } renderAll(); return; }
   if (t.id === 'introSkip') { const r = introSkip(st, rt); introBarHide(); for (const e of rt.events) handle(e); rt.events.length = 0; if (!r && st.intro.step >= 2) introPullShow(); else if (!r) storyIntro(); save(); renderAll(); return; }
   if (t.id === 'ultBtn') {
     const r = castUlt(st, rt);
@@ -11889,20 +11973,18 @@ document.addEventListener('click', ev => {
   if (t.dataset.rec) { recTab = t.dataset.rec; if (recTab === 'codex') { cxChap = curChap(); cxSel = null; } renderPanel(); animPanel(); return; }
   if (t.dataset.cxch) { cxChap = t.dataset.cxch; cxSel = null; renderPanel(); return; }
   if (t.dataset.cx) { cxSel = cxSel === t.dataset.cx ? null : t.dataset.cx; renderPanel(); return; }
-  if (t.dataset.dclaim !== undefined) { const r = dailyClaim(st, rt, +t.dataset.dclaim); if (r) { addLog('<span class="k-gold">每日委託完成（' + dailyTaskText(r.task).tag + '）：' + gotText(r.got) + '</span>'); toast('每日委託完成'); audPlay('quest'); save(); } renderAll(); return; }
-  if (t.dataset.dbonus) { const r = dailyClaimBonus(st, rt); if (r) { addLog('<span class="k-gold">每日全勤獎：' + gotText(r.got) + '</span>'); toast('全勤獎到手'); audPlay('quest'); save(); } renderAll(); return; }
-  if (t.dataset.sign) { const r = signClaim(st, rt); if (r) { addLog('<span class="k-gold">七日簽到第 ' + r.day + ' 天：' + gotText(r.got) + '</span>'); toast('簽到成功（第 ' + r.day + ' 天）'); audPlay('quest'); save(); } renderAll(); return; }
-  if (t.dataset.rookie !== undefined) { const r = rookieClaim(st, rt, +t.dataset.rookie); if (r) { addLog('<span class="k-gold">新手目標〈第 ' + r.goal.day + ' 天〉：' + gotText(r.got) + '</span>'); toast('新手目標完成'); audPlay('quest'); save(); } renderAll(); return; }
-  if (t.dataset.rookiecomp) { const r = rookieCompClaim(st, rt); if (r) { addLog('<span class="k-gold">新手目標補償：' + gotText(r.got) + '</span>'); toast('補償已領取'); audPlay('quest'); save(); } renderAll(); return; }
+  if (t.dataset.dclaim !== undefined) { const r = dailyClaim(st, rt, +t.dataset.dclaim); if (r) { addLog('<span class="k-gold">每日委託完成（' + dailyTaskText(r.task).tag + '），獲得：' + gotText(r.got) + '</span>'); showReward('每日委託完成', r.got, dailyTaskText(r.task).tag + '・' + dailyTaskText(r.task).goal); audPlay('quest'); save(); } renderAll(); return; }
+  if (t.dataset.dbonus) { const r = dailyClaimBonus(st, rt); if (r) { addLog('<span class="k-gold">每日全勤獎，獲得：' + gotText(r.got) + '</span>'); showReward('每日全勤獎', r.got, '今天的委託全部完成了'); audPlay('quest'); save(); } renderAll(); return; }
+  if (t.dataset.sign) { const r = signClaim(st, rt); if (r) { addLog('<span class="k-gold">七日簽到第 ' + r.day + ' 天，獲得：' + gotText(r.got) + '</span>'); showReward('七日簽到・第 ' + r.day + ' 天', r.got); audPlay('quest'); save(); } renderAll(); return; }
+  if (t.dataset.rookie !== undefined) { const r = rookieClaim(st, rt, +t.dataset.rookie); if (r) { addLog('<span class="k-gold">新手目標〈第 ' + r.goal.day + ' 天〉，獲得：' + gotText(r.got) + '</span>'); showReward('新手目標完成', r.got, '第 ' + r.goal.day + ' 天・' + r.goal.text); audPlay('quest'); save(); } renderAll(); return; }
+  if (t.dataset.rookiecomp) { const r = rookieCompClaim(st, rt); if (r) { addLog('<span class="k-gold">新手目標補償，獲得：' + gotText(r.got) + '</span>'); showReward('新手目標補償', r.got, '老存檔等值補償，只領一次'); audPlay('quest'); save(); } renderAll(); return; }
   if (t.dataset.bclaim !== undefined) {
     const r = claimBounty(st, rt, +t.dataset.bclaim);
     if (r) {
-      const g = r.got, a = ['銀兩 +' + fmt(g.silver), '經驗 +' + fmt(g.exp), '功績 +' + g.merit];
-      if (g.soul) a.push('精魄 +' + g.soul); for (const k in g.items) a.push(k + '×' + g.items[k]); if (g.pages) a.push('天御殘頁 +' + g.pages); if (g.gear) a.push('裝備「' + g.gear + '」');
-      addLog('<span class="k-gold">懸賞完成（' + bountyText(r.b).tag + '）：' + a.join('、') + '</span>');
-      if (g.streak) addLog('<span class="k-lv">連續完成 ' + GAME.bounty.streakEvery + ' 張懸賞：' + g.streak.item + '×' + g.streak.n + '</span>');
+      const g = r.got;
+      addLog('<span class="k-gold">懸賞完成（' + bountyText(r.b).tag + '），獲得：' + gotText(g) + '</span>');
       for (const e of rt.events) handle(e); rt.events.length = 0;
-      toast(g.streak ? '懸賞完成，另有連續獎勵' : '懸賞完成'); save();
+      showReward('懸賞完成', g, bountyText(r.b).tag + '・' + bountyText(r.b).goal); audPlay('quest'); save();
     }
     renderAll(); return;
   }
@@ -11920,6 +12002,8 @@ document.addEventListener('click', ev => {
   if (t.dataset.gemin) { const [slot, k] = t.dataset.gemin.split(':'); if (gemSocket(st, slot, k)) { rt.d = derive(st); toast(slot + '鑲上' + GAME.gems.types[k].name); save(); } renderAll(); return; }
   if (t.dataset.gemup) { if (gemUpgrade(st, t.dataset.gemup)) { rt.d = derive(st); toast(t.dataset.gemup + '寶石 Lv.' + st.gemSlot[t.dataset.gemup].lv); save(); } renderAll(); return; }
   if (t.dataset.gemout) { if (gemUnsocket(st, t.dataset.gemout)) { rt.d = derive(st); toast('寶石拆下，返還庫存'); save(); } renderAll(); return; }
+  if (t.dataset.inherit !== undefined) { inheritSrc = inheritSrc === +t.dataset.inherit ? 0 : +t.dataset.inherit; if (inheritSrc) toast('選一件同部位裝備，點「傳承到這件」：最好的一條詞條會傳過去，舊裝備消耗'); renderPanel(); return; }
+  if (t.dataset.inheritto !== undefined) { const r = inheritAffix(st, inheritSrc, +t.dataset.inheritto); if (r) { inheritSrc = 0; addLog('<span class="k-gold">傳承：' + gearName(r.src) + '的「' + affixText(r.dst, r.affix) + '」傳到' + gearName(r.dst) + '（精魄 -' + r.cost.soul + '）</span>'); toast('傳承完成：' + affixText(r.dst, r.affix)); save(); } else toast('傳承不了：要同部位、同武器，詞條要比對方好，精魄也要夠'); renderAll(); return; }
   if (t.dataset.wash) { const id = +t.dataset.wash; washSel = washSel === id ? 0 : id; washLocks = []; renderPanel(); return; }
   if (t.dataset.wlock !== undefined) { const i = +t.dataset.wlock; washLocks = washLocks.includes(i) ? washLocks.filter(x => x !== i) : washLocks.concat(i); renderPanel(); return; }
   if (t.dataset.wdo) { const it = st.gear.find(x => x.id === +t.dataset.wdo); if (it && washAffix(st, it, washLocks)) { washLocks = []; toast('洗練完成：' + gearName(it)); addLog('<span class="k-gold">洗練「' + gearName(it) + '」：' + it.a.map(a => affixText(it, a)).join('、') + '</span>'); save(); } else toast('精魄或銀兩不夠'); renderAll(); return; }
@@ -11929,7 +12013,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.fpick !== undefined) { const id = +t.dataset.fpick; if (fateEquip(st, fateSlotSel, id || null)) { fateSlotSel = -1; fateAfter(id ? '放上' + GAME.fate.list[fateItem(st, id).k].name : '卸下了'); } return; }
   if (t.dataset.fpull) {
     const n = +t.dataset.fpull, r = fatePull(st, n);
-    if (r) { fateLast = r; const best = r.got.reduce((a, x) => Math.max(a, x.star), 0); if (best >= 3) addLog('<span class="k-gold">尋命：得到 ☆' + best + ' ' + GAME.fate.list[r.got.find(x => x.star === best).k].name + '</span>'); fateAfter(); if (best >= 4) ultShow('☆' + best + '　' + GAME.fate.list[r.got.find(x => x.star === best).k].name, '尋命', true); }
+    if (r) { fateLast = r; const best = r.got.reduce((a, x) => Math.max(a, x.star), 0); addLog('<span class="k-gold">尋命，獲得：' + gotText({ fate: r.got }) + (r.cost ? '（花費銀兩 ' + fmt(r.cost) + '）' : '（免費）') + '</span>'); fateAfter(); if (best >= 4) ultShow('☆' + best + '　' + GAME.fate.list[r.got.find(x => x.star === best).k].name, '尋命', true); }
     else toast('銀兩不夠');
     return;
   }
@@ -11960,7 +12044,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.buy) { if (buyItem(st, t.dataset.buy, +t.dataset.n)) { toast('買了 ' + t.dataset.buy + ' ×' + t.dataset.n); save(); } renderAll(); return; }
   if (t.dataset.craft) { if (craftItem(st, t.dataset.craft, +t.dataset.n)) { toast('調製了 ' + t.dataset.craft + ' ×' + t.dataset.n); save(); } renderAll(); return; }
   if (t.dataset.use) { if (useBuff(st, rt, t.dataset.use)) { for (const e of rt.events) handle(e); rt.events.length = 0; save(); } renderAll(); return; }
-  if (t.dataset.turnin !== undefined) { const r = turnIn(st, rt, +t.dataset.turnin); if (r) { addLog('<span class="k-gold">交付' + r.r.mat + ' ×' + r.r.n + '：銀兩 +' + r.r.silver + '、經驗 +' + r.exp + '、' + r.r.item[0] + '×' + r.r.item[1] + '</span>'); for (const e of rt.events) handle(e); rt.events.length = 0; toast('交付完成'); save(); } renderAll(); return; }
+  if (t.dataset.turnin !== undefined) { const r = turnIn(st, rt, +t.dataset.turnin); if (r) { const got = { silver: r.r.silver, exp: r.exp, items: { [r.r.item[0]]: r.r.item[1] } }; addLog('<span class="k-gold">交付' + r.r.mat + ' ×' + r.r.n + '，獲得：' + gotText(got) + '</span>'); for (const e of rt.events) handle(e); rt.events.length = 0; showReward('委託交付完成', got, '交付 ' + r.r.mat + ' ×' + r.r.n); audPlay('quest'); save(); } renderAll(); return; }
   if (t.dataset.reroll !== undefined) { if (rerollRequest(st, +t.dataset.reroll)) { toast('換了一張新的委託'); save(); } renderAll(); return; }
   if (t.dataset.sx !== undefined) { const i = +t.dataset.sx; openStat = openStat === i ? -1 : i; renderPanel(); return; }
   if (t.dataset.pm !== undefined) {
@@ -11985,7 +12069,7 @@ document.addEventListener('click', ev => {
       else bulkArm = Date.now() + 4000;
       break;
     }
-    case 'cxClaim': { const r = codexClaim(st, rt); if (r) { rt.d = derive(st); addLog('<span class="k-lv">圖鑑獎勵 ' + r.n + ' 份：銀兩 +' + fmt(r.silver) + '、精魄 +' + r.soul + (r.pages ? '、天御殘頁 +' + r.pages : '') + '</span>'); toast('領取圖鑑獎勵'); save(); } break; }
+    case 'cxClaim': { const r = codexClaim(st, rt); if (r) { rt.d = derive(st); addLog('<span class="k-lv">圖鑑獎勵 ' + r.n + ' 份，獲得：' + gotText(r) + '</span>'); showReward('圖鑑獎勵', r, '魔物圖鑑里程碑'); audPlay('quest'); save(); } break; }
     case 'doSwap': {
       if (rt.tower) { towerEnd(st, rt, 'leave'); for (const e of rt.events) handle(e); rt.events.length = 0; }
       const ratio = st.hp / rt.d.maxHp; st.weapon = selWeapon; pend = [0, 0, 0, 0, 0, 0, 0, 0];
