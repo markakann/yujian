@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.35.0</title>
+<title>天星界・御劍者 v0.36.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -939,7 +939,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.35.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.36.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1358,6 +1358,17 @@ const GAME = {
   //   天霖國每個部位上限 +10，合計 +60＝原本御心練滿：攻擊 +240、血量 +900（跟御心 +60 的固定值一樣）
   forge: {
     name: '部位強化', cap: 10,
+    // v0.36 上限跟章節走：天霖國五章照舊 +10，第六章（陰區）開到 +12（設定位先留，突破材料屆時換陰區材料）
+    capByChapter: [10, 10, 10, 10, 10, 12],
+    // v0.36 共鳴里程碑：六部位合計每 +10 解鎖一階，二選一（老玩家已達成的可以補選）；總量壓在幾個百分點內
+    resonance: [
+      { at: 10, opts: [{ k: 'enRegen', v: 0.03, name: '氣息綿長', desc: '氣力、靈氣回復 +3%' }, { k: 'potion', v: 0.05, name: '藥力入骨', desc: '藥效 +5%' }] },
+      { at: 20, opts: [{ k: 'ult', v: 0.05, name: '天御有感', desc: '天御集氣 +5%' }, { k: 'ctr', v: 0.03, name: '勢如破竹', desc: '剋制時造成的傷害 +3%' }] },
+      { at: 30, opts: [{ k: 'cdr', v: 0.003, name: '招隨心轉', desc: '技能冷卻縮減 +0.3%' }, { k: 'hit', v: 0.003, name: '眼明手快', desc: '命中 +0.3%' }] },
+      { at: 40, opts: [{ k: 'exp', v: 0.03, name: '悟性通明', desc: '獲得的經驗 +3%' }, { k: 'drop', v: 0.04, name: '眼尖手勤', desc: '材料掉落率 +4%' }] },
+      { at: 50, opts: [{ k: 'atkPct', v: 0.01, name: '鋒芒畢露', desc: '攻擊 +1%' }, { k: 'hpPct', v: 0.015, name: '根基深厚', desc: '血量 +1.5%' }] },
+      { at: 60, opts: [{ k: 'ult', v: 0.05, name: '人劍合一', desc: '天御集氣 +5%' }, { k: 'ctr', v: 0.04, name: '輪迴盡破', desc: '剋制時造成的傷害 +4%' }] }
+    ],
     // v0.23：兵器、衣甲照舊加攻擊、血量（護腕、佩飾原本的攻擊，頭冠、靴履、佩飾原本的血量併過來）；
     //   其他四個部位每次強化骰一條詞條、疊上去，突破那一次數值加倍。詞條每次平均是天花板的 0.5%（命中 0.2%），上下 ±20%
     per: { '武器': { atk: 22 }, '護腕': {}, '頭冠': {}, '衣甲': { hp: 80 }, '靴履': {}, '佩飾': {} }, // 原本合計每次 攻擊 +24、血量 +90，扣掉一點給詞條（新增的戰力要從別處扣回來）
@@ -1366,7 +1377,7 @@ const GAME = {
     fxName: { aspd: '攻擊速度', cdr: '技能冷卻縮減', block: '格擋率', dodge: '閃避', enRegen: '氣力、靈氣回復', stun: '控場機率', potion: '藥效', cd: '爆擊傷害', crit: '爆擊率', hit: '命中' },
     spread: [0.8, 1.2], btMul: 2,
     breakthroughs: { 5: { '草芯': 8, '獸牙': 8 }, 10: { '甲片': 12, '火燼': 12 }, 15: { '石核': 15, '蝠翼': 15 }, 20: { '殘鐵': 15, '鋒鐵': 3 }, 25: { '柳絲': 15, '月露': 15 }, 30: { '霜晶': 15, '血珀': 3 },
-      35: { '曲弦': 15, '鷲羽': 15 }, 40: { '凝蓮': 15, '籐心': 3 }, 45: { '燈芯': 15, '殤骨': 15 }, 50: { '夢砂': 15, '界晶': 3 }, 55: { '星砂': 15, '靈骨': 15 }, 60: { '花魄': 15, '蝕月鱗': 3 } }
+      35: { '曲弦': 15, '鷲羽': 15 }, 40: { '凝蓮': 15, '籐心': 3 }, 45: { '燈芯': 15, '殤骨': 15 }, 50: { '夢砂': 15, '界晶': 3 }, 55: { '星砂': 15, '靈骨': 15 }, 60: { '花魄': 15, '蝕月鱗': 3 }, 65: { '花魄': 20, '蝕月鱗': 5 }, 70: { '花魄': 25, '蝕月鱗': 8 } } // 65、70 是第六章 +12 的預留（材料屆時換陰區的）
   },
 
   rules: {
@@ -2649,7 +2660,23 @@ GAME.gear = {
   slotWeight: [35, 13, 13, 13, 13, 13],
   ownWeapon: 0.5, // 掉落的兵器有一半是自己目前用的武器
   bagMax: 60,
-  salvSilver: 2 // 分解時每一級裝備等級給的銀兩
+  salvSilver: 2, // 分解時每一級裝備等級給的銀兩
+  // v0.36 洗練：重骰一件裝備的一條詞條（名器的固定詞條不能洗）；鎖住其他詞條要加錢，鎖越多越貴
+  wash: { soul: [0, 5, 12, 30, 80], silver(lv, q) { return Math.round(10 * (gOf(lv) + 4) * (q + 1)); } }
+};
+
+/* ---------- v0.36 寶石：鑲在部位上（換裝不掉，跟部位強化同邏輯）----------
+   給的是裝備詞條少給的屬性：剋制、經驗、掉落、回氣。每部位一顆，最高 Lv.5；
+   升級要同種寶石（累計 1/3/7/15/31 顆），拆下全額返還。每種總量有上限，六個部位全鑲同種也封頂。
+   來源：天陰塔（首次通過每層 10%、守塔者必掉一顆）、巡守司懸賞完成 15%。 */
+GAME.gems = {
+  maxLv: 5, cost: [0, 1, 3, 7, 15, 31],
+  types: {
+    ctr:     { name: '剋制石', per: 0.02,  cap: 0.10,  desc: '剋制時造成的傷害', color: '#e07a5f' },
+    exp:     { name: '經驗石', per: 0.02,  cap: 0.10,  desc: '獲得的經驗', color: '#7fc48a' },
+    drop:    { name: '掉落石', per: 0.025, cap: 0.125, desc: '材料掉落率', color: '#e6b54a' },
+    enRegen: { name: '回氣石', per: 0.02,  cap: 0.10,  desc: '氣力、靈氣回復', color: '#6fa8e0' }
+  }
 };
 
 /* ---------- 主線任務 ----------
@@ -3583,9 +3610,10 @@ function derive(st) {
   const B = st.buffs || {}, bv = k => (B[k] ? GAME.items[B[k].item].v : 0);
   // 加成池：裝備、位階、圖鑑、增益藥、命格的百分比都「加在一起」再乘一次，不再互相乘
   const fb = forgeBonus(st), rk = rankOf(st), cx = codexLevel(st), FT = fateEffects(st), f = k => fb.fx[k] || 0; // f：部位強化的詞條
+  const RS = resonanceFx(st), GM = gemTotals(st); // v0.36 共鳴、部位寶石
   const common = GAME.ranks.bonus * rk + GAME.codex.bonus * cx;
-  const atkPoolX = g.atkPct + common + bv('atk');
-  const hpPool = g.hpPct + t('hpPct') + common + (FT.guru || 0);
+  const atkPoolX = g.atkPct + common + bv('atk') + (RS.atkPct || 0);
+  const hpPool = g.hpPct + t('hpPct') + common + (FT.guru || 0) + (RS.hpPct || 0);
   const d = {
     lv: L, stats: s, base, bonus, gearStats: g.stats, gear: g, tiers: tf.got, tfx: T, magic, main, wAtk: g.atk, fAtk: fb.atk, atkPoolX, atkPct: g.atkPct, tAtkP: t('patkPct'), tAtkM: t('matkPct'), fate: FT,
     patk: Math.round((F.atk(atkSum(s, false)) + g.atk + fb.atk) * (1 + atkPoolX + t('patkPct'))),
@@ -3602,13 +3630,13 @@ function derive(st) {
     regen: VIT * F.regenK, regenPct: t('regenPct'),
     maxEn: Math.round(GAME.energy.base + R('en', magic ? SPI : VIT)),
     enName: magic ? '靈氣' : '氣力',
-    hit: Math.min(F.hitBase + C.hit, F.hitBase + P('hit', AGI) + t('hit') + f('hit')),
-    cdr: Math.min(C.cdr, P('cdr', AGI) + g.cdr + t('cdr') + f('cdr')),
-    aspd: P('aspd', AGI) + g.aspd + t('aspd') + f('aspd'), enRegen: f('enRegen'),
+    hit: Math.min(F.hitBase + C.hit, F.hitBase + P('hit', AGI) + t('hit') + f('hit') + (RS.hit || 0)),
+    cdr: Math.min(C.cdr, P('cdr', AGI) + g.cdr + t('cdr') + f('cdr') + (RS.cdr || 0)),
+    aspd: P('aspd', AGI) + g.aspd + t('aspd') + f('aspd'), enRegen: f('enRegen') + (RS.enRegen || 0) + (GM.enRegen || 0),
     dodge: Math.min(C.dodge, P('dodge', AGI) + t('dodge') + f('dodge')),
-    castSpeed: 1, ctr: g.ctr, ctd: g.ctd,
+    castSpeed: 1, ctr: Math.min(0.6, g.ctr + (RS.ctr || 0) + (GM.ctr || 0)), ctd: g.ctd,
     heal: Math.min(C.heal, P('heal', SPI) + t('heal')),
-    potion: Math.min(C.potion, P('potion', SPI) + t('potion') + (FT.baicao || 0) + f('potion')), restUp: t('restUp'), potCd: t('potCd'), healDouble: t('healDouble'),
+    potion: Math.min(C.potion, P('potion', SPI) + t('potion') + (FT.baicao || 0) + f('potion') + (RS.potion || 0)), restUp: t('restUp'), potCd: t('potCd'), healDouble: t('healDouble'),
     shieldUp: Math.min(C.shield, P('shield', GRD) + t('shieldUp')), startShield: t('startShield'),
     stun: Math.min(C.stun, P('stun', CTL) + t('stun') + f('stun')),
     resist: Math.min(C.resist, P('resist', CTL) + t('resist')),
@@ -3619,8 +3647,8 @@ function derive(st) {
   };
   d.atk = magic ? d.matk : d.patk; // 這把武器普攻用的攻擊
   const nPl = placesDone(st), ex = nPl * GAME.rules.placeBonus;
-  d.atkBuff = bv('atk'); d.expBuff = bv('exp') + g.exp + ex; d.dropBuff = bv('drop') + g.drop + ex;
-  d.boost = { exp: { buff: bv('exp'), gear: g.exp, explore: ex }, drop: { buff: bv('drop'), gear: g.drop, explore: ex }, places: nPl };
+  d.atkBuff = bv('atk'); d.expBuff = bv('exp') + g.exp + ex + (RS.exp || 0) + (GM.exp || 0); d.dropBuff = bv('drop') + g.drop + ex + (RS.drop || 0) + (GM.drop || 0); d.gems = GM; d.resonance = RS;
+  d.boost = { exp: { buff: bv('exp'), gear: g.exp, explore: ex, gem: GM.exp || 0, reso: RS.exp || 0 }, drop: { buff: bv('drop'), gear: g.drop, explore: ex, gem: GM.drop || 0, reso: RS.drop || 0 }, places: nPl };
   applySkills(st, d, 0);
   d.stunnedBonus += t('stunnedDmg');
   d.crit = Math.min(GAME.formula.critCap, d.crit);
@@ -3648,7 +3676,7 @@ function powerOf(d, lv) {
 
 function newState() {
   return {
-    v: 21, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
+    v: 22, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
     main: { step: 0, base: 0, surv: 0, gated: true, done: false },
     items: { '小還丹': 10, '止血草': 15 }, herbGiven: true, potion: { auto: { '止血草': true, '小還丹': true, '中還丹': true, '大還丹': true, '凝神丹': false }, thr: 0.4 }, buffs: {}, buffAuto: {}, board: [], boardDone: 0, silver: 0, mats: {}, zone: GAME.zones[0].id, auto: true,
     hp: null, en: null,
@@ -3660,6 +3688,7 @@ function newState() {
     learned: {}, books: {}, pages: 0, ultKnown: {}, ultCharge: 0, skillCfg: {}, skillOrder: {},
     towers: {}, lotus: 0, merit: 0, explore: {}, forgeFx: {}, deeds: { k: {}, pl: {} }, exam: null,
     daily: null, // v0.35 每日回流包：freshState 建立新手版，migrate 給老存檔補償版
+    gems: {}, gemSlot: {}, resonance: {}, forgeOffer: null, // v0.36 寶石（庫存/鑲嵌部位）、共鳴選擇、強化三選一待選
     intro: { done: 1 }, // v0.34 開局教學：預設完成（老存檔讀進來不會觸發），新角色在 freshState 改成待進行
     lastSave: Date.now()
   };
@@ -3802,7 +3831,8 @@ function migrate(st) {
     const old = st.merit || 0; st.merit = m; st.deeds = D;
     if (old) st.rankBack = { from: old, to: m, name: rankName(rankOf(st)), exam: examReady(st) };
   }
-  st.v = 21;
+  if (!st.gems) st.gems = {}; if (!st.gemSlot) st.gemSlot = {}; if (!st.resonance) st.resonance = {}; // v0.36 老存檔補欄位（已有強化詞條原樣保留）
+  st.v = 22;
   return st;
 }
 
@@ -4702,7 +4732,7 @@ function towerUnlocked(st, id) {
 }
 function towerStart(st, rt, id) {
   if (!towerUnlocked(st, id) || rt.tower) return false;
-  rt.tower = { id, floor: towerBest(st, id) + 1, from: towerBest(st, id) + 1, cleared: 0, pots: 0, got: { merit: 0, silver: 0, soul: 0, lotus: 0, pages: 0 } };
+  rt.tower = { id, floor: towerBest(st, id) + 1, from: towerBest(st, id) + 1, cleared: 0, pots: 0, got: { merit: 0, silver: 0, soul: 0, lotus: 0, pages: 0, gems: 0 } };
   rt.mob = null; rt.mobs = []; rt.mode = 'search'; rt.wait = 1.2; rt.shield = 0; rt.storm = null;
   st.hp = rt.d.maxHp; st.en = rt.d.maxEn;
   emit(rt, { t: 'towerStart', id, floor: rt.tower.floor });
@@ -4756,6 +4786,7 @@ function towerFloorDone(st, rt) {
     rew.soul = 2 + Math.floor(F / 2); st.mats['精魄'] = (st.mats['精魄'] || 0) + rew.soul; g.soul += rew.soul;
     gainExp(st, rt, Math.round(expRef(st.lv) * 0.02));
     if (F % R.lotusEvery === 0) { st.lotus = (st.lotus || 0) + 1; rew.lotus = 1; g.lotus++; }
+    if (boss || rng() < 0.10) { const gk = gainGem(st); rew.gem = GAME.gems.types[gk].name; g.gems = (g.gems || 0) + 1; } // v0.36 寶石：守塔者必掉、一般層首次通過 10%
     if (boss) {
       st.pages = (st.pages || 0) + 1; rew.pages = 1; g.pages += 1;
       if (st.equip) receiveGear(st, rt, genGear(st, R.lv(F), 3), T.name);
@@ -4857,7 +4888,7 @@ function bookDrops(st, rt, m) {
 function ultGain(st, rt, v) {
   if (!(v > 0)) return;
   const FT = (rt && rt.d && rt.d.fate) || {};
-  st.ultCharge = Math.min(GAME.ult.max, (st.ultCharge || 0) + v * (1 + (FT.ningxi || 0)));
+  st.ultCharge = Math.min(GAME.ult.max, (st.ultCharge || 0) + v * (1 + (FT.ningxi || 0) + (resonanceFx(st).ult || 0))); // v0.36 共鳴・天御集氣
 }
 function ultReady(st) { return (st.ultCharge || 0) >= GAME.ult.max; }
 // 天御等級：用天御殘頁升級，每把武器分開練
@@ -5225,9 +5256,25 @@ function forgeBonus(st) {
   let atk = 0, hp = 0; const fx = {};
   for (const s of GAME.gear.slots) {
     const P = GAME.forge.per[s], n = forgeLv(st, s); atk += (P.atk || 0) * n; hp += (P.hp || 0) * n;
-    for (const [k, v] of forgeRolls(st, s)) fx[k] = (fx[k] || 0) + v;
+    for (const [k, v] of forgeRolls(st, s)) { if (k === 'atk') atk += v; else if (k === 'hp') hp += v; else fx[k] = (fx[k] || 0) + v; } // v0.36 三選一的取捨項（少一點固定值換詞條）記成 atk/hp 差額
   }
   return { atk, hp, fx };
+}
+// v0.36 強化上限跟章節走（第六章開 +12）；老存檔章節照舊讀
+function forgeCap(st) { const ch = Math.min((st.main && st.main.ch) || 0, GAME.forge.capByChapter.length - 1); return GAME.forge.capByChapter[ch]; }
+// v0.36 共鳴：合計達門檻解鎖、二選一；已選的加總（沒選的不生效，老玩家可補選）
+function resonanceFx(st) {
+  const fx = {}, n = forgeTotal(st), sel = st.resonance || {};
+  for (const R of GAME.forge.resonance) { if (n < R.at) continue; const o = R.opts[sel[R.at]]; if (o) fx[o.k] = (fx[o.k] || 0) + o.v; }
+  return fx;
+}
+function resonancePending(st) { const n = forgeTotal(st), sel = st.resonance || {}; return GAME.forge.resonance.filter(R => n >= R.at && sel[R.at] === undefined); }
+function resonanceChoose(st, at, idx) {
+  const R = GAME.forge.resonance.find(r => r.at === at);
+  if (!R || forgeTotal(st) < at || !R.opts[idx]) return false;
+  if (!st.resonance) st.resonance = {};
+  if (st.resonance[at] !== undefined) return false; // 選了不能改（共鳴是定型，不是洗點）
+  st.resonance[at] = idx; return true;
 }
 // v0.23 部位強化的詞條：每次強化骰一條（這個部位的詞條池裡挑一種、數值 ±20%），突破那一次加倍
 function forgeRolls(st, s) { return (st.forgeFx && st.forgeFx[s]) || []; }
@@ -5251,14 +5298,14 @@ function forgeCost(n) {
   if (bt) Object.assign(mats, bt);
   return { silver, mats, breakthrough: !!bt };
 }
-function forgeMax(st) { return GAME.gear.slots.length * GAME.forge.cap; }
+function forgeMax(st) { return GAME.gear.slots.length * forgeCap(st); }
 // 測試模式、工具用：合計 n 次平均分到六個部位（等於原本御心 +n 的攻擊、血量）
 function forgeSet(st, n) { n = Math.max(0, Math.min(forgeMax(st), n | 0)); st.forge = {}; GAME.gear.slots.forEach((s, i) => { st.forge[s] = Math.floor(n / 6) + (i < n % 6 ? 1 : 0); }); forgeFill(st); }
 // 測試機器人用：銀兩、材料夠就強化，先強化目前最低的部位
 function forgeAuto(st) {
   let n = 0;
   for (;;) {
-    const slot = GAME.gear.slots.filter(s => forgeLv(st, s) < GAME.forge.cap).sort((a, b) => forgeLv(st, a) - forgeLv(st, b))[0];
+    const slot = GAME.gear.slots.filter(s => forgeLv(st, s) < forgeCap(st)).sort((a, b) => forgeLv(st, a) - forgeLv(st, b))[0];
     if (!slot || !upgradeForge(st, slot)) break; n++;
   }
   return n;
@@ -5268,14 +5315,108 @@ function canAfford(st, cost) {
   for (const k in cost.mats) if ((st.mats[k] || 0) < cost.mats[k]) return false;
   return true;
 }
-function upgradeForge(st, slot) {
-  if (!GAME.forge.per[slot] || forgeLv(st, slot) >= GAME.forge.cap) return false;
+/* v0.36 強化改三選一（強化是選的、命格是抽的、裝備是掉的）：
+   點部位先出三個選項（forgeOffer，不扣費、可取消），選了才扣費升級（forgePick）。
+   詞條部位：三條不同詞條（池子只有兩種的，第三個是兩種各六成的「均衡」）。
+   兵器/衣甲：照舊固定值，或少一點固定值換一條詞條。突破那次詞條數值照舊加倍。
+   選項存 st.forgeOffer，中途離開回來還在；合計次數變了（別處強化過）就作廢重出。 */
+function forgeFxRoll(k, bt, mul) {
+  const F = GAME.forge;
+  return [k, round3(F.fx[k] * (F.spread[0] + rng() * (F.spread[1] - F.spread[0])) * (bt ? F.btMul : 1) * (mul || 1) * 100) / 100, bt ? 1 : 0];
+}
+function forgeOptions(st, slot) {
+  const F = GAME.forge, bt = !!F.breakthroughs[forgeTotal(st) + 1], pool = F.pool[slot];
+  if (pool) {
+    const ks = pool.slice();
+    for (let i = ks.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [ks[i], ks[j]] = [ks[j], ks[i]]; }
+    const opts = ks.slice(0, 3).map(k => [forgeFxRoll(k, bt)]);
+    if (opts.length < 3) opts.push(pool.map(k => forgeFxRoll(k, bt, 0.6))); // 均衡：兩種各六成
+    return opts;
+  }
+  if (slot === '武器') return [[], [['atk', -5, 0], forgeFxRoll('aspd', bt)], [['atk', -5, 0], forgeFxRoll('crit', bt)]];
+  return [[], [['hp', -20, 0], forgeFxRoll('block', bt)], [['hp', -20, 0], forgeFxRoll('potion', bt)]]; // 衣甲
+}
+function forgeOffer(st, slot) {
+  if (!GAME.forge.per[slot] || forgeLv(st, slot) >= forgeCap(st)) return null;
+  if (!canAfford(st, forgeCost(forgeTotal(st)))) return null;
+  st.forgeOffer = { slot, total: forgeTotal(st), options: forgeOptions(st, slot) };
+  return st.forgeOffer;
+}
+function forgePick(st, idx) {
+  const O = st.forgeOffer;
+  if (!O || O.total !== forgeTotal(st) || !O.options[idx]) { st.forgeOffer = null; return false; }
+  const slot = O.slot;
+  if (forgeLv(st, slot) >= forgeCap(st)) { st.forgeOffer = null; return false; }
   const c = forgeCost(forgeTotal(st));
   if (!canAfford(st, c)) return false;
   st.silver -= c.silver;
   for (const k in c.mats) st.mats[k] -= c.mats[k];
   st.forge[slot] = forgeLv(st, slot) + 1;
-  st.forgeLast = { slot, roll: forgeRoll(st, slot, c.breakthrough) };
+  if (!st.forgeFx) st.forgeFx = {};
+  const entries = O.options[idx];
+  for (const e of entries) (st.forgeFx[slot] = st.forgeFx[slot] || []).push(e);
+  st.forgeLast = { slot, roll: entries.find(e => e[0] !== 'atk' && e[0] !== 'hp') || null, entries };
+  st.forgeOffer = null;
+  return true;
+}
+// 測試機器人、舊呼叫：不出選項畫面，直接選第一個（兵器/衣甲＝照舊固定值）
+function upgradeForge(st, slot) { return forgeOffer(st, slot) ? forgePick(st, 0) : false; }
+
+/* ---------- v0.36 寶石（鑲部位）與裝備洗練 ---------- */
+function gainGem(st, k) {
+  const keys = Object.keys(GAME.gems.types);
+  k = k && GAME.gems.types[k] ? k : keys[Math.floor(rng() * keys.length)];
+  if (!st.gems) st.gems = {};
+  st.gems[k] = (st.gems[k] || 0) + 1;
+  return k;
+}
+function gemTotals(st) {
+  const t = {};
+  for (const s of GAME.gear.slots) { const g = st.gemSlot && st.gemSlot[s]; if (g && GAME.gems.types[g.k]) t[g.k] = (t[g.k] || 0) + GAME.gems.types[g.k].per * g.lv; }
+  for (const k in t) t[k] = Math.min(GAME.gems.types[k].cap, t[k]);
+  return t;
+}
+function gemSocket(st, slot, k) { // 鑲一顆 Lv.1（部位已有寶石要先拆）
+  if (!GAME.gear.slots.includes(slot) || !GAME.gems.types[k]) return false;
+  if (!st.gemSlot) st.gemSlot = {};
+  if (st.gemSlot[slot] || !(st.gems && st.gems[k] > 0)) return false;
+  st.gems[k]--; st.gemSlot[slot] = { k, lv: 1 };
+  return true;
+}
+function gemUpgradeCost(g) { return g.lv >= GAME.gems.maxLv ? null : GAME.gems.cost[g.lv + 1] - GAME.gems.cost[g.lv]; }
+function gemUpgrade(st, slot) {
+  const g = st.gemSlot && st.gemSlot[slot]; if (!g) return false;
+  const need = gemUpgradeCost(g);
+  if (need === null || (st.gems[g.k] || 0) < need) return false;
+  st.gems[g.k] -= need; g.lv++;
+  return true;
+}
+function gemUnsocket(st, slot) { // 拆下全額返還投入的寶石
+  const g = st.gemSlot && st.gemSlot[slot]; if (!g) return false;
+  if (!st.gems) st.gems = {};
+  st.gems[g.k] = (st.gems[g.k] || 0) + GAME.gems.cost[g.lv];
+  delete st.gemSlot[slot];
+  return true;
+}
+// 洗練：鎖住想留的詞條（locks 是序號），其餘全部重骰種類與數值；鎖越多越貴。名器的固定詞條永遠保留、不算鎖
+function washCost(it, locks) {
+  const W = GAME.gear.wash, n = (locks || []).length;
+  return { soul: W.soul[it.q] * (1 + n), silver: W.silver(it.lv, it.q) * (1 + n) };
+}
+function washAffix(st, it, locks) {
+  if (!it || !it.a || !it.a.some(a => !a[2])) return false; // 沒有可洗的詞條
+  locks = (locks || []).filter(i => it.a[i] && !it.a[i][2]);
+  if (locks.length >= it.a.filter(a => !a[2]).length) return false; // 全鎖了沒東西可洗
+  const c = washCost(it, locks);
+  if ((st.mats['精魄'] || 0) < c.soul || st.silver < c.silver) return false;
+  st.mats['精魄'] -= c.soul; st.silver -= c.silver;
+  const used = new Set(it.a.filter((a, i) => a[2] || locks.includes(i)).map(a => a[0]));
+  const tilt = it.q === 4 ? 0.6 : it.q / 16;
+  it.a = it.a.map((a, i) => {
+    if (a[2] || locks.includes(i)) return a;
+    const k = pickAffix(it, used); used.add(k);
+    return [k, round3(tilt + rng() * (1 - tilt))];
+  });
   return true;
 }
 
@@ -5726,6 +5867,7 @@ function claimBounty(st, rt, i) {
   for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
   if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; }
   if (R.fate && st.fate) { st.fate.free = (st.fate.free || 0) + R.fate; got.fate = R.fate; } // 白銀令：送一次尋命
+  if (rng() < 0.15) { const gk = gainGem(st); got.gem = GAME.gems.types[gk].name; } // v0.36 寶石：懸賞完成 15%
   if (R.merit) addMerit(st, rt, R.merit);
   st.stats.bounties = (st.stats.bounties || 0) + 1;
   st.bounty.streak = (st.bounty.streak || 0) + 1;
@@ -6045,7 +6187,7 @@ function dailyHint(st) { // 每日頁有東西可領（紅點用）
 if (typeof module !== 'undefined') module.exports = { dailyEnsure, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
   GAME, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
-  spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, canAfford, upgradeForge,
+  spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
   itemPrice, skillUpCost, upgradeSkill, namedTier, shopInit, buyShop, buyDye, setDye, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
   zoneUnlockText, zoneLvOk, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
@@ -6271,7 +6413,7 @@ const KIND_TXT = { counter: '剋制', countered: '被剋', neutral: '' };
 const wName = ch => ch + '（' + GAME.weapons[ch].weapon + '）';
 
 let pend = [0, 0, 0, 0, 0, 0, 0, 0], resetPtArm = 0, townTab = 'quest', lastChips = '', recTab = 'rec', cxChap = 'shou', cxSel = null, cxTab = 'mob';
-let bookW = null, gearTab = 'wear', bagFilter = 'mine', bulkQ = 2, bulkArm = 0, salvArm = { id: 0, t: 0 }, sawBag = false;
+let bookW = null, gearTab = 'wear', bagFilter = 'mine', bulkQ = 2, bulkArm = 0, salvArm = { id: 0, t: 0 }, sawBag = false, washSel = 0, washLocks = []; // v0.36 洗練展開中的裝備與鎖定詞條
 const f3 = x => x.toLocaleString('zh-TW', { maximumFractionDigits: 3 });
 const f1 = x => x.toLocaleString('zh-TW', { maximumFractionDigits: 1 }); // v0.23 屬性有小數（升級自動長的不四捨五入），細項顯示到小數一位
 let st, rt, tab = null, viewChap = 'shou', selWeapon = null, logs = [], lastWall = Date.now(), acc = 0, lastSaveAt = Date.now(), resetArm = 0;
@@ -8864,6 +9006,13 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.36.0', d: '2026-12-23', items: [
+    '部位強化改三選一：點部位先出三個選項，自己選一個才扣費（還沒選可以取消）。兵器、衣甲可以照舊拿攻擊、血量，或少拿一點換一條詞條。命格是抽的、強化是選的、裝備是掉的',
+    '新增共鳴：六個部位合計每 +10 解鎖一階，二選一（回氣/藥效、天御集氣/剋制、冷卻/命中、經驗/掉落、攻擊/血量…），選了不能改。已經練過的可以直接在強化頁補選',
+    '新增部位寶石：剋制石、經驗石、掉落石、回氣石，鑲在部位上換裝不會掉，每部位一顆、最高 Lv.5，升級要同種寶石、拆下全額返還。來源：天陰塔（守塔者必掉、一般層首次通過 10%）、懸賞完成 15%',
+    '新增裝備洗練：行囊裡點「洗練」，鎖住想留的詞條，其餘全部重骰；鎖越多越貴（精魄＋銀兩）。名器的固定詞條永遠保留',
+    '強化上限照舊每部位 +10（第六章會開到 +12）。老存檔的強化詞條原樣保留'
+  ] },
   { v: '0.35.0', d: '2026-12-23', items: [
     '新增「每日」頁（左邊日曆圖示）：每日委託、七日簽到、新手七日目標、門潮都在這裡，有獎勵可領時會有紅點',
     '每日委託：每天五件（討伐、破勢、懸賞、登塔等照你的進度出），午夜重置，離線進度也算；有機會出稀有委託，獎勵三倍。五件全領再加全勤獎',
@@ -9471,6 +9620,8 @@ function boostText(k) {
   if (B.buff) a.push((k === 'exp' ? '聚魄香' : '拾遺囊') + ' +' + Math.round(B.buff * 100) + '%');
   if (B.gear) a.push('裝備詞條 +' + (B.gear * 100).toFixed(1).replace(/\.0$/, '') + '%');
   if (B.explore) a.push('探索完成 ' + rt.d.boost.places + ' 個地方 +' + Math.round(B.explore * 100) + '%');
+  if (B.gem) a.push('部位寶石 +' + (B.gem * 100).toFixed(1).replace(/\.0$/, '') + '%');
+  if (B.reso) a.push('共鳴 +' + Math.round(B.reso * 100) + '%');
   return (k === 'exp' ? '經驗加成：' : '掉落加成（材料、裝備）：') + a.join('、');
 }
 function renderUlt() {
@@ -9927,18 +10078,59 @@ function forgePanel() {
     '<div class="sec" style="display:flex;justify-content:space-between;align-items:center"><div><div class="note">' + GAME.forge.name + '合計</div><div class="swordlv">+' + n + '<span class="note"> / ' + forgeMax(st) + '</span></div></div>' +
     '<div class="kv" style="min-width:150px"><span>攻擊</span><span>+' + fmt(b.atk) + '</span><span>血量</span><span>+' + fmt(b.hp) + '</span>' +
     Object.keys(GAME.forge.fx).filter(k => b.fx[k]).map(k => '<span>' + GAME.forge.fxName[k] + '</span><span>+' + pc2(b.fx[k] * 100) + '%</span>').join('') + '</div></div>';
-  if (max) h += '<div class="note">六個部位都到了目前的上限 +' + GAME.forge.cap + '。</div>';
+  if (max) h += '<div class="note">六個部位都到了目前的上限 +' + forgeCap(st) + '。</div>';
   else h += '<h3 class="serif" style="font-size:14px;margin-top:6px">第 ' + (n + 1) + ' 次強化' + (c.breakthrough ? '（突破，需要特殊材料）' : '') + '</h3><div class="cost">' + costRows(c) + '</div>';
   h += '<div class="forge">' + GAME.gear.slots.map(s => {
-    const lv = forgeLv(st, s), P = GAME.forge.per[s], full = lv >= GAME.forge.cap;
-    const pool = GAME.forge.pool[s], gives = pool ? '隨機：' + pool.map(k => GAME.forge.fxName[k]).join('、') : '每次 ' + [P.atk ? '攻擊 +' + P.atk : '', P.hp ? '血量 +' + P.hp : ''].filter(x => x).join('、');
+    const lv = forgeLv(st, s), P = GAME.forge.per[s], full = lv >= forgeCap(st);
+    const pool = GAME.forge.pool[s], gives = pool ? '三選一：' + pool.map(k => GAME.forge.fxName[k]).join('、') : '每次 ' + [P.atk ? '攻擊 +' + P.atk : '', P.hp ? '血量 +' + P.hp : ''].filter(x => x).join('、') + '（或換詞條）';
     const got = {}; for (const [k, v] of forgeRolls(st, s)) got[k] = (got[k] || 0) + v;
     const have = pool && Object.keys(got).length ? '<em class="fgx">' + pool.filter(k => got[k]).map(k => GAME.forge.fxName[k] + ' +' + pc2(got[k] * 100) + '%').join('<br>') + '</em>' : '';
-    return '<button data-forge="' + s + '"' + (full || !ok ? ' disabled' : '') + '><b>' + s + '</b><span class="fgl">+' + lv + '<small> / ' + GAME.forge.cap + '</small></span><small>' + (full ? '已到上限' : gives) + '</small>' + have + '</button>';
+    return '<button data-forge="' + s + '"' + (full || !ok ? ' disabled' : '') + '><b>' + s + '</b><span class="fgl">+' + lv + '<small> / ' + forgeCap(st) + '</small></span><small>' + (full ? '已到上限' : gives) + '</small>' + have + '</button>';
   }).join('') + '</div>';
-  const L = st.forgeLast; if (L && L.roll) h += '<p class="note" style="color:var(--gold)">上一次：' + L.slot + ' 骰到「' + GAME.forge.fxName[L.roll[0]] + ' +' + pc2(L.roll[1] * 100) + '%」' + (L.roll[2] ? '（突破，加倍）' : '') + '</p>';
-  h += '<p class="note" style="margin-top:8px">點一個部位強化一次。兵器加攻擊、衣甲加血量；護腕、頭冠、靴履、佩飾每次從自己的詞條裡隨機骰一條，一條一條疊上去。花費看六個部位加起來是第幾次：第 5、10、15…次是突破，要特殊材料，那一次骰到的詞條數值加倍。強化綁在部位上，換裝備、換武器都不用重練。天霖國每個部位最多 +' + GAME.forge.cap + '。</p>';
+  const L = st.forgeLast; if (L && L.roll) h += '<p class="note" style="color:var(--gold)">上一次：' + L.slot + ' 選了「' + GAME.forge.fxName[L.roll[0]] + ' +' + pc2(L.roll[1] * 100) + '%' + (L.roll[2] ? '（突破，加倍）' : '') + '」</p>';
+  // v0.36 三選一待選
+  const O = st.forgeOffer;
+  if (O && O.total === n) {
+    const optText = entries => entries.length ? entries.map(e => e[0] === 'atk' ? '攻擊 ' + e[1] : e[0] === 'hp' ? '血量 ' + e[1] : GAME.forge.fxName[e[0]] + ' +' + pc2(e[1] * 100) + '%').join('、') : (O.slot === '武器' ? '攻擊 +' + GAME.forge.per['武器'].atk : '血量 +' + GAME.forge.per['衣甲'].hp);
+    h += '<div class="sec" style="margin-top:10px"><h3>' + O.slot + ' 強化：選一個</h3><div class="forge">' +
+      O.options.map((en, i) => '<button data-fpick="' + i + '"><b>' + '一二三'[i] + '</b><small>' + optText(en) + '</small></button>').join('') +
+      '</div><button class="btn ghost" data-fcancel="1">先不強化</button></div>';
+  }
+  // v0.36 共鳴
+  const pendR = resonancePending(st), selR = st.resonance || {};
+  h += '<div class="sec" style="margin-top:14px"><h3>共鳴</h3><p class="note">六個部位合計每 +10 解鎖一階共鳴，二選一，選了不能改。</p>';
+  for (const R of GAME.forge.resonance) {
+    if (selR[R.at] !== undefined) h += '<p class="note" style="color:var(--gold)">合計 +' + R.at + '：' + R.opts[selR[R.at]].name + '（' + R.opts[selR[R.at]].desc + '）</p>';
+    else if (n >= R.at) h += '<p class="note">合計 +' + R.at + ' 已解鎖，選一個：</p><div class="forge">' + R.opts.map((o, i) => '<button data-reso="' + R.at + ':' + i + '"><b>' + o.name + '</b><small>' + o.desc + '</small></button>').join('') + '</div>';
+    else h += '<p class="note">合計 +' + R.at + '：' + R.opts.map(o => o.name).join(' / ') + '（還差 ' + (R.at - n) + ' 次）</p>';
+  }
+  h += '</div>' + gemPanel();
+  h += '<p class="note" style="margin-top:8px">點一個部位，出三個選項自己選一個（還沒選不扣費）。兵器、衣甲可以照舊拿固定攻擊、血量，或少拿一點換一條詞條。花費看六個部位加起來是第幾次：第 5、10、15…次是突破，要特殊材料，那一次的詞條數值加倍。強化綁在部位上，換裝備、換武器都不用重練。目前每個部位最多 +' + forgeCap(st) + '。</p>';
   return h;
+}
+
+/* ---------- v0.36 寶石：鑲在部位上 ---------- */
+function gemPanel() {
+  const G = GAME.gems, inv = st.gems || {}, tot = gemTotals(st);
+  let h = '<div class="sec" style="margin-top:14px"><h3>部位寶石</h3><p class="note">寶石鑲在部位上，換裝備不會掉。每個部位一顆，最高 Lv.' + G.maxLv + '，升級要同種寶石，拆下全額返還。來源：天陰塔（守塔者必掉、一般層首次通過 10%）、懸賞完成 15%。</p>';
+  h += '<p class="note">庫存：' + Object.entries(G.types).map(([k, T]) => '<span style="color:' + T.color + '">' + T.name + '</span> ×' + (inv[k] || 0)).join('、') + '</p>';
+  for (const slot of GAME.gear.slots) {
+    const g = st.gemSlot && st.gemSlot[slot];
+    h += '<div class="itemrow"><span class="seal gs">' + GAME.gear.slotSeal[slot] + '</span><div>';
+    if (g) {
+      const T = G.types[g.k], need = gemUpgradeCost(g);
+      h += '<b class="gn" style="color:' + T.color + '">' + slot + '・' + T.name + ' Lv.' + g.lv + '</b><small>' + T.desc + ' +' + Math.round(T.per * g.lv * 1000) / 10 + '%</small></div><div class="ctl">' +
+        (need !== null ? '<button data-gemup="' + slot + '"' + ((inv[g.k] || 0) >= need ? '' : ' disabled') + '>升級（' + need + ' 顆）</button>' : '<span class="note">已滿級</span>') +
+        '<button data-gemout="' + slot + '">拆下</button></div>';
+    } else {
+      h += '<b class="gn empty">' + slot + '・空鑲嵌孔</b><small>選一顆寶石鑲上</small></div><div class="ctl">' +
+        Object.entries(G.types).map(([k, T]) => '<button data-gemin="' + slot + ':' + k + '"' + ((inv[k] || 0) > 0 ? '' : ' disabled') + '>' + T.name + '</button>').join('') + '</div>';
+    }
+    h += '</div>';
+  }
+  const totTxt = Object.entries(tot).filter(([, v]) => v > 0).map(([k, v]) => G.types[k].desc + ' +' + Math.round(v * 1000) / 10 + '%').join('、');
+  if (totTxt) h += '<p class="note" style="color:var(--gold)">寶石合計：' + totTxt + '</p>';
+  return h + '</div>';
 }
 
 /* ---------- v0.20 命格 ---------- */
@@ -10088,12 +10280,26 @@ function gearBag() {
     const tag = (it.isNew ? '<span class="newtag">新</span>' : '') + (it.s === '武器' && it.w !== st.weapon ? '<span class="wtag">' + it.w + '・' + GAME.weapons[it.w].weapon + '</span>' : '');
     h += '<div class="itemrow">' + gearSealHtml(it) + '<div>' + gearNameHtml(it, tag) + '<small>' + gearDescHtml(it) + '</small>' + deltaHtml(it) + '</div>' +
       '<div class="ctl"><button data-eq="' + it.id + '">換上</button><button data-lock="' + it.id + '">' + (it.lock ? '解鎖' : '上鎖') + '</button>' +
-      '<button data-salv="' + it.id + '"' + (it.lock ? ' disabled' : '') + '>' + (armed ? '確定？' : '分解') + '</button></div></div>';
+      (it.a.some(a => !a[2]) ? '<button data-wash="' + it.id + '">洗練</button>' : '') +
+      '<button data-salv="' + it.id + '"' + (it.lock ? ' disabled' : '') + '>' + (armed ? '確定？' : '分解') + '</button></div></div>' + washPanel(it);
   }
   const bulk = st.gear.filter(it => !it.lock && it.q < bulkQ), soul = bulk.reduce((a, it) => a + GAME.gear.quality[it.q].salvage, 0);
   h += '<div class="bulk"><select id="bulkQ">' + ['凡品', '良品以下', '精品以下', '珍品以下'].map((t, i) => '<option value="' + (i + 1) + '"' + (bulkQ === i + 1 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
     '<button class="btn warn" id="doBulk"' + (bulk.length ? '' : ' disabled') + '>' + (bulkArm > Date.now() ? '再按一次確定' : '分解 ' + bulk.length + ' 件（精魄 +' + soul + '）') + '</button></div>' +
     '<p class="note" style="margin-top:8px">分解會得到精魄和一點銀兩；上鎖的裝備和名品不會被一次分解。行囊最多放 ' + GAME.gear.bagMax + ' 件，滿了之後撿到的裝備會直接分解（名品例外）。</p>';
+  return h;
+}
+/* v0.36 洗練：鎖住想留的詞條，其餘重骰；鎖越多越貴 */
+function washPanel(it) {
+  if (washSel !== it.id) return '';
+  const c = washCost(it, washLocks), afford = (st.mats['精魄'] || 0) >= c.soul && st.silver >= c.silver;
+  let h = '<div class="sec" style="margin:4px 0 10px"><h3>洗練「' + gearName(it) + '」</h3><p class="note">點詞條鎖住想留的，其餘全部重骰。鎖越多越貴。名器的固定詞條永遠保留。</p>';
+  it.a.forEach((a, i) => {
+    if (a[2]) h += '<p class="note">' + affixText(it, a) + '（固定）</p>';
+    else h += '<button class="btn' + (washLocks.includes(i) ? '' : ' ghost') + '" data-wlock="' + i + '" style="margin:2px">' + (washLocks.includes(i) ? '🔒 ' : '') + affixText(it, a) + '</button>';
+  });
+  h += '<p class="note" style="margin-top:6px">花費：精魄 ' + c.soul + '（有 ' + (st.mats['精魄'] || 0) + '）、銀兩 ' + fmt(c.silver) + '</p>' +
+    '<button class="btn" data-wdo="' + it.id + '"' + (afford ? '' : ' disabled') + '>洗練</button> <button class="btn ghost" data-wash="' + it.id + '">收起</button></div>';
   return h;
 }
 function clearNewGear() { if (sawBag) { for (const it of st.gear) delete it.isNew; sawBag = false; } }
@@ -10875,7 +11081,16 @@ document.addEventListener('click', ev => {
   if (t.dataset.refine !== undefined) { const r = refineNamed(st, rt, +t.dataset.refine); if (r) { addLog('<span class="k-lv">淬鍊「' + gearName(r.it) + '」：Lv.' + r.from + ' → Lv.' + r.to + '（' + GAME.gear.tiers.names[r.tier] + '）</span>'); toast('淬鍊完成'); save(); } renderAll(); return; }
   if (t.dataset.breroll !== undefined) { if (rerollBounty(st, +t.dataset.breroll)) { toast('換了一張新的懸賞'); save(); } renderAll(); return; }
   // v0.20 部位強化、命格
-  if (t.dataset.forge) { const sl = t.dataset.forge; if (upgradeForge(st, sl)) { rt.d = derive(st); const R = st.forgeLast && st.forgeLast.roll, rw = R ? '：' + GAME.forge.fxName[R[0]] + ' +' + (Math.round(R[1] * 10000) / 100) + '%' + (R[2] ? '（突破加倍）' : '') : ''; addLog('<span class="k-gold">' + GAME.forge.name + '：' + sl + ' +' + forgeLv(st, sl) + rw + '（合計 +' + forgeTotal(st) + '）</span>'); toast(sl + ' +' + forgeLv(st, sl) + rw); save(); } renderAll(); return; }
+  if (t.dataset.forge) { const sl = t.dataset.forge; if (forgeOffer(st, sl)) { save(); } else toast('材料或銀兩不夠'); renderAll(); return; } // v0.36 先出三選一
+  if (t.dataset.fpick !== undefined) { const sl = st.forgeOffer && st.forgeOffer.slot; if (forgePick(st, +t.dataset.fpick)) { rt.d = derive(st); const R = st.forgeLast && st.forgeLast.roll, rw = R ? '：' + GAME.forge.fxName[R[0]] + ' +' + (Math.round(R[1] * 10000) / 100) + '%' + (R[2] ? '（突破加倍）' : '') : ''; addLog('<span class="k-gold">' + GAME.forge.name + '：' + sl + ' +' + forgeLv(st, sl) + rw + '（合計 +' + forgeTotal(st) + '）</span>'); toast(sl + ' +' + forgeLv(st, sl) + rw); if (resonancePending(st).length) toast('共鳴解鎖了，在強化頁選一個'); save(); } renderAll(); return; }
+  if (t.dataset.fcancel) { st.forgeOffer = null; save(); renderAll(); return; }
+  if (t.dataset.reso) { const [at, idx] = t.dataset.reso.split(':').map(Number); if (resonanceChoose(st, at, idx)) { rt.d = derive(st); const o = GAME.forge.resonance.find(r => r.at === at).opts[idx]; addLog('<span class="k-gold">共鳴：' + o.name + '（' + o.desc + '）</span>'); toast('共鳴・' + o.name); save(); } renderAll(); return; }
+  if (t.dataset.gemin) { const [slot, k] = t.dataset.gemin.split(':'); if (gemSocket(st, slot, k)) { rt.d = derive(st); toast(slot + '鑲上' + GAME.gems.types[k].name); save(); } renderAll(); return; }
+  if (t.dataset.gemup) { if (gemUpgrade(st, t.dataset.gemup)) { rt.d = derive(st); toast(t.dataset.gemup + '寶石 Lv.' + st.gemSlot[t.dataset.gemup].lv); save(); } renderAll(); return; }
+  if (t.dataset.gemout) { if (gemUnsocket(st, t.dataset.gemout)) { rt.d = derive(st); toast('寶石拆下，返還庫存'); save(); } renderAll(); return; }
+  if (t.dataset.wash) { const id = +t.dataset.wash; washSel = washSel === id ? 0 : id; washLocks = []; renderPanel(); return; }
+  if (t.dataset.wlock !== undefined) { const i = +t.dataset.wlock; washLocks = washLocks.includes(i) ? washLocks.filter(x => x !== i) : washLocks.concat(i); renderPanel(); return; }
+  if (t.dataset.wdo) { const it = st.gear.find(x => x.id === +t.dataset.wdo); if (it && washAffix(st, it, washLocks)) { washLocks = []; toast('洗練完成：' + gearName(it)); addLog('<span class="k-gold">洗練「' + gearName(it) + '」：' + it.a.map(a => affixText(it, a)).join('、') + '</span>'); save(); } else toast('精魄或銀兩不夠'); renderAll(); return; }
   if (t.dataset.ft) { fateTab = t.dataset.ft; fateSlotSel = -1; renderPanel(); animPanel(); return; }
   if (t.dataset.fpreset !== undefined) { fateUsePreset(st, +t.dataset.fpreset); fateSlotSel = -1; fateAfter('換成編組' + '一二三'[st.fate.cur]); return; }
   if (t.dataset.fslot !== undefined) { const i = +t.dataset.fslot; fateSlotSel = fateSlotSel === i ? -1 : i; renderPanel(); return; }
