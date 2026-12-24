@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.41.0</title>
+<title>天星界・御劍者 v0.41.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -965,7 +965,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.41.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.41.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -4343,6 +4343,20 @@ function migrate(st) {
 }
 
 function zoneById(id) { return GAME.zones.find(z => z.id === id); }
+// v0.41.1 存檔碼：匯出當下即時產生（深拷貝目前 state、lastSave 用匯出時刻），並回傳摘要讓 UI 標示這串碼是哪一刻、哪個地點的。
+// 存檔碼是快照：產生之後遊戲照常跑（自動前進、懸賞前往、離線結算都可能換區），舊碼不會自己更新，複製時要重新產生（template 的 copy 處理）。
+function saveCodeOf(st, now) {
+  const o = JSON.parse(JSON.stringify(st));
+  o.lastSave = now || Date.now();
+  const z = zoneById(o.zone);
+  return { code: btoa(unescape(encodeURIComponent(JSON.stringify(o)))), at: o.lastSave, lv: o.lv, weapon: o.weapon,
+    zone: o.zone, zoneName: z ? z.place + '・' + z.name : o.zone, silver: o.silver || 0 };
+}
+function parseSaveCode(code) {
+  const o = JSON.parse(decodeURIComponent(escape(atob(String(code || '').trim()))));
+  if (!o || !o.weapon || !o.lv) throw new Error('bad save code');
+  return o;
+}
 function placesDone(st) {
   if (!st.explore) return 0;
   let n = 0;
@@ -6990,7 +7004,7 @@ function rewardLines(got) {
 function rewardTextOf(got) { return rewardLines(got).join('、'); }
 
 if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf, dailyEnsure, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
-  GAME, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
+  GAME, saveCodeOf, parseSaveCode, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
@@ -7265,6 +7279,11 @@ function save() {
   st.lastSave = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (e) {}
   lastSaveAt = Date.now();
+}
+// v0.41.1 存檔碼是產生當下的快照，遊戲在背景照常跑、可能已經換區；記住上次產生的碼，複製整串時重新產生最新進度，避免複製到舊碼
+let lastExportCode = '';
+function saveInfoText(ex) {
+  return '這份存檔碼：' + when(ex.at) + '・Lv.' + ex.lv + '・' + wName(ex.weapon) + '・' + ex.zoneName + '。之後的進度不會自己更新進這串碼；直接複製整串會自動換成最新進度，或再按一次「匯出」。';
 }
 // v0.29 主城
 const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '技能書', tower: '上天陰塔', fate: '尋命' };
@@ -9843,6 +9862,10 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.41.1', d: '2026-12-24', items: [
+    '存檔碼修正：匯出時會先同步目前進度再產生存檔碼，碼的旁邊會寫清楚這份是幾點、幾等、哪把武器、在哪個地點的存檔',
+    '存檔碼是產生當下的快照，遊戲還在跑、之後的進度不會自己更新進那串碼——現在直接複製整串存檔碼時，會自動換成最新進度再複製，不會複製到先前產生的舊碼'
+  ] },
   { v: '0.41.0', d: '2026-12-24', items: [
     '中段難度調整：打怪的傷害和速度不變，改成調低角色血量——Lv.12 以前不變，之後慢慢降，中段（約 Lv.24～38）血量是原本的 58%，Lv.38 之後慢慢回升，Lv.48 以後是 85%',
     '中段一般區現在會需要吃回復藥、血量會掉到有壓力的程度，精英也更威脅；第一章新手和第六章不受影響（第六章只小幅變難）'
@@ -10797,6 +10820,7 @@ function renderPanel() {
       audPanel() + cloudPanel() +
       '<div class="sec"><h3>存檔碼</h3><p class="note" style="margin-bottom:8px">進度存在這個瀏覽器裡。沒有登入雲端的話，換手機或換瀏覽器前，先把存檔碼複製起來。</p>' +
       '<textarea id="saveBox" placeholder="按「匯出」產生存檔碼，或貼上存檔碼後按「匯入」"></textarea>' +
+      '<p class="note" id="saveInfo" style="margin-top:6px">目前位置：' + zoneById(st.zone).place + '・' + zoneById(st.zone).name + '（Lv.' + st.lv + '・' + wName(st.weapon) + '）。匯出以按下當下的進度為準；存檔碼產生後遊戲還在跑，之後的進度不會自己更新進那串碼。</p>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn ghost" id="doExport">匯出</button><button class="btn ghost" id="doImport">匯入</button></div>' +
       '<button class="btn warn" id="doReset" style="margin-top:8px">' + (resetArm > Date.now() ? '再按一次確定刪除進度' : '重新開始') + '</button></div>' +
       '<div class="sec"><h3>安裝成手機 App</h3>' + (standalone() ? '<p class="note">你現在就是用 App 在玩。存檔跟瀏覽器版是同一份。</p>' : installPrompt ? '<button class="btn ghost" id="doInstall">安裝到主畫面</button>' : '<p class="note">用 GitHub Pages 版開啟遊戲後：Chrome 從右上角選單選「加到主畫面」或「安裝應用程式」；Samsung 網際網路從選單選「新增網頁至」→「主畫面」。裝好之後存檔跟瀏覽器版是同一份。</p>') + '</div>' +
@@ -12080,13 +12104,19 @@ document.addEventListener('click', ev => {
       resetArena();
       addLog('換上' + wName(st.weapon)); toast('換上' + wName(st.weapon)); save(); break;
     }
-    case 'doExport': save(); $('#saveBox').value = btoa(unescape(encodeURIComponent(JSON.stringify(st)))); $('#saveBox').select(); toast('存檔碼已產生，請複製保存'); return;
+    case 'doExport': { // v0.41.1 匯出前先同步即時狀態：結掉待處理的戰鬥事件、存檔，再即時產生存檔碼（不讀 localStorage 舊值、不沿用先前產生的碼）
+      for (const e of rt.events) handle(e); rt.events.length = 0;
+      save();
+      const ex = saveCodeOf(st); lastExportCode = ex.code;
+      const box = $('#saveBox'); if (box) { box.value = ex.code; box.select(); }
+      const info = $('#saveInfo'); if (info) info.textContent = saveInfoText(ex);
+      toast('存檔碼已產生（' + ex.zoneName + '），請複製保存', 1, 3200); return; }
     case 'doImport': try {
-      const o = JSON.parse(decodeURIComponent(escape(atob($('#saveBox').value.trim()))));
-      if (!o || !o.weapon || !o.lv) throw 0;
+      const o = parseSaveCode($('#saveBox').value);
       st = parseSave(o);
-      viewChap = curChap();
-      st.lastSave = Date.now(); rt = newRuntime(st); resetArena(); save(); toast('匯入完成');
+      viewChap = curChap(); lastExportCode = '';
+      st.lastSave = Date.now(); rt = newRuntime(st); resetArena(); save();
+      toast('匯入完成：Lv.' + st.lv + '・' + wName(st.weapon) + '・' + zoneById(st.zone).place + '・' + zoneById(st.zone).name, 1, 3200);
     } catch (e) { toast('存檔碼無法讀取'); } break;
     case 'doReset':
       if (resetArm > Date.now()) { st = freshState(); rt = newRuntime(st); logs = []; resetArena(); resetArm = 0; save(); toast('已重新開始'); tab = null; setTimeout(introFlow, 300); }
@@ -12192,6 +12222,18 @@ function startRest() {
     else if (typeof SC !== 'undefined') SC.hiddenAt = Date.now();
   });
   window.addEventListener('pagehide', save);
+  document.addEventListener('copy', e => { // v0.41.1 複製整串自己產生的存檔碼時，先同步即時狀態重新產生，複製到的永遠是最新進度
+    const box = $('#saveBox');
+    if (!box || document.activeElement !== box || !lastExportCode || box.value !== lastExportCode) return;
+    if (box.selectionStart > 0 || box.selectionEnd < box.value.length) return; // 只複製一部分就照原樣
+    for (const ev of rt.events) handle(ev); rt.events.length = 0;
+    save();
+    const ex = saveCodeOf(st); lastExportCode = ex.code;
+    box.value = ex.code; box.select();
+    if (e.clipboardData) { e.clipboardData.setData('text/plain', ex.code); e.preventDefault(); }
+    const info = $('#saveInfo'); if (info) info.textContent = saveInfoText(ex);
+    toast('已複製最新存檔碼（' + ex.zoneName + '）', 1, 2600);
+  });
 }
 start();
 </script>
