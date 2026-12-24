@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.41.1</title>
+<title>天星界・御劍者 v0.42.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -63,8 +63,8 @@ header h1 small{font-family:var(--sans);font-size:11px;color:var(--faint);letter
 .stage .idle{font-family:var(--serif);color:var(--muted);font-size:15px;letter-spacing:.1em;text-align:center}
 .stage .idle small{display:block;font-family:var(--sans);font-size:12px;color:var(--faint);letter-spacing:0;margin-top:6px}
 .floaters{position:absolute;inset:0;pointer-events:none}
-.fl{position:absolute;font-weight:700;font-size:16px;text-shadow:0 2px 4px #000c;animation:up .9s ease-out forwards;white-space:nowrap}
-.fl.crit{font-size:22px;color:#ffb199}.fl.counter{color:#8fe0c4}.fl.countered{color:#aaa49a}.fl.skill{font-family:var(--serif)}
+.fl{position:absolute;font-weight:800;font-size:19px;letter-spacing:.02em;text-shadow:0 2px 4px #000c;animation:up .9s ease-out forwards;white-space:nowrap}
+.fl.crit{font-size:29px;color:#ffb199;text-shadow:0 0 10px #ff7a4d99,0 2px 4px #000c}.fl.counter{color:#8fe0c4;font-size:22px}.fl.countered{color:#aaa49a}.fl.skill{font-family:var(--serif)}
 @keyframes up{0%{opacity:0;transform:translateY(8px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-46px)}}
 .mobinfo{padding:10px 12px 12px;border-top:1px solid var(--line)}
 .mobhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -143,6 +143,9 @@ button.mat:active{filter:brightness(1.15)}
 .wt.todo .seal{background:transparent;border:1px dashed var(--faint);color:var(--faint)}
 .wdetail{margin-top:10px}
 .note{font-size:12px;color:var(--faint);line-height:1.7}
+.savebig{background:#1d2438;border:1px solid #d8b45a;border-radius:12px;padding:14px 16px;margin:10px 0;color:#fff;font-size:17px;line-height:1.65}
+.savebig b{font-size:19px;color:#ffd873}
+.savebig .sub2{font-size:14px;color:#cfd6e4}
 textarea{width:100%;height:80px;background:#0c0d0e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11px;font-family:ui-monospace,monospace}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
 .modal .card{width:100%;max-width:420px;max-height:85vh;overflow:auto;padding:18px}
@@ -461,6 +464,13 @@ button:active:not(:disabled){transform:scale(.95)}
 @keyframes igold{50%{box-shadow:0 0 20px #ffe9a8cc,0 0 44px #f2d58a88}}
 .ipullBtn{font-size:18px;padding:14px}
 @media (prefers-reduced-motion: reduce){.icard .in{transition:none}.icard.gold .fc{animation:none}}
+/* v0.42 美術包裝：品質光效、武器立繪、尋命金光 */
+.gn.q3{text-shadow:0 0 8px #b48ce088}.gn.q4{text-shadow:0 0 10px #e6b54abb,0 0 22px #e6b54a55}
+.seal.gs.q3{box-shadow:0 0 8px #b48ce099}.seal.gs.q4{box-shadow:0 0 12px #e6b54acc;animation:igold 1.6s ease-in-out infinite}
+.wportrait{display:block;width:100%;max-width:240px;margin:0 auto 10px;border-radius:12px;border:1px solid #6e5a2f;image-rendering:pixelated}
+.flast .goldrow{background:linear-gradient(90deg,#4a3a14,#2b2110);border:1px solid #f2d58a;border-radius:8px;box-shadow:0 0 14px #f2d58a77;padding:6px 8px;margin:4px 0;font-size:16px}
+.flast .goldrow .fst{font-size:18px}
+@media (prefers-reduced-motion: reduce){.seal.gs.q4{animation:none}}
 #ultFx{position:fixed;inset:0;z-index:25;pointer-events:none;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,#000000cc 20%,#000000ee 100%)}
 #ultFx.on{display:flex;animation:ultBg 1.6s ease-out forwards}
 #ultFx .uk{font-family:var(--serif);font-size:16px;letter-spacing:.6em;color:#c9a45c;opacity:0;animation:ultIn 1.6s ease-out .05s forwards}
@@ -965,7 +975,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.41.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.42.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -4345,12 +4355,16 @@ function migrate(st) {
 function zoneById(id) { return GAME.zones.find(z => z.id === id); }
 // v0.41.1 存檔碼：匯出當下即時產生（深拷貝目前 state、lastSave 用匯出時刻），並回傳摘要讓 UI 標示這串碼是哪一刻、哪個地點的。
 // 存檔碼是快照：產生之後遊戲照常跑（自動前進、懸賞前往、離線結算都可能換區），舊碼不會自己更新，複製時要重新產生（template 的 copy 處理）。
+function saveSummaryOf(o) { // v0.41.2 存檔摘要（白話顯示用）：等級/武器/地點/強化合計/銀兩/時刻
+  const z = zoneById(o.zone);
+  let forgeTotal = 0; for (const k in o.forge || {}) forgeTotal += o.forge[k] || 0;
+  return { at: o.lastSave || 0, lv: o.lv, weapon: o.weapon, zone: o.zone,
+    zoneName: z ? z.place + '・' + z.name : o.zone, silver: o.silver || 0, forgeTotal };
+}
 function saveCodeOf(st, now) {
   const o = JSON.parse(JSON.stringify(st));
   o.lastSave = now || Date.now();
-  const z = zoneById(o.zone);
-  return { code: btoa(unescape(encodeURIComponent(JSON.stringify(o)))), at: o.lastSave, lv: o.lv, weapon: o.weapon,
-    zone: o.zone, zoneName: z ? z.place + '・' + z.name : o.zone, silver: o.silver || 0 };
+  return Object.assign({ code: btoa(unescape(encodeURIComponent(JSON.stringify(o)))) }, saveSummaryOf(o));
 }
 function parseSaveCode(code) {
   const o = JSON.parse(decodeURIComponent(escape(atob(String(code || '').trim()))));
@@ -7004,7 +7018,7 @@ function rewardLines(got) {
 function rewardTextOf(got) { return rewardLines(got).join('、'); }
 
 if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf, dailyEnsure, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
-  GAME, saveCodeOf, parseSaveCode, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
+  GAME, saveCodeOf, parseSaveCode, saveSummaryOf, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
@@ -7281,10 +7295,16 @@ function save() {
   lastSaveAt = Date.now();
 }
 // v0.41.1 存檔碼是產生當下的快照，遊戲在背景照常跑、可能已經換區；記住上次產生的碼，複製整串時重新產生最新進度，避免複製到舊碼
-let lastExportCode = '';
+let lastExportCode = '', pendingImportCode = '';
+function saveBigHtml(title, ex) { // v0.41.2 大字白話摘要：存檔碼是亂碼，摘要要在碼上方一眼看得到
+  return '<b>' + title + '</b><br>Lv.' + ex.lv + '・' + wName(ex.weapon) + '<br>目前地點：' + ex.zoneName +
+    '<br><span class="sub2">強化合計 +' + (ex.forgeTotal || 0) + '・銀兩 ' + fmt(ex.silver || 0) +
+    (ex.at ? '・' + when(ex.at) + ' 產生' : '') + '</span>';
+}
 function saveInfoText(ex) {
   return '這份存檔碼：' + when(ex.at) + '・Lv.' + ex.lv + '・' + wName(ex.weapon) + '・' + ex.zoneName + '。之後的進度不會自己更新進這串碼；直接複製整串會自動換成最新進度，或再按一次「匯出」。';
 }
+function showSaveSummary(title, ex) { const el = $('#saveSummary'); if (el) el.innerHTML = saveBigHtml(title, ex); }
 // v0.29 主城
 const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '技能書', tower: '上天陰塔', fate: '尋命' };
 const TOWN_SHORT = { quest: '委託', shop: '藥鋪', mart: '雜貨', book: '書肆', tower: '天陰塔', fate: '尋命' };
@@ -9616,7 +9636,7 @@ function audPanel() {
    - 手繪主視覺：img/ 裡放 title-portrait（直式，手機）、title-landscape（橫式，電腦），build.py 會填進 TITLE_ART；
      有圖的話，結算完圖淡入蓋在像素動畫上（像素動畫是讀取畫面，手繪圖是標題畫面）
    畫法：整張畫在很小的畫布上（手機約 130×280、電腦約 256×160，一格 3～5 個螢幕點），放大時不模糊，跟戰鬥畫面一樣是像素風 */
-const TITLE_ART = null;
+const TITLE_ART = {"p": "img/title-portrait.png", "l": "img/title-landscape.png"};
 const BOOT = { on: false, raf: 0, last: 0, t0: 0, W: 0, H: 0, P: 3, L: null, stars: [], wins: [], clouds: [], motes: [], streaks: [], trail: [], rider: null, nextRider: 0.6, nextStreak: 2, tower: null, peak: null, art: null, artOk: false, ready: false, go: null };
 
 function bootRng(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
@@ -9862,6 +9882,17 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.42.0', d: '2026-12-24', items: [
+    '美術包裝：20 把武器各有立繪了（武器頁看得到），開場換上新的主視覺',
+    '傷害數字變大、爆擊更醒目；珍品、名品裝備有品質光效，尋命抽到 ☆4 以上整列金光',
+  ] },
+  { v: '0.41.3', d: '2026-12-24', items: [
+    '施放條件檢查完成：目標血量一半以上／低於 30% 等條件本來就都有正確生效，這次修正的是內部測試的判斷方式，遊戲內容沒有改變',
+  ] },
+  { v: '0.41.2', d: '2026-12-24', items: [
+    '存檔碼摘要變大字了：設定頁「存檔碼」上方直接用大字寫清楚你現在幾等、哪把武器、在哪個地點、強化合計多少，還沒按匯出就看得到；按匯出後摘要會跟著那串碼一起更新（產生時刻也寫在上面）',
+    '匯入也一樣：貼上存檔碼會先在上方顯示這份存檔的摘要（幾等、哪把武器、哪個地點），看清楚了再按一次「確認匯入這份存檔」才會真的匯入，不會貼錯就覆蓋進度'
+  ] },
   { v: '0.41.1', d: '2026-12-24', items: [
     '存檔碼修正：匯出時會先同步目前進度再產生存檔碼，碼的旁邊會寫清楚這份是幾點、幾等、哪把武器、在哪個地點的存檔',
     '存檔碼是產生當下的快照，遊戲還在跑、之後的進度不會自己更新進那串碼——現在直接複製整串存檔碼時，會自動換成最新進度再複製，不會複製到先前產生的舊碼'
@@ -10781,7 +10812,7 @@ function renderPanel() {
     }
     h += '</div>';
     const w = GAME.weapons[selWeapon], ct = counterTargets(selWeapon);
-    h += '<div class="wdetail card" style="background:var(--panel2)"><div class="wcard"><span class="seal mid" style="background:var(--ver);color:#f6eee0">' + selWeapon + '</span><div class="meta"><b>' + wName(selWeapon) + '</b>　' +
+    h += '<div class="wdetail card" style="background:var(--panel2)"><img class="wportrait" alt="' + wName(selWeapon) + '立繪" src="img/w' + String(Object.keys(GAME.weapons).indexOf(selWeapon) + 1).padStart(2, '0') + '.png" onerror="this.remove()"><div class="wcard"><span class="seal mid" style="background:var(--ver);color:#f6eee0">' + selWeapon + '</span><div class="meta"><b>' + wName(selWeapon) + '</b>　' +
       roleHtml(w) + groupOf(selWeapon) +
       '<br>' + GAME.ranges[w.range].name + '・剋制 ' + wName(ct.beats) + '・天敵 ' + wName(ct.beatenBy) + '</div></div>';
     const wi = st.equip.weapons[selWeapon];
@@ -10818,9 +10849,10 @@ function renderPanel() {
       '<label class="toggle"><span>重傷時自動花銀兩恢復<br><span class="note">只在線上有效；銀兩不夠時就照常休養</span></span><input type="checkbox" id="autoRevive"' + (st.autoRevive ? ' checked' : '') + '></label>' +
       '<label class="toggle"><span>主線自動回報<br><span class="note">完成就自動領獎勵、接下一步，不跳出對話；劇情照樣記進「圖鑑」的劇情日誌，想看再點開重看</span></span><input type="checkbox" id="storyAuto"' + (st.storyAuto ? ' checked' : '') + '></label></div>' +
       audPanel() + cloudPanel() +
-      '<div class="sec"><h3>存檔碼</h3><p class="note" style="margin-bottom:8px">進度存在這個瀏覽器裡。沒有登入雲端的話，換手機或換瀏覽器前，先把存檔碼複製起來。</p>' +
+      '<div class="sec"><h3>存檔碼</h3><p class="note" style="margin-bottom:8px">進度存在這個瀏覽器裡。沒有登入雲端的話，換手機或換瀏覽器前，先把存檔碼複製起來。存檔碼本身是一串亂碼，看上面這張摘要就知道是哪一份。</p>' +
+      '<div class="savebig" id="saveSummary">' + saveBigHtml('你現在的進度', saveSummaryOf(st)) + '</div>' +
       '<textarea id="saveBox" placeholder="按「匯出」產生存檔碼，或貼上存檔碼後按「匯入」"></textarea>' +
-      '<p class="note" id="saveInfo" style="margin-top:6px">目前位置：' + zoneById(st.zone).place + '・' + zoneById(st.zone).name + '（Lv.' + st.lv + '・' + wName(st.weapon) + '）。匯出以按下當下的進度為準；存檔碼產生後遊戲還在跑，之後的進度不會自己更新進那串碼。</p>' +
+      '<p class="note" id="saveInfo" style="margin-top:6px">匯出以按下當下的進度為準；存檔碼產生後遊戲還在跑，之後的進度不會自己更新進那串碼，複製整串會自動換成最新進度。</p>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn ghost" id="doExport">匯出</button><button class="btn ghost" id="doImport">匯入</button></div>' +
       '<button class="btn warn" id="doReset" style="margin-top:8px">' + (resetArm > Date.now() ? '再按一次確定刪除進度' : '重新開始') + '</button></div>' +
       '<div class="sec"><h3>安裝成手機 App</h3>' + (standalone() ? '<p class="note">你現在就是用 App 在玩。存檔跟瀏覽器版是同一份。</p>' : installPrompt ? '<button class="btn ghost" id="doInstall">安裝到主畫面</button>' : '<p class="note">用 GitHub Pages 版開啟遊戲後：Chrome 從右上角選單選「加到主畫面」或「安裝應用程式」；Samsung 網際網路從選單選「新增網頁至」→「主畫面」。裝好之後存檔跟瀏覽器版是同一份。</p>') + '</div>' +
@@ -11130,7 +11162,7 @@ function fatePullPanel() {
     h += '<h3 class="serif" style="font-size:14px;margin-top:10px">這次尋到的</h3><div class="flast">' + fateLast.got.map(r => {
       const F2 = GAME.fate.list[r.k], it = fateItem(st, r.id);
       const tail = r.to === 'merge' ? '合成' + (it ? '，現在 ' + fateStarTxt(it.v) : '') + (r.up ? '<b class="up">升到 ☆' + r.up + '</b>' : '') : r.to === 'dust' ? '分解成命塵' : '<b class="new">新</b>';
-      return '<div><span class="fst" style="color:' + FSTAR_C(r.star) + '">☆' + r.star + '</span> ' + F2.name + '<small>' + tail + '</small></div>';
+      return '<div' + (r.star >= 4 ? ' class="goldrow"' : '') + '><span class="fst" style="color:' + FSTAR_C(r.star) + '">☆' + r.star + '</span> ' + F2.name + '<small>' + tail + '</small></div>';
     }).join('') + '</div>';
   }
   return h;
@@ -11180,10 +11212,10 @@ function gearDescHtml(it) {
 }
 function gearSealHtml(it, slot) {
   if (!it) return '<span class="seal gs empty">' + GAME.gear.slotSeal[slot] + '</span>';
-  return '<span class="seal gs" style="background:' + QC(it.q) + '">' + (it.s === '武器' ? it.w : GAME.gear.slotSeal[it.s]) + '</span>';
+  return '<span class="seal gs q' + it.q + '" style="background:' + QC(it.q) + '">' + (it.s === '武器' ? it.w : GAME.gear.slotSeal[it.s]) + '</span>';
 }
 function gearNameHtml(it, extra) {
-  return '<b class="gn" style="color:' + QC(it.q) + '">' + gearName(it) + '<em>' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + '</em>' + (extra || '') + '</b>'; // v0.40 階級顯示
+  return '<b class="gn q' + it.q + '" style="color:' + QC(it.q) + '">' + gearName(it) + '<em>' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + '</em>' + (extra || '') + '</b>'; // v0.40 階級顯示
 }
 function deltaHtml(it) {
   const own = gearOwner(st, it), dp = gearDelta(st, it);
@@ -12109,10 +12141,18 @@ document.addEventListener('click', ev => {
       save();
       const ex = saveCodeOf(st); lastExportCode = ex.code;
       const box = $('#saveBox'); if (box) { box.value = ex.code; box.select(); }
-      const info = $('#saveInfo'); if (info) info.textContent = saveInfoText(ex);
+      const info = $('#saveInfo'); if (info) info.textContent = saveInfoText(ex); showSaveSummary('這份存檔碼', ex); pendingImportCode = '';
       toast('存檔碼已產生（' + ex.zoneName + '），請複製保存', 1, 3200); return; }
     case 'doImport': try {
-      const o = parseSaveCode($('#saveBox').value);
+      const code = $('#saveBox').value.trim();
+      const o = parseSaveCode(code);
+      if (pendingImportCode !== code) { // v0.41.2 先顯示解析摘要，確認後才真的匯入（會覆蓋目前進度）
+        pendingImportCode = code;
+        showSaveSummary('要匯入的存檔（還沒匯入）', saveSummaryOf(o));
+        const b = $('#doImport'); if (b) b.textContent = '確認匯入這份存檔';
+        toast('先看上方摘要，確定是這份再按一次匯入', 1, 3600); return;
+      }
+      pendingImportCode = '';
       st = parseSave(o);
       viewChap = curChap(); lastExportCode = '';
       st.lastSave = Date.now(); rt = newRuntime(st); resetArena(); save();
@@ -12222,6 +12262,13 @@ function startRest() {
     else if (typeof SC !== 'undefined') SC.hiddenAt = Date.now();
   });
   window.addEventListener('pagehide', save);
+  document.addEventListener('input', e => { // 貼上存檔碼就先解析摘要顯示，按匯入再確認
+    if (!e.target || e.target.id !== 'saveBox') return;
+    pendingImportCode = '';
+    const b = $('#doImport'); if (b) b.textContent = '匯入';
+    const v = e.target.value.trim(); if (v.length < 40 || v === lastExportCode) return;
+    try { showSaveSummary('要匯入的存檔（還沒匯入）', saveSummaryOf(parseSaveCode(v))); } catch (err) {}
+  });
   document.addEventListener('copy', e => { // v0.41.1 複製整串自己產生的存檔碼時，先同步即時狀態重新產生，複製到的永遠是最新進度
     const box = $('#saveBox');
     if (!box || document.activeElement !== box || !lastExportCode || box.value !== lastExportCode) return;
@@ -12231,7 +12278,7 @@ function startRest() {
     const ex = saveCodeOf(st); lastExportCode = ex.code;
     box.value = ex.code; box.select();
     if (e.clipboardData) { e.clipboardData.setData('text/plain', ex.code); e.preventDefault(); }
-    const info = $('#saveInfo'); if (info) info.textContent = saveInfoText(ex);
+    const info = $('#saveInfo'); if (info) info.textContent = saveInfoText(ex); showSaveSummary('這份存檔碼', ex);
     toast('已複製最新存檔碼（' + ex.zoneName + '）', 1, 2600);
   });
 }
