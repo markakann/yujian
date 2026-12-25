@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.45.2</title>
+<title>天星界・御劍者 v0.48.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -625,6 +625,11 @@ button:active:not(:disabled){transform:scale(.95)}
 .fitem.on{border-color:var(--gold)}
 .tag.lk{color:var(--gold);margin-left:4px}
 .fpull{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.fbond{display:grid;gap:5px;margin-top:6px}
+.fbond .bitem{border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.fbond .bitem.on{border-color:var(--gold);background:rgba(212,175,55,.08)}
+.fbond small{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+.fbond .bmiss{color:var(--muted)}
 .fpull .btn small{display:block;font-family:var(--sans);font-size:11.5px;letter-spacing:0;font-weight:400;opacity:.85}
 .flast{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px}
 .flast small{display:block;font-size:11px;color:var(--muted)}
@@ -989,7 +994,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.45.2', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.48.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1113,6 +1118,17 @@ const GAME = {
     '霧晶': { seal: '霧', desc: '霧劫閣霧裡凝成的晶，握久了會忘了剛才的事' },
     '靈珠': { seal: '靈', desc: '妖靈閣靈物口中銜的珠，夜裡會自己亮' },
     '岳石': { seal: '岳', desc: '潦岳州山脊上的石，沉得不像石頭' },
+    // 萬里國深處（第八章）材料
+    '祈籤': { seal: '祈', desc: '幻祈莊供桌上的祈願籤，籤文等的是王城的令' },
+    '封河石': { seal: '封', desc: '流封州封河堤上的石，州裡自己壘的' },
+    '琅材': { seal: '琅', desc: '材琅臺進貢的木材，帳上記的比臺上堆的多' },
+    '譚頁': { seal: '譚', desc: '螽履譚閣講古的頁子，講的都是舊號令' },
+    '雪羽': { seal: '羽', desc: '雪羽州獵戶傳信用的羽，比驛馬還快' },
+    '聖縷': { seal: '縷', desc: '聖縷閣織的縷，紋路裡有一段沒人認得' },
+    '卿絲': { seal: '卿', desc: '絲卿臺的絲，價錢是商臺自己議的' },
+    '血弦': { seal: '弦', desc: '琴血州琴師的弦，彈久了會自己響' },
+    '狹鐵': { seal: '狹', desc: '狹武州關牆裡的鐵，援令沒到，鐵先到了' },
+    '斷路塵': { seal: '塵', desc: '仙萬州飛升路口的塵，路斷了，塵還在' },
     // 天陰塔
     '天陰蓮心': { seal: '蓮', desc: '守塔者倒下時留下的一點蓮心，極少見。名品淬鍊要用' }
   },
@@ -1351,6 +1367,43 @@ const GAME = {
     wujiegezhu: { name: '霧劫閣主影', rank: 'elite', art: 'hood', pal: 'wujiegezhu', arch: 'elite', attrs: ["暗", "闇", "慧", "降"], type: 'magic', ult: { name: '劫霧', every: 14, mult: 3 }, drops: [['霧晶', 1], ['精魄', 1]] },
     yaolinggezhu: { name: '妖靈閣主', rank: 'elite', art: 'sprite', pal: 'yaolinggezhu', arch: 'elite', attrs: ["仙", "慧", "玉", "闇"], type: 'magic', bind: 0.1, ult: { name: '靈契', every: 14, mult: 3 }, drops: [['靈珠', 1], ['精魄', 1]] },
     liaoyuezhu: { name: '潦岳之主', rank: 'boss', art: 'golem', pal: 'liaoyuezhu', arch: 'boss', attrs: ["萬", "霸", "皇", "銀"], type: 'phys', ult: { name: '岳傾', every: 12, mult: 3 }, drops: [['岳石', 1], ['精魄', 1]] },
+    // 萬里國深處（第八章）：號令到不了的地方，魔物的架勢各隨各地的活法
+    huanqiying: { name: '幻祈影', art: 'hood', pal: 'huanqiying', arch: 'caster', attrs: ["慧", "仙", "闇"], type: 'magic', drops: [['祈籤', 0.12], ['精魄', 0.12]] },
+    qidengnu: { name: '祈燈奴', art: 'sprite', pal: 'qidengnu', arch: 'caster', attrs: ["天", "玉", "神"], type: 'magic', drops: [['祈籤', 0.12], ['精魄', 0.12]] },
+    zhuangmengshou: { name: '莊夢獸', art: 'hound', pal: 'zhuangmengshou', arch: 'brute', attrs: ["霸", "降", "誅"], type: 'phys', drops: [['祈籤', 0.12], ['精魄', 0.12]] },
+    liufengying: { name: '流封影', art: 'hood', pal: 'liufengying', arch: 'fast', attrs: ["閃", "降", "星"], type: 'phys', drops: [['封河石', 0.12], ['精魄', 0.12]] },
+    fengheshou: { name: '封河石獸', art: 'golem', pal: 'fengheshou', arch: 'tank', attrs: ["萬", "武", "聖"], type: 'phys', drops: [['封河石', 0.12], ['精魄', 0.12]] },
+    hedingyu: { name: '河丁魚', art: 'fish', pal: 'hedingyu', arch: 'tank', attrs: ["玉", "神", "霸"], type: 'magic', drops: [['封河石', 0.12], ['精魄', 0.12]] },
+    cailangmu: { name: '材琅木靈', art: 'vine', pal: 'cailangmu', arch: 'caster', attrs: ["慧", "仙", "玉"], type: 'magic', bind: 0.06, drops: [['琅材', 0.12], ['精魄', 0.12]] },
+    langtaishou: { name: '琅臺守傀', art: 'golem', pal: 'langtaishou', arch: 'brute', attrs: ["聖", "萬", "武"], type: 'phys', drops: [['琅材', 0.12], ['精魄', 0.12]] },
+    yeyunying: { name: '夜運影', art: 'hood', pal: 'yeyunying', arch: 'fast', attrs: ["暗", "閃", "降"], type: 'phys', drops: [['琅材', 0.12], ['精魄', 0.12]] },
+    zhongsi: { name: '螽斯靈', art: 'moth', pal: 'zhongsi', arch: 'fast', attrs: ["閃", "慧", "星"], type: 'magic', drops: [['譚頁', 0.12], ['精魄', 0.12]] },
+    tanweng: { name: '譚翁影', art: 'hood', pal: 'tanweng', arch: 'caster', attrs: ["仙", "玉", "慧"], type: 'magic', drops: [['譚頁', 0.12], ['精魄', 0.12]] },
+    lvtanke: { name: '履譚客', art: 'blade', pal: 'lvtanke', arch: 'fast', attrs: ["銀", "誅", "皇"], type: 'phys', drops: [['譚頁', 0.12], ['精魄', 0.12]] },
+    xueyuhu: { name: '雪羽狐', art: 'hound', pal: 'xueyuhu', arch: 'fast', attrs: ["弓", "降", "星"], type: 'phys', drops: [['雪羽', 0.12], ['精魄', 0.12]] },
+    xueyuqie: { name: '雪羽雀', art: 'bird', pal: 'xueyuqie', arch: 'fast', attrs: ["天", "弓", "星"], type: 'magic', drops: [['雪羽', 0.12], ['精魄', 0.12]] },
+    bingyushou: { name: '冰羽獸', art: 'golem', pal: 'bingyushou', arch: 'brute', attrs: ["霸", "武", "萬"], type: 'phys', drops: [['雪羽', 0.12], ['精魄', 0.12]] },
+    shengluzhi: { name: '聖縷織靈', art: 'sprite', pal: 'shengluzhi', arch: 'caster', attrs: ["仙", "慧", "玉"], type: 'magic', drops: [['聖縷', 0.12], ['精魄', 0.12]] },
+    lvwenying: { name: '縷紋影', art: 'hood', pal: 'lvwenying', arch: 'caster', attrs: ["暗", "闇", "慧"], type: 'magic', bind: 0.06, drops: [['聖縷', 0.12], ['精魄', 0.12]] },
+    gezhongkui: { name: '閣中傀', art: 'golem', pal: 'gezhongkui', arch: 'tank', attrs: ["聖", "萬", "必"], type: 'phys', drops: [['聖縷', 0.12], ['精魄', 0.12]] },
+    qingsichan: { name: '卿絲蟬', art: 'moth', pal: 'qingsichan', arch: 'fast', attrs: ["慧", "閃", "弓"], type: 'magic', drops: [['卿絲', 0.12], ['精魄', 0.12]] },
+    sitaiwei: { name: '絲臺衛', art: 'hood', pal: 'sitaiwei', arch: 'brute', attrs: ["必", "皇", "萬"], type: 'phys', drops: [['卿絲', 0.12], ['精魄', 0.12]] },
+    shangluying: { name: '商路影', art: 'hood', pal: 'shangluying', arch: 'fast', attrs: ["閃", "星", "降"], type: 'phys', drops: [['卿絲', 0.12], ['精魄', 0.12]] },
+    qinxueying: { name: '琴血影', art: 'hood', pal: 'qinxueying', arch: 'caster', attrs: ["仙", "闇", "慧"], type: 'magic', drops: [['血弦', 0.12], ['精魄', 0.12]] },
+    xuexianchan: { name: '血弦蟬', art: 'moth', pal: 'xuexianchan', arch: 'fast', attrs: ["銀", "弓", "星"], type: 'phys', drops: [['血弦', 0.12], ['精魄', 0.12]] },
+    shangbingying: { name: '傷兵影', art: 'hood', pal: 'shangbingying', arch: 'brute', attrs: ["必", "萬", "皇"], type: 'phys', drops: [['血弦', 0.12], ['精魄', 0.12]] },
+    xiadaolang: { name: '狹道狼', art: 'hound', pal: 'xiadaolang', arch: 'brute', attrs: ["誅", "霸", "降"], type: 'phys', drops: [['狹鐵', 0.12], ['精魄', 0.12]] },
+    guanqiankui: { name: '關前傀', art: 'golem', pal: 'guanqiankui', arch: 'tank', attrs: ["萬", "聖", "武"], type: 'phys', drops: [['狹鐵', 0.12], ['精魄', 0.12]] },
+    wuxingying: { name: '武行影', art: 'blade', pal: 'wuxingying', arch: 'fast', attrs: ["銀", "必", "皇"], type: 'phys', drops: [['狹鐵', 0.12], ['精魄', 0.12]] },
+    xianwanying: { name: '仙萬影', art: 'hood', pal: 'xianwanying', arch: 'caster', attrs: ["仙", "天", "玉"], type: 'magic', drops: [['斷路塵', 0.12], ['精魄', 0.12]] },
+    duanluhe: { name: '斷路鶴', art: 'bird', pal: 'duanluhe', arch: 'fast', attrs: ["天", "星", "弓"], type: 'magic', drops: [['斷路塵', 0.12], ['精魄', 0.12]] },
+    shoulukui: { name: '守路傀', art: 'golem', pal: 'shoulukui', arch: 'tank', attrs: ["聖", "萬", "武"], type: 'phys', drops: [['斷路塵', 0.12], ['精魄', 0.12]] },
+    qilingying: { name: '祈令影', rank: 'elite', art: 'hood', pal: 'qilingying', arch: 'elite', attrs: ["慧", "闇", "仙", "天"], type: 'magic', ult: { name: '等令', every: 14, mult: 3 }, drops: [['祈籤', 1], ['精魄', 1]] },
+    tangezhuying: { name: '譚閣主影', rank: 'elite', art: 'hood', pal: 'tangezhuying', arch: 'elite', attrs: ["慧", "仙", "闇", "玉"], type: 'magic', ult: { name: '講古', every: 14, mult: 3 }, drops: [['譚頁', 1], ['精魄', 1]] },
+    shengluzhizhe: { name: '聖縷織者', rank: 'elite', art: 'vine', pal: 'shengluzhizhe', arch: 'elite', attrs: ["仙", "慧", "闇", "玉"], type: 'magic', bind: 0.1, ult: { name: '聖縷', every: 14, mult: 3 }, drops: [['聖縷', 1], ['精魄', 1]] },
+    xuexianqinshi: { name: '血弦琴師', rank: 'elite', art: 'hood', pal: 'xuexianqinshi', arch: 'elite', attrs: ["仙", "慧", "闇", "銀"], type: 'magic', ult: { name: '血弦', every: 14, mult: 3 }, drops: [['血弦', 1], ['精魄', 1]] },
+    xiadaowukui: { name: '狹道武魁', rank: 'elite', art: 'hood', pal: 'xiadaowukui', arch: 'elite', attrs: ["萬", "霸", "銀", "皇"], type: 'phys', ult: { name: '狹道', every: 14, mult: 3 }, drops: [['狹鐵', 1], ['精魄', 1]] },
+    duanlushou: { name: '斷路守・鶴歸', rank: 'boss', art: 'hood', pal: 'duanlushou', arch: 'boss', attrs: ["仙", "天", "慧", "玉"], type: 'magic', ult: { name: '斷路', every: 12, mult: 3 }, drops: [['斷路塵', 1], ['精魄', 1]] },
     yanguimen:  { name: '門那邊的晏歸', rank: 'boss', art: 'hood', pal: 'yanguimen', arch: 'boss', attrs: ['銀', '誅', '降', '闇'], type: 'phys', ult: { name: '起手要慢', every: 12, mult: 3 }, drops: [['門石', 1], ['天陰蓮心', 1], ['精魄', 1]] }
   },
 
@@ -1487,13 +1540,26 @@ const GAME = {
       { name: '霧劫閣', pre: 'wu', bg: '#2c2e36', lv: [63, 64], group: [4, 6], mobs: ["wujie", "gezhong", "wulang"], elite: 'wujiegezhu', zn: ["霧門", "劫霧長廊", "閣鐘樓", "霧狼原", "霧劫臺", "霧劫閣心"] },
       { name: '妖靈閣', pre: 'yo', bg: '#2c2e36', lv: [64, 65], group: [4, 6], mobs: ["yaoling", "linghu", "gemeng"], elite: 'yaolinggezhu', zn: ["靈契門", "妖靈庭院", "靈狐徑", "夢魘迴廊", "契書庫", "妖靈閣頂"] },
       { name: '潦岳州', pre: 'la', bg: '#2c2e36', lv: [65, 66], group: [4, 6], mobs: ["liaoyue", "yueke", "shanlan"], elite: 'liaoyuezhu', boss: 'liaoyuezhu', zn: ["岳腳驛站", "潦岳山道", "岳客坪", "山嵐谷", "試劍臺", "潦岳之巔"] }
+    ] } ,
+    { id: 'wanli2', no: '八', name: '萬里深處', open: true, desc: '過了潦岳，王城的號令追不上。有的地方還在等令、等到令過期；有的早就自己做主，名義上還歸萬里；有的表面聽令，私下留著說不清的疑點。', places: [
+      { name: '幻祈莊', pre: 'hq', bg: '#2e2a36', lv: [67, 68], group: [4, 6], mobs: ["huanqiying", "qidengnu", "zhuangmengshou"], elite: 'qilingying', zn: ["莊門祈籤", "供令堂", "焚香長廊", "等令坪", "莊後夢田", "祈令堂深處"] },
+      { name: '流封州', pre: 'fg', bg: '#22323a', lv: [68, 69], group: [4, 6], mobs: ["liufengying", "fengheshou", "hedingyu"], zn: ["州界舊碑", "封河堤", "州吏衙門", "河丁渡口", "自修水閘", "流封州心"] },
+      { name: '材琅臺', pre: 'ct', bg: '#2c3226', lv: [69, 70], group: [4, 6], mobs: ["cailangmu", "langtaishou", "yeyunying"], zn: ["臺下材場", "進貢長階", "琅臺帳房", "夜運小徑", "空倉", "材琅臺頂"] },
+      { name: '螽履譚閣', pre: 'zg', bg: '#322e24', lv: [70, 71], group: [4, 6], mobs: ["zhongsi", "tanweng", "lvtanke"], elite: 'tangezhuying', zn: ["閣門螽鳴", "講古長廊", "舊令書庫", "履譚石階", "聽譚坪", "譚閣深處"] },
+      { name: '雪羽州', pre: 'xue', bg: '#2a3440', lv: [71, 72], group: [4, 6], mobs: ["xueyuhu", "xueyuqie", "bingyushou"], zn: ["雪原羽信站", "獵戶村", "冰羽林", "傳信高臺", "雪狐徑", "雪羽州心"] },
+      { name: '聖縷閣', pre: 'sg', bg: '#342a36', lv: [72, 73], group: [4, 6], mobs: ["shengluzhi", "lvwenying", "gezhongkui"], elite: 'shengluzhizhe', zn: ["閣門縷簾", "織坊長廊", "進貢縷庫", "紋樣密室", "夜織坪", "聖縷閣心"] },
+      { name: '絲卿臺', pre: 'st', bg: '#36302a', lv: [73, 74], group: [4, 6], mobs: ["qingsichan", "sitaiwei", "shangluying"], zn: ["臺下絲市", "商臺議事廳", "卿絲晾場", "商路驛站", "救濟倉", "絲卿臺頂"] },
+      { name: '琴血州', pre: 'qx', bg: '#38262c', lv: [74, 75], group: [4, 6], mobs: ["qinxueying", "xuexianchan", "shangbingying"], elite: 'xuexianqinshi', zn: ["州門琴聲", "傷兵營", "血弦坊", "夜琴坪", "舊戰場", "琴血州心"] },
+      { name: '狹武州', pre: 'xia', bg: '#2e2c28', lv: [75, 76], group: [4, 6], mobs: ["xiadaolang", "guanqiankui", "wuxingying"], elite: 'xiadaowukui', zn: ["狹道入口", "守關營地", "關牆", "武行坪", "等援烽火臺", "狹武關心"] },
+      { name: '仙萬州', pre: 'xm', bg: '#26303a', lv: [76, 77], group: [4, 6], mobs: ["xianwanying", "duanluhe", "shoulukui"], elite: 'duanlushou', boss: 'duanlushou', zn: ["州門鶴影", "修仙者舊居", "斷路石階", "教書坪", "飛升路口", "仙萬州心"] }
     ] }
+
   ],
 
   // v0.45 國家階層（美加指示：國家－主城－地圖）：第一至六章是天霖國下的地區，第七章起是萬里國；主城照國家分開
   countries: [
     { id: 'tianlin', name: '天霖國', cities: ['tl', 'fc'], chapters: ['shou', 'qing', 'liu', 'gu', 'xi', 'yin'] },
-    { id: 'wanli', name: '萬里國', cities: ['tg'], chapters: ['wanli'], lockText: '打完第六章主線後開放' }
+    { id: 'wanli', name: '萬里國', cities: ['tg'], chapters: ['wanli', 'wanli2'], lockText: '打完第六章主線後開放' }
   ],
 
   // 天霖市的人（暫代，可以改）
@@ -1521,7 +1587,7 @@ const GAME = {
   forge: {
     name: '部位強化', cap: 10,
     // v0.36 上限跟章節走：天霖國五章照舊 +10，第六章（陰區）開到 +12（設定位先留，突破材料屆時換陰區材料）
-    capByChapter: [10, 10, 10, 10, 10, 12, 14], // v0.44 第七章（萬里國）開到 +14
+    capByChapter: [10, 10, 10, 10, 10, 12, 14, 16], // v0.44 第七章開到 +14；v0.48 第八章（萬里深處）開到 +16
     // v0.36 共鳴里程碑：六部位合計每 +10 解鎖一階，二選一（老玩家已達成的可以補選）；總量壓在幾個百分點內
     resonance: [
       { at: 10, opts: [{ k: 'enRegen', v: 0.03, name: '氣息綿長', desc: '氣力、靈氣回復 +3%' }, { k: 'potion', v: 0.05, name: '藥力入骨', desc: '藥效 +5%' }] },
@@ -1531,7 +1597,8 @@ const GAME = {
       { at: 50, opts: [{ k: 'atkPct', v: 0.01, name: '鋒芒畢露', desc: '攻擊 +1%' }, { k: 'hpPct', v: 0.015, name: '根基深厚', desc: '血量 +1.5%' }] },
       { at: 60, opts: [{ k: 'ult', v: 0.05, name: '人器合一', desc: '天御集氣 +5%' }, { k: 'ctr', v: 0.04, name: '輪迴盡破', desc: '剋制時造成的傷害 +4%' }] },
       { at: 70, opts: [{ k: 'atkPct', v: 0.015, name: '門前鋒芒', desc: '攻擊 +1.5%' }, { k: 'hpPct', v: 0.02, name: '守門根基', desc: '血量 +2%' }] }, // v0.37 第六章 +12 的共鳴
-      { at: 80, opts: [{ k: 'ctr', v: 0.04, name: '萬里行鋒', desc: '剋制時造成的傷害 +4%' }, { k: 'cdr', v: 0.003, name: '天閣有節', desc: '技能冷卻縮減 +0.3%' }] } // v0.44 第七章 +14 的共鳴
+      { at: 80, opts: [{ k: 'ctr', v: 0.04, name: '萬里行鋒', desc: '剋制時造成的傷害 +4%' }, { k: 'cdr', v: 0.003, name: '天閣有節', desc: '技能冷卻縮減 +0.3%' }] }, // v0.44 第七章 +14 的共鳴
+      { at: 90, opts: [{ k: 'atkPct', v: 0.015, name: '號令外鋒芒', desc: '攻擊 +1.5%' }, { k: 'hpPct', v: 0.02, name: '遠路根基', desc: '血量 +2%' }] } // v0.48 第八章 +16 的共鳴
     ],
     // v0.23：武器、衣甲照舊加攻擊、血量（護腕、佩飾原本的攻擊，頭冠、靴履、佩飾原本的血量併過來）；
     //   其他四個部位每次強化骰一條詞條、疊上去，突破那一次數值加倍。詞條每次平均是天花板的 0.5%（命中 0.2%），上下 ±20%
@@ -1541,7 +1608,7 @@ const GAME = {
     fxName: { aspd: '攻擊速度', cdr: '技能冷卻縮減', block: '格擋率', dodge: '閃避', enRegen: '氣力、靈氣回復', stun: '控場機率', potion: '藥效', cd: '爆擊傷害', crit: '爆擊率', hit: '命中' },
     spread: [0.8, 1.2], btMul: 2,
     breakthroughs: { 5: { '草芯': 8, '獸牙': 8 }, 10: { '甲片': 12, '火燼': 12 }, 15: { '石核': 15, '蝠翼': 15 }, 20: { '殘鐵': 15, '鋒鐵': 3 }, 25: { '柳絲': 15, '月露': 15 }, 30: { '霜晶': 15, '血珀': 3 },
-      35: { '曲弦': 15, '鷲羽': 15 }, 40: { '凝蓮': 15, '籐心': 3 }, 45: { '燈芯': 15, '殤骨': 15 }, 50: { '夢砂': 15, '界晶': 3 }, 55: { '星砂': 15, '靈骨': 15 }, 60: { '花魄': 15, '蝕月鱗': 3 }, 65: { '幽香': 20, '假星屑': 5 }, 70: { '蓮瓣': 20, '門石': 8 }, 75: { '霧晶': 20, '靈珠': 5 }, 80: { '岳石': 20, '閣瓦': 8 } } // v0.44 75、80 是第七章 +14 的突破，材料用萬里國的 // v0.37 65、70 是第六章 +12 的突破，材料用陰區的
+      35: { '曲弦': 15, '鷲羽': 15 }, 40: { '凝蓮': 15, '籐心': 3 }, 45: { '燈芯': 15, '殤骨': 15 }, 50: { '夢砂': 15, '界晶': 3 }, 55: { '星砂': 15, '靈骨': 15 }, 60: { '花魄': 15, '蝕月鱗': 3 }, 65: { '幽香': 20, '假星屑': 5 }, 70: { '蓮瓣': 20, '門石': 8 }, 75: { '霧晶': 20, '靈珠': 5 }, 80: { '岳石': 20, '閣瓦': 8 }, 85: { '雪羽': 20, '聖縷': 5 }, 90: { '血弦': 20, '狹鐵': 8 }, 95: { '斷路塵': 20, '祈籤': 8 } } // v0.48 85/90/95 是第八章 +16 的突破 // v0.44 75、80 是第七章 +14 的突破，材料用萬里國的 // v0.37 65、70 是第六章 +12 的突破，材料用陰區的
   },
 
   rules: {
@@ -1592,6 +1659,11 @@ GAME.yin = {
    比第六章的 7~9 秒輕鬆太多。萬里國狩獵區在陰區倍率之上再加一層，獎勵同步上調；
    只套萬里國狩獵區（Lv.56+ 且帶 yin 旗標），塔裡不套。 */
 GAME.wanli = { diff: { normal: { hp: 1.45, atk: 1.15, reward: 1.25 }, elite: { hp: 1.60, atk: 1.10, reward: 1.25 }, boss: { hp: 1.25, atk: 1.05, reward: 1.25 } } };
+/* v0.48 萬里深處難度校正（麻糬所定，待美加確認）：模擬（tools/ch8cmp.js，20 把同種子）發現
+   Lv.67+ 魔物成長曲線跑贏玩家成長，同級擊倒約 10.7/9.1/8.2 秒、精英約第七章兩倍，太拖。
+   在萬里國倍率之上再乘一層校正，把擊倒時間拉回第七章量級（略高一點），獎勵同步上調；
+   首領本來就與第七章相當，不下修。只套 Lv.67+ 狩獵區，塔裡不套。 */
+GAME.wanli2 = { diff: { normal: { hp: 0.65, atk: 1.05, reward: 1.15 }, elite: { hp: 0.55, atk: 1.05, reward: 1.15 }, boss: { hp: 1.00, atk: 1.05, reward: 1.15 } } };
 
 /* ---------- v0.38 地圖探索：探索地圖＋隱藏地點、隨機秘境（美加選「兩個都做」；數值為麻糬所定，待確認） ----------
    隱藏地點：每個地方 2 個——探索進度過半現形第一個、全部探索完現形第二個（深處）。
@@ -1831,7 +1903,43 @@ GAME.codexText = {
   xiayunleijiang: '夏雲雷將，夏雲州的守將，雷雨天最強。',
   wujiegezhu: '霧劫閣主的影子。閣主本人，早就不在閣裡了。',
   yaolinggezhu: '妖靈閣主，跟全閣的靈物都訂過契，包括它自己。',
-  liaoyuezhu: '潦岳之主。過了潦岳，王城的號令就追不上你了——後面的州各有各的態度。'
+  liaoyuezhu: '潦岳之主。過了潦岳，王城的號令就追不上你了——後面的州各有各的態度。',
+  huanqiying: '幻祈莊的影子，每晚替莊裡的人把祈願再念一遍。',
+  qidengnu: '供令堂的燈奴，燈不滅，是因為沒人敢吹。',
+  zhuangmengshou: '莊夢獸只在等令的人睡著時出現，夢裡令到了。',
+  liufengying: '流封州的影子，跑的是州裡自己的路，不跑驛道。',
+  fengheshou: '封河堤上的石獸，堤是州裡自己壘的，它也自己守。',
+  hedingyu: '河丁魚嘴裡銜著水閘的鑰匙，鑰匙是州吏自己打的。',
+  cailangmu: '材琅臺的木靈，數著臺上堆的木頭，數目跟帳上對不上。',
+  langtaishou: '琅臺守傀認帳不認人，帳上寫多少，它就守多少。',
+  yeyunying: '夜運影只在沒月亮的夜裡搬東西，搬去哪裡，沒人問得出。',
+  zhongsi: '螽履譚閣的螽斯，叫聲像翻頁，一頁一頁都是舊號令。',
+  tanweng: '譚翁影講古講了一輩子，新令不來，它就把舊令再講一遍。',
+  lvtanke: '履譚客走遍譚閣的石階，鞋底磨穿了，故事還沒講完。',
+  xueyuhu: '雪羽狐替獵戶傳信，跑得比王城的驛馬還快。',
+  xueyuqie: '雪羽雀的羽信綁在腳上，信裡寫的都是州裡自己的事。',
+  bingyushou: '冰羽獸守著雪羽州的山口，認羽不認令。',
+  shengluzhi: '聖縷織靈夜裡織縷，織出的紋路有一段沒人認得。',
+  lvwenying: '縷紋影住在紋樣密室，魔物經過閣門，會繞開走。',
+  gezhongkui: '聖縷閣的傀儡只守縷庫，庫裡少了什麼，它從不說。',
+  qingsichan: '卿絲蟬吐的絲，價錢由商臺議，蟬只管吐。',
+  sitaiwei: '絲臺衛守的是商臺的規矩，規矩是商人自己訂的。',
+  shangluying: '商路影走的是商路，號令追不上，貨先到了。',
+  qinxueying: '琴血州的琴影，琴聲能讓傷兵睡著，也能讓魔物停步。',
+  xuexianchan: '血弦蟬停在琴弦上，弦一響，它就跟著響。',
+  shangbingying: '傷兵影還站在舊戰場，等的援令一直沒到。',
+  xiadaolang: '狹道狼守著狹武州的入口，關裡的人守關，牠守路。',
+  guanqiankui: '關前傀是守關人自己壘的，援令沒到，傀先站上牆。',
+  wuxingying: '武行影在武行坪練武，練的是守關的招，不是聽令的招。',
+  xianwanying: '仙萬影是修仙者後人的影子，還望著飛升的路口。',
+  duanluhe: '斷路鶴在飛升路口盤旋，路斷了，牠還在等。',
+  shoulukui: '守路傀守著斷掉的飛升路，守了幾代人。',
+  qilingying: '祈令影坐在供令堂深處，懷裡抱著一封過期的令。',
+  tangezhuying: '譚閣主影講的最後一則古，是它自己編的。',
+  shengluzhizhe: '聖縷織者織的縷進貢王城，紋路裡那一段，它不解釋。',
+  xuexianqinshi: '血弦琴師的琴能安撫魔物，代價是什麼，沒人敢問。',
+  xiadaowukui: '狹道武魁守關多年，等援令等到自己成了援軍。',
+  duanlushou: '斷路守・鶴歸守著飛升路口。路斷了之後怎麼活，他守了幾代人，也沒守出答案。',
 };
 
 /* ---------- 第三章以後的地方用精簡寫法：zn 是小地區名稱，mobs 三種魔物照固定排法分到各區 ----------
@@ -1927,8 +2035,11 @@ for (const ch of GAME.chapters) if (ch.open) for (const pl of ch.places) {
 // v0.21 招式等級：長期的路，最高 30 級；天霖國第三章左右到 Lv.2，陰區（第六章）開 Lv.3
 // 傷害每級 +15%（Lv.1 約等於舊版的 Lv.4）；減傷、治療、機率這類效果照 tAt 往上限走
 GAME.mastery = { max: 3, cap: 30, dmgPer: 0.15, base: 0.45, tAt: [0.45, 0.8, 1], needLv: { 2: 19, 3: 50 }, needCh: { 3: 5 },
-  // v0.37 變招：升到 Lv.3 時二選一（st.skillVar[w][i]＝0 鋒／1 守），選了不能改；20 把武器通用
-  vars: [{ name: '鋒', desc: '傷害類係數（傷害、追擊、反擊、持續傷害等）×1.18' }, { name: '守', desc: '效果類（護盾、回復、減傷、緩速、易傷、觸發與震懾機率等）×1.25' }],
+  // v0.37 變招：升到 Lv.3 時二選一（st.skillVar[w][i]＝0 鋒／1 守），選了不能改
+  // v0.46：20 把武器各有自己的鋒式與守式（GAME.variantFx，共 40 個）；存檔欄位不變，
+  // 老存檔已選的鋒／守直接對應到該武器的專屬鋒式／守式，不重置。varDmgX/varFxX 是 v0.45 以前
+  // 通用版的倍率，留作平衡對照（tools/varcmp46.js），不再直接套用。
+  vars: [{ name: '鋒式', desc: '每把武器自己的鋒式：傷害係數為主，附一項貼合武器定位的加成' }, { name: '守式', desc: '每把武器自己的守式：效果與生存為主，附一項貼合武器定位的加成' }],
   varDmgX: 1.18, varFxX: 1.25 };
 GAME.skillUp = {
   bands: [['草芯', '獸牙', '火燼', '甲片', '石核', '蝠翼', '殘鐵'], ['鴉羽', '柳絲', '月露', '古銅', '赤羽', '霜晶'], ['曲弦', '鷲羽', '龍鱗', '參鬚', '影絲', '凝蓮'], ['照砂', '淩霜', '假星屑', '玥珠', '幽香']],
@@ -2625,7 +2736,67 @@ GAME.trail = {
   la3: '（岳客坪上插滿敗者的劍，劍穗五顏六色。）',
   la4: '（山嵐谷的嵐氣像海，站在谷口看不見底。）',
   la5: '（試劍臺的石面全是劍痕，最深那道，劍尖朝著萬里國深處。）',
-  la6: '（潦岳之巔，萬里國的風從這裡分開。岳主站在風裡。）'
+  la6: '（潦岳之巔，萬里國的風從這裡分開。岳主站在風裡。）',
+  hq1: '（莊門口掛滿祈籤，每一支籤文寫的都是同一句：等王城的令。）',
+  hq2: '（供令堂正中供著一封令，封口的蠟早就裂了，沒人敢拆。）',
+  hq3: '（焚香的煙筆直往上，像怕驚動什麼。）',
+  hq4: '（等令坪上站著的人望著潦岳的方向，望了幾十年。）',
+  hq5: '（夢田裡的莊稼長得很好，莊裡的人說，是令在保佑。）',
+  hq6: '（祈令堂深處坐著一個影子，懷裡抱著那封令。）',
+  fg1: '（州界舊碑上刻著萬里國的疆域，碑腳堆著州裡自己修堤的石頭。）',
+  fg2: '（封河堤壘得很整齊，石縫裡插著州吏的旗。）',
+  fg3: '州吏：上表年年送，堤年年自己修。名義上歸萬里，日子自己過。',
+  fg4: '（河丁渡口的船夫收的是州裡的價，不收王城的價。）',
+  fg5: '（水閘的鑰匙掛在州吏腰上，鑰匙是自己打的。）',
+  fg6: '（州心廣場的告示欄貼著州裡自己的令，墨跡很新。）',
+  ct1: '（材場堆滿木頭，帳房的人數木頭時，總要多數一遍。）',
+  ct2: '（進貢長階一級比一級陡，挑夫的腳印只上不下。）',
+  ct3: '帳房先生：帳上記的進貢數目，你別問。問了，我也答不出。',
+  ct4: '（夜運小徑的泥上有新鮮的拖痕，拖痕盡頭什麼都沒有。）',
+  ct5: '（空倉的門鎖著，鎖是新的，倉裡是空的。）',
+  ct6: '（材琅臺頂能看見很遠，遠處有影子在夜裡移動。）',
+  zg1: '（閣門口螽斯鳴叫，叫聲像翻頁。）',
+  zg2: '（講古長廊兩旁掛滿舊號令，最舊的那道，字都褪了。）',
+  zg3: '（書庫裡全是歷代號令，最新的一道，是幾十年前的。）',
+  zg4: '（石階被聽譚的人踩得發亮。）',
+  zg5: '（聽譚坪上坐滿人，聽的都是舊令的故事。）',
+  zg6: '（譚閣深處，閣主的影子還在講，講的是沒人聽過的一則。）',
+  xue1: '（羽信站的旗是雪羽州自己的旗，信比驛馬先到。）',
+  xue2: '獵戶：王城的令到雪裡就慢了。我們的事，自己傳信、自己定。',
+  xue3: '（冰羽林的樹枝上結滿冰羽，風一吹，整片林子在響。）',
+  xue4: '（傳信高臺上的人望著雪原，羽信一到就敲鐘。）',
+  xue5: '（雪狐的腳印一路往州心去，腳邊綁著信筒。）',
+  xue6: '（州心廣場的告示是獵戶們自己議的，貼得整整齊齊。）',
+  sg1: '（閣門縷簾垂著，進出的人都要低頭。）',
+  sg2: '（織坊長廊的織機聲日夜不停，織的是進貢的縷。）',
+  sg3: '（縷庫的帳記得很細，細到每一縷都有編號。）',
+  sg4: '（紋樣密室的門關著，門縫裡透出不像燈的光。）',
+  sg5: '（夜織坪上有人夜裡織縷，織出的紋路沒人認得。）',
+  sg6: '（聖縷閣心，織者坐在織機前，魔物繞著閣走。）',
+  st1: '（絲市的價錢牌是商臺自己寫的，寫得比王城的價還硬。）',
+  st2: '商臺主事：名義上歸萬里，價錢、救濟、修路，商臺自己議。',
+  st3: '（晾場上的卿絲在風裡飄，像一排旗。）',
+  st4: '（商路驛站的貨比號令先到，掌櫃習以為常。）',
+  st5: '（救濟倉的糧是商臺自己出的，倉門上刻著商號。）',
+  st6: '（絲卿臺頂能看見商路，商路通到號令到不了的地方。）',
+  qx1: '（州門口就聽得見琴聲，琴聲裡有傷兵的夢。）',
+  qx2: '（傷兵營的藥是琴師換來的，拿什麼換，沒人說。）',
+  qx3: '（血弦坊的弦晾在架上，夜裡會自己響一聲。）',
+  qx4: '（夜琴坪上，琴師彈琴，魔物在坪外停步。）',
+  qx5: '（舊戰場的旗還插著，等的援令一直沒到。）',
+  qx6: '（州心那張琴，弦是紅的。琴師坐在琴後，等你開口。）',
+  xia1: '（狹道只容一人過，關牆上的鐵是守關人自己補的。）',
+  xia2: '守關人：援令等了幾十年，關還是我們自己守。',
+  xia3: '（關牆的磚一塊是王城的，一塊是自己燒的，分得很清。）',
+  xia4: '（武行坪上練的都是守關的招。）',
+  xia5: '（烽火臺的柴堆得很高，幾十年沒點過。）',
+  xia6: '（關心站著武魁，他說自己就是援軍。）',
+  xm1: '（州門口有鶴影盤旋，盤旋的方向是飛升路口。）',
+  xm2: '（修仙者舊居的門牌還在，屋裡住的是種田的後人。）',
+  xm3: '（斷路石階走到一半就斷了，斷口長滿草。）',
+  xm4: '守路老人：飛升的路斷了，孩子還是要讀書，病人還是要吃藥。',
+  xm5: '（飛升路口的石碑刻著舊事：仙界淪陷，路就斷在這裡。）',
+  xm6: '（州心站著斷路守，他守的路，早就沒人走了。）'
 };
 // 路上的事：w 權重；silver／exp 是「這裡一隻魔物的幾倍」；rest 補滿血和氣力；give 送道具；cost 要先付出的道具（身上沒有就不會遇到）
 GAME.road = {
@@ -2938,6 +3109,102 @@ GAME.weaponFx = {
   '仙': { name: '琴音療傷', desc: '造成傷害的 3% 轉為血量', lifesteal: 0.03 }
 };
 
+/* ---------- v0.46 武器專屬變招（20 把 × 鋒式／守式 ＝ 40 個，數值為本次新定）----------
+   招式升 Lv.3 時二選一，選擇存 st.skillVar[w][i]（0 鋒式／1 守式），跟 v0.37 以前同欄位：
+   老存檔已選鋒／守的，直接對應到該武器的專屬鋒式／守式，不重置、不吃虧。
+   量級貼齊舊通用版（鋒：傷害係數 ×1.18；守：效果 ×1.25），不整體膨脹：
+   鋒式＝傷害係數 ×1.11～1.13、效果 ×1.06～1.08，再加一項貼定位的條件／專項加成；
+   守式＝效果 ×1.16～1.18、傷害係數 ×1.04～1.05，再加一項生存／專項加成。
+   兩式對任何招型都有作用（舊版純被動選鋒、純傷害招選守等於沒選，新版補上）。
+   欄位：dmgX 傷害類係數倍率、fxX 效果類倍率、keyX 單項係數再乘、
+   cond {kind,x} 這一招命中條件時傷害 +x、critBonus 這一招爆擊率 +、
+   castShield/castHeal 施放主動招時護盾／回復（最大血量比例）、stunDurX 震懾時間倍率、
+   execute 這一招打中一般魔物且其血量低於此比例時直接斬殺。 */
+GAME.variantFx = {
+  '萬': [
+    { name: '裂陣戟鋒', desc: '傷害係數 ×1.13、效果 ×1.06；這一招打 3 隻以上魔物時，傷害再 +12%', dmgX: 1.13, fxX: 1.06, cond: { kind: 'multi3', x: 0.12 } },
+    { name: '立戟為垣', desc: '效果 ×1.17、傷害係數 ×1.04；施放主動招時，獲得最大血量 1.4% 的護盾', dmgX: 1.04, fxX: 1.17, castShield: 0.014 }
+  ],
+  '天': [
+    { name: '星墜引斗', desc: '傷害係數 ×1.13、效果 ×1.06；易傷效果再 ×1.25', dmgX: 1.13, fxX: 1.06, keyX: { vuln: 1.25 } },
+    { name: '天幕重重', desc: '效果 ×1.16、傷害係數 ×1.04；護盾再 ×1.12、自身減傷再 ×1.10', dmgX: 1.04, fxX: 1.16, keyX: { shield: 1.12, selfDr: 1.10 } }
+  ],
+  '皇': [
+    { name: '龍槍破陣', desc: '傷害係數 ×1.12、效果 ×1.06；穿陣追擊係數再 ×1.10，這一招打血量高於 70% 的魔物時傷害再 +12%', dmgX: 1.12, fxX: 1.06, keyX: { strike: 1.10 }, cond: { kind: 'high70', x: 0.12 } },
+    { name: '回馬守勢', desc: '效果 ×1.17、傷害係數 ×1.05；施放主動招時，獲得最大血量 1.2% 的護盾', dmgX: 1.05, fxX: 1.17, castShield: 0.012 }
+  ],
+  '必': [
+    { name: '藏鋒出鞘', desc: '傷害係數 ×1.12、效果 ×1.06；反擊係數再 ×1.18', dmgX: 1.12, fxX: 1.06, keyX: { counter: 1.18 } },
+    { name: '誓盾不退', desc: '效果 ×1.16、傷害係數 ×1.04；護盾再 ×1.10、格擋機率再 ×1.08、低血回復再 ×1.10', dmgX: 1.04, fxX: 1.16, keyX: { shield: 1.10, chance: 1.08, regen: 1.10 } }
+  ],
+  '暗': [
+    { name: '禁文收割', desc: '傷害係數 ×1.12、效果 ×1.06；這一招打血量低於 30% 的魔物時，傷害再 +14%', dmgX: 1.12, fxX: 1.06, cond: { kind: 'low30', x: 0.14 } },
+    { name: '頁障封印', desc: '效果 ×1.17、傷害係數 ×1.04；緩速再 ×1.06，施放主動招時獲得最大血量 0.8% 的護盾', dmgX: 1.04, fxX: 1.17, keyX: { slow: 1.06 }, castShield: 0.008 }
+  ],
+  '武': [
+    { name: '碎岩崩山', desc: '傷害係數 ×1.13、效果 ×1.06；破防效果再 ×1.20', dmgX: 1.13, fxX: 1.06, keyX: { defDown: 1.20 } },
+    { name: '鐵骨震地', desc: '效果 ×1.17、傷害係數 ×1.04；震懾時間 ×1.20、觸發機率再 ×1.06', dmgX: 1.04, fxX: 1.17, stunDurX: 1.20, keyX: { chance: 1.06 } }
+  ],
+  '術': [
+    { name: '引雷先發', desc: '傷害係數 ×1.12、效果 ×1.06；這一招打血量高於 70% 的魔物時，傷害再 +12%', dmgX: 1.12, fxX: 1.06, cond: { kind: 'high70', x: 0.12 } },
+    { name: '回春守心', desc: '效果 ×1.16、傷害係數 ×1.04；回復效果再 ×1.08', dmgX: 1.04, fxX: 1.16, keyX: { heal: 1.08 } }
+  ],
+  '神': [
+    { name: '拳拳透壁', desc: '傷害係數 ×1.12、效果 ×1.06；這一招爆擊率 +6%', dmgX: 1.12, fxX: 1.06, critBonus: 0.06 },
+    { name: '卸力沉身', desc: '效果 ×1.17、傷害係數 ×1.04；卸力機率再 ×1.08、傷害轉血再 ×1.15', dmgX: 1.04, fxX: 1.17, keyX: { chance: 1.08, drain: 1.15 } }
+  ],
+  '聖': [
+    { name: '機關齊鳴', desc: '傷害係數 ×1.12、效果 ×1.06；撲擊係數再 ×1.08，這一招打 3 隻以上魔物時傷害再 +12%', dmgX: 1.12, fxX: 1.06, keyX: { strike: 1.08 }, cond: { kind: 'multi3', x: 0.12 } },
+    { name: '鐵甲護主', desc: '效果 ×1.16、傷害係數 ×1.04；護盾再 ×1.14', dmgX: 1.04, fxX: 1.16, keyX: { shield: 1.14 } }
+  ],
+  '霸': [
+    { name: '霸王壓頂', desc: '傷害係數 ×1.12、效果 ×1.06；這一招打精英與首領時，傷害再 +14%', dmgX: 1.12, fxX: 1.06, cond: { kind: 'elite', x: 0.14 } },
+    { name: '頂天立地', desc: '效果 ×1.17、傷害係數 ×1.04；護盾再 ×1.10、下一擊加成再 ×1.10', dmgX: 1.04, fxX: 1.17, keyX: { shield: 1.10, nextBonus: 1.10 } }
+  ],
+  '銀': [
+    { name: '劍心剋勢', desc: '傷害係數 ×1.12、效果 ×1.06；這一招剋制魔物架勢時，傷害再 +14%', dmgX: 1.12, fxX: 1.06, cond: { kind: 'counter', x: 0.14 } },
+    { name: '負重守心', desc: '效果 ×1.17、傷害係數 ×1.05；施放主動招時，獲得最大血量 1.2% 的護盾', dmgX: 1.05, fxX: 1.17, castShield: 0.012 }
+  ],
+  '弓': [
+    { name: '滿弓穿楊', desc: '傷害係數 ×1.11、效果 ×1.06；這一招爆擊率 +8%', dmgX: 1.11, fxX: 1.06, critBonus: 0.08 },
+    { name: '游射退守', desc: '效果 ×1.18、傷害係數 ×1.05；施放主動招時，回復最大血量 1%', dmgX: 1.05, fxX: 1.18, castHeal: 0.01 }
+  ],
+  '玉': [
+    { name: '珠落如雨', desc: '傷害係數 ×1.13、效果 ×1.06；這一招打 3 隻以上魔物時，傷害再 +10%', dmgX: 1.13, fxX: 1.06, cond: { kind: 'multi3', x: 0.10 } },
+    { name: '溫玉護身', desc: '效果 ×1.16、傷害係數 ×1.04；回復效果再 ×1.14', dmgX: 1.04, fxX: 1.16, keyX: { heal: 1.14 } }
+  ],
+  '慧': [
+    { name: '扇風借勢', desc: '傷害係數 ×1.11、效果 ×1.08；震懾機率再 ×1.06，這一招打被震懾的魔物時傷害再 +16%', dmgX: 1.11, fxX: 1.08, keyX: { stun: 1.06 }, cond: { kind: 'stunned', x: 0.16 } },
+    { name: '迷霧圍城', desc: '效果 ×1.16、傷害係數 ×1.04；緩速再 ×1.08、震懾機率再 ×1.05、震懾時間 ×1.08', dmgX: 1.04, fxX: 1.16, keyX: { slow: 1.08, stun: 1.05 }, stunDurX: 1.08 }
+  ],
+  '降': [
+    { name: '封喉絕刺', desc: '傷害係數 ×1.12、效果 ×1.06；這一招打中一般魔物、且牠血量低於 12% 時直接斬殺', dmgX: 1.12, fxX: 1.06, execute: 0.12 },
+    { name: '金蟬守息', desc: '效果 ×1.17、傷害係數 ×1.04；吸血再 ×1.15、自身減傷再 ×1.10', dmgX: 1.04, fxX: 1.17, keyX: { lifesteal: 1.15, selfDr: 1.10 } }
+  ],
+  '閃': [
+    { name: '蠱毒攻心', desc: '傷害係數 ×1.11、效果 ×1.06；持續毒傷再 ×1.12、轉移毒性再 ×1.15、引爆再 ×1.08', dmgX: 1.11, fxX: 1.06, keyX: { dot: 1.12, carryPoison: 1.15, detonate: 1.08 } },
+    { name: '蠱噬回生', desc: '效果 ×1.17、傷害係數 ×1.04；中毒汲取回復再 ×1.20', dmgX: 1.04, fxX: 1.17, keyX: { leech: 1.20 } }
+  ],
+  '星': [
+    { name: '星環疾轉', desc: '傷害係數 ×1.12、效果 ×1.06；星位追擊係數再 ×1.05，這一招爆擊率 +3%', dmgX: 1.12, fxX: 1.06, keyX: { strike: 1.05 }, critBonus: 0.03 },
+    { name: '輪轉護身', desc: '效果 ×1.18、傷害係數 ×1.05；閃避控制再 ×1.10，施放主動招時獲得最大血量 1.4% 的護盾', dmgX: 1.05, fxX: 1.18, keyX: { resist: 1.10 }, castShield: 0.014 }
+  ],
+  '誅': [
+    { name: '雙劍誅心', desc: '傷害係數 ×1.16、效果 ×1.06；這一招爆擊率 +3%，打血量低於 30% 的魔物時傷害再 +18%', dmgX: 1.16, fxX: 1.06, critBonus: 0.03, cond: { kind: 'low30', x: 0.18 } },
+    { name: '連誅守勢', desc: '效果 ×1.17、傷害係數 ×1.05；擊倒加速再 ×1.15，施放主動招時回復最大血量 0.8%', dmgX: 1.05, fxX: 1.17, keyX: { killHaste: 1.15 }, castHeal: 0.008 }
+  ],
+  '闇': [
+    { name: '爐火攻心', desc: '傷害係數 ×1.12、效果 ×1.06；灼燒持續傷害再 ×1.18', dmgX: 1.12, fxX: 1.06, keyX: { dot: 1.18 } },
+    { name: '丹成守元', desc: '效果 ×1.16、傷害係數 ×1.04；回復效果再 ×1.12、自身減傷再 ×1.08', dmgX: 1.04, fxX: 1.16, keyX: { heal: 1.12, selfDr: 1.08 } }
+  ],
+  '仙': [
+    { name: '斷弦絕響', desc: '傷害係數 ×1.12、效果 ×1.06；易傷再 ×1.08、傷害轉血再 ×1.10', dmgX: 1.12, fxX: 1.06, keyX: { vuln: 1.08, drain: 1.10 } },
+    { name: '清心療傷', desc: '效果 ×1.16、傷害係數 ×1.04；回復效果再 ×1.12、傷害轉血再 ×1.15、緩速再 ×1.08', dmgX: 1.04, fxX: 1.16, keyX: { heal: 1.12, drain: 1.15, slow: 1.08 } }
+  ]
+};
+// 某把武器的專屬變招定義（idx 0 鋒式／1 守式）；沒有定義時回通用名（不應發生，20 把齊全）
+function variantOf(w, idx) { const v = GAME.variantFx[w]; return (v && v[idx]) || { name: idx === 1 ? '守式' : '鋒式', desc: '', dmgX: 1, fxX: 1 }; }
+
 /* ---------- 技能書：第一招入門就會，其他招式都要讀書；天御要讀天御書 ----------
    v0.21：每個國家的書肆賣的書不一樣（招式的 land，沒寫就是天霖國）；價錢照學會等級 */
 GAME.books = {
@@ -3026,6 +3293,25 @@ GAME.fate = {
   }
 };
 GAME.fate.pool = Object.keys(GAME.fate.list).filter(k => !GAME.fate.list[k].off);
+// v0.47 命格羈絆：特定命格同時裝上命盤（目前啟用編組）就啟動的額外效果。
+// 12 組涵蓋全部 28 種命格（行・生活與弱卡也有羈絆價值）；不看星數，☆1 也算——低星先湊羈絆、之後再升星。
+// 命盤最多 5 格，一次最多同時啟動 2 組（2+3 或 2+2），所以每組約 +1~2% 等值戰力、兩組約 +3~4%，抽卡不是必需。
+// fx 欄位都進 derive 的加成池（攻擊/血量/爆擊/攻速/剋制/減傷/藥效/回氣/經驗/掉落/天御充能），不進存檔，老存檔照現有配裝自動判定。
+GAME.fate.bondFxName = { atkPct: '攻擊', hpPct: '血量', crit: '爆擊率', critDmg: '爆擊傷害', aspd: '攻擊速度', cdr: '技能冷卻縮減', ctr: '剋制時造成的傷害', dr: '受到的傷害降低', potion: '藥效', heal: '治療提升', enRegen: '氣力、靈氣回復', exp: '經驗', drop: '掉落', ult: '天御充能速度' };
+GAME.fate.bonds = [
+  { id: 'gesao',    name: '割草雙璧', need: ['zhong', 'qiufeng'],              fx: { atkPct: 0.025, exp: 0.025 },        desc: '一倒一片，剩下的也站不穩。' },
+  { id: 'fengtaming', name: '風踏鳴劍', need: ['mingjian', 'jinfeng'],         fx: { atkPct: 0.02, aspd: 0.008 },    desc: '風先到，劍鳴隨後。' },
+  { id: 'hongwu',   name: '紅舞流螢', need: ['pianxian', 'liuying'],           fx: { aspd: 0.008, exp: 0.025, drop: 0.02 }, desc: '舞步不停，螢光一路跟著撿。' },
+  { id: 'pojia',    name: '破甲獵首', need: ['xuanyin', 'kunshang'],           fx: { ctr: 0.05, atkPct: 0.015 },       desc: '甲越打越薄，首領也一樣。' },
+  { id: 'yiji',     name: '一擊要害', need: ['shangji', 'youhui'],             fx: { crit: 0.007, critDmg: 0.06 },    desc: '等的那一下，正是要害。' },
+  { id: 'pojunbuzhe', name: '破軍不折', need: ['pojun', 'yingfeng'],          fx: { hpPct: 0.03, ctr: 0.03 },      desc: '第一擊破軍，被剋也不折。' },
+  { id: 'tianyu',   name: '天御循環', need: ['ningxi', 'yujin', 'chengshi'],   fx: { ult: 0.06, enRegen: 0.05 },      desc: '餘燼未熄，下一發天御已經在路上。' },
+  { id: 'leiyun',   name: '雷雲歸海', need: ['jiutian', 'yunyi', 'baichuan'],  fx: { ult: 0.05, dr: 0.015 },          desc: '雷落雲衣，百川歸海。' },
+  { id: 'busi',     name: '不死寒鐵', need: ['yixi', 'kumu', 'guru'],          fx: { hpPct: 0.035, potion: 0.05 },     desc: '骨如寒鐵，枯木也逢春。' },
+  { id: 'fengdun',  name: '風盾退守', need: ['shifeng', 'fengguo', 'fuxiu'],   fx: { dr: 0.018, hpPct: 0.025 },        desc: '拾鋒為盾，風過無痕。' },
+  { id: 'baicao',   name: '百草囊中', need: ['baicao', 'nangzhong', 'yuyun'],  fx: { potion: 0.06, drop: 0.04 },      desc: '囊中有餘，藥香不散。' },
+  { id: 'xinglu',   name: '行路有名', need: ['bangshang', 'shangyu'],          fx: { exp: 0.04, drop: 0.03 },        desc: '傷癒如風，榜上留名。' }
+];
 GAME.ults = {
   '萬': { name: '萬軍辟易', stat: '抵擋', hit: 'aoe', waves: 4, coef: 6.5, selfDr: 0.3, dur: 10, desc: '戟掃四圈，對所有魔物造成四次 650% 傷害；之後 10 秒受到的傷害降低 30%。', flavor: '四圈掃過，站著的只剩你。' },
   '天': { name: '天傾', stat: '智慧', hit: 'aoe', waves: 4, coef: 6.5, shield: 0.3, desc: '法球化成流星雨，分四波落下，對所有魔物各造成四次 650% 魔法傷害，並張開最大血量 30% 的護盾。', flavor: '天上的光，一次全落下來。' },
@@ -3108,7 +3394,29 @@ GAME.requests = {
   '凍晶': { giver: '凍原大地・守夜人', text: '凍晶放進冰屋，火就不用燒那麼旺。' },
   '寮炭': { giver: '寮山區・守夜老人', text: '寮炭留給夜裡回來的人，床邊要有一盆溫的。' },
   '蓮瓣': { giver: '天陰區・守塔人', text: '蓮瓣收回塔根，蓮才開得完整。' },
-  '門石': { giver: '幽蘊鎮・接引站', text: '門石帶回來，我們數一數門又開了多少。' }
+  '門石': { giver: '幽蘊鎮・接引站', text: '門石帶回來，我們數一數門又開了多少。' },
+  // 萬里國（第七章）材料委託（v0.48 補上，委託板延伸到萬里國）
+  '閣瓦': { giver: '天閣城・洛青衣', text: '天閣城屋脊的瓦掉了幾片，帶回來補上。' },
+  '里石': { giver: '萬里州・驛丞', text: '里程石剝下的石片，帶回來刻里數。' },
+  '家燈': { giver: '萬家莊・莊主萬重山', text: '祠堂的燈芯要換了，家燈有多少收多少。' },
+  '清砂': { giver: '萬清州・守泉人', text: '泉底的清砂帶回來，水清一分是一分。' },
+  '金柳絲': { giver: '萬柳臺・守臺人', text: '金柳絲繫劍穗最好，帶些回來。' },
+  '雲絮': { giver: '夏雲州・觀雲人', text: '雲絮曬不乾也燒不著，帶回來墊藥箱。' },
+  '丹衣': { giver: '凡丹州・丹坊坊主', text: '丹衣薄得像紙，包丹最合用。' },
+  '霧晶': { giver: '霧劫閣・倖存者', text: '霧晶收起來，別讓霧再聚回來。' },
+  '靈珠': { giver: '妖靈閣・契書管理人', text: '靈珠夜裡會亮，帶回來照契書庫。' },
+  '岳石': { giver: '潦岳州・驛站老人', text: '岳石沉得很，帶回來壓驛站的牆角。' },
+  // 萬里深處（第八章）材料委託
+  '祈籤': { giver: '幻祈莊・莊主', text: '祈籤帶回來，我們再供一晚。' },
+  '封河石': { giver: '流封州・州吏', text: '封河堤要補，石頭帶回來。' },
+  '琅材': { giver: '材琅臺・帳房先生', text: '琅材帶回來入帳，數目照帳上寫。' },
+  '譚頁': { giver: '螽履譚閣・講譚人', text: '譚頁帶回來，今晚講古要用。' },
+  '雪羽': { giver: '雪羽州・獵戶', text: '雪羽傳信要用，帶些回來。' },
+  '聖縷': { giver: '聖縷閣・織坊主事', text: '聖縷帶回來入庫，編號照舊。' },
+  '卿絲': { giver: '絲卿臺・商臺主事', text: '卿絲帶回來，價錢商臺議過了。' },
+  '血弦': { giver: '琴血州・琴師', text: '血弦帶回來，今晚的琴要用。' },
+  '狹鐵': { giver: '狹武州・守關人', text: '狹鐵帶回來補關牆，援令不到，鐵先到。' },
+  '斷路塵': { giver: '仙萬州・守路老人', text: '斷路塵帶回來，路口要掃一掃。' }
 };
 GAME.board = { slots: 3, rerollCost(lv) { return Math.round(50 * gOf(lv)); } };
 
@@ -3178,13 +3486,13 @@ GAME.gear = {
   // v0.40 裝備階級：每章一階（裝備等級 1-9 一階、10-18 二階、19-27 三階、28-36 四階、37-45 五階、46+ 六階）。
   // 詞條強度照階放大——同品質紫裝，新章掉的詞條比舊章強約一成多，舊裝備自然淘汰；
   // 倍率以三階≈舊制 1.0 校準，老玩家現有高階裝備不貶值（六階還略強），低階詞條本來就小。
-  tier: { names: ['一階', '二階', '三階', '四階', '五階', '六階', '七階'], lvStep: 9,
-    affixMult: [0.70, 0.82, 0.94, 1.06, 1.18, 1.30, 1.42], baseMult: [0.96, 0.98, 1.00, 1.02, 1.04, 1.06, 1.08],
-    area: ['首區', '青區', '柳區', '孤區', '息區', '陰區', '萬里國'] }, // v0.44 七階：裝備等級 56+（萬里國），六階維持 46~55 不貶值
+  tier: { names: ['一階', '二階', '三階', '四階', '五階', '六階', '七階', '八階'], lvStep: 9,
+    affixMult: [0.70, 0.82, 0.94, 1.06, 1.18, 1.30, 1.42, 1.54], baseMult: [0.96, 0.98, 1.00, 1.02, 1.04, 1.06, 1.08, 1.10],
+    area: ['首區', '青區', '柳區', '孤區', '息區', '陰區', '萬里國', '萬里深處'] }, // v0.44 七階 56+；v0.48 八階 67+（萬里深處），七階維持 56~66 不貶值
   // 名品分階與裝備階級同一套（v0.40 統一六階，淬鍊升階）
-  tiers: { at: [10, 19, 28, 37, 46, 56], mult: [0.70, 0.82, 0.94, 1.06, 1.18, 1.30, 1.42], names: ['一階', '二階', '三階', '四階', '五階', '六階', '七階'], area: ['首區', '青區', '柳區', '孤區', '息區', '陰區', '萬里國'] },
+  tiers: { at: [10, 19, 28, 37, 46, 56, 67], mult: [0.70, 0.82, 0.94, 1.06, 1.18, 1.30, 1.42, 1.54], names: ['一階', '二階', '三階', '四階', '五階', '六階', '七階', '八階'], area: ['首區', '青區', '柳區', '孤區', '息區', '陰區', '萬里國', '萬里深處'] },
   // 名品淬鍊：把名品的等級拉到自己目前的等級，詞條保留；要銀兩、該階地區材料和天陰蓮心
-  refine: { minGap: 1, n: 15, mats: [['石核', '殘鐵'], ['柳絲', '霜晶'], ['影絲', '凝蓮'], ['葉紋', '夢砂'], ['丹砂', '花魄'], ['門石', '蓮瓣'], ['霧晶', '岳石']], heart: [0, 1, 2, 3, 4, 5, 6], silver(lv) { const g = gOf(lv) + 4; return Math.round(40 * g * g); } },
+  refine: { minGap: 1, n: 15, mats: [['石核', '殘鐵'], ['柳絲', '霜晶'], ['影絲', '凝蓮'], ['葉紋', '夢砂'], ['丹砂', '花魄'], ['門石', '蓮瓣'], ['霧晶', '岳石'], ['聖縷', '斷路塵']], heart: [0, 1, 2, 3, 4, 5, 6, 7], silver(lv) { const g = gOf(lv) + 4; return Math.round(40 * g * g); } },
   // 掉落：q 是凡、良、精、珍、名的權重；名品只會是武器
   drop: {
     normal: { chance: 0.02, q: [62, 28, 9, 1, 0] },
@@ -3202,7 +3510,9 @@ GAME.gear = {
     guard: { name: '守門套', desc: '站在門前的人穿的。', fx2: { hpPct: 0.03, dr: 0.02 }, fx4: { hpPct: 0.04, ctr: 0.04 } },
     falsestar: { name: '假星套', desc: '假星照過的地方撿的，亮得不像真的。', fx2: { atkPct: 0.03, crit: 0.005 }, fx4: { atkPct: 0.05, cdr: 0.005 } },
     tiange: { name: '天閣套', desc: '天閣城的制式裝備，整齊得像鐘聲。', fx2: { atkPct: 0.03, cdr: 0.005 }, fx4: { atkPct: 0.04, ctr: 0.04 } }, // v0.44 萬里國套裝
-    wanli: { name: '萬里套', desc: '走萬里路的人穿的，耐磨、耐走。', fx2: { hpPct: 0.03, aspd: 0.005 }, fx4: { hpPct: 0.04, crit: 0.005 } }
+    wanli: { name: '萬里套', desc: '走萬里路的人穿的，耐磨、耐走。', fx2: { hpPct: 0.03, aspd: 0.005 }, fx4: { hpPct: 0.04, crit: 0.005 } },
+    yuanling: { name: '遠令套', desc: '號令到不了的地方穿的，自己做主。', fx2: { atkPct: 0.03, aspd: 0.005 }, fx4: { atkPct: 0.04, crit: 0.005 } }, // v0.48 萬里深處套裝
+    xianwan: { name: '仙萬套', desc: '飛升路斷了之後，還在走路的人穿的。', fx2: { hpPct: 0.03, cdr: 0.005 }, fx4: { hpPct: 0.04, ctr: 0.04 } }
   },
   setDrop: { normal: 0.3, elite: 0.7, boss: 1 } // 陰區掉裝備時帶套裝的機率（精英、首領較高）
 };
@@ -4056,7 +4366,7 @@ GAME.main6 = {
     { title: '變招', lv: 51, npc: '御羽煉',
       lines: ['招式練到第三層，路就分岔了。', '鋒是往前遞，守是站穩了再遞。選一個，別回頭改。'],
       goal: { type: 'mastery', n: 3 }, goalText: '任一招式升到 Lv.3（變招二選一）',
-      hint: '到「技能」頁升級：Lv.3 要角色 Lv.50、進第六章，花銀兩、精魄、陰區材料和天陰蓮心，並選「鋒」或「守」。',
+      hint: '到「技能」頁升級：Lv.3 要角色 Lv.50、進第六章，花銀兩、精魄、陰區材料和天陰蓮心，並選這把武器專屬的鋒式或守式。',
       reward: { silver: 250000, expPct: 0.15, mats: { '精魄': 300 } } },
     { title: '凜道', zone: 'xd3', lv: 52, npc: '攀星',
       lines: ['蕭獨凜道，名字裡有個「獨」字。', '這一次，我們一起走。'],
@@ -4330,7 +4640,150 @@ GAME.main7 = {
   epilogue: null
 };
 
-GAME.mains = [GAME.main, GAME.main2, GAME.main3, GAME.main4, GAME.main5, GAME.main6, GAME.main7];
+
+/* ---------- v0.48 第八章主線（美加已確認方向，場景台詞為麻糬所寫，待確認） ----------
+   主題「號令到不了的地方」：過潦岳後王城號令追不上，十個地區各有各的活法——
+   有的等令等到過期、有的自己做主名義歸萬里、有的表面聽令私下留疑點（魔界回來侵擾的原因仍是謎，不揭曉）。
+   玩家不再被問〔武器〕為誰而出，而是看這些地方在沒有號令時怎麼決定自己的事。
+   章末仙萬州接伍部曲仙界淪陷：飛升的路斷了之後，修仙者後人怎麼活。 */
+GAME.main8 = {
+  chapter: '第八章　號令到不了的地方',
+  tagline: '號令到不了的地方，人怎麼決定自己的事？',
+  steps: [
+    { title: "過岳", zone: "hq1", lv: 67, npc: "幻祈莊・莊主",
+      lines: ["過了潦岳，王城的號令就追不上你了。這一路上，不會再有人替王城問你的〔武器〕為誰而出。", "幻祈莊供著一封王城的令，供了幾十年。最近莊門口的影子越來越多，祈籤都掛不下了。"],
+      goal: {"type": "kill", "keys": ["huanqiying", "qidengnu"], "n": 60}, goalText: "擊倒幻祈影或祈燈奴 60 隻",
+      reward: {"silver": 850000, "expPct": 0.15, "items": {"大還丹": 12}},
+      back: ["莊主：莊門口清靜了。", "莊主：那封令，是幾十年前王城送來的最後一道令。說是等下一道令到，才能開倉、才能修莊牆。我們就等。", "莊主：等到令都過期了，下一道還是沒來。你說，這倉，還開不開？"],
+      log: "過了潦岳，號令追不上。幻祈莊供著一封過期的令，等下一道令等了幾十年。" },
+    { title: "等令", zone: "hq4", lv: 67, npc: "幻祈莊・莊主",
+      lines: ["等令坪是莊裡人望令的地方，一望就是幾十年。", "今晚你在這裡站一站。站的時候想想：沒有號令的時候，人怎麼決定自己的事？"],
+      goal: {"type": "survive", "zone": "hq4", "sec": 600}, goalText: "在幻祈莊・等令坪巡守 10 分鐘，中途不重傷",
+      reward: {"silver": 860000, "expPct": 0.15, "mats": {"祈籤": 5}},
+      back: ["（你在等令坪站了十分鐘。莊裡的人也站著，望著潦岳的方向，沒人說話。）", "莊主：你站得住，是因為你本來就不等令。我們站，是因為除了等，不知道還能做什麼。", "莊主：供令堂深處那個影子，抱著令不放。今晚，它會醒。"],
+      log: "在等令坪站滿十分鐘。莊裡人說，除了等，不知道還能做什麼。" },
+    { title: "祈令影", zone: "hq6", lv: 68, npc: "幻祈莊・莊主",
+      lines: ["祈令影坐在供令堂深處，懷裡抱著那封過期的令。", "它不是不服王城，它是怕令一放下，莊裡幾十年的等待就白費了。"],
+      goal: {"type": "kill", "keys": ["qilingying"], "n": 1}, goalText: "擊倒精英「祈令影」",
+      reward: {"silver": 1050000, "expPct": 0.3, "mats": {"祈籤": 5}},
+      back: ["（祈令影散了，那封令落在供桌上，封口的蠟早就裂了。）", "莊主：令……過期了。原來我們等了幾十年，等的是一封早就過期的令。", "（莊主親手拆了令。令上寫的是開倉救濟，日期是幾十年前。）", "莊主：倉，開。莊牆，明天就修。不等了——這句話，我自己說。"],
+      log: "祈令影散了，莊主親手拆了過期的令，決定開倉修牆，不再等。" },
+    { title: "流封", zone: "fg2", lv: 68, npc: "流封州・州吏",
+      lines: ["流封州跟幻祈莊不一樣：上表年年送王城，堤年年自己修，名義上歸萬里，日子自己過。", "最近封河堤邊的影子多了，河丁魚都銜著鑰匙躲起來。"],
+      goal: {"type": "kill", "keys": ["liufengying", "fengheshou"], "n": 70}, goalText: "擊倒流封影或封河石獸 70 隻",
+      reward: {"silver": 880000, "expPct": 0.15, "mats": {"封河石": 5}},
+      back: ["州吏：堤邊清靜了。", "州吏：王城的令到流封州，要走三個月。河不等人，堤也不等人。我們先修，修完再上表說修好了。", "州吏：這在萬里叫什麼？叫自己做主。名義上，我們還是萬里的人。"],
+      log: "流封州自己修堤、自己定日子，名義上歸萬里。河不等人，堤也不等人。" },
+    { title: "封河", zone: "fg5", lv: 69, npc: "流封州・州吏",
+      lines: ["水閘要補，封河石不夠。州裡的規矩是：誰的堤，誰出石。", "你帶些封河石回來，這一閘，算你一份。"],
+      goal: {"type": "collect", "mat": "封河石", "n": 20}, goalText: "交付封河石 20 份",
+      reward: {"silver": 890000, "expPct": 0.15, "items": {"大還丹": 12}},
+      back: ["州吏：石頭夠了，水閘今晚就能補好。", "州吏：告示欄上那道令，是州裡自己貼的，墨跡很新。號令到不了的地方，令就自己寫。", "州吏：往西是材琅臺。那邊表面最聽令——你到了，自己看。"],
+      log: "流封州的令是自己寫的。州吏說材琅臺表面最聽令，讓我自己看。" },
+    { title: "材琅", zone: "ct1", lv: 69, npc: "材琅臺・帳房先生",
+      lines: ["材琅臺年年進貢木材，帳記得比哪裡都細，是這一帶最聽令的地方。", "最近材場的木靈不安分，夜裡還有影子搬東西。"],
+      goal: {"type": "kill", "keys": ["cailangmu", "langtaishou"], "n": 70}, goalText: "擊倒材琅木靈或琅臺守傀 70 隻",
+      reward: {"silver": 900000, "expPct": 0.15, "mats": {"琅材": 5}},
+      back: ["帳房先生：材場清靜了。帳上記的進貢數目，你別問。", "帳房先生：臺上堆的木頭，比帳上記的少。少的那些去了哪裡，我答不出，臺主也不答。", "帳房先生：夜裡搬東西的影子，架勢不像萬里的人。像什麼，我不敢說。"],
+      log: "材琅臺帳上記的比臺上堆的多，夜裡搬東西的影子架勢不像萬里的人。疑點留下，沒人答。" },
+    { title: "帳外", zone: "ct5", lv: 70, npc: "材琅臺・帳房先生",
+      lines: ["空倉的門鎖著，鎖是新的，倉裡是空的。進貢的木頭，總有一部分進了這裡，又不見了。", "今晚你在空倉外站一站。看見什麼，先別說破——說破了，也沒人認。"],
+      goal: {"type": "survive", "zone": "ct5", "sec": 900}, goalText: "在材琅臺・空倉巡守 15 分鐘，中途不重傷",
+      reward: {"silver": 930000, "expPct": 0.15, "items": {"大還丹": 12}},
+      back: ["（夜裡有影子拖著木頭進空倉，架勢陌生。天亮前，倉裡又空了，拖痕盡頭什麼都沒有。）", "帳房先生：你看見了。我也看見過。", "帳房先生：魔界這幾年不曉得為什麼又回來侵擾，材琅臺的木頭又不曉得去了哪裡。兩件事有沒有關係，我不知道，你也別急著下結論。", "帳房先生：帳，我照舊記。疑點，你帶著走。"],
+      log: "空倉夜裡進了木頭、天亮又空了。跟魔界回來侵擾有沒有關係，沒人知道，疑點帶著走。" },
+    { title: "螽履", zone: "zg2", lv: 70, npc: "螽履譚閣・講譚人",
+      lines: ["螽履譚閣收藏歷代號令，靠講古過日子。新令幾十年沒來，就把舊令一遍一遍講。", "最近螽斯鳴得厲害，聽譚的人都坐不住了。"],
+      goal: {"type": "kill", "keys": ["zhongsi", "tanweng"], "n": 70}, goalText: "擊倒螽斯靈或譚翁影 70 隻",
+      reward: {"silver": 910000, "expPct": 0.15, "mats": {"譚頁": 5}},
+      back: ["講譚人：閣裡清靜了。", "講譚人：我們講的最後一則古，是閣主編的。新令不來，故事總得有結尾，他就自己編了一個。", "講譚人：編的那一則，聽的人都信了。信了幾十年。"],
+      log: "螽履譚閣講舊令過日子，最後一則古是閣主自己編的，聽的人信了幾十年。" },
+    { title: "譚閣主影", zone: "zg6", lv: 71, npc: "螽履譚閣・講譚人",
+      lines: ["譚閣深處，閣主的影子還在講。講的是它編的那一則，講了幾十年，停不下來。", "要讓閣裡的人自己決定故事怎麼結尾，得先讓影子停下來。"],
+      goal: {"type": "kill", "keys": ["tangezhuying"], "n": 1}, goalText: "擊倒精英「譚閣主影」",
+      reward: {"silver": 1100000, "expPct": 0.3, "mats": {"譚頁": 5}},
+      back: ["（譚閣主影散了，螽斯聲停了，閣裡安靜得聽得見翻頁。）", "講譚人：今晚講古，結尾我自己講。不編了——就說新令還沒來，我們還在這裡。", "講譚人：聽的人會不會走，我不知道。故事是我們的，結尾也該是我們的。"],
+      log: "譚閣主影散了。講譚人說今晚結尾自己講，不編了。" },
+    { title: "雪羽", zone: "xue1", lv: 71, npc: "雪羽州・獵戶",
+      lines: ["雪羽州的羽信比驛馬快，王城的令到雪裡就慢了。這裡的人自己傳信、自己定事，名義上歸萬里。", "最近雪原上的魔物多了，羽信站都不安全。"],
+      goal: {"type": "counter", "n": 80}, goalText: "在魔物的架勢被你剋制時擊倒牠 80 次",
+      reward: {"silver": 920000, "expPct": 0.15, "mats": {"雪羽": 5}},
+      back: ["獵戶：羽信站安全了，信又能跑了。", "獵戶：我們不等令，也不是反王。雪下下來，誰等得起？事自己定，表照樣上。", "獵戶：往西是聖縷閣。那邊的縷進貢王城，織得比哪裡都好——好得有點不對勁。"],
+      log: "雪羽州自己傳信自己定事。獵戶說聖縷閣的縷好得有點不對勁。" },
+    { title: "聖縷", zone: "sg2", lv: 72, npc: "聖縷閣・織坊主事",
+      lines: ["聖縷閣年年進貢聖縷，帳記得細，編號一個不差，是表面最聽令的地方之一。", "織坊缺聖縷，你帶些回來入庫。"],
+      goal: {"type": "collect", "mat": "聖縷", "n": 20}, goalText: "交付聖縷 20 份",
+      reward: {"silver": 940000, "expPct": 0.15, "items": {"大還丹": 12}},
+      back: ["織坊主事：聖縷入庫了，編號照舊。", "織坊主事：你看這紋路——這一段，閣裡沒人認得是誰的紋樣。織者織的，問她，她不說。", "織坊主事：魔物經過閣門會繞開走。為什麼繞，我不知道。閣裡的人，都不問。"],
+      log: "聖縷的紋路有一段沒人認得，魔物經過閣門會繞開。閣裡的人都不問。" },
+    { title: "織者", zone: "sg6", lv: 73, npc: "聖縷閣・織坊主事",
+      lines: ["聖縷織者坐在閣心的織機前，夜裡織縷，織出的紋路沒人認得。", "要問清楚，得先讓織機停下來。"],
+      goal: {"type": "kill", "keys": ["shengluzhizhe"], "n": 1}, goalText: "擊倒精英「聖縷織者」",
+      reward: {"silver": 1150000, "expPct": 0.3, "mats": {"聖縷": 5}},
+      back: ["（織者散了，織機停了，縷簾垂下來，閣裡第一次這麼安靜。）", "織坊主事：紋路那一段，還是沒人認得。魔物為什麼繞開閣門，也還是不知道。", "織坊主事：也許跟魔界回來侵擾有關，也許沒有。證據不夠，就不下結論——這句話，我記下了。", "織坊主事：進貢照舊。疑點，也照舊留著。"],
+      log: "聖縷織者散了，紋路與魔物繞閣的疑點都還在。證據不夠，不下結論。" },
+    { title: "絲卿", zone: "st1", lv: 73, npc: "絲卿臺・商臺主事",
+      lines: ["絲卿臺的價錢、救濟、修路，都是商臺自己議的。名義上歸萬里，日子商人自己過。", "最近絲市的影子多了，商路都不太平。"],
+      goal: {"type": "kill", "keys": ["qingsichan", "shangluying"], "n": 80}, goalText: "擊倒卿絲蟬或商路影 80 隻",
+      reward: {"silver": 950000, "expPct": 0.15, "mats": {"卿絲": 5}},
+      back: ["商臺主事：絲市清靜了，貨又能走了。", "商臺主事：救濟倉的糧是商臺自己出的。號令到不了的地方，餓的人等不起號令。", "商臺主事：我們自己議、自己出、自己記帳。這不叫反，這叫過日子。"],
+      log: "絲卿臺自己議價錢、自己出救濟糧。號令到不了，餓的人等不起。" },
+    { title: "琴血", zone: "qx2", lv: 74, npc: "琴血州・琴師",
+      lines: ["琴血州的傷兵營靠琴聲安睡，琴聲也能讓魔物停步。藥是換來的，拿什麼換，沒人說。", "最近傷兵影不安分，營裡夜夜有人驚醒。"],
+      goal: {"type": "kill", "keys": ["qinxueying", "shangbingying"], "n": 80}, goalText: "擊倒琴血影或傷兵影 80 隻",
+      reward: {"silver": 960000, "expPct": 0.15, "mats": {"血弦": 5}},
+      back: ["琴師：營裡安靜了，傷兵能睡了。", "琴師：你想問藥拿什麼換，琴為什麼能讓魔物停步。我只能說：州裡的人要活下去，有些事就只能先做，再說。", "琴師：是不是跟魔界有關，我不知道。知道的人，也不在這裡了。"],
+      log: "琴血州靠琴聲與來歷不明的藥活下去。是不是跟魔界有關，琴師說不知道。" },
+    { title: "血弦琴師", zone: "qx6", lv: 75, npc: "琴血州・琴師",
+      lines: ["州心那張琴，弦是紅的。血弦琴師坐在琴後，彈的是能讓魔物停步的曲子。", "曲子停不停，今晚要有個了斷。"],
+      goal: {"type": "kill", "keys": ["xuexianqinshi"], "n": 1}, goalText: "擊倒精英「血弦琴師」",
+      reward: {"silver": 1200000, "expPct": 0.3, "mats": {"血弦": 5}},
+      back: ["（血弦琴師散了，琴弦斷了一根，州裡的琴聲停了半夜，又有人接著彈——彈的是普通的曲子。）", "琴師：普通的曲子，傷兵也睡得著。原來不用那一首，也活得下去。", "琴師：藥的來歷，我還是不知道。疑點留著，日子照過。"],
+      log: "血弦琴師散了，普通曲子也能讓傷兵睡著。藥的來歷仍是疑點。" },
+    { title: "狹武", zone: "xia2", lv: 75, npc: "狹武州・守關人",
+      lines: ["狹武州守著狹道關牆，援令等了幾十年，關還是自己守。磚一塊是王城的，一塊是自己燒的，分得很清。", "最近狹道狼多了，關前都不安全。"],
+      goal: {"type": "kill", "keys": ["xiadaolang", "guanqiankui"], "n": 80}, goalText: "擊倒狹道狼或關前傀 80 隻",
+      reward: {"silver": 970000, "expPct": 0.15, "mats": {"狹鐵": 5}},
+      back: ["守關人：關前清靜了。", "守關人：我們也等過令。等到烽火臺的柴堆了幾十年，沒點過一次——點了，也沒人來。", "守關人：後來就不等了。關自己守，牆自己補。武魁說，他自己就是援軍。"],
+      log: "狹武州等援令等到不等了，關自己守、牆自己補。" },
+    { title: "強化", zone: "xia4", lv: 76, npc: "狹武州・守關人",
+      lines: ["號令到不了的地方，魔物各隨各地的活法，架勢比萬里國前段更雜。", "你的部位強化，在萬里國前段練到頂了。在這裡，還能再往上。"],
+      goal: {"type": "forge", "n": 90}, goalText: "部位強化合計達到 +90（萬里深處開放 +16）",
+      reward: {"silver": 980000, "expPct": 0.15, "mats": {"精魄": 800}},
+      back: ["守關人：強化跟上了。", "守關人：你的〔武器〕，這一路上沒人問你為誰而出。問的都是：沒有號令，你怎麼決定？", "守關人：往西是仙萬州。那邊的人，等的不是號令，是飛升的路。"],
+      log: "部位強化突破萬里國前段的上限。仙萬州的人等的不是號令，是飛升的路。" },
+    { title: "狹道武魁", zone: "xia6", lv: 76, npc: "狹武州・守關人",
+      lines: ["狹道武魁守關多年，等援令等到自己成了援軍。", "他想看看，沒有號令的人，站不站得住這道關。"],
+      goal: {"type": "kill", "keys": ["xiadaowukui"], "n": 1}, goalText: "擊倒精英「狹道武魁」",
+      reward: {"silver": 1250000, "expPct": 0.3, "gear": {"q": 3, "set": "yuanling"}},
+      back: ["（武魁收了招，關牆上的旗被風吹得筆直。）", "狹道武魁：站得住。", "狹道武魁：關，我繼續守。不是等令，是這裡的人要過日子。往西去吧，仙萬州的路，更難走。"],
+      log: "狹道武魁放了行。他守關不是等令，是這裡的人要過日子。" },
+    { title: "仙萬", zone: "xm2", lv: 76, npc: "仙萬州・守路老人",
+      lines: ["仙萬州是修仙者後人聚居的地方。伍部曲裡仙界淪陷，修仙者才明白飛升逃不出輪迴——飛升的路，就斷在這裡。", "最近舊居一帶的影子多了，鶴都在路口盤旋。"],
+      goal: {"type": "kill", "keys": ["xianwanying", "duanluhe"], "n": 90}, goalText: "擊倒仙萬影或斷路鶴 90 隻",
+      reward: {"silver": 990000, "expPct": 0.15, "mats": {"斷路塵": 5}},
+      back: ["守路老人：舊居清靜了。", "守路老人：祖先想飛升，飛升的路斷了，後人就種田、教書、行醫。孩子還是要讀書，病人還是要吃藥。", "守路老人：這不叫放棄。路斷了，人還在，日子就得自己決定怎麼過。"],
+      log: "仙萬州飛升路斷，後人種田教書行醫。路斷了，人還在。" },
+    { title: "斷路", zone: "xm5", lv: 77, npc: "仙萬州・守路老人",
+      lines: ["飛升路口的石碑刻著舊事：仙界淪陷，路就斷在這裡。那是歷史，不是現在的勢力——現在站在這裡的，只有守路的人。", "今晚你在路口站一站。沒有號令、沒有飛升，人怎麼決定自己的事？"],
+      goal: {"type": "survive", "zone": "xm5", "sec": 1200}, goalText: "在仙萬州・飛升路口巡守 20 分鐘，中途不重傷",
+      reward: {"silver": 1050000, "expPct": 0.15, "items": {"大還丹": 12}},
+      back: ["（你在飛升路口站了二十分鐘。鶴盤旋了一圈，落在石碑上，不再望天。）", "守路老人：站得住。", "守路老人：斷路守在州心守了幾代人，守的是這條斷路。今晚，他會醒。你去跟他說：路斷了，人還在。"],
+      log: "在飛升路口站滿了。守路老人讓我去跟斷路守說：路斷了，人還在。" },
+    { title: "斷路守", zone: "xm6", lv: 77, npc: "斷路守・鶴歸",
+      lines: ["來。讓我看看號令到不了的地方走出來的人——沒有號令、沒有飛升，你的〔武器〕，為自己決定了什麼？", "打贏我，這條斷路，就交給活人走了。"],
+      goal: {"type": "kill", "keys": ["duanlushou"], "n": 1}, goalText: "擊倒首領「斷路守・鶴歸」",
+      reward: {"silver": 1500000, "expPct": 0.3, "mats": {"斷路塵": 2}},
+      back: ["（斷路守倒下，鶴飛起來，繞著仙萬州飛了一圈，落在教書坪的屋簷上。）", "守路老人：路斷了，人還在。這句話，他等了幾代人。", "（洛青衣的信追到了仙萬州：王城又問起你。我回：號令到不了的地方，他都走過了，〔武器〕還是自己的。）", "（後面的州、閣、臺、莊還有很多。有的等令、有的自己做主、有的留著疑點——路還長。）"],
+      log: "斷路守倒下，鶴落在教書坪。號令到不了的地方都走過了，〔武器〕還是自己的。萬里國還很大。" }
+  ],
+  epilogue: null
+};
+// talk 照 npc 講話者由 lines 組（與第七章手寫 talk 同格式）
+GAME.main8.steps.forEach(s => { const who = s.npc.split('・').pop(); s.talk = s.lines.map(l => who + '：' + l); });
+
+
+GAME.mains = [GAME.main, GAME.main2, GAME.main3, GAME.main4, GAME.main5, GAME.main6, GAME.main7, GAME.main8];
 
 /* ---------- 天陰五大塔：立在陰區・天陰區，每座塔頂開著一朵主蓮 ----------
    每層一批魔物，每 10 層一隻守塔者；第一次通過某一層才有獎勵；只能在線上挑戰 */
@@ -4365,9 +4818,9 @@ GAME.towerRules = {
 GAME.ranks = {
   names: ['黑鐵', '白銀', '玄夜', '皇月', '星山', '雀雲', '霄蔻', '靈耀', '凡光', '鳳羽', '魂懾', '焰屹', '風玥', '烻仙', '宇冬', '星煦', '天霜', '殘龍', '靈月', '聖崶'],
   tiers: ['下品', '中品', '上品'], start: '見習',
-  needs: [0, 380, 800, 1350, 1850, 2550, 3400, 4100], // v0.44 第七品（玄夜下品，品階名為既有設定）4100，萬里國第一章可達                       // 到第 g 品累積要多少功績（g＝1 黑鐵下品）
+  needs: [0, 380, 800, 1350, 1850, 2550, 3400, 4100, 4800], // v0.44 第七品 4100；v0.48 第八品（玄夜中品）4800，萬里深處可達                       // 到第 g 品累積要多少功績（g＝1 黑鐵下品）
   need(g) { return this.needs[Math.max(0, Math.min(g, this.needs.length - 1))]; },
-  cap: 7, // v0.44 萬里國開放第七品                                                             // 天霖國上限：白銀上品
+  cap: 8, // v0.44 第七品；v0.48 萬里深處開放第八品                                                             // 天霖國上限：白銀上品
   exam: { g: 4, n: 5, giver: '巡守司・御晨曦' },                     // 升白銀下品要考核：接下後擊倒 5 隻精英或首領（哪裡都可以，塔裡不算）
   bonus: 0.03,                                                        // 每一品：攻擊、血量、防禦各 +3%（天霖國最多 6 品；原本每品 0.5%、第五章約 30 品）
   merit: { main: 10, elite: 15, boss: 25, place: 10, codex: 1, bounty: [0, 1, 2, 3, 5], towerBoss: 10 },
@@ -4379,7 +4832,8 @@ GAME.ranks = {
     4: ['巡守司・御晨曦', '白銀。往後要走的路，你自己挑。'],
     5: [null, '白銀中品。整個天霖國，走到這裡的人不多。'],
     6: [null, '白銀上品。天霖國能給你的，大概都給你了。'],
-    7: ['天閣城・洛青衣', '玄夜下品。王城那邊問起你的名字，我只回：〔武器〕在人手。']
+    7: ['天閣城・洛青衣', '玄夜下品。王城那邊問起你的名字，我只回：〔武器〕在人手。'],
+    8: ['仙萬州・守路老人', '玄夜中品。號令到不了的地方，也有人記得你的名字。']
   }
 };
 function rankByMerit(st) { const R = GAME.ranks; let g = 0; while (g < R.cap && (st.merit || 0) >= R.need(g + 1)) g++; return g; }
@@ -4489,17 +4943,18 @@ function derive(st) {
   const fb = forgeBonus(st), rk = rankOf(st), cx = codexLevel(st), FT = fateEffects(st), f = k => fb.fx[k] || 0; // f：部位強化的詞條
   const RS = resonanceFx(st), GM = gemTotals(st); // v0.36 共鳴、部位寶石
   const common = GAME.ranks.bonus * rk + GAME.codex.bonus * cx;
-  const atkPoolX = g.atkPct + common + bv('atk') + (RS.atkPct || 0);
-  const hpPool = g.hpPct + t('hpPct') + ms('hpPct') + common + (FT.guru || 0) + (RS.hpPct || 0);
+  const BD = FT._bond || {}; // v0.47 已啟動羈絆加總
+  const atkPoolX = g.atkPct + common + bv('atk') + (RS.atkPct || 0) + (BD.atkPct || 0);
+  const hpPool = g.hpPct + t('hpPct') + ms('hpPct') + common + (FT.guru || 0) + (RS.hpPct || 0) + (BD.hpPct || 0);
   const d = {
     lv: L, stats: s, base, bonus, gearStats: g.stats, gear: g, tiers: tf.got, tfx: T, magic, main, wAtk: g.atk, fAtk: fb.atk, atkPoolX, atkPct: g.atkPct, tAtkP: t('patkPct'), tAtkM: t('matkPct'), fate: FT,
     patk: Math.round((F.atk(atkSum(s, false)) + g.atk + fb.atk) * (1 + atkPoolX + t('patkPct') + ms('patkPct'))),
     matk: Math.round((F.atk(atkSum(s, true)) + g.atk + fb.atk) * (1 + atkPoolX + t('matkPct') + ms('matkPct'))),
-    crit: Math.min(F.critCap, 0.05 + P('crit', main) + (magic ? t('mcrit') : t('pcrit')) + g.crit + f('crit')),
-    critDmg: Math.min(C.cd, P('cd', main) + (magic ? t('mcd') : t('pcd')) + f('cd')),
+    crit: Math.min(F.critCap, 0.05 + P('crit', main) + (magic ? t('mcrit') : t('pcrit')) + g.crit + f('crit') + (BD.crit || 0)),
+    critDmg: Math.min(C.cd, P('cd', main) + (magic ? t('mcd') : t('pcd')) + f('cd') + (BD.critDmg || 0)),
     critIgnore: magic ? t('mIgnore') : t('pIgnore'),
     // 另一種傷害的爆擊（混合型的閃：招式是魔法，爆擊吃智慧和魔法的門檻）
-    critAlt: { crit: Math.min(F.critCap, 0.05 + P('crit', magic ? STR : INT) + (magic ? t('pcrit') : t('mcrit')) + g.crit + f('crit')), critDmg: Math.min(C.cd, P('cd', magic ? STR : INT) + (magic ? t('pcd') : t('mcd')) + f('cd')), critIgnore: magic ? t('pIgnore') : t('mIgnore') },
+    critAlt: { crit: Math.min(F.critCap, 0.05 + P('crit', magic ? STR : INT) + (magic ? t('pcrit') : t('mcrit')) + g.crit + f('crit') + (BD.crit || 0)), critDmg: Math.min(C.cd, P('cd', magic ? STR : INT) + (magic ? t('pcd') : t('mcd')) + f('cd') + (BD.critDmg || 0)), critIgnore: magic ? t('pIgnore') : t('mIgnore') },
     pdef: Math.round((F.def(BLK) + g.pdef) * (1 + t('pdefPct') + GAME.ranks.bonus * rk)), mdef: Math.round((F.def(GRD) + g.mdef) * (1 + t('mdefPct') + GAME.ranks.bonus * rk)),
     ptough: Math.min(C.tough, P('tough', BLK)), mtough: Math.min(C.tough, P('tough', GRD)),
     block: Math.min(C.block, P('block', BLK) + t('block') + f('block')),
@@ -4508,12 +4963,12 @@ function derive(st) {
     maxEn: Math.round(GAME.energy.base + R('en', magic ? SPI : VIT)),
     enName: magic ? '靈氣' : '氣力',
     hit: Math.min(F.hitBase + C.hit, F.hitBase + P('hit', AGI) + t('hit') + f('hit') + (RS.hit || 0)),
-    cdr: Math.min(C.cdr, P('cdr', AGI) + g.cdr + t('cdr') + f('cdr') + (RS.cdr || 0)),
-    aspd: P('aspd', AGI) + g.aspd + t('aspd') + f('aspd') + ms('aspd') + (WF.aspd || 0), enRegen: f('enRegen') + (RS.enRegen || 0) + (GM.enRegen || 0) + ms('enRegen') + (WF.enRegen || 0),
+    cdr: Math.min(C.cdr, P('cdr', AGI) + g.cdr + t('cdr') + f('cdr') + (RS.cdr || 0) + (BD.cdr || 0)),
+    aspd: P('aspd', AGI) + g.aspd + t('aspd') + f('aspd') + ms('aspd') + (WF.aspd || 0) + (BD.aspd || 0), enRegen: f('enRegen') + (RS.enRegen || 0) + (GM.enRegen || 0) + ms('enRegen') + (WF.enRegen || 0) + (BD.enRegen || 0),
     dodge: Math.min(C.dodge, P('dodge', AGI) + t('dodge') + f('dodge')),
-    castSpeed: 1, ctr: Math.min(0.6, g.ctr + (RS.ctr || 0) + (GM.ctr || 0)), ctd: g.ctd,
-    heal: Math.min(C.heal, P('heal', SPI) + t('heal') + ms('heal')),
-    potion: Math.min(C.potion, P('potion', SPI) + t('potion') + ms('potion') + (FT.baicao || 0) + f('potion') + (RS.potion || 0)), restUp: t('restUp'), potCd: t('potCd'), healDouble: t('healDouble'),
+    castSpeed: 1, ctr: Math.min(0.6, g.ctr + (RS.ctr || 0) + (GM.ctr || 0) + (BD.ctr || 0)), ctd: g.ctd,
+    heal: Math.min(C.heal, P('heal', SPI) + t('heal') + ms('heal') + (BD.heal || 0)),
+    potion: Math.min(C.potion, P('potion', SPI) + t('potion') + ms('potion') + (FT.baicao || 0) + f('potion') + (RS.potion || 0) + (BD.potion || 0)), restUp: t('restUp'), potCd: t('potCd'), healDouble: t('healDouble'),
     shieldUp: Math.min(C.shield, P('shield', GRD) + t('shieldUp')), startShield: t('startShield') + ms('startShield') + (WF.startShield || 0),
     stun: Math.min(C.stun, P('stun', CTL) + t('stun') + f('stun') + ms('stun')),
     resist: Math.min(C.resist, P('resist', CTL) + t('resist')),
@@ -4524,8 +4979,8 @@ function derive(st) {
   };
   d.atk = magic ? d.matk : d.patk; // 這把武器普攻用的攻擊
   const nPl = placesDone(st), ex = nPl * GAME.rules.placeBonus;
-  d.atkBuff = bv('atk'); d.expBuff = bv('exp') + g.exp + ex + (RS.exp || 0) + (GM.exp || 0); d.dropBuff = bv('drop') + g.drop + ex + (RS.drop || 0) + (GM.drop || 0); d.gems = GM; d.resonance = RS;
-  d.boost = { exp: { buff: bv('exp'), gear: g.exp, explore: ex, gem: GM.exp || 0, reso: RS.exp || 0 }, drop: { buff: bv('drop'), gear: g.drop, explore: ex, gem: GM.drop || 0, reso: RS.drop || 0 }, places: nPl };
+  d.atkBuff = bv('atk'); d.expBuff = bv('exp') + g.exp + ex + (RS.exp || 0) + (GM.exp || 0) + (BD.exp || 0); d.dropBuff = bv('drop') + g.drop + ex + (RS.drop || 0) + (GM.drop || 0) + (BD.drop || 0); d.gems = GM; d.resonance = RS; d.bondFx = BD; d.bonds = FT._bondNames || [];
+  d.boost = { exp: { buff: bv('exp'), gear: g.exp, explore: ex, gem: GM.exp || 0, reso: RS.exp || 0, bond: BD.exp || 0 }, drop: { buff: bv('drop'), gear: g.drop, explore: ex, gem: GM.drop || 0, reso: RS.drop || 0, bond: BD.drop || 0 }, places: nPl };
   applySkills(st, d, 0);
   d.stunnedBonus += t('stunnedDmg') + ms('stunnedDmg');
   d.ms = MS; d.milestones = msf.got; d.wfx = WF; // v0.39
@@ -4540,6 +4995,7 @@ function derive(st) {
   if (ms('drPhys')) d.drs.push({ v: ms('drPhys'), when: 'phys' });
   if (ms('drMagic')) d.drs.push({ v: ms('drMagic'), when: 'magic' });
   if (WF.dr) d.drs.push({ v: WF.dr, when: 'always' });
+  if (BD.dr) d.drs.push({ v: BD.dr, when: 'always', bond: true }); // v0.47 羈絆減傷
   d.rank = rk; d.codex = cx;
   d.aspd = Math.min(GAME.formula.C.aspd, d.aspd);
   d.interval = GAME.rules.baseInterval / (1 + d.aspd);
@@ -4775,7 +5231,7 @@ function spawn(st) {
   const total = z.spawns.reduce((a, s) => a + s[1], 0);
   let r = rng() * total, key = z.spawns[0][0];
   for (const [k, w] of z.spawns) { if ((r -= w) < 0) { key = k; break; } }
-  return makeMob(key, GAME.monsters[key].rank ? z.lv[1] + GAME.rules.lvK : randInt(z.lv[0], z.lv[1]), { yin: z.chapter === '陰區' || z.chapter === '萬里國' });
+  return makeMob(key, GAME.monsters[key].rank ? z.lv[1] + GAME.rules.lvK : randInt(z.lv[0], z.lv[1]), { yin: ['yin', 'wanli', 'wanli2'].includes(z.chapterId) });
 }
 // 照魔物種類和等級做出一隻魔物（狩獵區和塔共用）
 // v0.23：Lv 是新等級（可以有小數：精英、首領高 0.45 級，塔每層 +0.45 級），裡面的強度照成長值 g 算
@@ -4813,6 +5269,9 @@ function makeMob(key, Lv, opts) {
     if (Lv >= 56) { const W = GAME.wanli.diff[mob.rank || 'normal']; // v0.44 萬里國再加一層
       mob.hp = mob.maxHp = Math.round(mob.hp * W.hp); mob.atk = Math.round(mob.atk * W.atk);
       mob.exp = Math.round(mob.exp * W.reward); mob.silver = Math.round(mob.silver * W.reward); }
+    if (Lv >= 67) { const W2 = GAME.wanli2.diff[mob.rank || 'normal']; // v0.48 萬里深處校正層
+      mob.hp = mob.maxHp = Math.round(mob.hp * W2.hp); mob.atk = Math.round(mob.atk * W2.atk);
+      mob.exp = Math.round(mob.exp * W2.reward); mob.silver = Math.round(mob.silver * W2.reward); }
     if (mob.rank === 'elite' || (!mob.rank && rng() < Y.affixChance)) {
       const af = Y.affixes[Math.floor(rng() * Y.affixes.length)];
       mob.affix = { id: af.id, name: af.name };
@@ -4858,14 +5317,19 @@ function resolveSkill(d, sw, s, i, ml, varIdx) {
   r.atk = s.atkMix ? Math.round((d.patk + d.matk) / 2) : s.atkFrom ? (s.atkFrom === '魔' ? d.matk : d.patk) : (r.magic ? d.matk : d.patk);
   if (s.dotType) r.dotAtk = s.dotType === '魔' ? d.matk : d.patk; // 放蠱：一針物理，之後的毒是魔法
   const kx = s.type ? (d.skX || 1) : 1;
-  const vx = ml >= 3 && varIdx === 0 ? GAME.mastery.varDmgX : 1, fx = ml >= 3 && varIdx === 1 ? GAME.mastery.varFxX : 1; // v0.37 變招：鋒放大傷害類、守放大效果類
-  r.varIdx = ml >= 3 ? varIdx : null;
+  // v0.46 專屬變招：照這把武器的鋒式／守式定義放大（d.w 是目前武器；舊存檔的鋒／守直接對應）
+  const vd = ml >= 3 && (varIdx === 0 || varIdx === 1) ? variantOf(d.w, varIdx) : null;
+  const vx = vd ? (vd.dmgX || 1) : 1, fx = vd ? (vd.fxX || 1) : 1;
+  r.varIdx = ml >= 3 ? varIdx : null; r.varDef = vd; r.varName = vd ? vd.name : null;
   for (const k of COEF_KEYS) if (s[k]) r[k] = lerp(s[k], GAME.mastery.base) * dx * kx * vx;
   for (const k of SCALE_KEYS) if (s[k]) r[k] = lerp(s[k], t) * sf * fx;
   for (const k of PLAIN_KEYS) if (s[k]) r[k] = lerp(s[k], t);
   if (s.heal) r.heal = lerp(s.heal, t) * fx;
   if (s.chance) r.chance = Math.min(0.85, lerp(s.chance, t) * sf * fx);
   if (s.stun) r.stun = Math.min(0.85, (lerp(s.stun, t) + d.stun) * fx);
+  if (vd && vd.keyX) for (const k in vd.keyX) if (typeof r[k] === 'number') r[k] *= vd.keyX[k]; // 專項係數再乘
+  if (r.chance) r.chance = Math.min(0.85, r.chance);
+  if (r.stun) r.stun = Math.min(0.85, r.stun);
   return r;
 }
 // v0.42.1 招式升級可見度：把一招在某等級的數值逐項列出來（UI 顯示目前效果、升級前對照、升級後明細共用）
@@ -4925,7 +5389,7 @@ function newRuntime(st) {
   if (st.en == null || st.en > d.maxEn) st.en = d.maxEn;
   return { mode: 'search', wait: GAME.rules.searchSec, mob: null, mobs: [], pTimer: 0.3, cds: {}, icd: {}, per: {}, stack: {}, pills: 0, haste: { n: 0, t: 0, v: 0 }, potCd: 0, enCd: 0, shield: 0, drBuff: { v: 0, t: 0 }, nextBonus: 0, atkCount: 0, carry: 0, bound: 0, d, events: [],
     // v0.20 命格用的計時：第一擊、破甲層數、盯著同一隻的時間、距離上次放招、攻速、餘威、雲衣護盾、留命冷卻、無敵、回春
-    firstHit: false, pierce: { uid: 0, n: 0 }, focus: { uid: 0, t: 0 }, sinceCast: 99, pianT: 0, yujinT: 0, yunyi: null, yixiCd: 0, invuln: 0, kumuT: 0, kumuCd: 0, inUlt: false };
+    varProcCd: {}, firstHit: false, pierce: { uid: 0, n: 0 }, focus: { uid: 0, t: 0 }, sinceCast: 99, pianT: 0, yujinT: 0, yunyi: null, yixiCd: 0, invuln: 0, kumuT: 0, kumuCd: 0, inUlt: false };
 }
 function emit(rt, e) { if (rt && rt.events) rt.events.push(e); }
 // 防禦減傷：K 隨攻擊方等級成長，同等級時減傷比例維持穩定
@@ -4989,7 +5453,7 @@ function hitMob(st, rt, atk, magic, coef, o, target) {
   const C = !!magic !== !!d.magic && d.critAlt ? d.critAlt : d; // 跟武器不同類的傷害（閃的魔法招式），爆擊照那一類算
   // 命格・傷及要害：盯著同一隻超過 8 秒，爆擊率提高（跟裝備的爆擊率共用上限）
   const focusCrit = FT.shangji && rt.focus && rt.focus.uid === m.uid && rt.focus.t >= 8 ? Math.min(FT.shangji, Math.max(0, GAME.gear.caps.crit - ((d.gear && d.gear.crit) || 0))) : 0;
-  const crit = !!(o.forceCrit || (o.critIfCounter && kind === 'counter') || (o.critBelow && m.hp < m.maxHp * o.critBelow) || (o.critAbove && m.hp > m.maxHp * o.critAbove) || rng() < C.crit + (o.critBonus || 0) + focusCrit + ((d.wfx && d.wfx.highCrit && m.hp > m.maxHp * 0.7) ? d.wfx.highCrit : 0));
+  const crit = !!(o.forceCrit || (o.critIfCounter && kind === 'counter') || (o.critBelow && m.hp < m.maxHp * o.critBelow) || (o.critAbove && m.hp > m.maxHp * o.critAbove) || rng() < C.crit + (o.critBonus || 0) + (o.varDef && o.varDef.critBonus || 0) + focusCrit + ((d.wfx && d.wfx.highCrit && m.hp > m.maxHp * 0.7) ? d.wfx.highCrit : 0));
   let def = magic ? m.mdef : m.pdef;
   // 命格・玄陰厲刺：連續打同一隻，每一下防禦再降一層（最多 5 層），換目標就重算
   if (FT.xuanyin) { const P = rt.pierce || (rt.pierce = { uid: 0, n: 0 }); if (P.uid !== m.uid) { P.uid = m.uid; P.n = 0; } def *= 1 - FT.xuanyin * P.n; P.n = Math.min(5, P.n + 1); }
@@ -5021,6 +5485,20 @@ function hitMob(st, rt, atk, magic, coef, o, target) {
     if (WF.eliteX && m.rank) mult *= 1 + WF.eliteX;
     if (WF.firstHitX && rt.firstHit && !o.proc) mult *= 1 + WF.firstHitX;
   }
+  { const VD = o.varDef; // v0.46 專屬變招的條件加成（觸發時進戰鬥紀錄，同一式 10 秒最多一則，避免洗版）
+    if (VD && VD.cond) {
+      const c = VD.cond, ok = c.kind === 'counter' ? kind === 'counter'
+        : c.kind === 'low30' ? m.hp < m.maxHp * 0.3
+        : c.kind === 'high70' ? m.hp > m.maxHp * 0.7
+        : c.kind === 'elite' ? !!m.rank
+        : c.kind === 'stunned' ? m.stunned > 0
+        : c.kind === 'multi3' ? alive(rt).length >= 3 : false;
+      if (ok) { mult *= 1 + c.x;
+        if (!rt.varProcCd) rt.varProcCd = {};
+        if (!(rt.varProcCd[VD.name] > 0)) { rt.varProcCd[VD.name] = 10; emit(rt, { t: 'proc', name: VD.name, text: '變招觸發，對' + m.label + '傷害 +' + Math.round(c.x * 100) + '%' }); }
+      }
+    }
+  }
   if (m.guardP && !o.proc && rng() < m.guardP) { mult *= 0.3; o = Object.assign({}, o, { guarded: true }); }
   let dmg = dmgCalc(atk, def, mult, st.lv);
   if (m.mShield > 0) { const ab = Math.min(m.mShield, dmg); m.mShield -= ab; dmg -= ab; // v0.39 護盾先破
@@ -5028,6 +5506,7 @@ function hitMob(st, rt, atk, magic, coef, o, target) {
   m.hp -= dmg;
   if (d.ms && d.ms.pierce) m.msPierce = Math.min(5, (m.msPierce || 0) + 1);
   if (d.wfx && d.wfx.execute && !m.rank && m.hp > 0 && m.hp < m.maxHp * d.wfx.execute) { m.hp = 0; emit(rt, { t: 'proc', name: d.wfx.name, text: '斬殺' + m.label }); }
+  if (o.varDef && o.varDef.execute && !m.rank && m.hp > 0 && m.hp < m.maxHp * o.varDef.execute) { m.hp = 0; emit(rt, { t: 'proc', name: o.varDef.name, text: '變招觸發，斬殺' + m.label }); } // v0.46 降・封喉絕刺
   if (crit && d.wfx && d.wfx.critChain && !o.proc) rt.nextBonus = Math.max(rt.nextBonus || 0, d.wfx.critChain);
   rt.firstHit = false;
   // 命格・秋風掃葉：一般魔物血量掉到門檻以下直接倒下
@@ -5054,7 +5533,7 @@ function hitMob(st, rt, atk, magic, coef, o, target) {
 function procStrike(st, rt, r, coef, target) {
   const m = pickTarget(rt, target || rt.mob); if (!m) return;
   if (r.s.icd) { if ((rt.icd[r.i] || 0) > 0) return; rt.icd[r.i] = r.s.icd; } // 有內部冷卻的觸發技
-  const o = { skill: r.s.name, proc: true, sure: true, critIfCounter: r.s.critIfCounter, ignoreDef: r.s.ignoreDef };
+  const o = { skill: r.s.name, proc: true, sure: true, critIfCounter: r.s.critIfCounter, ignoreDef: r.s.ignoreDef, varDef: r.varDef || null }; // v0.46 觸發招也吃專屬變招
   if (r.s.aoe) for (const x of alive(rt)) hitMob(st, rt, r.atk, r.magic, coef || r.strike, o, x); // 貫穿所有魔物
   else hitMob(st, rt, r.atk, r.magic, coef || r.strike, o, m);
   gainMastery(st, rt, r.i);
@@ -5088,7 +5567,7 @@ function normalAttack(st, rt) {
   for (const r of d.triggers) if (r.s.on === 'everyN' && rt.atkCount % r.s.n === 0) {
     if (r.strike) procStrike(st, rt, r);
     else {
-      const n = stunAll(rt, r.s.aoe ? alive(rt) : [pickTarget(rt, m)].filter(Boolean), r.chance, r.s.stunEff || 1.5);
+      const n = stunAll(rt, r.s.aoe ? alive(rt) : [pickTarget(rt, m)].filter(Boolean), r.chance, (r.s.stunEff || 1.5) * (r.varDef && r.varDef.stunDurX || 1)); // v0.46 武・鐵骨震地
       if (n) { emit(rt, { t: 'proc', name: r.s.name, text: r.s.aoe && n > 1 ? n + ' 隻魔物被震懾' : '魔物被震懾' }); gainMastery(st, rt, r.i); }
     }
   }
@@ -5280,7 +5759,7 @@ function castActive(st, rt, r) {
   const fx = [];
   if (r.dmg) {
     const hits = s.hits || 1;
-    const o = { skill: s.name, quiet: true, forceCrit: s.forceCrit, critBonus: s.critBonus, critBelow: s.critBelow, critAbove: s.critAbove, critIfCounter: s.critIfCounter, ignoreDef: s.ignoreDef, stunX: r.stunX, keepBonus: true, fmul: boost || undefined };
+    const o = { skill: s.name, quiet: true, forceCrit: s.forceCrit, critBonus: s.critBonus, critBelow: s.critBelow, critAbove: s.critAbove, critIfCounter: s.critIfCounter, ignoreDef: s.ignoreDef, stunX: r.stunX, keepBonus: true, fmul: boost || undefined, varDef: r.varDef || null }; // v0.46 主動招吃專屬變招
     if (s.split) for (let h = 0; h < hits; h++) { const pool = alive(rt); if (!pool.length) break; track(() => hitMob(st, rt, r.atk, r.magic, r.dmg, o, pool[Math.floor(rng() * pool.length)])); }
     else for (const t of targets) for (let h = 0; h < hits && t.hp > 0; h++) track(() => hitMob(st, rt, r.atk, r.magic, r.dmg, o, t));
     if (s.chain) { const other = alive(rt).find(x => x !== tgt); if (other) track(() => hitMob(st, rt, r.atk, r.magic, r.dmg * s.chain, o, other)); }
@@ -5306,7 +5785,7 @@ function castActive(st, rt, r) {
   const live = targets.filter(t => t.hp > 0);
   if (live.length) {
     const stunChance = s.stunSure ? 1 : r.stun !== undefined ? r.stun : (r.dmg ? d.stun : 0);
-    if (stunChance) { const n = stunAll(rt, live, stunChance, s.stunDur || 1.5); if (n) fx.push(n > 1 ? n + ' 隻被震懾' : '震懾'); }
+    if (stunChance) { const n = stunAll(rt, live, stunChance, (s.stunDur || 1.5) * (r.varDef && r.varDef.stunDurX || 1)); if (n) fx.push(n > 1 ? n + ' 隻被震懾' : '震懾'); } // v0.46 慧・迷霧圍城震懾時間
     for (const t of live) {
       if (r.defDown) t.defDown = { v: Math.min(0.6, r.defDown), t: s.dur || 6 };
       if (r.slow) t.slow = { v: Math.min(0.8, r.slow), t: s.dur || 6 };
@@ -5322,6 +5801,8 @@ function castActive(st, rt, r) {
   if (r.heal) fx.push('回復 ' + skillHeal(st, rt, r.heal));
   if (r.shield) { rt.shield = Math.max(rt.shield, shieldOf(d, r.shield)); fx.push('護盾 ' + Math.round(rt.shield)); }
   if (r.selfDr) { rt.drBuff = { v: Math.min(0.5, r.selfDr), t: s.dur || 5 }; fx.push('減傷'); }
+  if (r.varDef && r.varDef.castShield) { rt.shield = Math.max(rt.shield, shieldOf(d, r.varDef.castShield)); fx.push('變招・' + r.varDef.name + ' 護盾 ' + Math.round(rt.shield)); } // v0.46 守式施放護盾（進戰鬥紀錄看得到）
+  if (r.varDef && r.varDef.castHeal) { const b4 = st.hp; healHp(st, rt, d.maxHp * r.varDef.castHeal * (1 + d.heal)); const got = Math.round(st.hp - b4); if (got > 0) fx.push('變招・' + r.varDef.name + ' 回復 ' + got); } // v0.46 守式施放回復
   if (s.brew) { const br = d.triggers.find(x => x.s.on === 'brew'); if (br) { rt.pills = Math.min(br.s.max, (rt.pills || 0) + s.brew); fx.push('煉成一顆丹'); } } // 爐火純青
   emit(rt, { t: 'cast', name: s.name, total, hits: hitCount, crits, kind, fx, dmg: !!r.dmg, aoe: !!(s.aoe || s.split || s.chain) && targets.length > 1 });
   gainMastery(st, rt, r.i);
@@ -5411,7 +5892,7 @@ function onKillOne(st, rt, m) {
     return;
   }
   const TB = tideMul() || (boostActive(st) ? GAME.daily.tideBonus : null); // v0.35 門潮／v0.43 加速券：經驗/銀兩/掉落加成（同值不疊加）
-  const yinCounter = !rt.tower && ['陰區', '萬里國'].includes((zoneById(st.zone) || {}).chapter) && m.killKind === 'counter'; // v0.37.1 陰區剋制擊倒獎勵
+  const yinCounter = !rt.tower && ['yin', 'wanli', 'wanli2'].includes((zoneById(st.zone) || {}).chapterId) && m.killKind === 'counter'; // v0.37.1 陰區剋制擊倒獎勵
   const exp = Math.max(1, Math.round(m.exp * expPenalty(st.lv, m.lv) * (1 + rt.d.expBuff) * (1 + (TB ? TB.exp : 0)) * (yinCounter ? GAME.yin.counterReward : 1)));
   const silver = Math.round(m.silver * (0.8 + rng() * 0.4) * (1 + (TB ? TB.silver : 0)) * (yinCounter ? GAME.yin.counterReward : 1));
   st.silver += silver;
@@ -5448,7 +5929,7 @@ function onKillOne(st, rt, m) {
     }
   }
   emit(rt, { t: 'kill', key: m.key, name: m.name, label: m.label, uid: m.uid, exp, silver, got, rank: m.rank });
-  if (st.equip) { const D = gearDropFor(m); if (rng() < D.chance * (1 + rt.d.dropBuff) * (m.rank ? 1 : (m.dropMult || 1)) * (1 + (TB ? TB.drop : 0))) { const zch = (zoneById(st.zone) || {}).chapter, setPool = zch === '陰區' ? ['guard', 'falsestar'] : zch === '萬里國' ? ['tiange', 'wanli'] : null; const set = !rt.tower && setPool && rng() < GAME.gear.setDrop[m.rank || 'normal'] ? setPool[rng() < 0.5 ? 0 : 1] : null; receiveGear(st, rt, genGear(st, m.lv, rollIdx(D.q), set ? { set } : {}), m.label); } }
+  if (st.equip) { const D = gearDropFor(m); if (rng() < D.chance * (1 + rt.d.dropBuff) * (m.rank ? 1 : (m.dropMult || 1)) * (1 + (TB ? TB.drop : 0))) { const zch = (zoneById(st.zone) || {}).chapterId, setPool = zch === 'yin' ? ['guard', 'falsestar'] : zch === 'wanli' ? ['tiange', 'wanli'] : zch === 'wanli2' ? ['yuanling', 'xianwan'] : null; const set = !rt.tower && setPool && rng() < GAME.gear.setDrop[m.rank || 'normal'] ? setPool[rng() < 0.5 ? 0 : 1] : null; receiveGear(st, rt, genGear(st, m.lv, rollIdx(D.q), set ? { set } : {}), m.label); } }
   if (st.learned) bookDrops(st, rt, m);
   if (m.dot && m.dot.t > 0 && m.dot.plague) {
     const P = m.dot.plague, others = alive(rt).filter(x => x !== m);
@@ -5538,12 +6019,12 @@ function spawnGroup(st, wave) {
 
 // v0.19.2 測試模式：指定下一場出現的魔物（精英、首領），等級跟這一區的精英一樣
 function devGroup(st, key) {
-  const z = zoneById(st.zone), m = makeMob(key, z.lv[1] + GAME.rules.lvK, { yin: z.chapter === '陰區' || z.chapter === '萬里國' }), delay = GAME.ranges[GAME.weapons[st.weapon].range || '近'].delay;
+  const z = zoneById(st.zone), m = makeMob(key, z.lv[1] + GAME.rules.lvK, { yin: ['yin', 'wanli', 'wanli2'].includes(z.chapterId) }), delay = GAME.ranges[GAME.weapons[st.weapon].range || '近'].delay;
   m.uid = ++MOB_UID; m.label = (m.affix ? m.affix.name + '・' : '') + m.name; m.timer = m.interval * 0.6 + delay;
   return [m];
 }
 function startFight(st, rt) {
-  const wave = !rt.tower && !rt.force && !rt.secretRun && rt.yinWaveNext && ['陰區', '萬里國'].includes((zoneById(st.zone) || {}).chapter); rt.yinWaveNext = false;
+  const wave = !rt.tower && !rt.force && !rt.secretRun && rt.yinWaveNext && ['yin', 'wanli', 'wanli2'].includes((zoneById(st.zone) || {}).chapterId); rt.yinWaveNext = false;
   rt.mobs = rt.tower ? towerGroup(st, rt) : rt.force && GAME.monsters[rt.force] ? devGroup(st, rt.force) : spawnGroup(st, wave);
   if (rt.secretRun && !rt.tower) secretBuffGroup(st, rt); // v0.38 秘境波次：稍強、獎勵更好，末波守秘者
   if (wave) emit(rt, { t: 'proc', name: '潮汐湧動', text: '潮汐湧上來了，這一批魔物更多、也更兇，獎勵更好' }); rt.mob = rt.mobs[0]; rt.force = null;
@@ -5575,12 +6056,13 @@ function step(st, rt, dt) {
   // v0.33.1（12/6 阿布：回城招式會停止冷卻，不合常理）：城裡時間照樣走——招式冷卻、吃藥的間隔、增益藥水、命格的計時、商店補貨、懸賞換新都照算；
   // 不算的只有打怪相關的：路上的事、天御集氣、主線「撐過幾秒」、巡守懸賞的待命時間
   if (!st.inTown && !rt.offline && !rt.tower) rt.roadT = (rt.roadT == null ? roadGap() : rt.roadT) - dt; // v0.28 路上的事
-  if (!st.inTown && !rt.tower && ['陰區', '萬里國'].includes((zoneById(st.zone) || {}).chapter)) { // v0.37.1 陰潮波次計時（離線也算）
+  if (!st.inTown && !rt.tower && ['yin', 'wanli', 'wanli2'].includes((zoneById(st.zone) || {}).chapterId)) { // v0.37.1 陰潮波次計時（離線也算）
     if (rt.yinWaveT == null) rt.yinWaveT = GAME.yin.waveEvery[0] + rng() * (GAME.yin.waveEvery[1] - GAME.yin.waveEvery[0]);
     if ((rt.yinWaveT -= dt) <= 0) { rt.yinWaveT = GAME.yin.waveEvery[0] + rng() * (GAME.yin.waveEvery[1] - GAME.yin.waveEvery[0]); rt.yinWaveNext = true; }
   }
   secretTick(st, rt, dt); // v0.38 秘境計時/入口倒數（城裡、塔裡暫停；離線累積計時不刷入口）
   for (const k in rt.cds) rt.cds[k] -= dt;
+  if (rt.varProcCd) for (const k in rt.varProcCd) rt.varProcCd[k] -= dt; // v0.46 變招觸發紀錄節流
   for (const k in rt.icd) rt.icd[k] -= dt;
   if (rt.haste.t > 0 && (rt.haste.t -= dt) <= 0) rt.haste.n = 0;
   rt.potCd -= dt; rt.enCd -= dt;
@@ -5924,7 +6406,7 @@ function bookDrops(st, rt, m) {
 function ultGain(st, rt, v) {
   if (!(v > 0)) return;
   const FT = (rt && rt.d && rt.d.fate) || {};
-  st.ultCharge = Math.min(GAME.ult.max, (st.ultCharge || 0) + v * (1 + (FT.ningxi || 0) + (resonanceFx(st).ult || 0))); // v0.36 共鳴・天御集氣
+  st.ultCharge = Math.min(GAME.ult.max, (st.ultCharge || 0) + v * (1 + (FT.ningxi || 0) + (resonanceFx(st).ult || 0) + ((FT._bond && FT._bond.ult) || 0))); // v0.36 共鳴・天御集氣；v0.47 羈絆天御充能
 }
 function ultReady(st) { return (st.ultCharge || 0) >= GAME.ult.max; }
 // 天御等級：用天御殘頁升級，每把武器分開練
@@ -6490,10 +6972,43 @@ function fateEquipped(st) {
   fateSet(st).slice(0, n).forEach(id => { const it = fateItem(st, id); if (it && !seen[it.k]) { seen[it.k] = 1; out.push(it); } });
   return out;
 }
-// 命格效果：{ 名字代號: 數值 }；_star 記星數（九天引雷 ☆5 多一道）
+// v0.47 羈絆判定：active＝需要的命格全在目前啟用編組（開放格子）上；ownedAll＝命匣裡湊齊（還沒裝上不生效）
+// missing 逐張分清楚：owned=true 是已擁有未裝上、false 是還沒擁有。星數不影響判定。
+function fateBondState(st) {
+  const eq = {}, own = {};
+  for (const it of fateEquipped(st)) eq[it.k] = it;
+  if (st.fate) for (const it of st.fate.bag) if (!own[it.k] || it.v > own[it.k].v) own[it.k] = it;
+  return GAME.fate.bonds.map(b => {
+    const missing = b.need.filter(k => !eq[k]).map(k => ({ k, owned: !!own[k], star: own[k] ? fateStar(own[k].v) : 0 }));
+    return { bond: b, active: missing.length === 0, ownedAll: b.need.every(k => own[k]), missing,
+      have: b.need.filter(k => eq[k]).map(k => ({ k, star: fateStar(eq[k].v) })) };
+  });
+}
+function fateBondsActive(st) { return fateBondState(st).filter(s => s.active).map(s => s.bond); }
+function fateBondFx(st) {
+  const fx = {};
+  for (const b of fateBondsActive(st)) for (const k in b.fx) fx[k] = (fx[k] || 0) + b.fx[k];
+  return fx;
+}
+function fateBondFxText(fx) {
+  return Object.entries(fx || {}).map(([k, v]) => (GAME.fate.bondFxName[k] || k) + ' +' + (Math.round(v * 1000) / 10) + '%').join('、');
+}
+function fateBondText(b) { return '羈絆「' + b.name + '」：' + fateBondFxText(b.fx); }
+// 領到/裝上前後對照：新湊齊（擁有層面）與新啟動（裝上層面）的羈絆，給提示用
+function fateBondSnapshot(st) {
+  const s = fateBondState(st);
+  return { owned: s.filter(x => x.ownedAll).map(x => x.bond.id), active: s.filter(x => x.active).map(x => x.bond.id) };
+}
+function fateBondDiff(before, st) {
+  const s = fateBondState(st);
+  const pick = (ids, key) => s.filter(x => x[key] && !ids.includes(x.bond.id)).map(x => x.bond);
+  return { ownedNew: pick(before.owned, 'ownedAll'), activeNew: pick(before.active, 'active') };
+}
+// 命格效果：{ 名字代號: 數值 }；_star 記星數（九天引雷 ☆5 多一道）；_bond 是已啟動羈絆的加總、_bondNames 是名字
 function fateEffects(st) {
   const fx = { _star: {} };
   for (const it of fateEquipped(st)) { fx[it.k] = fateXAt(it.k, fatePow(it.v)); fx._star[it.k] = fateStar(it.v); }
+  fx._bond = fateBondFx(st); fx._bondNames = fateBondsActive(st).map(b => b.name);
   return fx;
 }
 function fateText(k, v) {
@@ -6510,6 +7025,7 @@ function fatePull(st, n) {
   const free = Math.min(F.free || 0, n), cost = (n - free) * G.pull;
   if (st.silver < cost) return null;
   st.silver -= cost; F.free = (F.free || 0) - free; F.pulls += n;
+  const bondBefore = fateBondSnapshot(st); // v0.47 抽完對照新湊齊/新啟動的羈絆
   const got = [];
   for (let i = 0; i < n; i++) {
     const s = fateRollStar(), k = G.pool[Math.floor(rng() * G.pool.length)], v = G.value[s], r = { k, star: s };
@@ -6520,7 +7036,8 @@ function fatePull(st, n) {
     got.push(r);
   }
   st.stats.fatePulls = (st.stats.fatePulls || 0) + n;
-  return { got, cost, free };
+  const bd = fateBondDiff(bondBefore, st);
+  return { got, cost, free, bondsNew: bd.ownedNew, bondsActiveNew: bd.activeNew };
 }
 // 把份量 v 餵進 it（☆5 滿了以後多出來的變命塵）
 function fateFeed(st, it, v) { const cap = GAME.fate.value[5], add = Math.min(v, cap - it.v); it.v += add; if (v > add) st.fate.dust += v - add; }
@@ -6608,7 +7125,7 @@ function gearName(it) {
   if (it.s === '武器') { const W = GAME.weapons[it.w]; return it.q === 4 ? W.named[it.n][0] : GAME.gear.weaponPrefix[it.q] + W.item; }
   return GAME.gear.armorNames[it.s][Math.min(3, it.q)];
 }
-function gearTierOfLv(lv) { return lv >= 56 ? 7 : Math.min(6, 1 + Math.floor((Math.max(1, lv) - 1) / GAME.gear.tier.lvStep)); } // v0.44 七階 56+，六階 46~55 照舊
+function gearTierOfLv(lv) { return lv >= 67 ? 8 : lv >= 56 ? 7 : Math.min(6, 1 + Math.floor((Math.max(1, lv) - 1) / GAME.gear.tier.lvStep)); } // v0.44 七階 56+；v0.48 八階 67+，七階 56~66 照舊
 function gearTier(it) { return it.tier || gearTierOfLv(it.lv); }
 function gearTierName(it) { return GAME.gear.tier.names[gearTier(it) - 1]; }
 function gearBase(it) {
@@ -6800,7 +7317,7 @@ function equipCount(st) { return equippedList(st).length; }
 GAME.codex = {
   need: { normal: [30, 200, 800], elite: [3, 15, 50], boss: [1, 10, 40] },
   dmg: [0, 0.04, 0.08, 0.12], dr: [0, 0, 0.03, 0.06], drop: [0, 0, 0, 0.10],
-  milestones: [15, 40, 70, 105, 145, 190, 240, 290, 340, 390, 430, 465],
+  milestones: [15, 40, 70, 105, 145, 190, 240, 290, 340, 390, 430, 465, 510, 560], // v0.48 新魔物 36 種，圖鑑門檻加兩階
   bonus: 0.005,
   reward(i) { return { silver: 3000 * (i + 1) * (i + 1), soul: 40 * (i + 1), pages: 0 }; } // v0.21：殘頁是稀有素材，圖鑑不給
 };
@@ -6842,10 +7359,11 @@ GAME.bounty = {
     gu: ['葉城・城守 顧衡', '獨古城・點燈人', '蟬風御村・柯杳', '夢華江區・船娘'],
     xi: ['古丹城・城主 姜寧', '明羽村・塾師', '燎原山・守火人', '降靈臺・守臺老人'],
     yin: ['幽蘊鎮・接引站', '孤照村・守燈人', '凍原大地・守夜人', '寮山區・守夜老人'],
-    wanli: ['天閣城・洛青衣', '萬家莊・莊主萬重山', '萬清州・守泉人', '潦岳州・驛站老人']
+    wanli: ['天閣城・洛青衣', '萬家莊・莊主萬重山', '萬清州・守泉人', '潦岳州・驛站老人'],
+    wanli2: ['幻祈莊・莊主', '流封州・州吏', '狹武州・守關人', '仙萬州・守路老人'] // v0.48 號令到不了的地方，懸賞是各地自己貼的
   }
 };
-function chapterOf(z) { return GAME.chapters.find(c => c.name === z.chapter) || GAME.chapters[0]; }
+function chapterOf(z) { return GAME.chapters.find(c => c.id === z.chapterId) || GAME.chapters.find(c => c.name === z.chapter) || GAME.chapters[0]; } // v0.48 照 chapterId 分章（萬里國/萬里深處同國不同章）
 function bountyZones(st) {
   const best = bestZone(st), ok = GAME.zones.filter(z => z.idx <= best.idx && zoneUnlocked(st, z.id));
   const cur = zoneById(st.zone) || best, places = [cur.place, best.place];
@@ -7049,6 +7567,7 @@ function introStart(st, rt) {
 // 抽到的進命匣，同名自動合成，最好的兩張預先放進編組一（第二章命盤打開就能直接用）
 function introFatePull(st) {
   const G = GAME.fate, F = st.fate, got = [];
+  const bondBefore = fateBondSnapshot(st); // v0.47 開局十連湊齊的羈絆也要提示
   for (let i = 0; i < GAME.intro.fatePulls; i++) {
     let s = fateRollStar();
     if (i === GAME.intro.fatePulls - 1 && !got.some(r => r.star >= GAME.intro.fateGuarantee)) s = GAME.intro.fateGuarantee;
@@ -7064,6 +7583,7 @@ function introFatePull(st) {
   const best = F.bag.slice().sort((a, b) => b.v - a.v), seen = {};
   let slot = 0;
   for (const it of best) { if (slot >= 2) break; if (seen[it.k]) continue; seen[it.k] = 1; F.sets[0][slot++] = it.id; }
+  got.bondsNew = fateBondDiff(bondBefore, st).ownedNew;
   return got;
 }
 // v0.34.1 教學戰打完（或跳過教學）：進到「等玩家按十連」這一步，獎勵還不發
@@ -7086,8 +7606,8 @@ function introRewards(st, rt) {
   it.lock = true; // 第一件名品上鎖，不會被自動分解
   const powerBefore = powerNow(st);
   receiveGear(st, rt, it, GAME.intro.mobName);
-  const r = { fate, gear: it, gearName: gearName(it), powerBefore, powerAfter: powerNow(st) };
-  emit(rt, { t: 'introReward', fate, gearName: r.gearName, gearLv: it.lv, powerBefore: r.powerBefore, powerAfter: r.powerAfter });
+  const r = { fate, gear: it, gearName: gearName(it), powerBefore, powerAfter: powerNow(st), bondsNew: fate.bondsNew || [] };
+  emit(rt, { t: 'introReward', fate, gearName: r.gearName, gearLv: it.lv, powerBefore: r.powerBefore, powerAfter: r.powerAfter, bondsNew: r.bondsNew });
   return r;
 }
 // 跳過教學：不打了，直接進到按十連那一步，獎勵照樣自己按、照樣領（不懲罰跳過的人）
@@ -7184,10 +7704,14 @@ function dailyGrant(st, rt, R) {
   // 不然隨機到其他部位會被 genGear 降成珍品，跟預覽寫的「名品」對不上
   if (R.gearQ && st.equip) { const it = genGear(st, st.lv, R.gearQ, R.gearQ >= 4 ? { slot: '武器', w: st.weapon } : {}); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; got.gearTier = gearTier(it); }
   if (R.fateStar) { // 直接給一張指定星數命格（同名自動合成，命盤未開也進命匣）
+    const bondBefore = fateBondSnapshot(st); // v0.47 領到命格湊齊羈絆要寫進領獎明細
     const G = GAME.fate, k = G.pool[Math.floor(rng() * G.pool.length)], v = G.value[R.fateStar];
     const same = st.fate.bag.filter(it => it.k === k && it.v < G.value[5]).sort((a, b) => b.v - a.v)[0];
     if (same) fateFeed(st, same, v); else fateAdd(st, k, v);
     got.fateCard = { k, star: R.fateStar };
+    const bd = fateBondDiff(bondBefore, st);
+    if (bd.ownedNew.length) got.bondsNew = bd.ownedNew;
+    if (bd.activeNew.length) got.bondsActiveNew = bd.activeNew;
   }
   if (R.expPct) { got.exp = Math.round(expRef(st.lv) * R.expPct); if (got.exp) gainExp(st, rt, got.exp); }
   return got;
@@ -7284,7 +7808,8 @@ GAME.pay = {
       { ch: 3, reward: { fateFree: 10, soul: 150 } },
       { ch: 4, reward: { gearQ: 4, pages: 5 } },
       { ch: 5, reward: { fateStar: 4, pages: 5, silverX: 5 } },
-      { ch: 6, reward: { fateFree: 10, pages: 5, silverX: 5 } } // v0.44 第七章里程碑（價格不變，老買家直接多領一份）
+      { ch: 6, reward: { fateFree: 10, pages: 5, silverX: 5 } }, // v0.44 第七章里程碑（價格不變，老買家直接多領一份）
+      { ch: 7, reward: { fateFree: 10, pages: 5, silverX: 5 } } // v0.48 第八章里程碑（價格不變，老買家直接多領一份）
     ] },
   boost: { id: 'boost5', name: '門潮加速券 ×5', price: 90, tickets: 5, hours: 2 }, // 用一張：2 小時經驗/銀兩/掉落 +50%（同門潮，不疊加）
   skins: [ // 純外觀，零戰力；武器皮膚適用全部 20 把（每把可分別裝），主城裝飾換主城氛圍
@@ -7566,17 +8091,19 @@ function rewardLines(got) {
   if (got.dust) a.push('命塵 +' + num(got.dust));
   if (got.streak) a.push('連續獎勵：' + got.streak.item + ' ×' + got.streak.n);
   if (got.boost) a.push('門潮加速券 +' + got.boost + ' 張');
+  for (const b of got.bondsNew || []) a.push('湊齊羈絆「' + b.name + '」：' + fateBondFxText(b.fx) + '（需要的命格同時裝上命盤就啟動）'); // v0.47
+  for (const b of got.bondsActiveNew || []) if (!(got.bondsNew || []).some(x => x.id === b.id)) a.push('羈絆「' + b.name + '」已啟動：' + fateBondFxText(b.fx));
   if (got.skin) a.push('外觀「' + got.skin + '」');
   return a;
 }
 function rewardTextOf(got) { return rewardLines(got).join('、'); }
 
-if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf, dailyEnsure, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, countryById, countryOfChapter, countryOfZone, countryOfCity, countryChapters, countryCities, countryOpen, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
+if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf, dailyEnsure, dailyGrant, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, countryById, countryOfChapter, countryOfZone, countryOfCity, countryChapters, countryCities, countryOpen, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
   GAME, saveCodeOf, parseSaveCode, saveSummaryOf, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
-  newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
+  newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fateBondState, fateBondsActive, fateBondFx, fateBondFxText, fateBondText, fateBondSnapshot, fateBondDiff, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
-  itemPrice, skillUpCost, upgradeSkill, skillVarOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, buyDye, setDye, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
+  itemPrice, skillUpCost, upgradeSkill, skillVarOf, variantOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, buyDye, setDye, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
   zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
   useBuff, buyItem, canCraft, craftItem, genRequest, fillBoard, turnIn, rerollRequest, MAT_LV,
   mainStep, mainProgress, mainClaim, mainCanSkip, featureOpen, mainBegin,
@@ -7827,6 +8354,42 @@ const PAL = {
   wujiegezhu: { body: '#2e2a34', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
   yaolinggezhu: { body: '#7a5a8a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
   liaoyuezhu: { body: '#4a4234', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  huanqiying: { body: '#5a4a6a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  qidengnu: { body: '#e8d8a0', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  zhuangmengshou: { body: '#6a5a7a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  liufengying: { body: '#3a5a6a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  fengheshou: { body: '#5a6a72', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  hedingyu: { body: '#7ab8c8', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  cailangmu: { body: '#5a7a4a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  langtaishou: { body: '#6a5a3a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  yeyunying: { body: '#2e2a34', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  zhongsi: { body: '#8a9a4a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  tanweng: { body: '#7a6a4a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  lvtanke: { body: '#8a94a0', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  xueyuhu: { body: '#e8eef4', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  xueyuqie: { body: '#d8e8f4', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  bingyushou: { body: '#a8c8d8', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  shengluzhi: { body: '#c8b8d8', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  lvwenying: { body: '#3a2a4a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  gezhongkui: { body: '#6a5a6a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  qingsichan: { body: '#d8c8a8', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  sitaiwei: { body: '#7a6a5a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  shangluying: { body: '#4a5a6a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  qinxueying: { body: '#7a2a3a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  xuexianchan: { body: '#c85a6a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  shangbingying: { body: '#5a4a4a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  xiadaolang: { body: '#5a4a3a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  guanqiankui: { body: '#6a6068', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  wuxingying: { body: '#8a7a5a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  xianwanying: { body: '#a8bcc8', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  duanluhe: { body: '#eef4f8', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  shoulukui: { body: '#5a6a72', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  qilingying: { body: '#4a3a5a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  tangezhuying: { body: '#6a5a3a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  shengluzhizhe: { body: '#7a5a8a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  xuexianqinshi: { body: '#8a2a3a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  xiadaowukui: { body: '#4a4234', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
+  duanlushou: { body: '#3a4a5a', dark: '#2e2a24', mask: '#e8dcc0', mark: '#c9a45c', blade: '#d8c8a0', eye: '#f0b04a' },
   yanguimen:  { body: '#241e2e', dark: '#16121e', mask: '#e8e0d0', mark: '#c8423a', blade: '#f0e8d8' }
 };
 function mobSvg(key) { const m = GAME.monsters[key]; return ART[m.art](Object.assign({}, PAL_DEF, PAL[m.pal] || {})); }
@@ -10474,6 +11037,25 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.48.0', d: '2026-12-25', items: [
+    '第八章〈號令到不了的地方〉開放：過了潦岳，王城的號令追不上。幻祈莊、流封州、材琅臺、螽履譚閣、雪羽州、聖縷閣、絲卿臺、琴血州、狹武州、仙萬州共 10 個地區、60 個小地圖（Lv.67～77），主線 21 步。打完第七章的老存檔會自動接續第八章',
+    '這一章不再有人問你的武器為誰而出。有的地方還在等王城的令、等到令過期；有的早就自己做主，名義上還歸萬里；有的表面聽令，私下留著說不清的疑點——魔界這幾年不曉得為什麼又回來侵擾，原因還沒人知道',
+    '章末仙萬州是修仙者後人聚居的地方：仙界淪陷、飛升的路斷了之後，他們種田、教書、行醫，日子自己決定怎麼過',
+    '地圖的萬里國下新增第八章地區分頁（萬里深處），主城仍是天閣城，回城照舊回天閣城。天陰五大塔不變，還是天霖國陰區那五座無限塔，沒有新增塔',
+    '系統延伸：裝備八階（Lv.67 起，七階裝備照舊不貶值）、部位強化開放 +16（共鳴 90 階）、新套裝遠令套／仙萬套（萬里深處掉落）、位階開放第八品（玄夜中品）、成長基金第八章里程碑（價格不變，老買家多領一份）；新魔物 36 種、新材料 10 種，隱藏地點、懸賞、委託、圖鑑照舊延伸',
+  ] },
+  { v: '0.47.0', d: '2026-12-25', items: [
+    '新增命格羈絆：12 組特定命格同時裝上命盤（目前啟用編組）就啟動額外效果，例如「割草雙璧」（眾生皆滅＋秋風掃葉，攻擊 +2.5%、經驗 +2.5%）、「不死寒鐵」（一息尚存＋枯木逢春＋骨如寒鐵，血量 +3.5%、藥效 +5%）、「百草囊中」（百草知心＋囊中有餘＋餘韻悠長，藥效 +6%、掉落 +4%）',
+    '羈絆不看星數：☆1 也算，低星命格先湊羈絆、之後再升星；「行・生活」類命格也有自己的羈絆。命盤最多五格，一次最多同時啟動兩組，整體約 +3~4% 等值戰力，不抽卡也玩得下去',
+    '命格頁新增羈絆列表：每組寫明需要哪幾張、效果逐項、已啟動標示，還差哪幾張也分清楚「已擁有，未裝上」和「未擁有」；挑命格放上命盤時，會標出「裝上啟動羈絆」',
+    '尋命或領獎湊齊羈絆、裝上命格啟動羈絆、換編組啟動或關閉羈絆，都會跳提示並寫進戰鬥紀錄，效果逐項寫明。老存檔不用重設，照目前配裝自動判定',
+  ] },
+  { v: '0.46.0', d: '2026-12-25', items: [
+    '招式 Lv.3 變招改成每把武器專屬：以前 20 把武器共用「鋒（傷害 ×1.18）／守（效果 ×1.25）」，現在每把武器有自己的鋒式與守式，共 40 個——慧的鋒式「扇風借勢」打被震懾的魔物更痛、守式「迷霧圍城」緩速與震懾更強；閃的鋒式「蠱毒攻心」毒傷更重；仙的守式「清心療傷」回復更強；必的守式「誓盾不退」格擋與護盾更穩；銀的鋒式「劍心剋勢」剋制架勢時更痛；弓的鋒式「滿弓穿楊」這一招爆擊率更高',
+    '已經選過變招的招式不用重選：以前選鋒的直接變成該武器的專屬鋒式、選守的變成專屬守式，不重置、不吃虧。還沒選的，升 Lv.3 的選擇畫面會逐項列出兩式的專屬效果對照',
+    '武器頁會列出這把武器的鋒式、守式與目前已選；招式頁每一招會顯示已選的變招名與效果。條件型變招觸發時（例如剋制、低血、震懾中）會寫進戰鬥紀錄',
+    '整體強度跟以前的通用變招相當，沒有整體膨脹；以前純被動招選鋒、純傷害招選守等於沒有效果，現在兩式對任何招都有作用',
+  ] },
   { v: '0.45.2', d: '2026-12-25', items: [
     '整理舊文字：版本更新紀錄和打完第七章後的主線卡，裡面跟現在設定對不上的舊講法清掉了；萬里國的介紹照「蒼」之國寫，講法統一成「武器」，位階到上限的說明也照目前開放的品階寫',
     '玩法、數值、劇情都沒有改',
@@ -11266,7 +11848,7 @@ function costRows(cost) {
   return h;
 }
 // 目前所在的章節（地圖、圖鑑預設打開這一章）
-function curChap() { const z = zoneById(st.zone); return ((z && GAME.chapters.find(c => c.name === z.chapter)) || GAME.chapters[0]).id; }
+function curChap() { const z = zoneById(st.zone); return (z && z.chapterId) || GAME.chapters[0].id; } // v0.48 照 chapterId（萬里國/萬里深處同國不同章）
 // v0.45 地圖階層：國家－主城－地區；看哪一章就同步看哪一國
 function setViewChap(id) { viewChap = id; viewCountry = countryOfChapter(id).id; }
 function chapTabName(c) { const co = countryOfChapter(c.id); return c.name === co.name ? '萬里地區' : c.name; } // 第七章章名與國家名相同，分頁標籤不重複寫「萬里國」
@@ -11474,13 +12056,21 @@ function renderPanel() {
     if (w.stars) {
       h += '<div style="margin-top:8px">' + GAME.statNames.map((n, i) => '<div class="statrow" style="grid-template-columns:40px 1fr;padding:3px 0"><b>' + n + '</b><span class="stars">' + starHtml(w.stars[i]) + '</span></div>').join('') + '</div>';
       const dw = derive(Object.assign({}, st, { weapon: selWeapon }));
-      h += '<div class="wskills">' + (GAME.skills[selWeapon] || []).map((s, i) => '<div><b>' + s.name + '</b>　' + TYPE_TXT[s.type][0] + '・Lv.' + s.lv + (skillKnown(st, selWeapon, i) ? '' : '・<span style="color:var(--gold)">未讀書</span>') + '　' + skillDesc(s, resolveSkill(dw, 0, s, i, masteryOf(st, selWeapon, i)[0])) + '</div>').join('') +
+      h += '<div class="wskills">' + (GAME.skills[selWeapon] || []).map((s, i) => { const vi = skillVarOf(st, selWeapon, i), ml2 = masteryOf(st, selWeapon, i)[0];
+        return '<div><b>' + s.name + '</b>　' + TYPE_TXT[s.type][0] + '・Lv.' + s.lv + (skillKnown(st, selWeapon, i) ? '' : '・<span style="color:var(--gold)">未讀書</span>') + '　' + skillDesc(s, resolveSkill(dw, 0, s, i, ml2, vi)) +
+        (ml2 >= 3 && vi !== null ? '　<span style="color:var(--gold)">變招・' + (vi === 0 ? '鋒式' : '守式') + '「' + variantOf(selWeapon, vi).name + '」</span>' : '') + '</div>'; }).join('') +
         '<div><b style="color:#f2d58a">' + GAME.ult.name + '・' + GAME.ults[selWeapon].name + '</b>　Lv.' + GAME.ult.lv + (ultKnown(st, selWeapon) ? '' : '・<span style="color:var(--gold)">未讀書</span>') + '　' + GAME.ults[selWeapon].desc + '</div></div>';
       h += '<p class="note" style="margin-top:8px">已分配 ' + (pointsTotal(st) - pointsFree(st, selWeapon)) + '／' + pointsTotal(st) + ' 點</p>';
       h += selWeapon === st.weapon ? '<p class="note">目前使用中。</p>' :
         '<button class="btn ghost" id="doSwap" style="margin-top:10px">換成' + wName(selWeapon) + '</button>';
     } else h += '<p class="note" style="margin-top:8px">這把武器的星數還在設定中。</p>';
     { const WF = GAME.weaponFx[selWeapon]; if (WF) h += '<p class="note" style="margin-top:6px">專屬被動・<b style="color:var(--gold)">' + WF.name + '</b>：' + WF.desc + '</p>'; }
+    { const v0 = variantOf(selWeapon, 0), v1 = variantOf(selWeapon, 1); // v0.46 專屬變招兩式與目前已選
+      const picked = (GAME.skills[selWeapon] || []).map((s2, i2) => { const vi = skillVarOf(st, selWeapon, i2);
+        return masteryOf(st, selWeapon, i2)[0] >= 3 && vi !== null ? s2.name + '・' + (vi === 0 ? '鋒式' : '守式') + '「' + variantOf(selWeapon, vi).name + '」' : null; }).filter(Boolean);
+      h += '<p class="note" style="margin-top:6px">專屬變招（招式 Lv.3 二選一，選了不能改）<br>鋒式・<b style="color:var(--gold)">' + v0.name + '</b>：' + v0.desc +
+        '<br>守式・<b style="color:var(--gold)">' + v1.name + '</b>：' + v1.desc +
+        '<br>目前已選：' + (picked.length ? picked.join('、') : '還沒有招式升到 Lv.3') + '</p>'; }
     { const sk = payEnsure(st).skins.weapon[selWeapon], so = GAME.pay.skins.find(x => x.id === sk); if (so) h += '<p class="note" style="margin-top:6px">外觀皮膚・<b style="color:' + so.color + '">' + so.name + '</b>：' + so.desc + '（商店頁可換）</p>'; }
     if (w.heal) h += '<p class="note" style="margin-top:6px">' + (w.role === '防' ? '防禦型治療：靠煉丹回血、減少受到的魔法傷害，打得慢但倒得少。' : '輸出型治療：琴音打出去的傷害會轉成血量，越能打越能回。') + '</p>';
     h += '</div><p class="note" style="margin-top:8px">設定上御劍者原則上一人一把武器，遊戲裡先開放更換方便測試。等級、防具、部位強化、命格共用，武器部位每把分開。名器的方向：' + Object.entries(GAME.gear.dirs).map(([k, v]) => k + '＝' + v.desc).join('、') + '。</p>';
@@ -11824,13 +12414,44 @@ function fatePanel() {
         return '<div><span class="fst" style="color:' + FSTAR_C(fateStar(it.v)) + '">☆' + fateStar(it.v) + '</span> ' + GAME.fate.list[it.k].name + (slot >= 0 && slot < 2 ? '<small>編組一・第 ' + (slot + 1) + ' 格（開盤即生效）</small>' : '<small>命匣</small>') + '</div>';
       }).join('') + '</div>';
     }
-    return h + '</div>';
+    return h + '</div>' + fateBondPanel(); // v0.47 命盤未開也看得到羈絆與差哪幾張
   }
   let h = '<div class="subtabs three">' + [['board', G.board], ['pull', '尋命'], ['bag', G.bagName + '（' + F.bag.length + '）']].map(([k, n]) => '<button data-ft="' + k + '" class="' + (fateTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
   if (fateTab === 'board') h += fateBoard();
   else if (fateTab === 'pull') h += fatePullPanel();
   else h += fateBagPanel();
   return h;
+}
+// v0.47 命格羈絆列表：名稱/需要哪幾張/效果逐項/已啟動/差哪幾張（已擁有未裝、未擁有分清楚）
+function fateBondPanel() {
+  const states = fateBondState(st), act = states.filter(s => s.active);
+  let h = '<div class="sec" style="margin-top:12px"><h3 class="serif" style="font-size:14px">命格羈絆（已啟動 ' + act.length + ' 組）</h3>' +
+    '<p class="note">需要的命格同時裝上命盤（目前啟用編組）就啟動，不看星數——☆1 也算，先湊羈絆、之後再升星。命盤最多五格，一次最多同時啟動兩組；換編組會立刻重算。</p>';
+  if (act.length) h += '<p class="note" style="color:var(--gold)">目前啟動中：' + act.map(s => '「' + s.bond.name + '」（' + fateBondFxText(s.bond.fx) + '）').join('、') + '</p>';
+  h += '<div class="fbond">' + states.map(s => {
+    const b = s.bond;
+    const need = b.need.map(k => {
+      const eq = s.have.find(x => x.k === k), mi = s.missing.find(x => x.k === k);
+      const nm = GAME.fate.list[k].name;
+      if (eq) return '<b>' + nm + ' ☆' + eq.star + '（已裝上）</b>';
+      return nm + (mi.owned ? ' ☆' + mi.star + '（已擁有，未裝上）' : '（未擁有）');
+    }).join('＋');
+    const status = s.active ? '<span class="tag" style="margin-left:6px">已啟動</span>'
+      : s.ownedAll ? '<span class="tag" style="margin-left:6px">已湊齊，裝上就啟動</span>'
+      : '<span class="bmiss">還差：' + s.missing.map(m => GAME.fate.list[m.k].name + (m.owned ? '（已擁有，未裝上）' : '（未擁有）')).join('、') + '</span>';
+    return '<div class="bitem' + (s.active ? ' on' : '') + '"><b>' + b.name + '</b>' + status +
+      '<small>需要：' + need + '</small><small>效果：' + fateBondFxText(b.fx) + '。' + b.desc + '</small></div>';
+  }).join('') + '</div></div>';
+  return h;
+}
+// 羈絆啟動/湊齊提示：toast＋戰鬥紀錄，逐項寫明效果
+function fateBondAnnounce(diff, equipped) {
+  const act = (diff.activeNew || []), own = (diff.ownedNew || []).filter(b => !act.some(x => x.id === b.id));
+  for (const b of act) addLog('<span class="k-gold">羈絆「' + b.name + '」啟動：' + fateBondFxText(b.fx) + '</span>');
+  for (const b of own) addLog('<span class="k-gold">湊齊羈絆「' + b.name + '」：' + fateBondFxText(b.fx) + '（需要的命格同時裝上命盤就啟動）</span>');
+  if (act.length) toast('羈絆啟動「' + act.map(b => b.name).join('、') + '」：' + act.map(b => fateBondFxText(b.fx)).join('；'), 1, 3600);
+  else if (own.length) toast('湊齊羈絆「' + own.map(b => b.name).join('、') + '」：' + own.map(b => fateBondFxText(b.fx)).join('；') + '（裝上命盤啟動）', 1, 3600);
+  return act.length + own.length;
 }
 function fateBoard() {
   const F = st.fate, n = fateSlots(st), set = fateSet(st), open = ['', '', '第三章開放', '第四章開放', '第五章開放'];
@@ -11846,6 +12467,7 @@ function fateBoard() {
   const fx = fateEquipped(st);
   if (!F.bag.length) h += '<p class="note" style="margin-top:8px">命匣還是空的，先到「尋命」看看。</p>';
   else if (!fx.length) h += '<p class="note" style="margin-top:8px">點一格，從命匣挑一個命格放上去。同一個名字在一組裡只能放一張。</p>';
+  h += fateBondPanel(); // v0.47 羈絆列表（已啟動/差哪幾張/效果逐項）
   return h;
 }
 function fatePick(slot, cur) {
@@ -11854,7 +12476,12 @@ function fatePick(slot, cur) {
   for (const it of list) { if (seen[it.k] && !set.includes(it.id)) continue; seen[it.k] = 1; rows.push(it); } // 同名只列份量最大的那張
   let h = '<div class="fpick">' + (cur ? '<button data-fpick="0" class="ghost">卸下這一格</button>' : '');
   if (!rows.length) h += '<p class="note">命匣是空的。</p>';
-  for (const it of rows) { const where = set.indexOf(it.id); h += '<button data-fpick="' + it.id + '"' + (cur && cur.id === it.id ? ' disabled' : '') + '>' + fateLine(it, where >= 0 ? '<span class="tag" style="margin-left:4px">第 ' + (where + 1) + ' 格</span>' : '') + '</button>'; }
+  const eqK = {}; fateEquipped(st).forEach(x => { if (!cur || x.id !== cur.id) eqK[x.k] = 1; }); // v0.47 裝上這張會不會啟動羈絆
+  for (const it of rows) { const where = set.indexOf(it.id);
+    const willBond = GAME.fate.bonds.filter(b => b.need.includes(it.k) && b.need.every(k => k === it.k || eqK[k]));
+    const tags = (where >= 0 ? '<span class="tag" style="margin-left:4px">第 ' + (where + 1) + ' 格</span>' : '') +
+      willBond.map(b => '<span class="tag" style="margin-left:4px">裝上啟動羈絆「' + b.name + '」：' + fateBondFxText(b.fx) + '</span>').join('');
+    h += '<button data-fpick="' + it.id + '"' + (cur && cur.id === it.id ? ' disabled' : '') + '>' + fateLine(it, tags) + '</button>'; }
   return h + '</div>';
 }
 function fatePullPanel() {
@@ -11872,6 +12499,8 @@ function fatePullPanel() {
       const tail = r.to === 'merge' ? '合成' + (it ? '，現在 ' + fateStarTxt(it.v) : '') + (r.up ? '<b class="up">升到 ☆' + r.up + '</b>' : '') : r.to === 'dust' ? '分解成命塵' : '<b class="new">新</b>';
       return '<div' + (r.star >= 4 ? ' class="goldrow"' : '') + '><span class="fst" style="color:' + FSTAR_C(r.star) + '">☆' + r.star + '</span> ' + F2.name + '<small>' + tail + '</small></div>';
     }).join('') + '</div>';
+    const bn = (fateLast.bondsActiveNew || []).concat((fateLast.bondsNew || []).filter(b => !(fateLast.bondsActiveNew || []).some(x => x.id === b.id)));
+    if (bn.length) h += '<div class="flast" style="margin-top:6px">' + bn.map(b => '<div class="goldrow">羈絆「' + b.name + '」' + ((fateLast.bondsActiveNew || []).some(x => x.id === b.id) ? '已啟動' : '已湊齊，裝上命盤就啟動') + '<small>效果：' + fateBondFxText(b.fx) + '</small></div>').join('') + '</div>';
   }
   return h;
 }
@@ -11902,6 +12531,8 @@ function fateDetail(it) {
     const others = G.pool.filter(k => k !== it.k);
     h += '<p class="note">已經是 ☆5。可以用 ' + G.renameCost + ' 命塵改命，換成同池的另一個名字（星數不變）。</p><div class="fact"><select id="fRenameK">' + others.map(k => '<option value="' + k + '"' + (fateRenameK === k ? ' selected' : '') + '>' + G.list[k].name + '（' + G.list[k].sys + '）</option>').join('') + '</select><button id="fRename"' + (F.dust >= G.renameCost ? '' : ' disabled') + '>改命</button></div>';
   }
+  const myBonds = fateBondState(st).filter(s => s.bond.need.includes(it.k)); // v0.47 這張命格的羈絆
+  if (myBonds.length) h += myBonds.map(s => '<p class="note">羈絆「' + s.bond.name + '」：需要 ' + s.bond.need.map(k => GAME.fate.list[k].name).join('＋') + '，效果 ' + fateBondFxText(s.bond.fx) + '。' + (s.active ? '<b>已啟動。</b>' : s.ownedAll ? '已湊齊，裝上命盤就啟動。' : '還差：' + s.missing.map(m => GAME.fate.list[m.k].name + (m.owned ? '（已擁有，未裝上）' : '（未擁有）')).join('、') + '。') + '</p>').join('');
   h += lk ? '<p class="note">在編組裡，不能分解。</p>' : '<div class="fact"><button id="fDust" class="' + (fateDustArm > Date.now() ? 'arm' : '') + '">' + (fateDustArm > Date.now() ? '再按一次確定分解' : '分解成命塵（+' + it.v + '）') + '</button></div>';
   return h + '</div>';
 }
@@ -11944,7 +12575,7 @@ function gearWear() {
   const scounts = gearSetCounts(st), sfx = gearSetFx(st);
   for (const k in GAME.gear.sets) if (scounts[k]) h += '<p class="note" style="margin-top:8px"><span class="fx">' + GAME.gear.sets[k].name + ' ' + scounts[k] + ' 件</span>：' + gearSetText(k) + (scounts[k] >= 2 ? '（已啟動' + (scounts[k] >= 4 ? ' 2 件＋4 件' : ' 2 件') + '）' : '（再穿 ' + (2 - scounts[k]) + ' 件啟動）') + '</p>';
   h += '<p class="note" style="margin-top:8px">武器部位每把各穿各的；頭冠、衣甲、護腕、靴履、佩飾所有武器共用。品質由低到高：' +
-    GAME.gear.quality.map(Q => '<span style="color:' + Q.color + '">' + Q.name + '</span>').join('、') + '。名品是有名字的名器，只會是武器。<br>裝備分六階，每章一階（' + GAME.gear.tier.area.map((a, i) => GAME.gear.tier.names[i] + '＝' + a).join('、') + '）：階級越高的裝備詞條越強，同品質的新章裝備會慢慢換掉舊章的。舊裝備可以分解（階級越高精魄越多），或在行囊用「傳承」把最好的一條詞條傳到同部位新裝備上。</p>';
+    GAME.gear.quality.map(Q => '<span style="color:' + Q.color + '">' + Q.name + '</span>').join('、') + '。名品是有名字的名器，只會是武器。<br>裝備分八階，每章一階（' + GAME.gear.tier.area.map((a, i) => GAME.gear.tier.names[i] + '＝' + a).join('、') + '）：階級越高的裝備詞條越強，同品質的新章裝備會慢慢換掉舊章的。舊裝備可以分解（階級越高精魄越多），或在行囊用「傳承」把最好的一條詞條傳到同部位新裝備上。</p>';
   return h + refinePanel();
 }
 function gearBag() {
@@ -12112,7 +12743,9 @@ function skillDiffLines(diff) {
 }
 function skillDiffHtml(d, s, i, ml, varIdx, nextVar, head) {
   const lines = skillDiffLines(skillUpDiff(d, s, i, ml, varIdx, nextVar));
+  const vd = nextVar === 0 || nextVar === 1 ? variantOf(d.w, nextVar) : null; // v0.46 選擇畫面逐項對照裡寫專屬變招名與效果
   return '<div class="skdiff"><span class="hd">' + head + '</span><br>' + lines.join('<br>') +
+    (vd ? '<br>變招・' + (nextVar === 0 ? '鋒式' : '守式') + '「<b>' + vd.name + '</b>」：' + vd.desc : '') +
     '<br><span class="same">冷卻、耗氣不變</span></div>';
 }
 function showSkillUp(title, sub, lines) {
@@ -12231,7 +12864,7 @@ function skillPanel(w, d, mine) {
   const list = GAME.skills[w] || [], sw = 0;
   const ek = mine ? setEditK(w) : 0, emem = mine ? setMembers(st, w, ek) : [], eCur = mine && ek === skillSets(st, w).cur;
   const custom = !!(st.skillOrder && st.skillOrder[w]);
-  let h = '<div class="sec"><h3>' + wName(w) + '的招式</h3><p class="note">第一招入門就會，其他招式要讀技能書才學得會（書肆買得到，魔物也會掉）。天霖國每把武器學得到 3 個主動招；被動、觸發學會就一直有效，不佔招式欄。<br>招式等級：第三章柳區（Lv.' + GAME.mastery.needLv[2] + '）以後能升到 Lv.2，第六章陰區（Lv.' + GAME.mastery.needLv[3] + '）能升到 Lv.3 並選變招（鋒：傷害類 ×1.18／守：效果類 ×1.25，選了不能改），每級傷害 +15%，效果也往上限走；說明裡金色是目前數值，括號裡是 Lv.' + GAME.mastery.max + ' 的數值，升級前會逐項列出前後對照。</p>' +
+  let h = '<div class="sec"><h3>' + wName(w) + '的招式</h3><p class="note">第一招入門就會，其他招式要讀技能書才學得會（書肆買得到，魔物也會掉）。天霖國每把武器學得到 3 個主動招；被動、觸發學會就一直有效，不佔招式欄。<br>招式等級：第三章柳區（Lv.' + GAME.mastery.needLv[2] + '）以後能升到 Lv.2，第六章陰區（Lv.' + GAME.mastery.needLv[3] + '）能升到 Lv.3 並選變招（每把武器有自己的鋒式與守式，' + wName(w) + '是鋒式「' + variantOf(w, 0).name + '」／守式「' + variantOf(w, 1).name + '」，選了不能改），每級傷害 +15%，效果也往上限走；說明裡金色是目前數值，括號裡是 Lv.' + GAME.mastery.max + ' 的數值，升級前會逐項列出前後對照。</p>' +
     (mine ? '<p class="note">招式欄 ' + barCount(st, w) + '／' + GAME.skillBar + ' 格：使用中那一組的招，全部會自動施放，點一下也能手動放。</p>' : '') + '</div>';
   if (mine) h += setsCard(w);
   h += ultCard(w, d);
@@ -12245,17 +12878,17 @@ function skillPanel(w, d, mine) {
       '<div class="sm">' + skillSm(w, s, d) + '</div>' +
       '<div class="sd">' + skillDesc(s, cur, max) + '</div>' +
       (learned ? skillValsHtml(d, s, i, ml, varIdx) : '') +
-      (ml >= 3 && varIdx !== null ? '<div class="skup"><div class="cost">變招・' + GAME.mastery.vars[varIdx].name + '：' + GAME.mastery.vars[varIdx].desc + '</div></div>' : '') +
+      (ml >= 3 && varIdx !== null ? '<div class="skup"><div class="cost">變招・' + (varIdx === 0 ? '鋒式' : '守式') + '「<b style="color:var(--gold)">' + variantOf(w, varIdx).name + '</b>」：' + variantOf(w, varIdx).desc + '</div></div>' : '') +
       (up ? (ml + 1 === 3 ?
         '<div class="skvar">' +
-          '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 0, '選鋒升 Lv.3') + '</div>' +
-          '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 1, '選守升 Lv.3') + '</div>' +
+          '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 0, '選鋒式「' + variantOf(w, 0).name + '」升 Lv.3') + '</div>' +
+          '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 1, '選守式「' + variantOf(w, 1).name + '」升 Lv.3') + '</div>' +
         '</div>' +
         (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.3：角色 Lv.' + needLv + ' 以後開放</div></div>' :
         (st.main.ch || 0) < skillUpCh(st, w, i) ? '<div class="skup"><div class="cost">升到 Lv.3：第六章陰區開放（變招二選一，選了不能改）</div></div>' :
         '<div class="skup"><div class="cost">升到 Lv.3 並選變招（選了不能改）：' + costRows(up) + '</div></div>' +
-        '<div class="skvar"><div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="0"' + (canAfford(st, up) ? '' : ' disabled') + '>選鋒・傷害 ×1.18</button></div>' +
-        '<div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="1"' + (canAfford(st, up) ? '' : ' disabled') + '>選守・效果 ×1.25</button></div></div>') :
+        '<div class="skvar"><div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="0"' + (canAfford(st, up) ? '' : ' disabled') + '>選鋒式「' + variantOf(w, 0).name + '」</button></div>' +
+        '<div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="1"' + (canAfford(st, up) ? '' : ' disabled') + '>選守式「' + variantOf(w, 1).name + '」</button></div></div>') :
         skillDiffHtml(d, s, i, ml, varIdx, undefined, '升到 Lv.' + (ml + 1) + ' 後') +
         (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：角色 Lv.' + needLv + ' 以後開放</div></div>' :
         '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：' + costRows(up) + '</div><button class="btn" data-skup="' + i + '" data-skw="' + w + '"' + (canAfford(st, up) ? '' : ' disabled') + '>升級</button></div>')) : '') +
@@ -12488,7 +13121,7 @@ function introGearShow() {
     '<div class="big" style="font-size:17px">' + (it ? gearNameHtml(it) : e.gearName) + '</div>' +
     (it ? '<p class="note" style="margin:8px 0">' + gearDescHtml(it) + '</p>' : '') +
     '<p class="note">已經換上並上鎖。戰力 ' + fmt(e.powerBefore) + ' → <b style="color:var(--gold)">' + fmt(e.powerAfter) + '</b>。名器可以淬鍊，跟著你的等級一起長大。</p>' +
-    '<p class="note">這次領到的全部獎勵：</p>' + rewardListHtml({ fate: e.fate, gear: e.gearName, gearQ: 4 }) +
+    '<p class="note">這次領到的全部獎勵：</p>' + rewardListHtml({ fate: e.fate, gear: e.gearName, gearQ: 4, bondsNew: e.bondsNew || [] }) +
     '<button class="btn" data-intro="done">前往巡守司報到</button>';
   $('#modal').classList.remove('hidden');
   audPlay('quest');
@@ -12811,9 +13444,11 @@ document.addEventListener('click', ev => {
     const s = GAME.skills[w] && GAME.skills[w][i], ml = masteryOf(st, w, i)[0];
     const dw = derive(w === st.weapon ? st : Object.assign({}, st, { weapon: w }));
     const diff = s ? skillUpDiff(dw, s, i, ml, skillVarOf(st, w, i), choice) : [];
+    const diffLines = skillDiffLines(diff);
+    if (choice === 0 || choice === 1) diffLines.push('變招・' + (choice === 0 ? '鋒式' : '守式') + '「<b>' + variantOf(w, choice).name + '</b>」：' + variantOf(w, choice).desc); // v0.46 升級明細寫專屬變招
     if (upgradeSkill(st, rt, w, i, choice)) {
       for (const e of rt.events) handle(e); rt.events.length = 0; save(); renderAll();
-      showSkillUp('招式升級', s.name + ' Lv.' + ml + ' → Lv.' + (ml + 1) + (ml + 1 === 3 ? '・變招「' + GAME.mastery.vars[choice].name + '」' : ''), skillDiffLines(diff));
+      showSkillUp('招式升級', s.name + ' Lv.' + ml + ' → Lv.' + (ml + 1) + (ml + 1 === 3 ? '・變招「' + (choice === 0 ? '鋒式' : '守式') + '・' + variantOf(w, choice).name + '」' : ''), diffLines);
       return;
     }
     renderAll(); return;
@@ -12834,12 +13469,12 @@ document.addEventListener('click', ev => {
   if (t.dataset.wlock !== undefined) { const i = +t.dataset.wlock; washLocks = washLocks.includes(i) ? washLocks.filter(x => x !== i) : washLocks.concat(i); renderPanel(); return; }
   if (t.dataset.wdo) { const it = st.gear.find(x => x.id === +t.dataset.wdo); if (it && washAffix(st, it, washLocks)) { washLocks = []; toast('洗練完成：' + gearName(it)); addLog('<span class="k-gold">洗練「' + gearName(it) + '」：' + it.a.map(a => affixText(it, a)).join('、') + '</span>'); save(); } else toast('精魄或銀兩不夠'); renderAll(); return; }
   if (t.dataset.ft) { fateTab = t.dataset.ft; fateSlotSel = -1; renderPanel(); animPanel(); return; }
-  if (t.dataset.fpreset !== undefined) { fateUsePreset(st, +t.dataset.fpreset); fateSlotSel = -1; fateAfter('換成編組' + '一二三'[st.fate.cur]); return; }
+  if (t.dataset.fpreset !== undefined) { const bb = fateBondSnapshot(st); fateUsePreset(st, +t.dataset.fpreset); fateSlotSel = -1; const bd = fateBondDiff(bb, st); const lost = bb.active.filter(id => !fateBondSnapshot(st).active.includes(id)).map(id => GAME.fate.bonds.find(b => b.id === id).name); fateAfter('換成編組' + '一二三'[st.fate.cur] + (lost.length ? '（羈絆「' + lost.join('、') + '」關閉）' : '')); fateBondAnnounce(bd, true); return; }
   if (t.dataset.fslot !== undefined) { const i = +t.dataset.fslot; fateSlotSel = fateSlotSel === i ? -1 : i; renderPanel(); return; }
-  if (t.dataset.fpick !== undefined) { const id = +t.dataset.fpick; if (fateEquip(st, fateSlotSel, id || null)) { fateSlotSel = -1; fateAfter(id ? '放上' + GAME.fate.list[fateItem(st, id).k].name : '卸下了'); } return; }
+  if (t.dataset.fpick !== undefined) { const id = +t.dataset.fpick; const bb = fateBondSnapshot(st); if (fateEquip(st, fateSlotSel, id || null)) { fateSlotSel = -1; const bd = fateBondDiff(bb, st); const lost = bb.active.filter(x => !fateBondSnapshot(st).active.includes(x)).map(x => GAME.fate.bonds.find(b => b.id === x).name); fateAfter(id ? '放上' + GAME.fate.list[fateItem(st, id).k].name : '卸下了' + (lost.length ? '（羈絆「' + lost.join('、') + '」關閉）' : '')); fateBondAnnounce(bd, true); } return; }
   if (t.dataset.fpull) {
     const n = +t.dataset.fpull, r = fatePull(st, n);
-    if (r) { fateLast = r; const best = r.got.reduce((a, x) => Math.max(a, x.star), 0); addLog('<span class="k-gold">尋命，獲得：' + gotText({ fate: r.got }) + (r.cost ? '（花費銀兩 ' + fmt(r.cost) + '）' : '（免費）') + '</span>'); fateAfter(); if (best >= 4) ultShow('☆' + best + '　' + GAME.fate.list[r.got.find(x => x.star === best).k].name, '尋命', true); }
+    if (r) { fateLast = r; const best = r.got.reduce((a, x) => Math.max(a, x.star), 0); addLog('<span class="k-gold">尋命，獲得：' + gotText({ fate: r.got }) + (r.cost ? '（花費銀兩 ' + fmt(r.cost) + '）' : '（免費）') + '</span>'); fateAfter(); fateBondAnnounce({ ownedNew: r.bondsNew, activeNew: r.bondsActiveNew }); if (best >= 4) ultShow('☆' + best + '　' + GAME.fate.list[r.got.find(x => x.star === best).k].name, '尋命', true); }
     else toast('銀兩不夠');
     return;
   }
@@ -12849,7 +13484,7 @@ document.addEventListener('click', ev => {
   if (t.id === 'fateOpen') { if (fateOpen(st)) { addLog('<span class="k-gold">命盤打開了。到「尋命」看看自己的命。</span>'); fateTab = 'pull'; fateAfter('命盤打開了'); } return; }
   if (t.id === 'fMergeAll') { const n = fateMergeAll(st); fateAfter(n ? '合成了 ' + n + ' 張' : '沒有可以合成的'); return; }
   if (t.id === 'fDust') { if (fateDustArm > Date.now()) { const g = fateDust(st, [fateSel]); fateSel = 0; fateDustArm = 0; fateAfter('命塵 +' + g); } else { fateDustArm = Date.now() + 4000; renderPanel(); } return; }
-  if (t.id === 'fRename') { const k = $('#fRenameK') && $('#fRenameK').value, it = fateItem(st, fateSel); if (it && k && fateRename(st, it.id, k)) { addLog('<span class="k-gold">改命：' + GAME.fate.list[k].name + ' ☆5</span>'); fateAfter('改命成功'); } return; }
+  if (t.id === 'fRename') { const k = $('#fRenameK') && $('#fRenameK').value, it = fateItem(st, fateSel); const bb = fateBondSnapshot(st); if (it && k && fateRename(st, it.id, k)) { addLog('<span class="k-gold">改命：' + GAME.fate.list[k].name + ' ☆5</span>'); fateAfter('改命成功'); fateBondAnnounce(fateBondDiff(bb, st), true); } return; }
   if (t.dataset.gt) { if (gearTab === 'bag' && t.dataset.gt !== 'bag') clearNewGear(); gearTab = t.dataset.gt; renderPanel(); animPanel(); return; }
   if (t.dataset.gf) { bagFilter = t.dataset.gf; renderPanel(); return; }
   if (t.dataset.eq) {
