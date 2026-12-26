@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.57.0</title>
+<title>天星界・御劍者 v0.58.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -482,7 +482,7 @@ button:active:not(:disabled){transform:scale(.95)}
 /* v0.42 美術包裝：品質光效、武器立繪、尋命金光 */
 .gn.q3{text-shadow:0 0 8px #b48ce088}.gn.q4{text-shadow:0 0 10px #e6b54abb,0 0 22px #e6b54a55}
 .seal.gs.q3{box-shadow:0 0 8px #b48ce099}.seal.gs.q4{box-shadow:0 0 12px #e6b54acc;animation:igold 1.6s ease-in-out infinite}
-.wportrait{display:block;width:100%;max-width:240px;margin:0 auto 10px;border-radius:12px;border:1px solid #6e5a2f;image-rendering:pixelated}
+.wportrait{display:block;width:100%;max-width:240px;margin:0 auto 10px;border-radius:12px;border:1px solid #6e5a2f}
 .flast .goldrow{background:linear-gradient(90deg,#4a3a14,#2b2110);border:1px solid #f2d58a;border-radius:8px;box-shadow:0 0 14px #f2d58a77;padding:6px 8px;margin:4px 0;font-size:16px}
 .flast .goldrow .fst{font-size:18px}
 @media (prefers-reduced-motion: reduce){.seal.gs.q4{animation:none}}
@@ -500,6 +500,26 @@ button:active:not(:disabled){transform:scale(.95)}
 .subtabs.four button{font-size:13px;padding:8px 2px}
 .subtabs.five{grid-template-columns:repeat(5,1fr);gap:4px}
 .subtabs.six{grid-template-columns:repeat(6,1fr);gap:4px}.subtabs.six button{font-size:12px;padding:8px 1px}
+/* v0.58 美術大改：生成立繪（img/*.webp，載不到就隱藏、不擋遊戲） */
+.artimg{object-fit:cover;border-radius:10px;border:1px solid #6e5a2f;background:#141a2e}
+.petthumb{width:64px;height:64px;flex-shrink:0}
+.petthumb.r5{border-color:#f4b93f;box-shadow:0 0 12px #f4b93f88}.petthumb.r4{border-color:#b47ef0;box-shadow:0 0 10px #b47ef077}
+.petchip img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.icard .fc img{width:100%;height:58%;object-fit:cover;border-radius:6px;display:block;margin-bottom:3px}
+.fthumb{width:34px;height:52px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:7px;border:1px solid #6e5a2f}
+.gicon{position:relative;width:46px;height:46px;flex-shrink:0}
+.gicon img{width:46px;height:46px;object-fit:cover;border-radius:9px;border:2px solid var(--line);display:block}
+.gicon .gtier{position:absolute;left:-3px;top:-6px;font-size:9px;padding:0 4px;border-radius:4px;background:#5a4a1e;color:#f6e2b0;font-style:normal}
+.gicon .gstar{position:absolute;left:0;right:0;bottom:-5px;text-align:center;font-size:9px;color:#f2d58a;text-shadow:0 1px 2px #000}
+.cx img.mobart{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.cx.unk img.mobart{filter:brightness(.25) saturate(.3)}
+.cxd .mobbig{width:100%;max-height:240px;object-fit:cover;border-radius:10px;border:1px solid #6e5a2f;margin-bottom:8px}
+.mob img.mobart{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid #6e5a2f}
+.mob.elite img.mobart{border-color:#b47ef0;box-shadow:0 0 14px #b47ef066}
+.mapbg{width:100%;height:110px;object-fit:cover;border-radius:10px;border:1px solid #6e5a2f;margin-bottom:8px;display:block}
+.tkava{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid #6e5a2f;flex-shrink:0}
+.dlg .who img{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;border:1px solid #6e5a2f}
+.starbig{width:120px;height:150px;object-fit:cover;border-radius:10px;border:1px solid #6e5a2f;float:right;margin:0 0 8px 10px}
 /* v0.56 靈寵閣 */
 .petgrid{display:grid;grid-template-columns:1fr;gap:8px}
 .petcard{border:1px solid var(--line);border-radius:11px;padding:10px;background:var(--panel2)}
@@ -1013,7 +1033,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.57.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.58.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -9010,6 +9030,32 @@ const PAL = {
   yanguimen:  { body: '#241e2e', dark: '#16121e', mask: '#e8e0d0', mark: '#c8423a', blade: '#f0e8d8' }
 };
 function mobSvg(key) { const m = GAME.monsters[key]; return ART[m.art](Object.assign({}, PAL_DEF, PAL[m.pal] || {})); }
+/* ---------- v0.58 美術大改接圖層 ----------
+   圖檔在 img/*.webp（build 複製到 pwa/img，照 v0.42 武器立繪先例相對路徑引用）；
+   載不到（單檔 index.html 沒帶 img 資料夾）就 onerror 隱藏，遊戲照常跑。 */
+const artImg = (src, cls, alt, style) => '<img class="' + cls + '" src="img/' + src + '.webp" alt="' + (alt || '') + '" loading="lazy" onerror="this.remove()"' + (style ? ' style="' + style + '"' : '') + '>';
+const petArt = (id, cls) => artImg('pet-' + id, cls || 'artimg petthumb', '');
+const FATE_ART = { mingjian:1, youhui:1, jiutian:1, baicao:1, jinfeng:1, yingfeng:1, kunshang:1, liuying:1, baichuan:1, pianxian:1 };
+const FATE_ART_BASE = ['mingjian','youhui','jiutian','baicao','jinfeng','yingfeng','kunshang','liuying','baichuan','pianxian'];
+function fateArt(k, cls) { // 10 張專屬卡面；其餘 19 張先借同風格卡面＋色相偏移占位（缺圖清單見 README v0.58）
+  if (FATE_ART[k]) return artImg('fate-' + k, cls || 'fthumb', '');
+  let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return artImg('fate-' + FATE_ART_BASE[h % 10], cls || 'fthumb', '', 'filter:hue-rotate(' + (40 + h % 240) + 'deg) saturate(.85)');
+}
+const GEAR_SLOT_ART = { '頭冠':'gear-slot-head', '衣甲':'gear-slot-body', '護腕':'gear-slot-wrist', '靴履':'gear-slot-feet', '佩飾':'gear-slot-acc' };
+const GEAR_W_ART = { '扇':'gear-weapon-fan', '琴':'gear-weapon-qin', '長槍':'gear-weapon-spear', '劍、盾':'gear-weapon-shield' };
+function gearArtSrc(it) { return it.s === '武器' ? (GEAR_W_ART[GAME.weapons[it.w].weapon] || 'gear-weapon-sword') : GEAR_SLOT_ART[it.s]; }
+const MOB_ART = { yanguimen:1, jiaxingshou:1, huamingzhe:1, wanjialaozu:1, yaolinggezhu:1, liaoyuezhu:1, duanlushou:1, lianbanshou:1 };
+function mobArtSrc(key) { // 精英/Boss 8 張專屬；一般怪 40 張照首次出沒章節風格分配（前期/中期/魔界/萬里）
+  if (MOB_ART[key]) return 'mob-' + key;
+  const w = codexWhere(key), chId = w.length ? w[0].chapterId : 'yin';
+  const pool = (chId === 'shou' || chId === 'qing') ? 'early' : (chId === 'wanli' || chId === 'wanli2') ? 'wanli' : chId === 'yin' ? 'demon' : 'mid';
+  let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return 'mobg-' + pool + (h % 10 + 1);
+}
+const NPC_ART = [['御晨曦','npc-yuchenxi'],['溫遲','npc-wenchi'],['御星晨','npc-yuxingchen'],['洛青衣','npc-luoqingyi'],['迎客使','npc-luoqingyi'],['鐵匠','npc-smith'],['鑄','npc-smith'],['老將','npc-general'],['將軍','npc-general'],['商','npc-merchant'],['萬寶','npc-merchant'],['藥','npc-herb'],['百草','npc-herb']];
+function npcArtSrc(name) { const hit = NPC_ART.find(([k]) => name && name.includes(k)); return hit ? hit[1] : null; }
+const chapBgSrc = chId => 'bg-ch' + (GAME.chapters.findIndex(c => c.id === chId) + 1);
 
 
 // v0.19.2 測試模式：正式存檔 REAL_KEY；測試模式時改存 TEST_KEY，並暫停雲端同步（dev.js）
@@ -11663,6 +11709,13 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.58.0', d: '2026-12-26', items: [
+    '美術大改第一批：武器、靈寵、命格、裝備、怪物、人物、地圖背景全部換上新立繪（深藍星空底的繪畫風）。20 把武器立繪取代舊剪影，選起始武器和武器頁都看得到',
+    '靈寵 12 隻各有立繪：靈寵閣列表、抽卡翻牌、戰鬥畫面出戰小圖示都換上，☆5 金光邊框、☆4 紫光。命格卡面先上 10 張專屬圖（鳴劍騰風、幽輝燦芒、九天引雷、百草知心、金風踏野、迎鋒不折、捆傷之刃、流螢渡夜、百川歸海、翩躚紅舞），其餘命格先借同風格卡面變色占位，之後補齊',
+    '裝備改圖示顯示：行囊、穿戴、精煉升星確認窗都有圖，品質邊框顏色、階級角標、精煉星星直接疊在圖示上，一眼分得出。武器部位照武器種類分圖（劍、扇、琴、槍、盾先有專屬圖，其餘先用劍圖）',
+    '怪物立繪：精英與首領 8 隻專屬立繪（門那邊的晏歸、假星獸、劃名者、蓮瓣守、萬家老祖影、妖靈閣主、潦岳之主、斷路守・鶴歸），一般怪物 40 張照章節風格分配（前期、中期、魔界、萬里國各 10 張），圖鑑和戰鬥顯示都換上；沒遇見的圖鑑格子照舊是暗的，不劇透',
+    '人物與地圖：主要人物對話有頭像（御晨曦、溫遲、御星晨、洛青衣等 8 張），地圖頁和戰鬥場景底圖照章節換場景圖（八章各一張）。玩法、數值、存檔都沒動',
+  ] },
   { v: '0.57.0', d: '2026-12-26', items: [
     '新遊戲改成先選起始武器：開局最前面（教學戰之前，跳過教學也一樣）列出 20 把武器，點任一把看立繪、種類、定位、基礎數值、三招式＋天御和專屬被動，確認後才開始。起始武器即所選，裝備、招式、對話都照所選武器走',
     '武器逐把解鎖：20 把數值與招式全部能看，但能換上出戰的要先解鎖。每打完一章主線給 1 個「擇器令」（領取時逐項明細），到武器頁自己挑一把未解鎖武器解鎖，確認窗寫明消耗與剩餘；商店也能買擇器令（每週限購 1 個、300 萬銀兩，本地時間週一重置）',
@@ -12358,7 +12411,7 @@ function renderExplore() {
 }
 function renderArena() {
   const stage = $('#stage'), info = $('#mobinfo');
-  const zz = zoneById(st.zone), bgc = rt.tower ? towerById(rt.tower.id).bg : zz.bg; stage.className = 'stage' + (SC.on ? ' hidden' : ''); stage.style.background = 'radial-gradient(ellipse at 50% 85%,' + bgc + ' 0%,#1b1d20 62%)';
+  const zz = zoneById(st.zone), bgc = rt.tower ? towerById(rt.tower.id).bg : zz.bg; stage.className = 'stage' + (SC.on ? ' hidden' : ''); stage.style.background = 'linear-gradient(rgba(20,22,34,.55),rgba(20,22,34,.78)),url(img/' + chapBgSrc(zz.chapterId) + '.webp) center/cover';
   const mobs = rt.mobs || [];
   const fighting = rt.mode === 'fight' && mobs.length;
   const fading = rt.mode === 'search' && mobs.length && mobs.every(x => x.dead);
@@ -12367,7 +12420,7 @@ function renderArena() {
     if (shownGroup !== key) {
       shownGroup = key; shownInfo = ''; shownMob = null;
       const size = mobs.length > 5 ? 50 : [150, 118, 96, 78, 64][mobs.length - 1];
-      if (SC.on) $('#scOv').innerHTML = ''; else stage.innerHTML = '<div class="mobs' + (mobs.length > 5 ? ' many' : '') + '">' + mobs.map(m => '<div class="mobc" data-uid="' + m.uid + '"><div class="mob' + (m.rank ? ' elite' : '') + '" style="width:' + size + 'px;height:' + size + 'px">' + mobSvg(m.key) + '</div>' +
+      if (SC.on) $('#scOv').innerHTML = ''; else stage.innerHTML = '<div class="mobs' + (mobs.length > 5 ? ' many' : '') + '">' + mobs.map(m => '<div class="mobc" data-uid="' + m.uid + '"><div class="mob' + (m.rank ? ' elite' : '') + '" style="width:' + size + 'px;height:' + Math.round(size * 1.25) + 'px">' + artImg(mobArtSrc(m.key), 'mobart', '') + '</div>' +
         '<div class="mlabel"><span class="seal st"></span><span class="nm">' + m.label + '</span></div><div class="bar hp mini"><i></i></div><div class="floaters"></div></div>').join('') + '</div>';
     }
     for (const m of mobs) {
@@ -12649,7 +12702,7 @@ function renderPanel() {
     h += '<h3 class="serif" style="font-size:14px;margin:4px 0 6px">' + co.name + '地區</h3><div class="chaps" style="grid-template-columns:repeat(' + coChaps.length + ',1fr)">' + coChaps.map(c => '<button data-ch="' + c.id + '" class="' + (c.id === viewChap ? 'on' : '') + (c.open ? '' : ' lock') + '">' + c.no + '<small>' + chapTabName(c) + '</small></button>').join('') + '</div>';
     const ch = GAME.chapters.find(c => c.id === viewChap);
     if (ch.open) {
-      h += '<p class="note" style="margin-bottom:8px">' + ch.desc + '</p>';
+      h += artImg(chapBgSrc(ch.id), 'mapbg', '') + '<p class="note" style="margin-bottom:8px">' + ch.desc + '</p>';
       { // v0.38 探索地圖：霧區節點（地方探索進度）＋章節開圖進度＋秘境狀態
         const cp = chapterProgress(st, ch), S = secretEnsure(st);
         h += '<div class="sec"><h3>探索地圖・' + (ch.name === co.name ? co.name : co.name + '・' + ch.name) + ' <span class="note">已探索 ' + cp.done + '／' + cp.all + ' 區（' + Math.round(cp.pct * 100) + '%）・隱藏地點 ' + GAME.hiddenSpots.filter(x => x.chapter === ch.name && hiddenClaimed(st, x)).length + '／' + GAME.hiddenSpots.filter(x => x.chapter === ch.name).length + '</span></h3>' +
@@ -12767,7 +12820,7 @@ function renderPanel() {
     }
     h += '</div>';
     const w = GAME.weapons[selWeapon], ct = counterTargets(selWeapon);
-    h += '<div class="wdetail card" style="background:var(--panel2)"><img class="wportrait" alt="' + wName(selWeapon) + '立繪" src="img/w' + String(Object.keys(GAME.weapons).indexOf(selWeapon) + 1).padStart(2, '0') + '.png" onerror="this.remove()"><div class="wcard"><span class="seal mid" style="background:var(--ver);color:#f6eee0">' + selWeapon + '</span><div class="meta"><b>' + wName(selWeapon) + '</b>　' +
+    h += '<div class="wdetail card" style="background:var(--panel2)"><img class="wportrait" alt="' + wName(selWeapon) + '立繪" src="img/w' + String(Object.keys(GAME.weapons).indexOf(selWeapon) + 1).padStart(2, '0') + '.webp" onerror="this.remove()"><div class="wcard"><span class="seal mid" style="background:var(--ver);color:#f6eee0">' + selWeapon + '</span><div class="meta"><b>' + wName(selWeapon) + '</b>　' +
       roleHtml(w) + groupOf(selWeapon) +
       '<br>' + GAME.ranges[w.range].name + '・剋制 ' + wName(ct.beats) + '・天敵 ' + wName(ct.beatenBy) + '</div></div>';
     const wi = st.equip.weapons[selWeapon];
@@ -13017,7 +13070,7 @@ function renderPetChip() {
   const el = $('#petChip'); if (!el || !st) return;
   const P = petEnsure(st), def = P.active && petById(P.active), o = def && P.owned[P.active];
   if (!def || !o || st.inTown) { el.classList.add('hidden'); return; }
-  const html = '<span class="seal" style="background:' + def.color + ';color:#1d1a17">' + def.seal + '</span><span>' + def.name + ' ★' + o.star + ' Lv.' + o.lv + '</span>';
+  const html = petArt(def.id, '') + '<span>' + def.name + ' ★' + o.star + ' Lv.' + o.lv + '</span>';
   if (el.innerHTML !== html) el.innerHTML = html;
   el.classList.remove('hidden');
 }
@@ -13039,7 +13092,7 @@ function petPanel() {
     .sort((a, b) => (st.mats[b] || 0) - (st.mats[a] || 0));
   h += '<div class="petgrid">' + GAME.pet.list.slice().sort((a, b) => b.rarity - a.rarity).map(def => {
     const o = P.owned[def.id], isActive = P.active === def.id;
-    let x = '<div class="petcard' + (isActive ? ' active' : o ? '' : ' locked') + '"><div class="ph2"><span class="seal mid" style="background:' + def.color + ';color:#1d1a17">' + def.seal + '</span>' +
+    let x = '<div class="petcard' + (isActive ? ' active' : o ? '' : ' locked') + '"><div class="ph2">' + petArt(def.id, 'artimg petthumb r' + def.rarity) +
       '<div><b>' + def.name + '</b> <span style="color:' + PET_C[def.rarity] + '">☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '</span><br><span class="note">' + def.role + (o ? '・升星 ★' + o.star + '／5・Lv.' + o.lv + '／' + Math.max(1, st.lv) + '・碎片 ' + o.shards : '・未擁有') + (isActive ? '・<b>出戰中</b>' : '') + '</span></div></div>' +
       '<p class="note" style="margin:6px 0">' + def.desc + '<br>被動' + (o ? '（目前）：' + petFxText(petFxOf(def, o.star, o.lv)) : '（滿星滿等）：' + petFxText(petFxOf(def, 5, 60))) + '</p>';
     if (o) {
@@ -13078,7 +13131,7 @@ function petPullGo(btn) {
   const cards = [...document.querySelectorAll('#modalBody .icard')];
   r.results.forEach((x, i) => {
     const def = petById(x.id);
-    cards[i].querySelector('.fc').innerHTML = '<span class="fst" style="color:' + PET_C[x.rarity] + '">☆' + x.rarity + '</span>' + x.name +
+    cards[i].querySelector('.fc').innerHTML = petArt(x.id, '') + '<span class="fst" style="color:' + PET_C[x.rarity] + '">☆' + x.rarity + '</span>' + x.name +
       '<small>' + x.role + '・' + (x.isNew ? '新' : '碎片 +' + x.shards) + '</small>';
     if (x.rarity >= 4) cards[i].classList.add('gold');
   });
@@ -13204,7 +13257,7 @@ function codexDetail(k) {
   const m = GAME.monsters[k], n = st.stats.kills[k] || 0, s = codexStar(st, k), T = codexNeed(k), C = GAME.codex;
   const where = codexWhere(k), places = [...new Set(where.map(z => z.place))];
   const whereTxt = where.length ? places.map(pl => pl + '（' + where.filter(z => z.place === pl).map(z => z.name).join('、') + '）').join('；') : '天陰塔';
-  if (!n) return '<div class="cxd"><div class="hd"><b>？？？</b><span class="note">尚未遇見</span></div><p class="note">' + (where.some(z => zoneUnlocked(st, z.id)) ? '聽說出沒在' + places.join('、') + '。' : '還沒有人說得出牠在哪裡。') + '</p></div>';
+  if (!n) return '<div class="cxd">' + artImg(mobArtSrc(k), 'mobbig', m.name) + '<div class="hd"><b>？？？</b><span class="note">尚未遇見</span></div><p class="note">' + (where.some(z => zoneUnlocked(st, z.id)) ? '聽說出沒在' + places.join('、') + '。' : '還沒有人說得出牠在哪裡。') + '</p></div>';
   const rank = m.rank === 'boss' ? '首領' : m.rank === 'elite' ? '精英' : '一般';
   const drops = m.drops.map(([mat, c]) => mat + (s >= 2 ? ' ' + (c >= 1 ? '必掉' : Math.round(c * 100) + '%') : '')).join('、');
   const fx = [s ? '對牠的傷害 +' + Math.round(C.dmg[s] * 100) + '%' : '', C.dr[s] ? '受到牠的傷害 −' + Math.round(C.dr[s] * 100) + '%' : '', C.drop[s] ? '掉落 +' + Math.round(C.drop[s] * 100) + '%' : ''].filter(Boolean).join('、') || '還沒有';
@@ -13240,7 +13293,7 @@ function codexPanel() {
   const si = g.keys.indexOf(cxSel), after = si >= 0 ? Math.min(g.keys.length - 1, Math.floor(si / 4) * 4 + 3) : -1;
   g.keys.forEach((k, i) => {
     const m = GAME.monsters[k], n = st.stats.kills[k] || 0, s = codexStar(st, k);
-    h += '<button class="cx' + (n ? '' : ' unk') + (cxSel === k ? ' sel' : '') + '" data-cx="' + k + '">' + (m.rank && n ? '<span class="rk">' + (m.rank === 'boss' ? '首領' : '精英') + '</span>' : '') + mobSvg(k) +
+    h += '<button class="cx' + (n ? '' : ' unk') + (cxSel === k ? ' sel' : '') + '" data-cx="' + k + '">' + (m.rank && n ? '<span class="rk">' + (m.rank === 'boss' ? '首領' : '精英') + '</span>' : '') + artImg(mobArtSrc(k), 'mobart', '') +
       '<div>' + (n ? m.name : '？？？') + '</div><div class="st">' + '★'.repeat(s) + '<i>' + '★'.repeat(3 - s) + '</i></div></button>';
     if (i === after) h += codexDetail(cxSel);
   });
@@ -13325,7 +13378,7 @@ const FSTAR_C = s => GAME.gear.quality[Math.max(0, Math.min(4, s - 1))].color;
 function fateStarTxt(v) { const s = fateStar(v), sub = fateSub(v); return '<span class="fst" style="color:' + FSTAR_C(s) + '">☆' + s + (sub ? '＋' + sub : '') + '</span>'; }
 function fateLine(it, extra) {
   const F = GAME.fate.list[it.k], tx = fateText(it.k, it.v);
-  return '<b>' + F.name + '</b> ' + fateStarTxt(it.v) + '<span class="tag" style="margin-left:6px">' + GAME.fate.sys[F.sys] + '</span>' + (extra || '') + '<small>' + tx.desc + (tx.cost ? '；' + tx.cost : '') + '</small>';
+  return fateArt(it.k) + '<b>' + F.name + '</b> ' + fateStarTxt(it.v) + '<span class="tag" style="margin-left:6px">' + GAME.fate.sys[F.sys] + '</span>' + (extra || '') + '<small>' + tx.desc + (tx.cost ? '；' + tx.cost : '') + '</small>';
 }
 function fateHint() { return !!(st.fate && ((fateCanOpen(st)) || (st.fate.open && (st.fate.free || 0) > 0))); }
 function fatePanel() {
@@ -13479,9 +13532,10 @@ function gearDescHtml(it) {
   if (it.a.length) h += '<br>' + it.a.map(a => '<span' + (a[2] ? ' class="fx"' : '') + '>' + affixText(it, a) + '</span>').join('、');
   return h;
 }
-function gearSealHtml(it, slot) {
+function gearSealHtml(it, slot) { // v0.58 裝備圖示＋品質邊框/階級角標/星星程式疊加
   if (!it) return '<span class="seal gs empty">' + GAME.gear.slotSeal[slot] + '</span>';
-  return '<span class="seal gs q' + it.q + '" style="background:' + QC(it.q) + '">' + (it.s === '武器' ? it.w : GAME.gear.slotSeal[it.s]) + '</span>';
+  return '<span class="gicon"><img src="img/' + gearArtSrc(it) + '.webp" alt="" loading="lazy" onerror="this.remove()" style="border-color:' + QC(it.q) + '">' +
+    '<em class="gtier">' + gearTierName(it) + '</em>' + (gearStar(it) ? '<span class="gstar">' + '★'.repeat(gearStar(it)) + '</span>' : '') + '</span>';
 }
 function gearNameHtml(it, extra) {
   return '<b class="gn q' + it.q + '" style="color:' + QC(it.q) + '">' + gearName(it) + (gearStar(it) ? ' <span class="fx">' + '★'.repeat(gearStar(it)) + '</span>' : '') + '<em>' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + (gearStar(it) ? '・精煉 ' + gearStar(it) + ' 星' : '') + '</em>' + (extra || '') + '</b>'; // v0.40 階級顯示；v0.55 精煉星等
@@ -13567,7 +13621,7 @@ function gearBasePairText(before, after) {
 function showGearStar(id) {
   const it = findGearAnywhere(st, id); if (!it) return;
   const c = gearStarCost(st, it), name = gearName(it);
-  let h = '<h2>精煉升星・' + esc(name) + '</h2><div class="sub">' + it.s + '・' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + '</div>';
+  let h = artImg(gearArtSrc(it), 'starbig', '') + '<h2>精煉升星・' + esc(name) + '</h2><div class="sub">' + it.s + '・' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + '</div>';
   if (c.maxed) {
     h += '<p class="note">已經精煉滿星：' + gearStarLabel(it) + '（5 星，基礎值 +' + Math.round(GAME.gear.starUp.max * GAME.gear.starUp.per * 100) + '%）。<br>基礎值：' + gearBaseText(it) + '。詞條不跟著升星放大。</p>' +
       '<button class="btn" id="closeModal">知道了</button>';
@@ -13963,7 +14017,7 @@ function dlgHtml(lines) {
   let h = '<div class="dlg">', last = null;
   for (const L of lines) {
     if (L.narr) { h += '<div class="narr">' + L.text + '</div>'; last = null; continue; }
-    if (L.who !== last) { h += '<div class="who">' + L.who + '</div>'; last = L.who; }
+    if (L.who !== last) { const na = npcArtSrc(L.who); h += '<div class="who">' + (na ? artImg(na, '', '') : '') + L.who + '</div>'; last = L.who; }
     h += '<div>「' + L.text + '」</div>';
   }
   return h + '</div>';
@@ -13979,7 +14033,7 @@ function talkPlay(lines, head, done) {
 function talkLine() {
   const L = TK.q[TK.i], el = $('#talk'), nm = L.who ? L.who.replace(/（.*?）/g, '') : '', seal = $('#tkSeal'), tx = $('#tkTx');
   el.classList.toggle('narr', !!L.narr); el.classList.remove('ready');
-  seal.textContent = nm.slice(0, 1); seal.style.background = SPK[nm] || '';
+  seal.textContent = nm.slice(0, 1); seal.style.background = SPK[nm] || ''; { const na = npcArtSrc(nm); let av = el.querySelector('.tkava'); if (na) { if (!av) { av = document.createElement('img'); av.className = 'tkava'; av.onerror = () => av.remove(); seal.after(av); } av.src = 'img/' + na + '.webp'; av.style.display = ''; seal.style.display = 'none'; } else { if (av) av.style.display = 'none'; seal.style.display = ''; } }
   $('#tkWho').textContent = L.narr ? '' : L.who || '';
   $('#tkTag').textContent = TK.head + (L.tag ? L.tag : '') + '　' + (TK.i + 1) + '／' + TK.q.length;
   TK.full = L.text; TK.n = 0; TK.at = Date.now(); clearInterval(TK.tm);
@@ -14023,7 +14077,7 @@ function weaponDetailHtml(w) {
   const skills = (GAME.skills[w] || []).slice(0, 3).map((s, i) =>
     '<div><b>' + s.name + '</b>　' + TYPE_TXT[s.type][0] + '・Lv.' + s.lv + '　' + skillDesc(s, resolveSkill(dw, 0, s, i, 0, null)) + '</div>').join('');
   return '<div class="wdetail card" style="background:var(--panel2);margin-top:10px"><img class="wportrait" alt="' + wName(w) + '立繪" src="img/w' +
-    String(Object.keys(GAME.weapons).indexOf(w) + 1).padStart(2, '0') + '.png" onerror="this.remove()">' +
+    String(Object.keys(GAME.weapons).indexOf(w) + 1).padStart(2, '0') + '.webp" onerror="this.remove()">' +
     '<div class="wcard"><span class="seal mid" style="background:var(--ver);color:#f6eee0">' + w + '</span><div class="meta"><b>' + wName(w) + '</b>　' + roleHtml(W) + groupOf(w) +
     '<br>' + weaponTagText(w) + '・剋制 ' + wName(ct.beats) + '・天敵 ' + wName(ct.beatenBy) + '</div></div>' +
     '<p class="note" style="margin-top:8px">基礎數值（Lv.' + st.lv + ' 預覽）：攻擊 ' + fmt(Math.round(dw.atk)) + '・血量 ' + fmt(Math.round(dw.maxHp)) +
@@ -14117,7 +14171,7 @@ function introPullGo(btn) {
   r.fate.forEach((x, i) => {
     const it = fateItem(st, x.id);
     const tail = x.to === 'merge' ? '合成' + (x.up ? ' 升☆' + x.up : '') : '新';
-    cards[i].querySelector('.fc').innerHTML = '<span class="fst" style="color:' + FSTAR_C(x.star) + '">☆' + x.star + '</span>' +
+    cards[i].querySelector('.fc').innerHTML = fateArt(x.k, '') + '<span class="fst" style="color:' + FSTAR_C(x.star) + '">☆' + x.star + '</span>' +
       GAME.fate.list[x.k].name + '<small>' + tail + '</small>';
     if (x.star >= GAME.intro.fateGuarantee) cards[i].classList.add('gold');
   });
