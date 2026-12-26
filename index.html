@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.54.0</title>
+<title>天星界・御劍者 v0.57.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -499,6 +499,20 @@ button:active:not(:disabled){transform:scale(.95)}
 .subtabs.four{grid-template-columns:repeat(4,1fr)}
 .subtabs.four button{font-size:13px;padding:8px 2px}
 .subtabs.five{grid-template-columns:repeat(5,1fr);gap:4px}
+.subtabs.six{grid-template-columns:repeat(6,1fr);gap:4px}.subtabs.six button{font-size:12px;padding:8px 1px}
+/* v0.56 靈寵閣 */
+.petgrid{display:grid;grid-template-columns:1fr;gap:8px}
+.petcard{border:1px solid var(--line);border-radius:11px;padding:10px;background:var(--panel2)}
+.petcard.active{border-color:var(--gold);box-shadow:0 0 10px #f2d58a44}
+.petcard.locked{opacity:.72}
+.petcard .ph2{display:flex;gap:9px;align-items:center}
+.petcard .ph2 b{font-family:var(--serif);font-size:15px}
+.petcard select{max-width:130px;padding:6px;border-radius:7px;background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.jadebtn{border:1px solid #6e5a2f;border-radius:9px;padding:7px 12px;color:#f2d58a;background:#2b2110;font-family:var(--serif)}
+.petchip{position:absolute;left:10px;bottom:96px;z-index:5;display:flex;gap:6px;align-items:center;padding:5px 10px 5px 5px;border-radius:999px;border:1px solid #6e5a2fb8;background:#1b1d20cc;color:#f2e7cf;font-size:12px}
+.petchip .seal{width:26px;height:26px;font-size:14px;border-radius:50%}
+.field.intown .petchip{display:none}
+.ipull.one{grid-template-columns:repeat(1,96px);justify-content:center}
 .subtabs.five button{font-size:12.5px;padding:8px 1px}
 .dyes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .dyes button{border:1px solid var(--line);border-radius:8px;padding:6px 2px;font-size:12px;line-height:1.35;background:var(--panel)}
@@ -950,6 +964,7 @@ body{min-height:0;padding:0}
     <nav class="side right"><button class="fn" data-t="gear" aria-label="背包・裝備"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6.5a4 4 0 0 1 8 0V8"/><path d="M4.5 8h15l-1 12.5h-13L4.5 8z"/><path d="M9.5 12.5h5"/></svg></span><span class="fnl">背包・裝備</span></button><button class="fn" data-t="stats" aria-label="屬性"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg></span><span class="fnl">屬性</span></button><button class="fn" data-t="skill" aria-label="技能"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg></span><span class="fnl">技能</span></button><button class="fn" data-t="sword" aria-label="強化"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h10M6 20l1.5-4h5L14 20"/><path d="M13.5 3.5l6 6-2.5 2.5-6-6z"/><path d="M12.2 8.8 7 14"/></svg></span><span class="fnl">強化</span></button><button class="fn" data-t="fate" aria-label="命格"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7L12 3.5z"/></svg></span><span class="fnl">命格</span></button></nav>
     <button class="logtk" id="log" data-t="log" aria-label="展開戰鬥紀錄"></button>
     <button class="ultbtn hidden" id="ultBtn"></button>
+    <button class="petchip hidden" id="petChip" aria-label="出戰靈寵"></button>
     <div class="introbar hidden" id="introBar" role="status"><b>御晨曦</b><span id="introTx"></span><button id="introSkip">跳過教學</button></div>
     <div class="secretbar hidden" id="secretBar" role="status"><span id="secretTx"></span><button id="secretGo">進入秘境</button></div>
     <div class="devhud hidden" id="devHud"></div>
@@ -998,7 +1013,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.54.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.57.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -2857,7 +2872,8 @@ GAME.cities = [
       { k: 'mart', name: '掌櫃', title: '萬寶齋', seal: '寶', say: [[0, '掌櫃：進來看看，酒和丹都是今早才到的貨。']] },
       { k: 'book', name: '書肆老闆', title: '書肆', seal: '書', say: [[0, '老闆：劍譜放在最裡面那一櫃。翻舊了的，通常是好用的。']] },
       { k: 'tower', name: '接引人', title: '天陰塔接引', seal: '塔', say: [[0, '接引人：要上塔，我送你到塔門。下來的時候，記得回這裡報個平安。']] },
-      { k: 'fate', name: '星盤館館主', title: '城南星盤館', seal: '命', say: [[0, '（星盤館的門關著。門上貼著：「先讓鳳城的尋命者替你攤過命盤，再來。」）'], [1, '館主：鳳城那位替你攤過了？坐，這裡也看得。']] }
+      { k: 'fate', name: '星盤館館主', title: '城南星盤館', seal: '命', say: [[0, '（星盤館的門關著。門上貼著：「先讓鳳城的尋命者替你攤過命盤，再來。」）'], [1, '館主：鳳城那位替你攤過了？坐，這裡也看得。']] },
+      { k: 'pet', name: '團團', title: '靈寵閣', seal: '寵', say: [[0, '團團：靈契玉換靈寵，一玉一抽。玉不好拿，抽之前先看保底計數，別衝動。']] }
     ] },
   { id: 'fc', name: '鳳城', sub: '巡守司鳳城分部', anchor: '鳳城郊外',
     npcs: [
@@ -2866,7 +2882,8 @@ GAME.cities = [
       { k: 'mart', name: '掌櫃', title: '萬寶齋分號', seal: '寶', say: [[1, '掌櫃：北邊來的貨多，價錢跟天霖一樣。']] },
       { k: 'book', name: '書攤老人', title: '城門書攤', seal: '書', say: [[1, '老人：天霖書肆有的，我這裡大多也有，只是書皮舊一點。']] },
       { k: 'tower', name: '接引人', title: '天陰塔接引', seal: '塔', say: [[1, '接引人：從鳳城上塔，路近一些。']] },
-      { k: 'fate', name: '尋命者', title: '鳳城・星盤', seal: '命', say: [[1, '（尋命者閉著眼。旁邊的人說，巡守司的事走到那一步，才會替你攤命盤。）'], [1, '尋命者：命不是寫好的。坐下，我替你把它攤開來看。']] }
+      { k: 'fate', name: '尋命者', title: '鳳城・星盤', seal: '命', say: [[1, '（尋命者閉著眼。旁邊的人說，巡守司的事走到那一步，才會替你攤命盤。）'], [1, '尋命者：命不是寫好的。坐下，我替你把它攤開來看。']] },
+      { k: 'pet', name: '阿狸', title: '靈寵閣分閣', seal: '寵', say: [[1, '阿狸：鳳城這邊的靈寵也認靈契玉。十連保底 ☆4 以上，計數跟天霖市共用。']] }
     ] },
   { id: 'tg', name: '天閣城', sub: '萬里國主城', anchor: '天閣城',
     npcs: [
@@ -2875,7 +2892,8 @@ GAME.cities = [
       { k: 'mart', name: '掌櫃', title: '萬里商行', seal: '商', say: [[6, '掌櫃：萬里國的貨，走到哪裡都認王城的價。']] },
       { k: 'book', name: '書閣管理人', title: '天閣書閣', seal: '書', say: [[6, '管理人：劍譜要登記借閱。外來的人借書，王城要先點頭——你先等等。']] },
       { k: 'tower', name: '接引人', title: '天陰塔接引', seal: '塔', say: [[6, '接引人：天陰塔在天霖國那邊，我送你過去。']] },
-      { k: 'fate', name: '星盤師', title: '天閣星盤館', seal: '命', say: [[6, '星盤師：萬里國的星盤，跟天霖國看的是同一片天。坐。']] }
+      { k: 'fate', name: '星盤師', title: '天閣星盤館', seal: '命', say: [[6, '星盤師：萬里國的星盤，跟天霖國看的是同一片天。坐。']] },
+      { k: 'pet', name: '守閣人', title: '靈寵閣', seal: '寵', say: [[6, '守閣人：萬里國的靈寵閣一樣收靈契玉。王城的號令管不到牠們，牠們只認玉。']] }
     ] }
 ];
 function cityById(id) { return GAME.cities.find(c => c.id === id); }
@@ -3523,6 +3541,10 @@ GAME.gear = {
   salvSilver: 2, // 分解時每一級裝備等級給的銀兩
   // v0.36 洗練：重骰一件裝備的一條詞條（名器的固定詞條不能洗）；鎖住其他詞條要加錢，鎖越多越貴
   wash: { soul: [0, 5, 12, 30, 80], silver(lv, q) { return Math.round(10 * (gOf(lv) + 4) * (q + 1)); } },
+  // v0.55 裝備精煉升星（數值麻糬自定，待美加確認）：每件 0→5 星，每星基礎值 +4%（5 星 +20%，只加基礎值、不加詞條倍率）。
+  // 升一星吃同部位裝備（星值照品質＋階級，見 starFodderVal；多出的星值累積成下一星的進度）＋地區材料＋銀兩。
+  // need 是每星星值（再乘裝備階級：一階合計 30 點、八階合計 240 點）；matN 是地區材料份數（再加階級修正）；silverK 照裝備等級與階級算銀兩。
+  starUp: { max: 5, per: 0.04, need: [2, 3, 5, 8, 12], qVal: [1, 2, 4, 7, 12], matN: [1, 2, 3, 4, 6], silverK: [1, 1.5, 2.5, 4, 6] },
   // v0.37 套裝（陰區掉落）：2 件、4 件各一階，效果只用既有詞條鍵，進 gearTotals 在 caps 封頂前計
   sets: {
     guard: { name: '守門套', desc: '站在門前的人穿的。', fx2: { hpPct: 0.03, dr: 0.02 }, fx4: { hpPct: 0.04, ctr: 0.04 } },
@@ -5011,8 +5033,9 @@ function derive(st) {
   const common = GAME.ranks.bonus * rk + GAME.codex.bonus * cx;
   const BD = FT._bond || {}; // v0.47 已啟動羈絆加總
   const COL = collectState(st), CF = COL.fx; // v0.54 圖鑑收集加成
-  const atkPoolX = g.atkPct + common + bv('atk') + (RS.atkPct || 0) + (BD.atkPct || 0) + CF.atkPct;
-  const hpPool = g.hpPct + t('hpPct') + ms('hpPct') + common + (FT.guru || 0) + (RS.hpPct || 0) + (BD.hpPct || 0) + CF.hpPct;
+  const PET = petStateFx(st), PF = PET.total; // v0.56 靈寵：出戰全額＋收藏小比例（封頂）
+  const atkPoolX = g.atkPct + common + bv('atk') + (RS.atkPct || 0) + (BD.atkPct || 0) + CF.atkPct + (PF.atkPct || 0);
+  const hpPool = g.hpPct + t('hpPct') + ms('hpPct') + common + (FT.guru || 0) + (RS.hpPct || 0) + (BD.hpPct || 0) + CF.hpPct + (PF.hpPct || 0);
   const d = {
     lv: L, stats: s, base, bonus, gearStats: g.stats, gear: g, tiers: tf.got, tfx: T, magic, main, wAtk: g.atk, fAtk: fb.atk, atkPoolX, atkPct: g.atkPct, tAtkP: t('patkPct'), tAtkM: t('matkPct'), fate: FT,
     patk: Math.round((F.atk(atkSum(s, false)) + g.atk + fb.atk) * (1 + atkPoolX + t('patkPct') + ms('patkPct'))),
@@ -5031,11 +5054,11 @@ function derive(st) {
     enName: magic ? '靈氣' : '氣力',
     hit: Math.min(F.hitBase + C.hit, F.hitBase + P('hit', AGI) + t('hit') + f('hit') + (RS.hit || 0)),
     cdr: Math.min(C.cdr, P('cdr', AGI) + g.cdr + t('cdr') + f('cdr') + (RS.cdr || 0) + (BD.cdr || 0)),
-    aspd: P('aspd', AGI) + g.aspd + t('aspd') + f('aspd') + ms('aspd') + (WF.aspd || 0) + (BD.aspd || 0), enRegen: f('enRegen') + (RS.enRegen || 0) + (GM.enRegen || 0) + ms('enRegen') + (WF.enRegen || 0) + (BD.enRegen || 0),
+    aspd: P('aspd', AGI) + g.aspd + t('aspd') + f('aspd') + ms('aspd') + (WF.aspd || 0) + (BD.aspd || 0) + (PF.aspd || 0), enRegen: f('enRegen') + (RS.enRegen || 0) + (GM.enRegen || 0) + ms('enRegen') + (WF.enRegen || 0) + (BD.enRegen || 0) + (PF.enRegen || 0),
     dodge: Math.min(C.dodge, P('dodge', AGI) + t('dodge') + f('dodge')),
-    castSpeed: 1, ctr: Math.min(0.6, g.ctr + (RS.ctr || 0) + (GM.ctr || 0) + (BD.ctr || 0)), ctd: g.ctd,
+    castSpeed: 1, ctr: Math.min(0.6, g.ctr + (RS.ctr || 0) + (GM.ctr || 0) + (BD.ctr || 0) + (PF.ctr || 0)), ctd: g.ctd,
     heal: Math.min(C.heal, P('heal', SPI) + t('heal') + ms('heal') + (BD.heal || 0)),
-    potion: Math.min(C.potion, P('potion', SPI) + t('potion') + ms('potion') + (FT.baicao || 0) + f('potion') + (RS.potion || 0) + (BD.potion || 0)), restUp: t('restUp'), potCd: t('potCd'), healDouble: t('healDouble'),
+    potion: Math.min(C.potion, P('potion', SPI) + t('potion') + ms('potion') + (FT.baicao || 0) + f('potion') + (RS.potion || 0) + (BD.potion || 0) + (PF.potion || 0)), restUp: t('restUp'), potCd: t('potCd'), healDouble: t('healDouble'),
     shieldUp: Math.min(C.shield, P('shield', GRD) + t('shieldUp')), startShield: t('startShield') + ms('startShield') + (WF.startShield || 0),
     stun: Math.min(C.stun, P('stun', CTL) + t('stun') + f('stun') + ms('stun')),
     resist: Math.min(C.resist, P('resist', CTL) + t('resist')),
@@ -5046,8 +5069,8 @@ function derive(st) {
   };
   d.atk = magic ? d.matk : d.patk; // 這把武器普攻用的攻擊
   const nPl = placesDone(st), ex = nPl * GAME.rules.placeBonus;
-  d.atkBuff = bv('atk'); d.expBuff = bv('exp') + g.exp + ex + (RS.exp || 0) + (GM.exp || 0) + (BD.exp || 0) + CF.exp; d.dropBuff = bv('drop') + g.drop + ex + (RS.drop || 0) + (GM.drop || 0) + (BD.drop || 0) + CF.drop; d.gems = GM; d.resonance = RS; d.bondFx = BD; d.bonds = FT._bondNames || []; d.collect = COL;
-  d.boost = { exp: { buff: bv('exp'), gear: g.exp, explore: ex, gem: GM.exp || 0, reso: RS.exp || 0, bond: BD.exp || 0, collect: CF.exp }, drop: { buff: bv('drop'), gear: g.drop, explore: ex, gem: GM.drop || 0, reso: RS.drop || 0, bond: BD.drop || 0, collect: CF.drop }, places: nPl };
+  d.atkBuff = bv('atk'); d.expBuff = bv('exp') + g.exp + ex + (RS.exp || 0) + (GM.exp || 0) + (BD.exp || 0) + CF.exp + (PF.exp || 0); d.dropBuff = bv('drop') + g.drop + ex + (RS.drop || 0) + (GM.drop || 0) + (BD.drop || 0) + CF.drop + (PF.drop || 0); d.gems = GM; d.resonance = RS; d.bondFx = BD; d.bonds = FT._bondNames || []; d.collect = COL; d.pet = PET;
+  d.boost = { exp: { buff: bv('exp'), gear: g.exp, explore: ex, gem: GM.exp || 0, reso: RS.exp || 0, bond: BD.exp || 0, collect: CF.exp, pet: PF.exp || 0 }, drop: { buff: bv('drop'), gear: g.drop, explore: ex, gem: GM.drop || 0, reso: RS.drop || 0, bond: BD.drop || 0, collect: CF.drop, pet: PF.drop || 0 }, places: nPl };
   applySkills(st, d, 0);
   d.stunnedBonus += t('stunnedDmg') + ms('stunnedDmg');
   d.ms = MS; d.milestones = msf.got; d.wfx = WF; // v0.39
@@ -5097,6 +5120,8 @@ function newState() {
     intro: { done: 1 }, // v0.34 開局教學：預設完成（老存檔讀進來不會觸發），新角色在 freshState 改成待進行
     hiddenClaimed: {}, secret: null, // v0.38 隱藏地點領取紀錄、秘境計時/入口（freshState/migrate 補）
     pay: null, // v0.43 付費點骨架：月卡/成長基金/外觀/加速券（migrate/freshState 補）
+    pet: null, // v0.56 靈寵＋靈契玉（migrate/freshState 補，新手/老存檔一次 3 玉）
+    wlock: null, // v0.57 武器解鎖標記：freshState 建立 unlock 版；老存檔沒有此欄位，migrate 給 open 全開版（匯入/雲端不誤鎖）
     lastSave: Date.now()
   };
 }
@@ -5106,6 +5131,8 @@ function freshState() {
   st.intro = { step: 0 };
   st.secret = newSecret(true); // v0.38 第一個秘境早一點來（15~30 分鐘），讓新玩家知道有這回事
   st.pay = newPay();
+  st.pet = newPetState(); // v0.56 新手靈契玉 3 顆（只給一次，通知明細在進遊戲後跳）
+  st.wlock = newWeaponLock(); // v0.57 新遊戲先選起始武器（未選前 picked=false，開局流程最前面跳選武器）
   st.daily = newDaily(false); // v0.35 新手 7 日目標從今天起算 // v0.34 新遊戲：先走開局教學（御晨曦帶打→天御收尾→尋命十連→名品保底）
   ensureWeaponGear(st, st.weapon);
   st.equip['衣甲'] = genGear(st, 1, 0, { slot: '衣甲' });
@@ -5249,7 +5276,13 @@ function migrate(st) {
   for (const it of (st.gear || [])) if (!it.tier) it.tier = gearTierOfLv(it.lv);
   if (st.equip) { for (const s of GAME.gear.slots) { const it = s === '武器' ? null : st.equip[s]; if (it && !it.tier) it.tier = gearTierOfLv(it.lv); }
     for (const w in st.equip.weapons || {}) { const it = st.equip.weapons[w]; if (it && !it.tier) it.tier = gearTierOfLv(it.lv); } }
+  // v0.55 裝備精煉升星：老存檔星等預設 0（身上、行囊、各武器都補），星值進度預設 0；已有星等照原值夾在 0~5
+  { const norm = it => { if (!it) return; it.star = Math.max(0, Math.min(GAME.gear.starUp.max, Math.floor(it.star) || 0)); it.starXp = Math.max(0, Math.floor(it.starXp) || 0); if (!it.starXp) delete it.starXp; };
+    for (const it of (st.gear || [])) norm(it);
+    if (st.equip) { for (const sl of GAME.gear.slots) if (sl !== '武器') norm(st.equip[sl]); for (const w in st.equip.weapons || {}) norm(st.equip.weapons[w]); } }
   payEnsure(st); // v0.43 付費點骨架：老存檔補欄位（未購買狀態）
+  if (!st.pet) st.pet = newPetState(); else petEnsure(st); // v0.56 老存檔：靈契玉 0 起＋一次新手 3 玉（giftPending 通知明細，只給一次不重複）
+  if (!st.wlock) st.wlock = openWeaponLock(); else weaponLockEnsure(st); // v0.57 老存檔（無 wlock 標記）直接全開不鎖；新存檔照標記走解鎖版
   st.v = 26; // v0.43 付費點骨架（月卡/成長基金/外觀/加速券，IAP 未接）
   return st;
 }
@@ -6318,7 +6351,7 @@ function towerUnlocked(st, id) {
 }
 function towerStart(st, rt, id) {
   if (!towerUnlocked(st, id) || rt.tower) return false;
-  rt.tower = { id, floor: towerBest(st, id) + 1, from: towerBest(st, id) + 1, cleared: 0, pots: 0, got: { merit: 0, silver: 0, soul: 0, lotus: 0, pages: 0, gems: 0 } };
+  rt.tower = { id, floor: towerBest(st, id) + 1, from: towerBest(st, id) + 1, cleared: 0, pots: 0, got: { merit: 0, silver: 0, soul: 0, lotus: 0, pages: 0, gems: 0, jade: 0 } };
   rt.mob = null; rt.mobs = []; rt.mode = 'search'; rt.wait = 1.2; rt.shield = 0; rt.storm = null;
   st.hp = rt.d.maxHp; st.en = rt.d.maxEn;
   emit(rt, { t: 'towerStart', id, floor: rt.tower.floor });
@@ -6375,6 +6408,7 @@ function towerFloorDone(st, rt) {
     if (boss || rng() < 0.10) { const gk = gainGem(st); rew.gem = GAME.gems.types[gk].name; g.gems = (g.gems || 0) + 1; (g.gemNames = g.gemNames || []).push(rew.gem); } // v0.36 寶石：守塔者必掉、一般層首次通過 10%
     if (boss) {
       st.pages = (st.pages || 0) + 1; rew.pages = 1; g.pages += 1;
+      petEnsure(st).jade += 1; rew.jade = 1; g.jade = (g.jade || 0) + 1; // v0.56 守塔者首殺（每 10 層第一次通過）給靈契玉 1 顆
       if (st.equip) { const ge = receiveGear(st, rt, genGear(st, R.lv(F), 3), T.name); rew.gear = ge.name; rew.gearQ = ge.q; (g.gearNames = g.gearNames || []).push(ge.name); }
     }
   }
@@ -6810,7 +6844,7 @@ function mainTick(st, rt, dt) {
 function mainClaim(st, rt, skip) {
   const s = mainStep(st), p = mainProgress(st);
   if (!s || (!p.done && !(skip && mainCanSkip(st)))) return null;
-  const R = s.reward, got = { silver: 0, exp: 0, items: {}, mats: {} };
+  const R = s.reward, got = { silver: 0, exp: 0, items: {}, mats: {}, token: 0 };
   if (p.done) {
     if (s.goal.type === 'collect') st.mats[s.goal.mat] -= s.goal.n;
     got.silver = R.silver; got.exp = Math.round(expRef(st.lv) * (R.expPct || 0));
@@ -6829,6 +6863,8 @@ function mainClaim(st, rt, skip) {
   let chapterEnd = null;
   if (!mainStep(st)) {
     chapterEnd = mainCh(st);
+    { const WL = weaponLockEnsure(st), chIdx = st.main.ch || 0; // v0.57 每打完一章主線給 1 個擇器令（解鎖版才給，每章只給一次，明細進 got）
+      if (WL.mode === 'unlock' && !WL.chapterTokens[chIdx]) { WL.chapterTokens[chIdx] = 1; WL.tokens += 1; got.token = 1; } }
     if (GAME.mains[(st.main.ch || 0) + 1]) { st.main.ch = (st.main.ch || 0) + 1; st.main.step = 0; mainBegin(st); } // 進下一章
     else st.main.done = true;
   } else mainBegin(st);
@@ -7211,11 +7247,14 @@ function gearTierNameOf(t) { return cnNum(Math.max(1, Math.floor(t) || 1)) + '�
 function gearTierName(it) { return gearTierNameOf(gearTier(it)); }
 function gearTierBaseMult(t) { return 0.96 + 0.02 * (Math.max(1, t) - 1); } // 照既有每階 +0.02 外推（一階 0.96…八階 1.10）
 function gearTierAffixMult(t) { return 0.70 + 0.12 * (Math.max(1, t) - 1); } // 照既有每階 +0.12 外推（一階 0.70…八階 1.54）
-function gearBase(it) {
-  const b = GAME.gear.base[it.s], f = (gOf(it.lv) + 4) * GAME.gear.quality[it.q].mult * gearTierBaseMult(gearTier(it)), r = {};
+function gearStar(it) { return Math.max(0, Math.min(GAME.gear.starUp.max, Math.floor(it && it.star) || 0)); } // v0.55 老裝備無 star 欄位＝0 星
+function gearStarMult(it) { return 1 + GAME.gear.starUp.per * gearStar(it); } // 每星基礎值 +4%，5 星 +20%
+function gearBaseAt(it, star) { // 指定星等的基礎值（升星前後對照用）；只放大基礎值，詞條數值不跟著放大
+  const b = GAME.gear.base[it.s], f = (gOf(it.lv) + 4) * GAME.gear.quality[it.q].mult * gearTierBaseMult(gearTier(it)) * (1 + GAME.gear.starUp.per * Math.max(0, Math.min(GAME.gear.starUp.max, star || 0))), r = {};
   for (const k in b) r[k] = Math.max(1, Math.round(b[k] * f));
   return r;
 }
+function gearBase(it) { return gearBaseAt(it, gearStar(it)); }
 // 一條詞條的實際數值：roll 是 0～1 的骰值；fixed 是名器的固定詞條
 function namedTier(lv) { return gearTierOfLv(lv) - 1; } // v0.53 與裝備階級同一套規則（0 起算）
 function affixVal(it, k, roll, fixed) {
@@ -7242,7 +7281,7 @@ function genGear(st, lv, q, opt = {}) {
   const G = GAME.gear;
   const s = opt.slot || G.slots[rollIdx(G.slotWeight)];
   st.gearSeq = (st.gearSeq || 0) + 1;
-  const it = { id: st.gearSeq, s, q, lv: Math.max(1, Math.round(lv)) }; it.tier = gearTierOfLv(it.lv); // v0.40 階級照裝備等級（掉落地區決定）
+  const it = { id: st.gearSeq, s, q, lv: Math.max(1, Math.round(lv)), star: 0 }; it.tier = gearTierOfLv(it.lv); // v0.40 階級照裝備等級（掉落地區決定）；v0.55 新裝備 0 星
   if (opt.set && GAME.gear.sets[opt.set]) it.set = opt.set; // v0.37 套裝
   if (s === '武器') { const play = playableWeapons(); it.w = opt.w || (rng() < G.ownWeapon && play.includes(st.weapon) ? st.weapon : play[Math.floor(rng() * play.length)]); }
   else if (it.q > 3) it.q = 3; // 名品只有武器
@@ -7298,6 +7337,7 @@ function bagIndex(st, id) { return st.gear.findIndex(x => x.id === id); }
 function equipGear(st, id) {
   const i = bagIndex(st, id); if (i < 0) return null;
   const it = st.gear[i], old = equippedIn(st, it);
+  if (it.s === '武器' && it.w && !weaponUnlocked(st, it.w)) return null; // v0.57 未解鎖武器的裝備不可裝備（選起始武器前不擋，見 weaponUnlocked）
   st.gear.splice(i, 1); delete it.isNew; setSlot(st, it, it);
   if (old) st.gear.push(old);
   return { it, old };
@@ -7310,10 +7350,14 @@ function salvageMatPool(lv) {
   for (const z of zones) for (const [k] of z.spawns) for (const [m] of (GAME.monsters[k].drops || [])) if (m !== '精魄' && m !== '天陰蓮心' && GAME.materials[m] && !pool.includes(m)) pool.push(m);
   return pool;
 }
-function salvageValue(it) { const t = gearTier(it), pool = salvageMatPool(it.lv), mats = {};
-  if (pool.length) { const m = pool[Math.abs((it.id || 0) * 31 + it.lv * 7 + it.q * 13) % pool.length]; mats[m] = [1, 1, 2, 3, 6][it.q]; } // 紫裝 3、名品 6，約刷該地區幾分鐘的量
-  return { soul: Math.round(GAME.gear.quality[it.q].salvage * (0.5 + 0.5 * t)), silver: Math.round(GAME.gear.salvSilver * gOf(it.lv) * (0.7 + 0.3 * t)), mats }; } // v0.40 分解價值照階放大；v0.53 加地區材料
-function salvageText(v) { return '精魄 +' + v.soul + '、銀兩 +' + v.silver + Object.entries(v.mats || {}).map(([k, n]) => '、' + k + ' +' + n).join(''); }
+function salvageValue(it) { const t = gearTier(it), pool = salvageMatPool(it.lv), mats = {}, star = gearStar(it);
+  let starMat = null, starMatN = 0;
+  if (pool.length) { const m = pool[Math.abs((it.id || 0) * 31 + it.lv * 7 + it.q * 13) % pool.length]; mats[m] = [1, 1, 2, 3, 6][it.q] + star * 2; starMat = m; starMatN = star * 2; } // 紫裝 3、名品 6，約刷該地區幾分鐘的量；v0.55 升星過的每星多給地區材料 2 份
+  const soulBase = Math.round(GAME.gear.quality[it.q].salvage * (0.5 + 0.5 * t));
+  const starSoul = Math.round(soulBase * 0.6 * star); // v0.55 分解升星裝備：每星多給精魄（基礎精魄的六成，5 星多三倍）
+  return { soul: soulBase + starSoul, silver: Math.round(GAME.gear.salvSilver * gOf(it.lv) * (0.7 + 0.3 * t)), mats, star, starSoul, starMat, starMatN }; } // v0.40 分解價值照階放大；v0.53 加地區材料
+function salvageText(v) { return '精魄 +' + v.soul + '、銀兩 +' + v.silver + Object.entries(v.mats || {}).map(([k, n]) => '、' + k + ' +' + n).join('') +
+  (v.star ? '（含升星 ' + v.star + ' 星返還：精魄 +' + (v.starSoul || 0) + (v.starMatN ? '、' + v.starMat + ' +' + v.starMatN : '') + '）' : ''); }
 function gainSalvage(st, v) { st.mats['精魄'] = (st.mats['精魄'] || 0) + v.soul; st.silver += v.silver; for (const k in (v.mats || {})) st.mats[k] = (st.mats[k] || 0) + v.mats[k]; }
 // v0.40 傳承詞條：把舊裝備最好的一條詞條傳到同部位新裝備（同名詞條取較高骰值，否則換掉新裝備最弱的一條），舊裝備消耗、花精魄
 function inheritCost(src) { return { soul: [0, 3, 8, 20, 50][src.q] * gearTier(src) }; }
@@ -7334,6 +7378,59 @@ function inheritAffix(st, srcId, dstId) {
   st.gear.splice(si, 1); st.stats.salvaged = (st.stats.salvaged || 0) + 1;
   return { src, dst, affix: best, replaced, cost: c };
 }
+/* ---------- v0.55 裝備精煉升星 ----------
+   每件裝備 0→5 星，星在裝備上（換裝、洗練、傳承到這件、名品淬鍊都保留）。
+   升一星吃：同部位裝備（武器要同武器種類；星值＝品質值＋階級-1，品質/階級越高越多，多出的星值累積成下一星進度）
+   ＋該裝備等級地區池的一種材料＋銀兩（照等級與階級）。每星基礎值 +4%，不加詞條倍率。
+   素材保護：目標追蹤／上鎖／穿戴中永遠不被吃；名品、套裝、已升星的也不會被自動選為素材。 */
+function starFodderVal(it) { return GAME.gear.starUp.qVal[it.q] + (gearTier(it) - 1); }
+function starNeedTotal(it) { const s = gearStar(it); return s >= GAME.gear.starUp.max ? 0 : GAME.gear.starUp.need[s] * gearTier(it); }
+function findGearAnywhere(st, id) {
+  const bag = (st.gear || []).find(x => x.id === id); if (bag) return bag;
+  if (st.equip) { for (const sl of GAME.gear.slots) if (sl !== '武器' && st.equip[sl] && st.equip[sl].id === id) return st.equip[sl];
+    for (const w in st.equip.weapons || {}) { const it = st.equip.weapons[w]; if (it && it.id === id) return it; } }
+  return null;
+}
+function starFodderEligible(st, target, it) {
+  return it && it.id !== target.id && it.s === target.s && (target.s !== '武器' || it.w === target.w) &&
+    !it.lock && it.q < 4 && !it.set && gearStar(it) === 0 && !gearTargetMatch(st, it);
+}
+function gearStarCost(st, it) {
+  if (!it) return null;
+  const G = GAME.gear.starUp, from = gearStar(it);
+  if (from >= G.max) return { it, from, to: from, maxed: true, ok: false, baseBefore: gearBaseAt(it, from), baseAfter: gearBaseAt(it, from) };
+  const tier = gearTier(it), needTotal = starNeedTotal(it), credit = Math.max(0, Math.floor(it.starXp) || 0);
+  const needLeft = Math.max(0, needTotal - credit);
+  const eligible = (st.gear || []).filter(x => starFodderEligible(st, it, x))
+    .sort((a, b) => starFodderVal(a) - starFodderVal(b) || a.q - b.q || a.lv - b.lv || a.id - b.id); // 先吃星值低的，好的留著
+  const fodder = []; let fodderVal = 0;
+  for (const x of eligible) { if (fodderVal >= needLeft) break; fodder.push(x); fodderVal += starFodderVal(x); }
+  const pool = salvageMatPool(it.lv), mats = {};
+  if (pool.length) mats[pool[Math.abs((it.id || 0) * 17 + it.lv * 11 + from * 7) % pool.length]] = G.matN[from] + Math.floor((tier - 1) / 2); // 地區材料：照裝備等級地區池固定一種（預覽＝實扣）
+  const silver = Math.round(Math.pow(gOf(it.lv) + 4, 1.5) * G.silverK[from] * (0.8 + 0.1 * tier));
+  const short = { star: Math.max(0, needLeft - fodderVal), silver: Math.max(0, silver - (st.silver || 0)), mats: {} };
+  for (const k in mats) short.mats[k] = Math.max(0, mats[k] - (st.mats[k] || 0));
+  const ok = !short.star && !short.silver && Object.values(short.mats).every(n => !n);
+  return { it, from, to: from + 1, maxed: false, tier, needTotal, credit, needLeft, fodder, fodderVal,
+    fodderHave: eligible.length, fodderHaveVal: eligible.reduce((a, x) => a + starFodderVal(x), 0),
+    mats, silver, short, ok, baseBefore: gearBaseAt(it, from), baseAfter: gearBaseAt(it, from + 1) };
+}
+function gearStarUp(st, id) {
+  const it = findGearAnywhere(st, id), c = gearStarCost(st, it);
+  if (!c || c.maxed || !c.ok) return null;
+  const fodderIds = new Set(c.fodder.map(x => x.id));
+  const fodderInfo = c.fodder.map(x => ({ id: x.id, name: gearName(x), s: x.s, w: x.w || null, q: x.q, lv: x.lv, tier: gearTier(x), val: starFodderVal(x) }));
+  st.gear = st.gear.filter(x => !fodderIds.has(x.id));
+  st.silver -= c.silver; for (const k in c.mats) st.mats[k] -= c.mats[k];
+  it.star = c.to;
+  const creditAfterRaw = c.credit + c.fodderVal - c.needTotal;
+  const wasted = c.to >= GAME.gear.starUp.max ? Math.max(0, creditAfterRaw) : 0; // 滿星後多出的星值沒地方累積，確認窗先講明
+  if (c.to >= GAME.gear.starUp.max || creditAfterRaw <= 0) delete it.starXp; else it.starXp = creditAfterRaw;
+  st.stats.starUps = (st.stats.starUps || 0) + 1;
+  return { it, from: c.from, to: c.to, fodder: fodderInfo, fodderVal: c.fodderVal, needTotal: c.needTotal, creditBefore: c.credit,
+    creditAfter: wasted ? 0 : Math.max(0, creditAfterRaw), wasted, mats: c.mats, silver: c.silver, baseBefore: c.baseBefore, baseAfter: c.baseAfter };
+}
+function gearStarLabel(it) { const s = gearStar(it); return '★'.repeat(s) + '☆'.repeat(GAME.gear.starUp.max - s); }
 function salvageGear(st, ids) {
   const got = { n: 0, soul: 0, silver: 0, mats: {} };
   st.gear = st.gear.filter(it => {
@@ -7381,6 +7478,7 @@ function gearTargetText(st, it) { return gearTargetHits(st, it).map(h => h.text)
 // 自動分解保護：目標裝備永遠保護（不可關閉）；套裝／名品／上鎖照玩家開關（預設開）
 function gearAutoProtected(st, it) {
   const S = gearSetEnsure(st);
+  if (gearStar(it) > 0) return true; // v0.55 升星過的裝備不被自動／一鍵／行囊滿分解（手動分解照舊，多給精魄與材料）
   if (gearTargetMatch(st, it)) return true;
   if (it.lock && S.keepLock) return true;
   if (it.q >= 4 && S.keepNamed) return true;
@@ -7550,6 +7648,285 @@ function collectFxText(fx) { const p = x => '+' + (Math.round(x * 1000) / 10) + 
   if (fx.atkPct) a.push('攻擊 ' + p(fx.atkPct)); if (fx.hpPct) a.push('血量 ' + p(fx.hpPct));
   if (fx.exp) a.push('經驗 ' + p(fx.exp)); if (fx.drop) a.push('掉落 ' + p(fx.drop)); return a.join('、') || '尚無'; }
 
+/* ---------- v0.56 靈寵＋靈契玉（美加指示：靈寵用抽的、主城抽、新稀有貨幣；保底/機率照美加抽卡模擬器預設更正版） ----------
+   靈契玉：抽靈寵專用，稀有但免費可得。來源：每日委託全勤 +1、7 日簽到第 4 天 +2（原獎勵全保留）、
+   天陰塔守塔者首殺（每 10 層第一次通過）+1、秘境通關 30% +1、成長基金各章 +2、月卡每日 +1；
+   商店銀兩限購每週 3 顆、每顆 200 萬銀兩（本地時間週一重置）。免費約每週 10–15 顆。
+   機率（模擬器預設四檔）：☆5 傳說 0.6%、☆4 稀有 5.4%、☆3 優良 34%、☆2 普通 60%（同檔內每隻等機率）；
+   90 抽硬保底（距上次 ☆5 滿 90 抽必出 ☆5，抽中重置）、軟保底第 75 抽起 ☆5 每抽 +6 個百分點
+   （第 75 抽 6.6%、76 抽 12.6%…89 抽 90.6%，其餘檔等比例縮小）；十連保底 ☆4 以上至少一隻。UP 不做。
+   12 隻靈寵（☆2×4、☆3×4、☆4×2、☆5×2；名字/定位/被動麻糬自定，純寵物名、非劇情設定）：
+   出戰 1 隻被動全額生效，其餘收藏給 10% 收藏加成、每項封頂 +2%。重複抽到轉碎片升星（升星 ★1–5，
+   星加被動倍率；稀有度 ☆ 是抽到的檔位，兩者分開顯示），餵地區材料升等級（上限照玩家等級）。
+   平衡（麻糬自定）：☆5 滿星滿等出戰約戰力 +6~8%，低稀有度依比例弱，收藏封頂 +2%，不膨脹。 */
+GAME.pet = {
+  rates: { 2: 0.60, 3: 0.34, 4: 0.054, 5: 0.006 },
+  hard: 90, softStart: 75, softInc: 0.06, tenGuarantee: 4,
+  collRate: 0.1, collCap: 0.02, starMult: [0.55, 0.68, 0.8, 0.9, 1],
+  shardDup: { 2: 3, 3: 5, 4: 10, 5: 20 }, starCostBase: [8, 16, 28, 44], starCostMul: { 2: 0.4, 3: 0.6, 4: 1, 5: 1.5 },
+  jadeShop: { price: 2000000, weekly: 3 }, gift: 3,
+  fxName: { atkPct: '攻擊', hpPct: '血量', aspd: '攻擊速度', ctr: '剋制時造成的傷害', enRegen: '氣力、靈氣回復', potion: '藥效', exp: '經驗', drop: '掉落' },
+  sources: [
+    '每日委託全勤（五件全領）：靈契玉 +1（每天）',
+    '7 日簽到第 4 天：靈契玉 +2（原獎勵照舊，另外加的）',
+    '天陰五大塔守塔者首殺（每 10 層第一次通過）：靈契玉 +1',
+    '秘境通關：30% 機率靈契玉 +1',
+    '成長基金：每過完一章領取時靈契玉 +2（各章都有）',
+    '巡守月卡：每天領取時靈契玉 +1（原獎勵照舊）',
+    '巡守商店銀兩限購：每週最多 3 顆、每顆 2,000,000 銀兩（本地時間週一重置）',
+    '新手禮：第一次進遊戲給 3 顆，只給一次'
+  ],
+  list: [
+    { id: 'maisui', name: '麥穗鼠', rarity: 2, role: '採集', seal: '麥', color: '#c9a45c', fx: { drop: 0.025, exp: 0.01 }, desc: '鼻子比眼睛靈，掉在草裡的東西很少逃得過牠。' },
+    { id: 'qingci', name: '青瓷蛙', rarity: 2, role: '藥效', seal: '蛙', color: '#6fae8e', fx: { potion: 0.05, hpPct: 0.008 }, desc: '背上的花紋像青瓷，叫聲能讓藥香散得慢一點。' },
+    { id: 'dengxin', name: '燈芯蛾', rarity: 2, role: '回氣', seal: '蛾', color: '#e0b56f', fx: { enRegen: 0.04, exp: 0.01 }, desc: '圍著燈火打轉，翅膀扇出的風帶著一點靈氣。' },
+    { id: 'shitai', name: '石苔龜', rarity: 2, role: '守護', seal: '龜', color: '#7a9a6a', fx: { hpPct: 0.018, potion: 0.03 }, desc: '走得慢，但從來沒有跟丟過。' },
+    { id: 'wutuan', name: '霧團雀', rarity: 3, role: '尋路', seal: '霧', color: '#9ab8c9', fx: { exp: 0.04, drop: 0.03 }, desc: '一團霧裡伸出小腦袋，認路的本事比地圖好。' },
+    { id: 'fengling', name: '風鈴狐', rarity: 3, role: '疾風', seal: '狐', color: '#e09a6f', fx: { aspd: 0.025, enRegen: 0.05 }, desc: '尾巴尖掛著風鈴，跑起來叮叮噹噹，武器也跟著快。' },
+    { id: 'xinglu', name: '星砂鹿', rarity: 3, role: '破勢', seal: '鹿', color: '#b48ce0', fx: { ctr: 0.04, atkPct: 0.015 }, desc: '角上沾著星砂，專挑魔物架勢最弱的地方頂。' },
+    { id: 'chaoxi', name: '潮汐獺', rarity: 3, role: '續戰', seal: '獺', color: '#6fa8c9', fx: { hpPct: 0.025, enRegen: 0.04, potion: 0.04 }, desc: '在水邊長大，呼吸的節奏跟潮汐一樣穩。' },
+    { id: 'shuangying', name: '霜羽鷹', rarity: 4, role: '疾攻', seal: '鷹', color: '#cfe4f2', fx: { aspd: 0.035, atkPct: 0.025 }, desc: '羽尖結著霜，俯衝的時候連風都慢半拍。' },
+    { id: 'moji', name: '墨跡貓', rarity: 4, role: '尋寶', seal: '貓', color: '#8b8fa3', fx: { exp: 0.05, drop: 0.05 }, desc: '爪子沾墨，走過的地方留下小小的梅花印，好東西總在印子旁邊。' },
+    { id: 'xingqiong', name: '星穹龍', rarity: 5, role: '全能輸出', seal: '龍', color: '#f4b93f', fx: { atkPct: 0.055, hpPct: 0.045, aspd: 0.02 }, desc: '幼龍，鱗片像夜空。還不會飛，但已經很能打。' },
+    { id: 'wangyue', name: '望月兔', rarity: 5, role: '破勢尋寶', seal: '兔', color: '#e8d6f5', fx: { atkPct: 0.04, hpPct: 0.04, ctr: 0.08, exp: 0.04, drop: 0.04 }, desc: '耳朵長得能聽見月亮升起來的聲音，也聽得見魔物的破綻。' }
+  ]
+};
+function petById(id) { return GAME.pet.list.find(x => x.id === id) || null; }
+function newPetState() { return { jade: GAME.pet.gift, owned: {}, active: null, pulls: 0, since5: 0, weekKey: '', weekBought: 0, giftPending: true }; }
+function petEnsure(st) {
+  if (!st.pet || typeof st.pet !== 'object') st.pet = newPetState();
+  const P = st.pet;
+  P.jade = Math.max(0, Math.floor(P.jade) || 0);
+  if (!P.owned || typeof P.owned !== 'object') P.owned = {};
+  for (const id of Object.keys(P.owned)) {
+    if (!petById(id)) { delete P.owned[id]; continue; }
+    const o = P.owned[id] || {};
+    o.star = Math.max(1, Math.min(5, Math.floor(o.star) || 1));
+    o.lv = Math.max(1, Math.floor(o.lv) || 1);
+    o.shards = Math.max(0, Math.floor(o.shards) || 0);
+    P.owned[id] = o;
+  }
+  if (P.active && !P.owned[P.active]) P.active = null;
+  P.pulls = Math.max(0, Math.floor(P.pulls) || 0);
+  P.since5 = Math.max(0, Math.min(GAME.pet.hard - 1, Math.floor(P.since5) || 0));
+  P.weekBought = Math.max(0, Math.floor(P.weekBought) || 0);
+  if (typeof P.weekKey !== 'string') P.weekKey = '';
+  return P;
+}
+function petLvMult(lv) { return 0.35 + 0.65 * Math.min(1, Math.max(1, lv) / 60); } // Lv.60 起滿倍率（等級上限照玩家等級）
+function petFxOf(def, star, lv) {
+  const m = GAME.pet.starMult[Math.max(1, Math.min(5, star)) - 1] * petLvMult(lv), fx = {};
+  for (const k in def.fx) fx[k] = def.fx[k] * m;
+  return fx;
+}
+function petStateFx(st) {
+  const P = petEnsure(st), active = {}, collRaw = {}, total = {};
+  let activeDef = null;
+  for (const id of Object.keys(P.owned)) {
+    const def = petById(id), o = P.owned[id], fx = petFxOf(def, o.star, o.lv);
+    if (id === P.active) { activeDef = def; for (const k in fx) active[k] = fx[k]; }
+    else for (const k in fx) collRaw[k] = (collRaw[k] || 0) + fx[k] * GAME.pet.collRate;
+  }
+  const collection = {};
+  for (const k in collRaw) collection[k] = Math.min(GAME.pet.collCap, collRaw[k]); // 收藏每項封頂 +2%
+  for (const k of new Set([...Object.keys(active), ...Object.keys(collection)])) total[k] = (active[k] || 0) + (collection[k] || 0);
+  return { activeId: P.active, activeName: activeDef ? activeDef.name : null, active, collection, total, ownedCount: Object.keys(P.owned).length };
+}
+function petFxText(fx) {
+  const a = [];
+  for (const k in GAME.pet.fxName) if (fx && fx[k]) a.push(GAME.pet.fxName[k] + ' +' + (Math.round(fx[k] * 1000) / 10) + '%');
+  return a.join('、') || '尚無加成';
+}
+// ☆5 機率（距上次 ☆5 已抽 since5 抽，這一抽是第 since5+1 抽）：75 抽起軟保底每抽 +6 個百分點，90 抽硬保底必出
+function petRate5(since5) {
+  const n = (since5 || 0) + 1, G = GAME.pet;
+  if (n >= G.hard) return 1;
+  if (n >= G.softStart) return Math.min(0.999, G.rates[5] + (n - G.softStart + 1) * G.softInc);
+  return G.rates[5];
+}
+function petProbs(since5) {
+  const r5 = petRate5(since5), rest = 1 - r5, base = 1 - GAME.pet.rates[5];
+  return { 2: GAME.pet.rates[2] / base * rest, 3: GAME.pet.rates[3] / base * rest, 4: GAME.pet.rates[4] / base * rest, 5: r5 };
+}
+function petRollRarity(since5, forceMin) {
+  const pr = petProbs(since5);
+  if (forceMin >= 4) return rng() < pr[5] / (pr[5] + pr[4]) ? 5 : 4; // 十連保底：條件機率（軟/硬保底照樣算進去）
+  let r = rng();
+  for (const star of [5, 4, 3, 2]) { if (r < pr[star]) return star; r -= pr[star]; }
+  return 2;
+}
+function petPull(st, n) {
+  const P = petEnsure(st);
+  if (n !== 1 && n !== 10) return { ok: false, why: 'bad-n', need: n, have: P.jade, short: 0 };
+  if (P.jade < n) return { ok: false, why: 'not-enough-jade', need: n, have: P.jade, short: n - P.jade };
+  P.jade -= n;
+  const results = [];
+  let got4 = false;
+  for (let i = 0; i < n; i++) {
+    const pullNo = P.since5 + 1, forceMin = (n === 10 && i === 9 && !got4) ? GAME.pet.tenGuarantee : 0;
+    const rarity = petRollRarity(P.since5, forceMin);
+    const pool = GAME.pet.list.filter(x => x.rarity === rarity);
+    const def = pool[Math.floor(rng() * pool.length)];
+    P.pulls++;
+    if (rarity === 5) P.since5 = 0; else P.since5++;
+    if (rarity >= 4) got4 = true;
+    const owned = P.owned[def.id];
+    let isNew = false, shards = 0;
+    if (!owned) { P.owned[def.id] = { star: 1, lv: 1, shards: 0 }; isNew = true; if (!P.active) P.active = def.id; }
+    else { shards = GAME.pet.shardDup[rarity]; owned.shards += shards; }
+    const o = P.owned[def.id];
+    results.push({ id: def.id, name: def.name, rarity, role: def.role, isNew, shards, shardsTotal: o.shards, star: o.star, lv: o.lv,
+      viaHard: pullNo >= GAME.pet.hard, viaSoft: pullNo >= GAME.pet.softStart && pullNo < GAME.pet.hard, viaTen: !!forceMin, rate5: petRate5(pullNo - 1) });
+  }
+  return { ok: true, n, cost: n, jadeLeft: P.jade, pulls: P.pulls, since5: P.since5, results };
+}
+function petSetActive(st, id) {
+  const P = petEnsure(st);
+  if (!P.owned[id]) return false;
+  P.active = id; return true;
+}
+function petStarCost(st, id) {
+  const P = petEnsure(st), def = petById(id), o = def && P.owned[id];
+  if (!o) return null;
+  if (o.star >= 5) return { maxed: true, star: o.star, have: o.shards, fxNow: petFxOf(def, o.star, o.lv) };
+  const need = Math.round(GAME.pet.starCostBase[o.star - 1] * GAME.pet.starCostMul[def.rarity]);
+  return { maxed: false, star: o.star, toStar: o.star + 1, need, have: o.shards, short: Math.max(0, need - o.shards), ok: o.shards >= need,
+    fxBefore: petFxOf(def, o.star, o.lv), fxAfter: petFxOf(def, o.star + 1, o.lv) };
+}
+function petStarUp(st, id) {
+  const c = petStarCost(st, id);
+  if (!c || c.maxed || !c.ok) return null;
+  const o = petEnsure(st).owned[id];
+  o.shards -= c.need; o.star++;
+  return { id, name: petById(id).name, from: c.star, to: o.star, cost: c.need, shardsLeft: o.shards, fxBefore: c.fxBefore, fxAfter: c.fxAfter };
+}
+function petFeedCost(st, id) {
+  const P = petEnsure(st), def = petById(id), o = def && P.owned[id];
+  if (!o) return null;
+  const cap = Math.max(1, st.lv || 1);
+  if (o.lv >= cap) return { maxed: true, lv: o.lv, cap, fxNow: petFxOf(def, o.star, o.lv) };
+  const n = 2 + Math.floor(o.lv / 10); // 地區材料份數（麻糬自定）：Lv.1–9 每級 2 份，之後每 10 級 +1
+  return { maxed: false, lv: o.lv, toLv: o.lv + 1, cap, n, fxBefore: petFxOf(def, o.star, o.lv), fxAfter: petFxOf(def, o.star, o.lv + 1) };
+}
+function petFeed(st, id, mat) {
+  const c = petFeedCost(st, id);
+  if (!c || c.maxed) return null;
+  if (!GAME.materials[mat] || mat === '精魄' || mat === '天陰蓮心') return { ok: false, why: 'bad-mat', mat };
+  const have = st.mats[mat] || 0;
+  if (have < c.n) return { ok: false, why: 'not-enough-mat', mat, need: c.n, have, short: c.n - have };
+  st.mats[mat] = have - c.n;
+  const o = petEnsure(st).owned[id]; o.lv++;
+  return { ok: true, id, name: petById(id).name, from: c.lv, to: o.lv, mat, n: c.n, matLeft: st.mats[mat], fxBefore: c.fxBefore, fxAfter: c.fxAfter };
+}
+// 商店銀兩限購：每週 3 顆、每顆 200 萬銀兩；週界定用本地時間週一重置（照每日防改時間的有效日期）
+function petWeekKeyOf(dateKey) {
+  const d = new Date(dateKey + 'T12:00:00'), back = (d.getDay() + 6) % 7; // 週一 = 0
+  d.setDate(d.getDate() - back);
+  return dateKeyOf(d.getTime());
+}
+function jadeBuyInfo(st) {
+  const P = petEnsure(st), wk = petWeekKeyOf(dailyEnsure(st).date);
+  if (P.weekKey !== wk) { P.weekKey = wk; P.weekBought = 0; }
+  const price = GAME.pet.jadeShop.price, left = Math.max(0, GAME.pet.jadeShop.weekly - P.weekBought), have = Math.floor(st.silver || 0);
+  return { price, weekly: GAME.pet.jadeShop.weekly, bought: P.weekBought, left, weekKey: wk, silver: have,
+    short: Math.max(0, price - have), can: left > 0 && have >= price };
+}
+function jadeBuy(st) {
+  const info = jadeBuyInfo(st), P = petEnsure(st);
+  if (info.left <= 0) return { ok: false, why: 'weekly-limit', ...info };
+  if (info.short > 0) return { ok: false, why: 'not-enough-silver', ...info };
+  st.silver = info.silver - info.price;
+  P.jade += 1; P.weekBought += 1;
+  return { ok: true, got: { jade: 1 }, paidSilver: info.price, silverLeft: Math.floor(st.silver || 0), jade: P.jade, bought: P.weekBought, left: info.left - 1, price: info.price, weekly: info.weekly, weekKey: info.weekKey };
+}
+
+
+/* ---------- v0.57 武器解鎖（美加更正版：選起始武器＋逐把解鎖，非全開） ----------
+   武器本來預計當職業：20 把數值/招式全部能看，能用的逐把解鎖。
+   新遊戲開局最前面選 1 把起始武器（教學戰之前，跳過教學也先選）；
+   每打完一章主線給 1 個「擇器令」，玩家自己挑下一把解鎖；
+   第一章主線結束前可免費重選起始武器一次（原起始改回未解鎖）；
+   商店銀兩高價買擇器令：每週限購 1 個、300 萬銀兩，週重置照靈契玉限購同規則（本地時間週一）。
+   存檔標記 st.wlock：freshState 建立 mode:'unlock'；v0.57 之前建立的老存檔沒有此欄位，
+   migrate 給 mode:'open' 全開不鎖——存檔碼匯入/雲端同步都走 migrate，不會誤鎖。 */
+GAME.wlock = { tokenPrice: 3000000, tokenWeekly: 1 };
+function newWeaponLock() {
+  return { mode: 'unlock', picked: false, starter: null, unlocked: {}, tokens: 0,
+    freeReselectUsed: false, chapterTokens: {}, shopWeekKey: '', shopBought: 0 };
+}
+function openWeaponLock() {
+  const unlocked = {}; for (const w in GAME.weapons) unlocked[w] = 1;
+  return { mode: 'open', picked: true, starter: null, unlocked, tokens: 0,
+    freeReselectUsed: true, chapterTokens: {}, shopWeekKey: '', shopBought: 0 };
+}
+function weaponLockEnsure(st) {
+  if (!st.wlock || typeof st.wlock !== 'object') st.wlock = openWeaponLock();
+  const WL = st.wlock;
+  if (WL.mode !== 'unlock') { WL.mode = 'open'; WL.picked = true; }
+  if (!WL.unlocked || typeof WL.unlocked !== 'object') WL.unlocked = {};
+  for (const w of Object.keys(WL.unlocked)) if (!GAME.weapons[w]) delete WL.unlocked[w];
+  if (WL.mode === 'open') for (const w in GAME.weapons) WL.unlocked[w] = 1;
+  WL.tokens = Math.max(0, Math.floor(WL.tokens) || 0);
+  if (!WL.chapterTokens || typeof WL.chapterTokens !== 'object') WL.chapterTokens = {};
+  WL.shopBought = Math.max(0, Math.floor(WL.shopBought) || 0);
+  if (typeof WL.shopWeekKey !== 'string') WL.shopWeekKey = '';
+  return WL;
+}
+function weaponUnlocked(st, w) {
+  const WL = weaponLockEnsure(st);
+  if (WL.mode === 'open' || !WL.picked) return true; // 老存檔全開；選起始武器前不擋既有流程
+  return !!WL.unlocked[w];
+}
+function weaponPickPending(st) { const WL = weaponLockEnsure(st); return WL.mode === 'unlock' && !WL.picked; }
+function weaponPickStarter(st, w) {
+  const WL = weaponLockEnsure(st);
+  if (WL.mode !== 'unlock' || WL.picked || !GAME.weapons[w]) return null;
+  WL.picked = true; WL.starter = w; WL.unlocked = { [w]: 1 };
+  st.weapon = w;
+  if (st.equip && st.equip.weapons) for (const k of Object.keys(st.equip.weapons)) if (k !== w) delete st.equip.weapons[k]; // 起始配發照所選，不留預設銀的
+  ensureWeaponGear(st, w);
+  return { weapon: w, starter: w };
+}
+function weaponFreeReselectReady(st) {
+  const WL = weaponLockEnsure(st);
+  return WL.mode === 'unlock' && WL.picked && !WL.freeReselectUsed && st.main && (st.main.ch || 0) === 0 && !st.main.done;
+}
+function weaponFreeReselect(st, w) {
+  const WL = weaponLockEnsure(st);
+  if (!weaponFreeReselectReady(st) || !GAME.weapons[w] || WL.unlocked[w]) return null;
+  const from = WL.starter;
+  if (from) delete WL.unlocked[from]; // 原起始改回未解鎖
+  WL.unlocked[w] = 1; WL.starter = w; WL.freeReselectUsed = true;
+  if (st.weapon === from) { st.weapon = w; ensureWeaponGear(st, w); }
+  return { from, to: w, weapon: st.weapon };
+}
+function weaponUnlockWithToken(st, w) {
+  const WL = weaponLockEnsure(st);
+  if (WL.mode !== 'unlock' || !GAME.weapons[w]) return { ok: false, why: 'open-or-bad' };
+  if (WL.unlocked[w]) return { ok: false, why: 'already', tokens: WL.tokens };
+  if (WL.tokens < 1) return { ok: false, why: 'no-token', tokens: WL.tokens, short: 1 - WL.tokens };
+  WL.tokens -= 1; WL.unlocked[w] = 1;
+  return { ok: true, weapon: w, tokensLeft: WL.tokens };
+}
+function tokenBuyInfo(st) {
+  const WL = weaponLockEnsure(st), wk = petWeekKeyOf(dailyEnsure(st).date);
+  if (WL.shopWeekKey !== wk) { WL.shopWeekKey = wk; WL.shopBought = 0; }
+  const price = GAME.wlock.tokenPrice, left = Math.max(0, GAME.wlock.tokenWeekly - WL.shopBought), have = Math.floor(st.silver || 0);
+  return { price, weekly: GAME.wlock.tokenWeekly, bought: WL.shopBought, left, weekKey: wk, silver: have,
+    short: Math.max(0, price - have), can: WL.mode === 'unlock' && left > 0 && have >= price, mode: WL.mode, tokens: WL.tokens };
+}
+function tokenBuy(st) {
+  const info = tokenBuyInfo(st), WL = weaponLockEnsure(st);
+  if (WL.mode !== 'unlock') return { ok: false, why: 'open', ...info };
+  if (info.left <= 0) return { ok: false, why: 'weekly-limit', ...info };
+  if (info.short > 0) return { ok: false, why: 'not-enough-silver', ...info };
+  st.silver = info.silver - info.price;
+  WL.tokens += 1; WL.shopBought += 1;
+  return { ok: true, got: { token: 1 }, paidSilver: info.price, silverLeft: Math.floor(st.silver || 0),
+    tokens: WL.tokens, bought: WL.shopBought, left: info.left - 1, price: info.price, weekly: info.weekly, weekKey: info.weekKey };
+}
+
+
 /* ---------- 巡守司懸賞：同時三張，種類、星數隨機；完成一張就換一張新的 ----------
    討伐：擊倒指定魔物　清剿：在指定小地區擊倒魔物　破勢：剋制時擊倒　懸首：擊倒精英或首領
    巡守：在指定小地區待滿時間（重傷就重來，離開只是暫停）　登塔：在天陰塔通過幾層（重複挑戰也算） */
@@ -7669,6 +8046,7 @@ function claimBounty(st, rt, i) {
   st.silver += got.silver;
   if (R.soul) { const sv = Math.round(R.soul * bx); st.mats['精魄'] = (st.mats['精魄'] || 0) + sv; got.soul = sv; }
   if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
+  if (R.jade) { petEnsure(st).jade += R.jade; got.jade = R.jade; } // v0.56 靈契玉
   for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
   if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; got.gearTier = gearTier(it); const gt = gearTargetText(st, it); if (gt) got.gearTarget = gt; }
   if (R.fate && st.fate) { st.fate.free = (st.fate.free || 0) + R.fate; got.fate = R.fate; } // 白銀令：送一次尋命
@@ -7912,11 +8290,12 @@ function dailyTaskProgress(st, t) {
   return { cur: Math.max(0, Math.min(cur, t.n)), need: t.n, done: cur >= t.n };
 }
 function dailyGrant(st, rt, R) {
-  const got = { silver: 0, exp: 0, soul: 0, pages: 0, items: {}, gear: null, fateFree: 0, fateCard: null };
+  const got = { silver: 0, exp: 0, soul: 0, pages: 0, items: {}, gear: null, fateFree: 0, fateCard: null, jade: 0 };
   if (R.silverX) R = Object.assign({}, R, { silver: dailySilverBase(st) * R.silverX });
   if (R.silver) { st.silver += R.silver; got.silver = R.silver; }
   if (R.soul) { st.mats['精魄'] = (st.mats['精魄'] || 0) + R.soul; got.soul = R.soul; }
   if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
+  if (R.jade) { petEnsure(st).jade += R.jade; got.jade = R.jade; } // v0.56 靈契玉（全勤/簽到/月卡/基金）
   for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
   // v0.43.1 命盤未開（第二章〈尋命〉前）領到的免費尋命先存進 st.fate.free，不會遺失或過期，
   // 命盤打開後 fatePull 先扣免費次數；直接給的命格（fateStar）同樣先進命匣。
@@ -7947,7 +8326,7 @@ function dailyBonusReady(st) { const D = dailyEnsure(st); return !D.bonus && D.t
 function dailyClaimBonus(st, rt) {
   if (!dailyBonusReady(st)) return null;
   st.daily.bonus = true;
-  return { got: dailyGrant(st, rt, { silver: dailySilverBase(st) * 2, expPct: 0.05, soul: Math.round(40 + gOf(st.lv)) }) }; // v0.49 全勤不再給殘頁，改精魄
+  return { got: dailyGrant(st, rt, { silver: dailySilverBase(st) * 2, expPct: 0.05, soul: Math.round(40 + gOf(st.lv)), jade: 1 }) }; // v0.49 全勤不再給殘頁，改精魄；v0.56 全勤加靈契玉 1 顆（原獎勵全保留）
 }
 // 7 日簽到：第 7 天命盤已開給 ☆4 命格，未開給同等級名品（等值、不破壞平衡）；領完一輪下一天從第 1 天重來
 function signReward(st, day) {
@@ -7956,7 +8335,7 @@ function signReward(st, day) {
     { silver: B },
     { soul: 30 + gOf(st.lv) * 2, items: { [pot]: 5 } },
     { fateFree: 3, silver: B },
-    { pages: 1, soul: 60 + gOf(st.lv) * 2 }, // v0.49 簽到殘頁下修（3→1、2→1），補精魄
+    { pages: 1, soul: 60 + gOf(st.lv) * 2, jade: 2 }, // v0.49 簽到殘頁下修（3→1、2→1），補精魄；v0.56 第 4 天加靈契玉 2 顆（原獎勵全保留，不替換）
     { gearQ: 3, silver: B },
     { soul: 60 + gOf(st.lv) * 3, pages: 1 },
     (st.fate && st.fate.open) ? { fateStar: 4, silver: B } : { gearQ: 4, silver: B }
@@ -8021,18 +8400,18 @@ GAME.pay = {
   currency: 'TWD',
   month: { id: 'month', name: '巡守月卡', price: 150, silverPrice: 5000000, days: 30,
     instant: { fateFree: 10, silverX: 5 },                 // 購買當下立刻給（不用等明天）
-    daily: st => ({ silverX: 3, fateFree: 1, soul: 20 + gOf(st.lv) * 2 }) }, // 每天領，照等級放大
+    daily: st => ({ silverX: 3, fateFree: 1, soul: 20 + gOf(st.lv) * 2, jade: 1 }) }, // 每天領，照等級放大；v0.56 月卡每日加靈契玉 1 顆（原獎勵全保留）
   fund: { id: 'fund', name: '成長基金', price: 330, silverPrice: 12000000,
     // 過完一章領一份；晚買可補領已過的章節。獎勵全部是免費管道也拿得到的東西，只是提前/加量
     milestones: [
-      { ch: 0, reward: { fateFree: 5, silverX: 3 } },
-      { ch: 1, reward: { pages: 1, fateFree: 5, soul: 100 } },
-      { ch: 2, reward: { gearQ: 3, pages: 1, soul: 150 } },
-      { ch: 3, reward: { fateFree: 10, soul: 150 } },
-      { ch: 4, reward: { gearQ: 4, pages: 2, soul: 300 } },
-      { ch: 5, reward: { fateStar: 4, pages: 2, soul: 400, silverX: 5 } },
-      { ch: 6, reward: { fateFree: 10, pages: 2, soul: 500, silverX: 5 } }, // v0.44 第七章里程碑（價格不變，老買家直接多領一份）
-      { ch: 7, reward: { fateFree: 10, pages: 2, soul: 600, silverX: 5 } } // v0.48 第八章里程碑（價格不變，老買家直接多領一份）
+      { ch: 0, reward: { fateFree: 5, silverX: 3 , jade: 2 } },
+      { ch: 1, reward: { pages: 1, fateFree: 5, soul: 100 , jade: 2 } },
+      { ch: 2, reward: { gearQ: 3, pages: 1, soul: 150 , jade: 2 } },
+      { ch: 3, reward: { fateFree: 10, soul: 150 , jade: 2 } },
+      { ch: 4, reward: { gearQ: 4, pages: 2, soul: 300 , jade: 2 } },
+      { ch: 5, reward: { fateStar: 4, pages: 2, soul: 400, silverX: 5 , jade: 2 } },
+      { ch: 6, reward: { fateFree: 10, pages: 2, soul: 500, silverX: 5 , jade: 2 } }, // v0.44 第七章里程碑（價格不變，老買家直接多領一份）
+      { ch: 7, reward: { fateFree: 10, pages: 2, soul: 600, silverX: 5 , jade: 2 } } // v0.48 第八章里程碑（價格不變，老買家直接多領一份）
     ] },
   boost: { id: 'boost5', name: '門潮加速券 ×5', price: 90, silverPrice: 3000000, tickets: 5, hours: 2 }, // 用一張：2 小時經驗/銀兩/掉落 +50%（同門潮，不疊加）
   skins: [ // 純外觀，零戰力；武器皮膚適用全部 20 把（每把可分別裝），主城裝飾換主城氛圍
@@ -8198,10 +8577,11 @@ function hiddenReward(st, spot) {
   return R;
 }
 function grantExploreReward(st, rt, R) {
-  const got = { silver: 0, exp: 0, soul: 0, pages: 0, fateFree: 0, gem: null, mats: {} };
+  const got = { silver: 0, exp: 0, soul: 0, pages: 0, fateFree: 0, gem: null, mats: {}, jade: 0 };
   if (R.silver) { st.silver += R.silver; got.silver = R.silver; }
   if (R.soul) { st.mats['精魄'] = (st.mats['精魄'] || 0) + R.soul; got.soul = R.soul; }
   if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
+  if (R.jade) { petEnsure(st).jade += R.jade; got.jade = R.jade; } // v0.56 靈契玉（秘境）
   if (R.fateFree && st.fate) { st.fate.free = (st.fate.free || 0) + R.fateFree; got.fateFree = R.fateFree; }
   if (R.gem) { const gk = gainGem(st); got.gem = GAME.gems.types[gk].name; }
   for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; }
@@ -8274,6 +8654,7 @@ function secretWaveDone(st, rt) {
   if (rng() < 0.5) R.gem = 1;
   if (rng() < 0.25) R.pages = 1; // v0.49 秘境殘頁機率下修
   if (rng() < 0.4) R.fateFree = 2;
+  if (rng() < 0.3) R.jade = 1; // v0.56 秘境通關 30% 給靈契玉 1 顆
   const got = grantExploreReward(st, rt, R);
   emit(rt, Object.assign({ t: 'secretDone', got }, secretZoneInfo(run.zone)));
   rt.mode = 'search'; rt.wait = GAME.rules.searchSec; // v0.40.1 秘境打完直接接著巡守（每波結束已回復）
@@ -8302,6 +8683,8 @@ function rewardLines(got) {
   const soul = (got.soul || 0) + ((got.mats && got.mats['精魄']) || 0);
   if (soul) a.push('精魄 +' + num(soul));
   if (got.pages) a.push('天御殘頁 +' + num(got.pages) + ' 張');
+  if (got.jade) a.push('靈契玉 +' + num(got.jade) + ' 顆（到主城靈寵閣抽靈寵）');
+  if (got.token) a.push('擇器令 +' + num(got.token) + ' 個（到武器頁挑一把未解鎖武器解鎖）');
   const fateFree = (got.fateFree || 0) + (typeof got.fate === 'number' ? got.fate : 0);
   if (fateFree) a.push('免費尋命 +' + fateFree + ' 次');
   for (const k in got.items || {}) if (got.items[k]) a.push(k + ' ×' + num(got.items[k]));
@@ -8349,7 +8732,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
   atkShare, shareWord, atkSum,
   skillUpLv, barCount, setSlots, skillSets, onList, setMembers, setToggle, setsShown, switchSet, addSet, setPrice, shopBooks, skillLand, ultLv, ultMult, ultUpCost, upgradeUlt, ultGain, skillT, skillDmgX,
   payEnsure, payProduct, payPurchase, monthActive, monthDaysLeft, monthCanClaim, monthClaim, fundChapterDone, fundProgress, fundClaim, skinEquip, skinUnequip, skinOf, boostUse, boostActive, payHint,
-  castActive, hitMob, dmgCalc, behOf, milestoneFx, pickActive, skillValue, skillValues, skillUpDiff, equipCount, rollIdx, playableWeapons, autoSalvageable, gearOwner, salvageValue, namedDir, gearSetDefault, gearSetEnsure, gearAffixKeys, gearTargetHits, gearTargetMatch, gearTargetText, gearAutoProtected, affixLabel, GEAR_TARGET_MAX, gearTierNameOf, gearTierBaseMult, gearTierAffixMult, salvageMatPool, salvageText, matSources, matGoCheck, collectEnsure, collectState, collectPending, collectClaim, collectFxText
+  castActive, hitMob, dmgCalc, behOf, milestoneFx, pickActive, skillValue, skillValues, skillUpDiff, equipCount, rollIdx, playableWeapons, autoSalvageable, gearOwner, salvageValue, namedDir, gearSetDefault, gearSetEnsure, gearAffixKeys, gearTargetHits, gearTargetMatch, gearTargetText, gearAutoProtected, affixLabel, GEAR_TARGET_MAX, gearTierNameOf, gearTierBaseMult, gearTierAffixMult, salvageMatPool, salvageText, matSources, matGoCheck, collectEnsure, collectState, collectPending, collectClaim, collectFxText, newPetState, petEnsure, petById, petFxOf, petStateFx, petFxText, petRate5, petProbs, petPull, petSetActive, petStarCost, petStarUp, petFeedCost, petFeed, jadeBuyInfo, jadeBuy, petWeekKeyOf, newWeaponLock, openWeaponLock, weaponLockEnsure, weaponUnlocked, weaponPickPending, weaponPickStarter, weaponFreeReselectReady, weaponFreeReselect, weaponUnlockWithToken, tokenBuyInfo, tokenBuy, gearStar, gearStarMult, gearBaseAt, starFodderVal, starNeedTotal, findGearAnywhere, starFodderEligible, gearStarCost, gearStarUp, gearStarLabel
 };
 
 </script>
@@ -8695,8 +9078,8 @@ function saveInfoText(ex) {
 }
 function showSaveSummary(title, ex) { const el = $('#saveSummary'); if (el) el.innerHTML = saveBigHtml(title, ex); }
 // v0.29 主城
-const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '技能書', tower: '上天陰塔', fate: '尋命' };
-const TOWN_SHORT = { quest: '委託', shop: '藥鋪', mart: '雜貨', book: '書肆', tower: '天陰塔', fate: '尋命' };
+const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '技能書', tower: '上天陰塔', fate: '尋命', pet: '抽靈寵・靈契玉' };
+const TOWN_SHORT = { quest: '委託', shop: '藥鋪', mart: '雜貨', book: '書肆', tower: '天陰塔', fate: '尋命', pet: '靈寵閣' };
 function townOpen(k) { if (k === 'fate') { fateTab = 'pull'; openSheet('fate'); } else { townTab = k; openSheet('quest'); } }
 function cityNpc(k) { const C = st.inTown && cityById(st.inTown); return C ? C.npcs.find(n => n.k === k) : null; }
 // 店裡、巡守司頁面最上面那塊：在哪座城就換成哪座城的人，底下那句照主線走到哪裡說
@@ -8733,7 +9116,7 @@ function townGo(id) {
   if (!enterTown(st, rt, id)) return false;
   townFlush(); resetArena(); if (!isWide() && tab === 'map') { tab = null; renderTabs(); } renderAll(); save(); toast('抵達' + cityById(st.inTown).name); return true;
 }
-function townLeave() { if (!leaveTown(st, rt)) return; townFlush(); if (!isWide()) { tab = null; renderTabs(); } renderAll(); save(); toast('出城，回到「' + zoneById(st.zone).name + '」'); }
+function townLeave() { if (!leaveTown(st, rt)) return; townFlush(); petBattleLog(); if (!isWide()) { tab = null; renderTabs(); } renderAll(); save(); toast('出城，回到「' + zoneById(st.zone).name + '」'); }
 // v0.28 沿路小插曲、路上的事：便條一次一張，排隊輪流出來；每張 8 秒，點一下提早收
 const tnQ = []; let tnT = 0;
 function tnLine(l) { // 「（」開頭是旁白；「誰：句子」把說話者標出來
@@ -10144,7 +10527,7 @@ const TOWN_LOOK = {
   fc: { g: ['#6e5e55', '#5f5049', '#7d6c62'], stone: '#8a7c70', mort: '#5a4e46', roof: ['#5a2a26', '#7a3a32', '#9a4a3e'], wall: '#dccab0', wood: '#5a3426', lamp: 'rlantern', tree: { leaf: ['#7a3a2a', '#a8503a', '#d07a4a'] }, mood: 'lantern' }
 };
 // 招牌上的字（畫面上另外寫）
-const TOWN_SIGN = { tl: { quest: '巡守司', shop: '百草堂', mart: '萬寶齋', book: '書肆', tower: '天陰塔', fate: '星盤館' }, fc: { quest: '鳳城分部', shop: '百草堂', mart: '萬寶齋', book: '書攤', tower: '天陰塔', fate: '星盤' } };
+const TOWN_SIGN = { tl: { quest: '巡守司', shop: '百草堂', mart: '萬寶齋', book: '書肆', tower: '天陰塔', fate: '星盤館', pet: '靈寵閣' }, fc: { quest: '鳳城分部', shop: '百草堂', mart: '萬寶齋', book: '書攤', tower: '天陰塔', fate: '星盤', pet: '靈寵閣' } };
 // NPC 長相：h 頭髮、r 衣服、t 髮帶／腰帶、acc 配件
 const NPC_LOOK = {
   'tl:quest': { h: '#2b2420', r: '#2f4a5e', t: '#7fb0c8', acc: ['book'] },
@@ -10153,6 +10536,7 @@ const NPC_LOOK = {
   'tl:book': { h: '#6a6a6a', r: '#5e6070', t: '#c8c0a8', acc: ['scholar', 'book'] },
   'tl:tower': { h: '#2b2420', r: '#e6dccb', t: '#c9a45c', acc: ['lotus'] },
   'tl:fate': { h: '#d8d8d8', r: '#3a2f4a', t: '#c8a8e8', acc: ['hood', 'disc'] },
+  'tl:pet': { h: '#3a2a1a', r: '#7a5a2a', t: '#f2d58a', acc: ['bun', 'basket'] },
   'fc:quest': { h: '#1e1a1a', r: '#6a2e2a', t: '#7fb0c8', acc: ['book'] },
   'fc:shop': { h: '#2b2420', r: '#6a8a5a', t: '#f0e0c0', acc: ['basket'] },
   'fc:mart': { h: '#2a2420', r: '#7a4a3a', t: '#e0b050', acc: ['cap', 'abacus'] },
@@ -10238,10 +10622,10 @@ function townShop(kind, L, seed) {
 }
 // 主城的配置（相對城中心的廣場，地圖像素）：店面散在四周，中間空著給主角；deco 是不能點的房子、樹、燈、井
 const TOWN_PLAN = {
-  tl: { shops: { quest: [-26, -78], tower: [72, -104], shop: [-104, -26], mart: [100, -30], fate: [-84, 70], book: [86, 74] },
+  tl: { shops: { quest: [-26, -78], tower: [72, -104], shop: [-104, -26], mart: [100, -30], fate: [-84, 70], book: [86, 74], pet: [0, 118] },
     deco: [['well', 30, 34], ['tree', -150, -70], ['tree', 156, -78], ['tree', -40, 120], ['tree', 150, 140], ['lamp', -44, -22], ['lamp', 44, -24], ['lamp', -40, 42], ['lamp', 44, 44],
       ['house', -150, -120], ['house', 160, 30], ['house', -164, 20], ['house', 10, 150], ['house', -120, 150], ['bush', -60, 10], ['bush', 64, 4]] },
-  fc: { shops: { quest: [8, -86], tower: [-92, -100], shop: [102, -42], mart: [-104, -18], book: [-80, 72], fate: [94, 68] },
+  fc: { shops: { quest: [8, -86], tower: [-92, -100], shop: [102, -42], mart: [-104, -18], book: [-80, 72], fate: [94, 68], pet: [-8, 122] },
     deco: [['bell', -30, 34], ['tree', 150, -96], ['tree', -156, 50], ['tree', 40, 130], ['lamp', -46, -20], ['lamp', 46, -20], ['lamp', -44, 44], ['lamp', 48, 46], ['lamp', 0, 100],
       ['house', 160, -120], ['house', -160, -130], ['house', 160, 140], ['house', -150, 150], ['house', 156, 10], ['bush', 64, 10]] }
 };
@@ -11279,6 +11663,25 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.57.0', d: '2026-12-26', items: [
+    '新遊戲改成先選起始武器：開局最前面（教學戰之前，跳過教學也一樣）列出 20 把武器，點任一把看立繪、種類、定位、基礎數值、三招式＋天御和專屬被動，確認後才開始。起始武器即所選，裝備、招式、對話都照所選武器走',
+    '武器逐把解鎖：20 把數值與招式全部能看，但能換上出戰的要先解鎖。每打完一章主線給 1 個「擇器令」（領取時逐項明細），到武器頁自己挑一把未解鎖武器解鎖，確認窗寫明消耗與剩餘；商店也能買擇器令（每週限購 1 個、300 萬銀兩，本地時間週一重置）',
+    '第一章主線結束前，可免費重選起始武器一次：換成任一把，原起始武器改回未解鎖，用掉後不再免費。已解鎖的武器照舊可隨時更換',
+    '老存檔（v0.57 之前建立的）直接全開不鎖，不會跳選武器，匯入存檔碼或雲端同步也不會被誤鎖',
+  ] },
+  { v: '0.56.0', d: '2026-12-26', items: [
+    '新增靈寵系統：三座主城（天霖市、鳳城、天閣城）都有「靈寵閣」，用新的稀有貨幣「靈契玉」抽靈寵，單抽 1 顆、十連 10 顆，自己按、逐隻翻牌，結果逐隻列明細。共 12 隻靈寵，分 ☆2 普通／☆3 優良／☆4 稀有／☆5 傳說四檔，每隻有定位和被動（攻擊、血量、經驗、掉落、剋制、回氣、藥效、攻速等組合）',
+    '機率與保底：☆5 0.6%、☆4 5.4%、☆3 34%、☆2 60%。90 抽硬保底（距上次 ☆5 滿 90 抽必出，抽中重置），第 75 抽起軟保底、☆5 機率每抽 +6 個百分點；十連保底 ☆4 以上至少一隻。保底計數和目前 ☆5 機率在靈寵閣看得到',
+    '靈契玉免費可得：每日委託全勤 +1、7 日簽到第 4 天 +2（原獎勵照舊，另外加的）、天陰塔守塔者首殺 +1、秘境通關 30% +1、成長基金各章 +2、月卡每日 +1；商店可銀兩限購（每週 3 顆、每顆 200 萬銀兩，週一重置）。點靈寵閣的靈契玉可以看完整來源清單。第一次進遊戲給新手禮 3 顆，只給一次',
+    '出戰 1 隻被動全額生效，戰鬥畫面左下會顯示出戰靈寵；其餘收藏給小比例收藏加成，每項封頂 +2%。重複抽到轉成碎片升星（最高 ★5，星越高被動越強），餵地區材料升等級（上限照你的等級）；升星、餵食前都寫明消耗、還差多少和被動前後對照',
+    '老存檔照舊能玩，靈契玉從新手禮 3 顆開始。順手修一個上一版分解按鈕的語法錯誤',
+  ] },
+  { v: '0.55.0', d: '2026-12-26', items: [
+    '新增裝備精煉升星：每件裝備都可以升到 5 星，每星基礎值 +4%，5 星基礎值 +20%。只加基礎值（攻擊、血量、防禦），詞條數值不會跟著放大，不會膨脹。星在裝備上，換裝、洗練、傳承、名品淬鍊都保留',
+    '升一星要吃同部位裝備（武器要同武器種類；品質、階級越高，星值越多，多出的星值會累積到下一星，不浪費），再加該裝備等級地區的材料和銀兩。在裝備頁點「精煉升星」會先跳確認窗，逐項寫吃掉哪幾件、星值多少、基礎值從多少變多少、材料和銀兩有／需要多少；不夠會明講還差多少，不會扣東西',
+    '保護：符合目標追蹤、上鎖、穿戴中的裝備永遠不會被吃掉；名品、套裝和已經升星過的裝備也不會被自動選為素材。升星過的裝備不會被自動分解或一鍵分解，手動分解照舊可以，而且會多給精魄和地區材料，明細會寫含升星返還多少',
+    '提醒：自動分解設定會先把同部位素材分解掉。要留素材升星，先到裝備「行囊」把自動分解調低或關掉。老存檔的裝備星等預設 0 星，照舊能玩',
+  ] },
   { v: '0.54.0', d: '2026-12-26', items: [
     '新增圖鑑收集加成：在「圖鑑」頁多了三條收集進度——魔物收集（擊倒過幾種）、材料收集（持有過幾種，花掉也算）、地區探索（幾個地方全部探索完）。每條線收集到 25／50／75／100% 各給一階永久加成，達成自動生效',
     '加成總量封頂：魔物收集全滿攻擊 +2%、地區探索全滿血量 +2%、材料收集全滿經驗和掉落各 +2%，不會膨脹。圖鑑頁會顯示每條線目前進度、下一階還差多少、已生效的加成清單',
@@ -11917,6 +12320,7 @@ function renderHero() {
   let c = rankName(rg) + rx;
   for (const k in st.buffs) c += '・<span class="buff">' + st.buffs[k].item.slice(0, 2) + ' ' + mmss(st.buffs[k].t) + '</span>';
   if (c !== lastChips) { $('#pChips').innerHTML = c; lastChips = c; }
+  renderPetChip();
 }
 function zoneLvText(z) { return 'Lv.' + z.lv[0] + (z.lv[1] > z.lv[0] ? '～' + z.lv[1] : ''); }
 function renderLoc() {
@@ -12080,6 +12484,7 @@ function boostText(k) {
   if (B.reso) a.push('共鳴 +' + Math.round(B.reso * 100) + '%');
   if (B.bond) a.push('命格羈絆 +' + (B.bond * 100).toFixed(1).replace(/\.0$/, '') + '%');
   if (B.collect) a.push('圖鑑收集 +' + (B.collect * 100).toFixed(1).replace(/\.0$/, '') + '%');
+  if (B.pet) a.push('靈寵（出戰＋收藏） +' + (B.pet * 100).toFixed(1).replace(/\.0$/, '') + '%');
   return (k === 'exp' ? '經驗加成：' : '掉落加成（材料、裝備）：') + a.join('、');
 }
 function renderUlt() {
@@ -12293,7 +12698,7 @@ function renderPanel() {
   } else if (tab === 'quest' && !st.inTown) {
     p.innerHTML = townGate('委託、買藥、技能書、上天陰塔都在主城裡。');
   } else if (tab === 'quest') {
-    let h = '<div class="subtabs five">' + [['quest', '委託'], ['shop', '百草堂'], ['mart', '萬寶齋'], ['book', '書肆'], ['tower', '天陰塔']].map(([k, n]) => '<button data-town="' + k + '" class="' + (townTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+    let h = '<div class="subtabs six">' + [['quest', '委託'], ['shop', '百草堂'], ['mart', '萬寶齋'], ['book', '書肆'], ['tower', '天陰塔'], ['pet', '靈寵閣']].map(([k, n]) => '<button data-town="' + k + '" class="' + (townTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
     if (townTab === 'quest') {
       const N = GAME.npcs, B = GAME.bounty, left = B.streakEvery - ((st.bounty.streak || 0) % B.streakEvery);
       const CQ = cityNpc('quest') || N.quest, CQc = !!cityNpc('quest');
@@ -12315,9 +12720,17 @@ function renderPanel() {
       h += bookPanel();
     } else if (townTab === 'tower') {
       h += towerPanel();
+    } else if (townTab === 'pet') {
+      h += petPanel();
     } else if (!featureOpen(st, 'shop')) {
       h += '<div class="npc quest locked"><p>百草堂還沒開門。完成主線〈百草〉後開放。</p></div>';
     } else {
+      { const ti = tokenBuyInfo(st), WL = weaponLockEnsure(st); // v0.57 擇器令銀兩限購（解鎖版；老存檔全開不用買）
+        h += '<div class="sec"><h3>擇器令限購</h3><p class="note">擇器令用來解鎖武器（武器頁挑一把未解鎖的解鎖）。每打完一章主線也會給 1 個。' +
+          (WL.mode === 'open' ? '你的存檔是 v0.57 之前建立的，20 把武器已全開，不用買擇器令。' :
+          '持有擇器令 <b>' + fmt(ti.tokens) + ' 個</b>・本週已買 ' + ti.bought + '／' + ti.weekly + ' 個（還可買 ' + ti.left + ' 個）・每個 ' + fmt(ti.price) + ' 銀兩・目前銀兩 ' + fmt(ti.silver) +
+          (ti.left <= 0 ? '・<span style="color:var(--gold)">本週限購已買完，本地時間週一重置</span>' : ti.short > 0 ? '・<span style="color:var(--gold)">銀兩還差 ' + fmt(ti.short) + '</span>' : '') + '。週限購本地時間週一重置。') +
+          '</p>' + (WL.mode === 'unlock' ? '<button class="btn ghost" id="tokenBuy" style="margin-top:6px"' + (ti.can ? '' : ' disabled') + '>買 1 個擇器令（' + fmt(ti.price) + ' 銀兩）</button>' : '') + '</div>'; }
       const S = GAME.shopNpc;
       h += cityHdr('shop', S, '#2f4a3a', '#d6efe0', '') + '<p class="note" style="margin:-4px 0 10px">回復藥、增益藥都用銀兩買。增益藥用的藥材越來越貴，價錢會跟著你的等級走。</p>';
       h += '<div class="sec"><h3>回復藥</h3>';
@@ -12337,12 +12750,18 @@ function renderPanel() {
     p.innerHTML = h;
   } else if (tab === 'weapon') {
     if (!selWeapon) selWeapon = st.weapon;
-    let h = '<div class="wgroups">';
+    const WL57 = weaponLockEnsure(st);
+    let h = WL57.mode === 'open'
+      ? '<p class="note" style="margin-bottom:8px">你的存檔是 v0.57 之前建立的，20 把武器全開，可隨時更換。</p>'
+      : '<p class="note" style="margin-bottom:8px">已解鎖 <b>' + Object.keys(WL57.unlocked).length + '／20</b> 把・擇器令持有 <b>' + fmt(WL57.tokens) + ' 個</b>（每打完一章主線給 1 個，商店每週限購 1 個、' + fmt(GAME.wlock.tokenPrice) + ' 銀兩）。未解鎖武器的數值與招式照常能看，解鎖後才能換上出戰。' +
+        (weaponFreeReselectReady(st) ? '<br><span style="color:var(--gold)">第一章主線結束前，可免費重選起始武器一次</span>（點一把未解鎖武器，選「免費重選」；原起始武器會改回未解鎖）。' : '') + '</p>';
+    h += '<div class="wgroups">';
     for (const g of GAME.groups) {
       h += '<div class="wgroup"><h4>' + g.name + '</h4><div class="wrow">';
       for (const ch of g.members) {
         const w = GAME.weapons[ch], todo = !w.stars;
-        h += '<button class="wt ' + (todo ? 'todo' : w.role === '防' ? 'def' : 'out') + (ch === st.weapon ? ' cur' : '') + (ch === selWeapon ? ' sel' : '') + '" data-w="' + ch + '"><span class="seal">' + ch + '</span>' + w.weapon + '</button>';
+        const locked57 = !weaponUnlocked(st, ch);
+        h += '<button class="wt ' + (todo ? 'todo' : w.role === '防' ? 'def' : 'out') + (ch === st.weapon ? ' cur' : '') + (ch === selWeapon ? ' sel' : '') + '" data-w="' + ch + '" style="' + (locked57 ? 'opacity:.55' : '') + '"><span class="seal">' + ch + '</span>' + w.weapon + (locked57 ? ' 🔒' : WL57.starter === ch ? '（起始）' : '') + '</button>';
       }
       h += '</div></div>';
     }
@@ -12362,8 +12781,13 @@ function renderPanel() {
         (ml2 >= 3 && vi !== null ? '　<span style="color:var(--gold)">變招・' + (vi === 0 ? '鋒式' : '守式') + '「' + variantOf(selWeapon, vi).name + '」</span>' : '') + '</div>'; }).join('') +
         '<div><b style="color:#f2d58a">' + GAME.ult.name + '・' + GAME.ults[selWeapon].name + '</b>　Lv.' + GAME.ult.lv + (ultKnown(st, selWeapon) ? '' : '・<span style="color:var(--gold)">未讀書</span>') + '　' + GAME.ults[selWeapon].desc + '</div></div>';
       h += '<p class="note" style="margin-top:8px">已分配 ' + (pointsTotal(st) - pointsFree(st, selWeapon)) + '／' + pointsTotal(st) + ' 點</p>';
-      h += selWeapon === st.weapon ? '<p class="note">目前使用中。</p>' :
-        '<button class="btn ghost" id="doSwap" style="margin-top:10px">換成' + wName(selWeapon) + '</button>';
+      if (selWeapon === st.weapon) h += '<p class="note">目前使用中。</p>';
+      else if (weaponUnlocked(st, selWeapon)) h += '<button class="btn ghost" id="doSwap" style="margin-top:10px">換成' + wName(selWeapon) + '</button>';
+      else { // v0.57 未解鎖：數值招式照常看，解鎖方式與消耗明講
+        h += '<p class="note" style="margin-top:10px;color:var(--gold)">🔒 尚未解鎖，不能換上出戰。解鎖方式：用擇器令 1 個（目前持有 ' + fmt(WL57.tokens) + ' 個' + (WL57.tokens < 1 ? '，還差 ' + (1 - WL57.tokens) + ' 個——每打完一章主線給 1 個，或到商店買（每週限購 1 個、' + fmt(GAME.wlock.tokenPrice) + ' 銀兩）' : '') + '）。</p>' +
+          '<button class="btn ghost" id="unlockWeapon" style="margin-top:6px"' + (WL57.tokens >= 1 ? '' : ' disabled') + '>用擇器令解鎖' + wName(selWeapon) + '（消耗 1 個，解鎖後剩 ' + Math.max(0, WL57.tokens - 1) + ' 個）</button>' +
+          (weaponFreeReselectReady(st) ? '<button class="btn ghost" id="freeReselect" style="margin-top:6px">免費重選起始武器為' + wName(selWeapon) + '（第一章結束前限一次，原起始' + wName(WL57.starter) + '改回未解鎖）</button>' : '');
+      }
     } else h += '<p class="note" style="margin-top:8px">這把武器的星數還在設定中。</p>';
     { const WF = GAME.weaponFx[selWeapon]; if (WF) h += '<p class="note" style="margin-top:6px">專屬被動・<b style="color:var(--gold)">' + WF.name + '</b>：' + WF.desc + '</p>'; }
     { const v0 = variantOf(selWeapon, 0), v1 = variantOf(selWeapon, 1); // v0.46 專屬變招兩式與目前已選
@@ -12374,7 +12798,7 @@ function renderPanel() {
         '<br>目前已選：' + (picked.length ? picked.join('、') : '還沒有招式升到 Lv.3') + '</p>'; }
     { const sk = payEnsure(st).skins.weapon[selWeapon], so = GAME.pay.skins.find(x => x.id === sk); if (so) h += '<p class="note" style="margin-top:6px">外觀皮膚・<b style="color:' + so.color + '">' + so.name + '</b>：' + so.desc + '（商店頁可換）</p>'; }
     if (w.heal) h += '<p class="note" style="margin-top:6px">' + (w.role === '防' ? '防禦型治療：靠煉丹回血、減少受到的魔法傷害，打得慢但倒得少。' : '輸出型治療：琴音打出去的傷害會轉成血量，越能打越能回。') + '</p>';
-    h += '</div><p class="note" style="margin-top:8px">設定上御劍者原則上一人一把武器，遊戲裡先開放更換方便測試。等級、防具、部位強化、命格共用，武器部位每把分開。名器的方向：' + Object.entries(GAME.gear.dirs).map(([k, v]) => k + '＝' + v.desc).join('、') + '。</p>';
+    h += '</div><p class="note" style="margin-top:8px">' + (WL57.mode === 'open' ? '設定上御劍者原則上一人一把武器，你的存檔全開可隨時更換。' : '設定上御劍者原則上一人一把武器；解鎖的武器可隨時更換，未解鎖的先看數值招式、之後用擇器令解鎖。') + '等級、防具、部位強化、命格共用，武器部位每把分開。名器的方向：' + Object.entries(GAME.gear.dirs).map(([k, v]) => k + '＝' + v.desc).join('、') + '。</p>';
     p.innerHTML = h;
   } else if (tab === 'codex') {
     p.innerHTML = '<div class="subtabs s3"><button data-cxt="mob" class="' + (cxTab === 'mob' ? 'on' : '') + '">魔物圖鑑' + (codexReady() ? ' <span class="k-gold">●</span>' : '') + '</button><button data-cxt="story" class="' + (cxTab === 'story' ? 'on' : '') + '">劇情日誌</button><button data-cxt="trail" class="' + (cxTab === 'trail' ? 'on' : '') + '">沿路</button></div>' + (cxTab === 'story' ? storyPanel() : cxTab === 'trail' ? trailPanel() : codexPanel());
@@ -12535,6 +12959,12 @@ function payPanel() {
   h += '<div class="sec" style="margin-top:14px"><h3>門潮加速券</h3><p class="note">用一張開 2 小時門潮加成（經驗、銀兩、掉落 +50%），跟門潮時段同值、不疊加。離線結算也吃得到。</p></div>' +
     '<div class="npc quest"><div class="goal">持有 ' + P.boost.tickets + ' 張' + (bAct ? '，加速進行中（到 ' + new Date(P.boost.until).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }) + '）' : '') + '</div>' +
     '<div class="ptbar"><button class="btn" data-payboost="1"' + (P.boost.tickets > 0 ? '' : ' disabled') + '>用一張加速券</button>' + buyBtn('boost5', GP.boost.silverPrice) + '</div></div>';
+  // v0.56 靈契玉銀兩限購
+  const JI = jadeBuyInfo(st);
+  h += '<div class="sec" style="margin-top:14px"><h3>靈契玉限購</h3><p class="note">靈契玉是抽靈寵專用的稀有貨幣，主要靠免費來源拿（點靈寵閣裡的靈契玉看來源清單）。商店每週限購 ' + JI.weekly + ' 顆、每顆 ' + fmt(JI.price) + ' 銀兩，本地時間週一重置（本週從 ' + JI.weekKey + ' 起算）。</p></div>' +
+    '<div class="npc quest"><div class="goal">持有靈契玉 ' + petEnsure(st).jade + ' 顆・本週已買 ' + JI.bought + '／' + JI.weekly + ' 顆（還可買 ' + JI.left + ' 顆）</div>' +
+    '<p class="note" style="margin-top:8px">' + (JI.left <= 0 ? '本週買滿了，週一重置後再來。' : JI.short > 0 ? '銀兩不夠，還差 ' + fmt(JI.short) + ' 銀兩。' : '買 1 顆：扣 ' + fmt(JI.price) + ' 銀兩，靈契玉 +1 顆，買完剩 ' + fmt(JI.silver - JI.price) + ' 銀兩。') + '</p>' +
+    '<div class="ptbar one"><button class="btn" data-jadebuy="1"' + (JI.can ? '' : ' disabled') + '>買靈契玉 1 顆・' + fmt(JI.price) + ' 銀兩</button></div></div>';
   // 外觀
   const curW = skinOf(st, 'weapon'), curT = skinOf(st, 'town');
   h += '<div class="sec" style="margin-top:14px"><h3>外觀</h3><p class="note">純外觀、零戰力。武器皮膚適用全部 20 把（每把分別裝）；目前' + wName(st.weapon) + '：' + (curW ? curW.name : '原色') + '，主城裝飾：' + (curT ? curT.name : '無') + '。</p></div>';
@@ -12547,6 +12977,161 @@ function payPanel() {
   }
   return h;
 }
+
+/* ---------- v0.56 靈寵閣 ---------- */
+const PET_TIER = { 2: '普通', 3: '優良', 4: '稀有', 5: '傳說' };
+const PET_C = { 2: '#8b8fa3', 3: '#5fa8e0', 4: '#b47ef0', 5: '#f4b93f' };
+let petReveal = null, petLast = null;
+function petPityText() {
+  const P = petEnsure(st), next = P.since5 + 1, rate = petRate5(P.since5);
+  return '保底計數：距上次 ☆5 已抽 ' + P.since5 + ' 抽（下一抽是第 ' + next + ' 抽，☆5 機率 ' + (Math.round(rate * 1000) / 10) + '%' +
+    (next >= GAME.pet.hard ? '，這一抽必出 ☆5' : next >= GAME.pet.softStart ? '，軟保底中，每抽 +6 個百分點' : '，第 75 抽起軟保底、第 90 抽必出') +
+    '；還差 ' + Math.max(0, GAME.pet.hard - P.since5) + ' 抽到硬保底，抽中 ☆5 計數重置）';
+}
+function showJadeInfo() {
+  const P = petEnsure(st), JI = jadeBuyInfo(st);
+  $('#modalBody').innerHTML = '<div class="matinfo"><h2>靈契玉</h2><div class="sub">持有 ' + P.jade + ' 顆</div>' +
+    '<p class="desc">抽靈寵專用的稀有貨幣：主城靈寵閣單抽 1 顆、十連 10 顆。稀有但免費可得，免費約每週 10–15 顆，約 6–9 週攢到一次 90 抽硬保底。</p>' +
+    '<h4>哪裡拿</h4><ul>' + GAME.pet.sources.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+    '<h4>目前狀態</h4><ul><li>' + petPityText() + '</li><li>商店限購：本週已買 ' + JI.bought + '／' + JI.weekly + ' 顆（還可買 ' + JI.left + ' 顆），每顆 ' + fmt(JI.price) + ' 銀兩，本地時間週一重置</li></ul>' +
+    '<div style="height:12px"></div><button class="btn" id="closeModal">知道了</button></div>';
+  $('#modal').classList.remove('hidden');
+}
+function petGiftNotice(delay) {
+  const P = petEnsure(st);
+  if (!P.giftPending || introPending(st)) return;
+  const show = () => {
+    if (!petEnsure(st).giftPending) return;
+    petEnsure(st).giftPending = false;
+    addLog('<span class="k-gold">靈寵閣開張：新手靈契玉 +3 顆（只給一次）。到主城「靈寵閣」抽靈寵。</span>');
+    showReward('靈寵閣開張', { jade: GAME.pet.gift }, '新手禮，只給一次。到主城靈寵閣抽靈寵（單抽 1 顆、十連 10 顆）');
+    save();
+  };
+  if (delay) setTimeout(show, delay); else show();
+}
+function petBattleLog() { // 出戰被動是常駐百分比：出城/換寵時記一次生效，不每秒洗版
+  const PF = petStateFx(st);
+  if (PF.activeName) addLog('<span class="k-gold">靈寵出戰：' + PF.activeName + ' 被動生效（' + petFxText(PF.active) + '，常駐）' + (Object.keys(PF.collection).length ? '；收藏加成 ' + petFxText(PF.collection) : '') + '</span>');
+}
+function renderPetChip() {
+  const el = $('#petChip'); if (!el || !st) return;
+  const P = petEnsure(st), def = P.active && petById(P.active), o = def && P.owned[P.active];
+  if (!def || !o || st.inTown) { el.classList.add('hidden'); return; }
+  const html = '<span class="seal" style="background:' + def.color + ';color:#1d1a17">' + def.seal + '</span><span>' + def.name + ' ★' + o.star + ' Lv.' + o.lv + '</span>';
+  if (el.innerHTML !== html) el.innerHTML = html;
+  el.classList.remove('hidden');
+}
+function petPanel() {
+  const P = petEnsure(st), PF = petStateFx(st), PN = cityNpc('pet');
+  let h = PN ? cityHdr('pet', PN, '#3a2f14', '#f2d58a', '') : '';
+  h += '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">靈寵閣</h3>' +
+    '<p>用靈契玉抽靈寵。出戰 1 隻被動全額生效，其餘收藏給小比例收藏加成（每項封頂 +2%）。重複抽到轉成碎片升星，餵地區材料升等級（上限照你的等級）。</p>' +
+    '<div class="ptbar" style="margin-top:8px"><button class="jadebtn" data-jadeinfo="1">靈契玉 ×' + P.jade + '（點看來源）</button></div>' +
+    '<p class="note" style="margin-top:8px">' + petPityText() + '<br>機率：☆5 傳說 0.6%、☆4 稀有 5.4%、☆3 優良 34%、☆2 普通 60%（同檔內每隻等機率）。十連保底 ☆4 以上至少一隻。免費約每週 10–15 顆玉，約 6–9 週一次硬保底。</p>' +
+    '<div class="fpull"><button class="btn" data-petpull="1"' + (P.jade >= 1 ? '' : ' disabled') + '>單抽<small>1 顆靈契玉' + (P.jade >= 1 ? '' : '（還差 ' + (1 - P.jade) + ' 顆）') + '</small></button>' +
+    '<button class="btn" data-petpull="10"' + (P.jade >= 10 ? '' : ' disabled') + '>十連<small>10 顆靈契玉・保底 ☆4 以上' + (P.jade >= 10 ? '' : '（還差 ' + (10 - P.jade) + ' 顆）') + '</small></button></div>' +
+    '<p class="note">收藏 ' + PF.ownedCount + '／' + GAME.pet.list.length + ' 隻' + (PF.activeName ? '・出戰「' + PF.activeName + '」被動：' + petFxText(PF.active) : '・還沒有出戰靈寵') +
+    '<br>收藏加成（未出戰的每隻給 10%，每項封頂 +2%）：' + petFxText(PF.collection) + '<br>靈寵加成合計：' + petFxText(PF.total) + '</p></div>';
+  if (petLast) h += '<div class="sec"><h3>上次抽到的</h3><div class="flast">' + petLast.map(r =>
+    '<div' + (r.rarity >= 4 ? ' class="goldrow"' : '') + '><span class="fst" style="color:' + PET_C[r.rarity] + '">☆' + r.rarity + '</span> ' + r.name +
+    '<small>' + (r.isNew ? '新' : '重複，碎片 +' + r.shards + '（共 ' + r.shardsTotal + '）') + (r.viaHard ? '・硬保底' : r.viaSoft ? '・軟保底' : '') + (r.viaTen ? '・十連保底' : '') + '</small></div>').join('') + '</div></div>';
+  const feedMats = Object.keys(GAME.materials).filter(k => k !== '精魄' && k !== '天陰蓮心' && (st.mats[k] || 0) > 0)
+    .sort((a, b) => (st.mats[b] || 0) - (st.mats[a] || 0));
+  h += '<div class="petgrid">' + GAME.pet.list.slice().sort((a, b) => b.rarity - a.rarity).map(def => {
+    const o = P.owned[def.id], isActive = P.active === def.id;
+    let x = '<div class="petcard' + (isActive ? ' active' : o ? '' : ' locked') + '"><div class="ph2"><span class="seal mid" style="background:' + def.color + ';color:#1d1a17">' + def.seal + '</span>' +
+      '<div><b>' + def.name + '</b> <span style="color:' + PET_C[def.rarity] + '">☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '</span><br><span class="note">' + def.role + (o ? '・升星 ★' + o.star + '／5・Lv.' + o.lv + '／' + Math.max(1, st.lv) + '・碎片 ' + o.shards : '・未擁有') + (isActive ? '・<b>出戰中</b>' : '') + '</span></div></div>' +
+      '<p class="note" style="margin:6px 0">' + def.desc + '<br>被動' + (o ? '（目前）：' + petFxText(petFxOf(def, o.star, o.lv)) : '（滿星滿等）：' + petFxText(petFxOf(def, 5, 60))) + '</p>';
+    if (o) {
+      const sc = petStarCost(st, def.id), fc = petFeedCost(st, def.id);
+      x += '<div class="ptbar"><button class="btn' + (isActive ? ' ghost' : '') + '" data-petactive="' + def.id + '"' + (isActive ? ' disabled' : '') + '>' + (isActive ? '出戰中' : '換牠出戰') + '</button>' +
+        '<button class="btn ghost" data-petstar="' + def.id + '"' + (sc.maxed || !sc.ok ? ' disabled' : '') + '>' +
+        (sc.maxed ? '已滿星 ★5' : '升星 ★' + sc.star + '→★' + sc.toStar + '（碎片 ' + sc.have + '／' + sc.need + (sc.short ? '，還差 ' + sc.short : '') + '）') + '</button></div>';
+      if (!sc.maxed) x += '<p class="note">升星後被動：' + petFxText(sc.fxBefore) + ' → ' + petFxText(sc.fxAfter) + '</p>';
+      if (fc.maxed) x += '<p class="note">等級已達上限 Lv.' + fc.cap + '（照你的等級，你升級後上限跟著漲）。</p>';
+      else x += '<div class="ptbar"><select id="petFeedMat-' + def.id + '" aria-label="餵食材料">' +
+        (feedMats.length ? feedMats.map(k => '<option value="' + k + '">' + k + '（持有 ' + fmt(st.mats[k]) + '）</option>').join('') : '<option value="">沒有地區材料</option>') + '</select>' +
+        '<button class="btn ghost" data-petfeed="' + def.id + '"' + (feedMats.length ? '' : ' disabled') + '>餵食升 Lv.' + fc.lv + '→' + fc.toLv + '（材料 ×' + fc.n + '）</button></div>' +
+        '<p class="note">餵食後被動：' + petFxText(fc.fxBefore) + ' → ' + petFxText(fc.fxAfter) + '。地區材料任選一種，精魄和天陰蓮心不能餵。</p>';
+    }
+    return x + '</div>';
+  }).join('') + '</div>';
+  return h;
+}
+function petPullShow(n) {
+  const P = petEnsure(st);
+  if (P.jade < n) { toast('靈契玉不夠：要 ' + n + ' 顆，你有 ' + P.jade + ' 顆，還差 ' + (n - P.jade) + ' 顆。點靈契玉看來源', 2, 3600); return; }
+  $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">靈寵閣・' + (n === 10 ? '十連保底 ☆4 以上一隻' : '單抽') + '</div><h2>抽靈寵</h2>' +
+    '<div class="ipull' + (n === 1 ? ' one' : '') + '">' + Array.from({ length: n }, () =>
+      '<div class="icard"><div class="in"><div class="bk">寵</div><div class="fc"></div></div></div>').join('') + '</div>' +
+    '<p class="note">' + petPityText() + '<br>機率：☆5 0.6%、☆4 5.4%、☆3 34%、☆2 60%。花費 ' + n + ' 顆靈契玉（你有 ' + P.jade + ' 顆，抽完剩 ' + (P.jade - n) + ' 顆）。</p>' +
+    '<button class="btn ipullBtn" data-petpullgo="' + n + '">' + (n === 10 ? '十連（10 顆）' : '單抽（1 顆）') + '</button>' +
+    '<button class="btn ghost" id="closeModal" style="margin-top:8px">先不要</button>';
+  $('#modal').classList.remove('hidden');
+}
+function petPullGo(btn) {
+  const n = +btn.dataset.petpullgo;
+  if (btn.disabled) return; btn.disabled = true;
+  const r = petPull(st, n);
+  if (!r.ok) { btn.disabled = false; toast('靈契玉不夠，還差 ' + r.short + ' 顆', 2, 3600); return; }
+  petLast = r.results;
+  const cards = [...document.querySelectorAll('#modalBody .icard')];
+  r.results.forEach((x, i) => {
+    const def = petById(x.id);
+    cards[i].querySelector('.fc').innerHTML = '<span class="fst" style="color:' + PET_C[x.rarity] + '">☆' + x.rarity + '</span>' + x.name +
+      '<small>' + x.role + '・' + (x.isNew ? '新' : '碎片 +' + x.shards) + '</small>';
+    if (x.rarity >= 4) cards[i].classList.add('gold');
+  });
+  btn.outerHTML = '<p class="note" id="petPullHint" style="text-align:center">點畫面全部顯示</p>';
+  const closeBtn = $('#closeModal'); if (closeBtn) closeBtn.remove();
+  addLog('<span class="k-gold">抽靈寵 ' + n + ' 抽（靈契玉 -' + r.cost + '，剩 ' + r.jadeLeft + ' 顆），獲得：' +
+    r.results.map(x => '☆' + x.rarity + ' ' + x.name + (x.isNew ? '（新）' : '（重複，碎片 +' + x.shards + '，共 ' + x.shardsTotal + '）')).join('、') +
+    '。保底計數 ' + r.since5 + '／' + GAME.pet.hard + '</span>');
+  rt.d = derive(st); save(); renderAll();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  petReveal = { cards, results: r.results, n: 0, tm: 0, r };
+  const step = () => {
+    if (!petReveal) return;
+    if (petReveal.n >= cards.length) { petRevealDone(); return; }
+    const i = petReveal.n++, x = r.results[i];
+    cards[i].classList.add('on');
+    if (x.rarity >= 5) { audPlay('quest'); ultShow('☆5　' + x.name, '靈寵', true); }
+    petReveal.tm = setTimeout(step, reduced ? 30 : 280);
+  };
+  petReveal.tm = setTimeout(step, reduced ? 30 : 350);
+}
+function petRevealAll() {
+  if (!petReveal) return;
+  clearTimeout(petReveal.tm);
+  petReveal.cards.forEach(c => c.classList.add('on'));
+  petRevealDone();
+}
+function petRevealDone() {
+  if (!petReveal) return;
+  const r = petReveal.r; petReveal = null;
+  const hint = $('#petPullHint');
+  const detail = '<p class="note" style="margin-top:10px">這次抽到（逐隻明細）：</p><ul class="rewlist">' + r.results.map(x =>
+    '<li><span>☆' + x.rarity + ' ' + PET_TIER[x.rarity] + '「' + x.name + '」（' + x.role + '）' +
+    (x.isNew ? '・新靈寵，★1 Lv.1' : '・重複，轉碎片 +' + x.shards + '（共 ' + x.shardsTotal + '，升星用）') +
+    (x.viaHard ? '・90 抽硬保底' : x.viaSoft ? '・軟保底（這一抽 ☆5 機率 ' + (Math.round(x.rate5 * 1000) / 10) + '%）' : '') +
+    (x.viaTen ? '・十連保底' : '') + '</span></li>').join('') + '</ul>' +
+    '<p class="note">花費靈契玉 ' + r.cost + ' 顆，剩 ' + r.jadeLeft + ' 顆。' + petPityText() + '</p>' +
+    '<button class="btn" id="closeModal">收下</button>';
+  if (hint) hint.outerHTML = detail;
+  renderAll();
+}
+function showJadeBuyConfirm() {
+  const JI = jadeBuyInfo(st);
+  $('#modalBody').innerHTML = '<h2>買靈契玉 1 顆</h2><div class="sub">巡守商店・銀兩限購確認</div>' +
+    '<ul class="rewlist"><li><span>靈契玉 +1 顆（抽靈寵用）</span></li>' +
+    '<li><span>本週限購 ' + JI.weekly + ' 顆，已買 ' + JI.bought + ' 顆，買完還可買 ' + Math.max(0, JI.left - 1) + ' 顆（本地時間週一重置）</span></li></ul>' +
+    '<p class="note" style="margin-top:10px">價格：<b>' + fmt(JI.price) + ' 銀兩</b><br>你目前有：' + fmt(JI.silver) + ' 銀兩<br>' +
+    (JI.left <= 0 ? '<b>本週買滿了</b>，週一重置後再來。' : JI.short > 0 ? '<b>銀兩不夠，還差 ' + fmt(JI.short) + ' 銀兩</b>。' : '買完還剩：' + fmt(JI.silver - JI.price) + ' 銀兩') + '</p>' +
+    '<div class="ptbar"><button class="btn" data-jadebuyconfirm="1"' + (JI.can ? '' : ' disabled') + '>確認以銀兩購買</button>' +
+    '<button class="btn ghost" id="closeModal">先不要</button></div>';
+  $('#modal').classList.remove('hidden');
+}
+
 function dailyPanel() {
   const D = dailyEnsure(st);
   let h = '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">門潮</h3><p>' + tideText() + '</p>' +
@@ -12568,7 +13153,7 @@ function dailyPanel() {
       '<div class="ptbar one"><button class="btn" data-dclaim="' + i + '"' + (pr.done && !claimed ? '' : ' disabled') + '>' + (claimed ? '已領取' : pr.done ? '領取' : '還沒完成') + '</button></div></div>';
   });
   const bonusReady = dailyBonusReady(st);
-  h += '<div class="npc quest"><div class="goal">全勤獎：五件委託全部領完</div><p class="note" style="margin-top:8px">報酬：銀兩（照等級）×2、經驗、天御殘頁 1</p>' +
+  h += '<div class="npc quest"><div class="goal">全勤獎：五件委託全部領完</div><p class="note" style="margin-top:8px">報酬：' + rewardText({ silver: dailySilverBase(st) * 2, expPct: 0.05, soul: Math.round(40 + gOf(st.lv)), jade: 1 }) + '</p>' +
     '<div class="ptbar one"><button class="btn" data-dbonus="1"' + (bonusReady ? '' : ' disabled') + '>' + (D.bonus ? '已領取' : '領取全勤獎') + '</button></div></div>';
   // 新手目標 / 老存檔補償
   if (D.rookie.comp) {
@@ -12888,6 +13473,7 @@ function gearBaseText(it) { return Object.entries(gearBase(it)).map(([k, v]) => 
 function gearSetText(k) { const S = GAME.gear.sets[k], f = fx => Object.entries(fx).map(([a, v]) => affixLabel(a) + (GAME.gear.affixes[a].neg ? ' -' : ' +') + (Math.round(v * 1000) / 10) + '%').join('、'); return '2 件：' + f(S.fx2) + '；4 件再：' + f(S.fx4); }
 function gearDescHtml(it) {
   let h = gearBaseText(it);
+  if (gearStar(it) > 0 || it.starXp) h += '<br><span class="fx">精煉 ' + gearStarLabel(it) + '（基礎值 +' + Math.round(gearStar(it) * GAME.gear.starUp.per * 100) + '%）</span>' + (it.starXp && gearStar(it) < GAME.gear.starUp.max ? '<span class="note">・下一星已累積星值 ' + it.starXp + ' / ' + starNeedTotal(it) + '</span>' : ''); // v0.55 星等顯示
   if (it.set && GAME.gear.sets[it.set]) { const n = gearSetCounts(st)[it.set] || 0; h += '<br><span class="fx">' + GAME.gear.sets[it.set].name + '（穿戴 ' + n + ' 件）</span><br><span class="note">' + gearSetText(it.set) + '</span>'; }
   if (it.q === 4) { const dir = namedDir(it); h += '<br><span class="fx">名器・' + dir + '（' + GAME.gear.dirs[dir].desc + '）</span>'; }
   if (it.a.length) h += '<br>' + it.a.map(a => '<span' + (a[2] ? ' class="fx"' : '') + '>' + affixText(it, a) + '</span>').join('、');
@@ -12898,7 +13484,7 @@ function gearSealHtml(it, slot) {
   return '<span class="seal gs q' + it.q + '" style="background:' + QC(it.q) + '">' + (it.s === '武器' ? it.w : GAME.gear.slotSeal[it.s]) + '</span>';
 }
 function gearNameHtml(it, extra) {
-  return '<b class="gn q' + it.q + '" style="color:' + QC(it.q) + '">' + gearName(it) + '<em>' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + '</em>' + (extra || '') + '</b>'; // v0.40 階級顯示
+  return '<b class="gn q' + it.q + '" style="color:' + QC(it.q) + '">' + gearName(it) + (gearStar(it) ? ' <span class="fx">' + '★'.repeat(gearStar(it)) + '</span>' : '') + '<em>' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + (gearStar(it) ? '・精煉 ' + gearStar(it) + ' 星' : '') + '</em>' + (extra || '') + '</b>'; // v0.40 階級顯示；v0.55 精煉星等
 }
 function deltaHtml(it) {
   const own = gearOwner(st, it), dp = gearDelta(st, it);
@@ -12914,13 +13500,13 @@ function gearWear() {
     const cand = st.gear.filter(x => x.s === slot && gearOwner(st, x) === st.weapon).length;
     h += '<div class="itemrow">' + gearSealHtml(it, slot) + '<div>' +
       (it ? gearNameHtml(it) + '<small>' + gearDescHtml(it) + '</small>' : '<b class="gn empty">未穿戴</b><small>' + (cand ? '行囊裡有 ' + cand + ' 件可以穿' : '打倒魔物有機會掉落') + '</small>') +
-      '</div><div class="ctl"><span class="slotn">' + (slot === '武器' ? '武器' : slot) + '</span></div></div>';
+      '</div><div class="ctl"><span class="slotn">' + (slot === '武器' ? '武器' : slot) + '</span>' + (it ? '<button data-star="' + it.id + '">' + (gearStar(it) >= GAME.gear.starUp.max ? '精煉滿星' : '精煉升星') + '</button>' : '') + '</div></div>'; // v0.55 穿戴中也可升星
   }
   const scounts = gearSetCounts(st), sfx = gearSetFx(st);
   for (const k in GAME.gear.sets) if (scounts[k]) h += '<p class="note" style="margin-top:8px"><span class="fx">' + GAME.gear.sets[k].name + ' ' + scounts[k] + ' 件</span>：' + gearSetText(k) + (scounts[k] >= 2 ? '（已啟動' + (scounts[k] >= 4 ? ' 2 件＋4 件' : ' 2 件') + '）' : '（再穿 ' + (2 - scounts[k]) + ' 件啟動）') + '</p>';
   { const T = gearSetEnsure(st).targets; h += '<p class="note" style="margin-top:8px">★ 目標追蹤：' + (T.length ? '正在找 ' + T.map(t => (t.slot === 'any' ? '任意部位' : t.slot) + '・' + affixLabel(t.affix)).join('、') + '，掉到會跳提示，也不會被自動分解（在「行囊」頁改）' : '還沒設定。在「行囊」頁設定想要的部位＋詞條，掉到會跳提示，也不會被自動分解') + '。</p>'; }
   h += '<p class="note" style="margin-top:8px">武器部位每把各穿各的；頭冠、衣甲、護腕、靴履、佩飾所有武器共用。品質由低到高：' +
-    GAME.gear.quality.map(Q => '<span style="color:' + Q.color + '">' + Q.name + '</span>').join('、') + '。名品是有名字的名器，只會是武器。<br>裝備照等級分階，每約 10 等一階、之後自動往上延伸（' + GAME.gear.tier.area.map((a, i) => gearTierNameOf(i + 1) + '＝' + a).join('、') + '）：階級越高的裝備詞條越強，同品質的新章裝備會慢慢換掉舊章的。舊裝備可以分解（階級越高精魄越多），或在行囊用「傳承」把最好的一條詞條傳到同部位新裝備上。</p>';
+    GAME.gear.quality.map(Q => '<span style="color:' + Q.color + '">' + Q.name + '</span>').join('、') + '。名品是有名字的名器，只會是武器。<br>裝備照等級分階，每約 10 等一階、之後自動往上延伸（' + GAME.gear.tier.area.map((a, i) => gearTierNameOf(i + 1) + '＝' + a).join('、') + '）：階級越高的裝備詞條越強，同品質的新章裝備會慢慢換掉舊章的。舊裝備可以分解（階級越高精魄越多），或在行囊用「傳承」把最好的一條詞條傳到同部位新裝備上。<br>精煉升星：每件裝備可以升到 5 星，每星基礎值 +4%（5 星 +20%，只加基礎值、不加詞條）。升星吃同部位裝備（武器要同武器種類；品質、階級越高星值越多，多出的星值累積到下一星）＋地區材料＋銀兩；星在裝備上，換裝保留。點裝備旁的「精煉升星」會先跳確認窗，逐項寫吃掉什麼、基礎值變多少，不夠也會明講差多少。注意：自動分解設定會先把素材分解掉，要留素材升星，先在「行囊」把自動分解調低或關掉。</p>';
   return h + refinePanel();
 }
 function gearBag() {
@@ -12950,7 +13536,7 @@ function gearBag() {
     const armed = salvArm.id === it.id && salvArm.t > Date.now();
     const tag = (gearTargetMatch(st, it) ? '<span class="newtag">★目標</span>' : '') + (it.isNew ? '<span class="newtag">新</span>' : '') + (it.s === '武器' && it.w !== st.weapon ? '<span class="wtag">' + it.w + '・' + GAME.weapons[it.w].weapon + '</span>' : '');
     h += '<div class="itemrow">' + gearSealHtml(it) + '<div>' + gearNameHtml(it, tag) + '<small>' + gearDescHtml(it) + '</small>' + deltaHtml(it) + '</div>' +
-      '<div class="ctl"><button data-eq="' + it.id + '">換上</button><button data-lock="' + it.id + '">' + (it.lock ? '解鎖' : '上鎖') + '</button>' +
+      '<div class="ctl"><button data-eq="' + it.id + '">換上</button><button data-star="' + it.id + '">' + (gearStar(it) >= GAME.gear.starUp.max ? '精煉滿星' : '精煉升星') + '</button><button data-lock="' + it.id + '">' + (it.lock ? '解鎖' : '上鎖') + '</button>' +
       (it.a.some(a => !a[2]) ? '<button data-wash="' + it.id + '">洗練</button>' : '') +
       (inheritSrc && inheritSrc !== it.id ? '<button data-inheritto="' + it.id + '">傳承到這件</button>' : it.a.length && !it.lock ? '<button data-inherit="' + it.id + '">' + (inheritSrc === it.id ? '取消傳承' : '傳承') + '</button>' : '') +
       '<button data-salv="' + it.id + '"' + (it.lock ? ' disabled' : '') + '>' + (armed ? '確定？' : '分解') + '</button></div></div>' + washPanel(it);
@@ -12958,7 +13544,7 @@ function gearBag() {
   const bulk = st.gear.filter(it => !it.lock && it.q < bulkQ && !gearAutoProtected(st, it)), soul = bulk.reduce((a, it) => a + salvageValue(it).soul, 0), bulkMats = Object.entries(bulk.reduce((a, it) => { const v = salvageValue(it); for (const k in v.mats) a[k] = (a[k] || 0) + v.mats[k]; return a; }, {})).map(([k, n]) => k + ' +' + n).join('、');
   h += '<div class="bulk"><select id="bulkQ">' + ['凡品', '良品以下', '精品以下', '珍品以下'].map((t, i) => '<option value="' + (i + 1) + '"' + (bulkQ === i + 1 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
     '<button class="btn warn" id="doBulk"' + (bulk.length ? '' : ' disabled') + '>' + (bulkArm > Date.now() ? '再按一次確定' : '分解 ' + bulk.length + ' 件（精魄 +' + soul + (bulkMats ? '、' + bulkMats : '') + '）') + '</button></div>' +
-    '<p class="note" style="margin-top:8px">分解會得到精魄、銀兩和該裝備等級地區的材料；上鎖的裝備、名品和符合目標的裝備不會被一次分解，套裝照上面「保留套裝裝備」的開關。行囊最多放 ' + GAME.gear.bagMax + ' 件，滿了之後撿到的裝備會直接分解（名品例外）。</p>';
+    '<p class="note" style="margin-top:8px">分解會得到精魄、銀兩和該裝備等級地區的材料；升星過的裝備分解會多給精魄和材料（明細會寫含升星返還多少）。上鎖的裝備、名品、符合目標的裝備和升星過的裝備不會被一次分解，套裝照上面「保留套裝裝備」的開關。行囊最多放 ' + GAME.gear.bagMax + ' 件，滿了之後撿到的裝備會直接分解（名品、目標和升星過的例外）。要留同部位裝備當升星素材，記得把上面的自動分解調低或關掉。</p>';
   return h;
 }
 /* v0.36 洗練：鎖住想留的詞條，其餘重骰；鎖越多越貴 */
@@ -12973,6 +13559,35 @@ function washPanel(it) {
   h += '<p class="note" style="margin-top:6px">花費：精魄 ' + c.soul + '（有 ' + (st.mats['精魄'] || 0) + '）、銀兩 ' + fmt(c.silver) + '</p>' +
     '<button class="btn" data-wdo="' + it.id + '"' + (afford ? '' : ' disabled') + '>洗練</button> <button class="btn ghost" data-wash="' + it.id + '">收起</button></div>';
   return h;
+}
+/* v0.55 精煉升星確認窗：逐項寫吃掉什麼、基礎值前後對照、持有 vs 需要、不足差多少 */
+function gearBasePairText(before, after) {
+  return Object.keys(after).map(k => GAME.gear.baseNames[k] + ' +' + before[k] + ' → <b style="color:var(--gold)">+' + after[k] + '</b>（+' + (after[k] - before[k]) + '）').join('、');
+}
+function showGearStar(id) {
+  const it = findGearAnywhere(st, id); if (!it) return;
+  const c = gearStarCost(st, it), name = gearName(it);
+  let h = '<h2>精煉升星・' + esc(name) + '</h2><div class="sub">' + it.s + '・' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + '</div>';
+  if (c.maxed) {
+    h += '<p class="note">已經精煉滿星：' + gearStarLabel(it) + '（5 星，基礎值 +' + Math.round(GAME.gear.starUp.max * GAME.gear.starUp.per * 100) + '%）。<br>基礎值：' + gearBaseText(it) + '。詞條不跟著升星放大。</p>' +
+      '<button class="btn" id="closeModal">知道了</button>';
+  } else {
+    const creditAfter = c.credit + c.fodderVal - c.needTotal;
+    h += '<p class="note">星等：' + gearStarLabel(it) + ' → <b style="color:var(--gold)">' + '★'.repeat(c.to) + '☆'.repeat(GAME.gear.starUp.max - c.to) + '</b>（' + c.from + ' 星 → ' + c.to + ' 星，基礎值 +' + Math.round(c.from * GAME.gear.starUp.per * 100) + '% → +' + Math.round(c.to * GAME.gear.starUp.per * 100) + '%，只加基礎值、不加詞條倍率）<br>' +
+      '基礎值前後對照：' + gearBasePairText(c.baseBefore, c.baseAfter) + '</p>' +
+      '<p class="note" style="margin-top:8px">這一星需要星值 ' + c.needTotal + ' 點' + (c.credit ? '，已累積 ' + c.credit + ' 點，還需要 ' + c.needLeft + ' 點' : '') + '。會吃掉下面 ' + c.fodder.length + ' 件同部位裝備（先吃星值低的；目標追蹤、上鎖、穿戴中、名品、套裝和已升星的裝備不會被吃掉）：</p>' +
+      (c.fodder.length ? '<ul class="rewlist">' + c.fodder.map(x => '<li><span>' + esc(gearName(x)) + '（' + x.s + (x.s === '武器' ? '・' + x.w : '') + '・' + gearTierName(x) + '・Lv.' + x.lv + '・' + GAME.gear.quality[x.q].name + '，星值 ' + starFodderVal(x) + '）</span></li>').join('') + '</ul>'
+        : '<p class="note">行囊裡沒有可以吃的同部位裝備。</p>') +
+      '<p class="note">素材星值合計 ' + c.fodderVal + ' 點（行囊裡可吃的同部位裝備共 ' + c.fodderHave + ' 件、星值 ' + c.fodderHaveVal + ' 點）' +
+      (c.short.star ? '，<b>星值不夠，還差 ' + c.short.star + ' 點</b>，先去刷同部位裝備（記得把自動分解調低或關掉，不然素材會先被分解）'
+        : creditAfter > 0 ? (c.to >= GAME.gear.starUp.max ? '，多出的 ' + creditAfter + ' 點星值滿星後沒地方累積，會浪費' : '，多出的 ' + creditAfter + ' 點星值會累積到下一星') : '，剛好夠') + '。</p>' +
+      '<p class="note" style="margin-top:8px">還要花：</p><div class="cost">' + costRows(c) + '</div>' +
+      '<p class="note">' + (c.short.silver ? '<b>銀兩不夠，還差 ' + fmt(c.short.silver) + ' 銀兩</b>（有 ' + fmt(st.silver) + ' / 需要 ' + fmt(c.silver) + '）。' : '銀兩：有 ' + fmt(st.silver) + ' / 需要 ' + fmt(c.silver) + '，升完剩 ' + fmt(st.silver - c.silver) + '。') +
+      Object.entries(c.mats).map(([k, n]) => '<br>' + k + '：有 ' + fmt(st.mats[k] || 0) + ' / 需要 ' + fmt(n) + (c.short.mats[k] ? '，<b>還差 ' + fmt(c.short.mats[k]) + ' 份</b>（點材料名看哪裡掉）' : '，升完剩 ' + fmt((st.mats[k] || 0) - n) + ' 份') + '。').join('') + '</p>' +
+      '<div class="ptbar"><button class="btn" data-starup="' + it.id + '"' + (c.ok ? '' : ' disabled') + '>確認升到 ' + c.to + ' 星</button>' +
+      '<button class="btn ghost" id="closeModal">先不要</button></div>';
+  }
+  $('#modalBody').innerHTML = h; $('#modal').classList.remove('hidden');
 }
 function clearNewGear() { if (sawBag) { for (const it of st.gear) delete it.isNew; sawBag = false; } }
 /* ---------- 屬性頁：八項資源的細項與門檻 ---------- */
@@ -13133,7 +13748,7 @@ function towerPanel() {
   let h = '';
   h += '<p class="note" style="margin-bottom:10px">陰區的天陰區立著五座塔，每座塔頂開著一朵主蓮。主城的接引人可以送你過去，從塔裡出來會回到主城。<br>每層一批魔物，每 10 層有一位守塔者。第一次通過一層才有獎勵；每 5 層得到一顆蓮子（永久 +1 屬性點）；每 10 層再加天御殘頁和一件珍品。塔裡每層最多服 ' + GAME.towerRules.pots + ' 顆回復藥，倒下只會被送出塔，不算重傷。離線時不會爬塔。</p>';
   if (!towerOpen(st)) return h + '<div class="tower lock"><p>完成第一章主線，或到 Lv.' + GAME.towerRules.openLv + '，傳送陣才會為你打開。</p></div>';
-  h += '<p class="note" style="margin-bottom:10px">蓮子：已得到 ' + (st.lotus || 0) + ' 顆（屬性點 +' + (st.lotus || 0) + '）</p>';
+  h += '<p class="note" style="margin-bottom:10px">蓮子：已得到 ' + (st.lotus || 0) + ' 顆（屬性點 +' + (st.lotus || 0) + '）。守塔者首殺（每 10 層第一次通過）另外給靈契玉 1 顆（抽靈寵用）。</p>';
   for (const T of GAME.towers) {
     const best = towerBest(st, T.id), open = towerUnlocked(st, T.id), here = rt.tower && rt.tower.id === T.id, next = best + 1, L = GAME.towerRules.lv(next);
     h += '<div class="tower' + (open ? '' : ' lock') + '" style="--lc:' + LOTUS_C[T.id] + '"><div class="th"><b>' + T.name + '</b><span class="pill rule">' + T.rule + '</span><span class="best">最高 ' + best + ' 層・蓮子 ' + Math.floor(best / GAME.towerRules.lotusEvery) + '</span></div>' +
@@ -13399,12 +14014,76 @@ function introBarShow(text, ult) {
   bar.classList.remove('hidden'); bar.classList.toggle('ult', !!ult);
 }
 function introBarHide() { $('#introBar').classList.add('hidden'); }
+
+/* ---------- v0.57 選起始武器／解鎖武器（解鎖版） ---------- */
+let pickSel = null;
+function weaponTagText(w) { const W = GAME.weapons[w]; return (W.mix || (W.magic ? '魔法攻擊' : '物理攻擊')) + '・' + (W.role === '防' ? '防禦' : '輸出') + (W.heal ? '・治療' : '') + '・' + GAME.ranges[W.range].name; }
+function weaponDetailHtml(w) {
+  const W = GAME.weapons[w], dw = derive(Object.assign({}, st, { weapon: w })), ct = counterTargets(w);
+  const skills = (GAME.skills[w] || []).slice(0, 3).map((s, i) =>
+    '<div><b>' + s.name + '</b>　' + TYPE_TXT[s.type][0] + '・Lv.' + s.lv + '　' + skillDesc(s, resolveSkill(dw, 0, s, i, 0, null)) + '</div>').join('');
+  return '<div class="wdetail card" style="background:var(--panel2);margin-top:10px"><img class="wportrait" alt="' + wName(w) + '立繪" src="img/w' +
+    String(Object.keys(GAME.weapons).indexOf(w) + 1).padStart(2, '0') + '.png" onerror="this.remove()">' +
+    '<div class="wcard"><span class="seal mid" style="background:var(--ver);color:#f6eee0">' + w + '</span><div class="meta"><b>' + wName(w) + '</b>　' + roleHtml(W) + groupOf(w) +
+    '<br>' + weaponTagText(w) + '・剋制 ' + wName(ct.beats) + '・天敵 ' + wName(ct.beatenBy) + '</div></div>' +
+    '<p class="note" style="margin-top:8px">基礎數值（Lv.' + st.lv + ' 預覽）：攻擊 ' + fmt(Math.round(dw.atk)) + '・血量 ' + fmt(Math.round(dw.maxHp)) +
+    '・攻速 ' + dw.aspd.toFixed(2) + ' 次/秒・爆擊率 ' + Math.round(dw.crit * 100) + '%・主屬性 ' + W.atkStat + '</p>' +
+    '<div style="margin-top:6px">' + GAME.statNames.map((n, i) => '<div class="statrow" style="grid-template-columns:40px 1fr;padding:3px 0"><b>' + n + '</b><span class="stars">' + starHtml(W.stars[i]) + '</span></div>').join('') + '</div>' +
+    '<div class="wskills">' + skills +
+    '<div><b style="color:#f2d58a">' + GAME.ult.name + '・' + GAME.ults[w].name + '</b>　Lv.' + GAME.ult.lv + '　' + GAME.ults[w].desc + '</div></div>' +
+    '<p class="note" style="margin-top:6px">專屬被動・<b style="color:var(--gold)">' + GAME.weaponFx[w].name + '</b>：' + GAME.weaponFx[w].desc + '</p>' +
+    '<p class="note">名器：' + W.named.map(([n, dir]) => '<b>' + n + '</b>（' + dir + '）').join('、') + '。後續招式與變招在武器頁都看得到。</p></div>';
+}
+function weaponPickShow(sel) {
+  pickSel = sel && GAME.weapons[sel] ? sel : (pickSel || st.weapon);
+  let h = '<h2>選起始武器</h2><div class="sub">20 把武器，先挑一把陪你出發</div>' +
+    '<p class="note">點任一把看詳情（基礎數值、三招式＋天御、專屬被動）。之後每打完一章主線給 1 個擇器令，自己挑下一把解鎖；第一章主線結束前可免費重選起始武器一次。已解鎖的武器可隨時更換。</p><div class="wgroups">';
+  for (const g of GAME.groups) {
+    h += '<div class="wgroup"><h4>' + g.name + '</h4><div class="wrow">';
+    for (const ch of g.members) { const W = GAME.weapons[ch];
+      h += '<button class="wt ' + (W.role === '防' ? 'def' : 'out') + (ch === pickSel ? ' sel' : '') + '" data-pickweapon="' + ch + '"><span class="seal">' + ch + '</span>' + W.weapon + '<br><small>' + weaponTagText(ch) + '</small></button>'; }
+    h += '</div></div>';
+  }
+  h += '</div>' + weaponDetailHtml(pickSel) +
+    '<button class="btn" data-pickconfirm="' + pickSel + '">就選' + wName(pickSel) + '出發</button>';
+  $('#modalBody').innerHTML = h; $('#modal').classList.remove('hidden');
+}
+function weaponPickConfirm(w) {
+  $('#modalBody').innerHTML = '<h2>確認起始武器</h2><div class="sub">' + wName(w) + '・' + weaponTagText(w) + '</div>' +
+    '<p class="note">起始武器：<b>' + wName(w) + '</b>。裝備、招式與對話都會照這把武器走。</p>' +
+    '<p class="note">之後可隨時換已解鎖的武器。未解鎖的 19 把數值與招式照常能看：每打完一章主線給 1 個擇器令，自己挑下一把解鎖；商店也可買擇器令（每週限購 1 個、' + fmt(GAME.wlock.tokenPrice) + ' 銀兩）。第一章主線結束前，可免費重選起始武器一次（原起始改回未解鎖）。</p>' +
+    '<button class="btn" data-pickgo="' + w + '">確認，用' + wName(w) + '出發</button>' +
+    '<button class="btn ghost" data-pickback="1">再看看其他武器</button>';
+  $('#modal').classList.remove('hidden');
+}
+function weaponUnlockConfirm(w) {
+  const WL = weaponLockEnsure(st);
+  $('#modalBody').innerHTML = '<h2>解鎖武器</h2><div class="sub">' + wName(w) + '・' + weaponTagText(w) + '</div>' +
+    '<p class="note">消耗：擇器令 1 個<br>目前持有：' + fmt(WL.tokens) + ' 個<br>解鎖後剩餘：' + Math.max(0, WL.tokens - 1) + ' 個<br>解鎖後可隨時換上' + wName(w) + '出戰。</p>' +
+    '<button class="btn" data-wlockact="unlock:' + w + '">確認解鎖</button><button class="btn ghost" id="closeModal">先不要</button>';
+  $('#modal').classList.remove('hidden');
+}
+function weaponReselectConfirm(w) {
+  const WL = weaponLockEnsure(st);
+  $('#modalBody').innerHTML = '<h2>免費重選起始武器</h2><div class="sub">第一章主線結束前限一次</div>' +
+    '<p class="note">原起始武器：' + wName(WL.starter) + '（會改回未解鎖）<br>新起始武器：' + wName(w) + '<br>消耗：免費（用掉後不再免費）<br>擇器令持有：' + fmt(WL.tokens) + ' 個（不消耗）</p>' +
+    '<button class="btn" data-wlockact="reselect:' + w + '">確認重選</button><button class="btn ghost" id="closeModal">先不要</button>';
+  $('#modal').classList.remove('hidden');
+}
+function tokenBuyConfirm() {
+  const ti = tokenBuyInfo(st);
+  $('#modalBody').innerHTML = '<h2>買擇器令</h2><div class="sub">解鎖武器用</div>' +
+    '<p class="note">購買：擇器令 1 個<br>價格：' + fmt(ti.price) + ' 銀兩<br>目前銀兩：' + fmt(ti.silver) + '<br>買完剩：' + fmt(Math.max(0, ti.silver - ti.price)) + ' 銀兩<br>本週限購：已買 ' + ti.bought + '／' + ti.weekly + ' 個（本地時間週一重置）<br>目前持有擇器令：' + fmt(ti.tokens) + ' 個，買完 ' + fmt(ti.tokens + 1) + ' 個</p>' +
+    '<button class="btn" data-wlockact="tokenbuy">確認購買</button><button class="btn ghost" id="closeModal">先不要</button>';
+  $('#modal').classList.remove('hidden');
+}
 function introFlow() {
+  if (weaponPickPending(st)) { weaponPickShow(); return; } // v0.57 開局最前面先選起始武器（教學戰之前；跳過教學也先選）
   if (!introPending(st)) { storyIntro(); return; }
   if (st.intro.step >= 2) { introPullShow(); return; } // v0.34.1 中途離開，回來接著按十連
   talkPlay(dlgParse([
     '（城郊田野的風停了。田埂那頭，一隻越界的精英正往城門走。）',
-    '御晨曦：新來的，站我後面。看好——劍先這樣用。',
+    '御晨曦：新來的，站我後面。看好——〔武器〕先這樣用。',
     '御晨曦：我壓住牠，你找機會。氣集滿了，就放天御收尾。'
   ], '開局'), '〈越界〉', introFightStart);
 }
@@ -13479,7 +14158,7 @@ function introGearShow() {
   $('#modal').classList.remove('hidden');
   audPlay('quest');
 }
-$('#modal').addEventListener('click', () => { if (introReveal) introRevealAll(); }); // 翻牌中點畫面：全部顯示
+$('#modal').addEventListener('click', () => { if (introReveal) introRevealAll(); if (petReveal) petRevealAll(); }); // 翻牌中點畫面：全部顯示
 function storyIntro() { chapStartCard(mainCh(st), storyStart); }
 function storyStart() {
   const s = mainStep(st); if (!s) { showStep(); return; }
@@ -13707,10 +14386,32 @@ document.addEventListener('click', ev => {
   if (t.id === 'towerLeave') { towerEnd(st, rt, 'leave'); for (const e of rt.events) handle(e); rt.events.length = 0; save(); renderAll(); return; }
   if (t.dataset.intro === 'pull') { introPullGo(t); return; }
   if (t.dataset.intro === 'gear') { introGearShow(); return; }
-  if (t.dataset.intro === 'done') { $('#modal').classList.add('hidden'); storyIntro(); return; }
+  if (t.dataset.intro === 'done') { $('#modal').classList.add('hidden'); storyIntro(); petGiftNotice(1200); return; }
   if (t.id === 'secretGo' || t.dataset.secret) { const r = secretEnter(st, rt); for (const e of rt.events) handle(e); rt.events.length = 0; if (r) { tab = null; renderTabs(); renderPanel(); } renderSecretBar(); save(); renderAll(); return; }
   if (t.dataset.hidden) { const r = hiddenClaim(st, rt, t.dataset.hidden); for (const e of rt.events) handle(e); rt.events.length = 0; if (r) { addLog('<span class="k-gold">隱藏地點・' + r.spot.name + '，獲得：' + gotText(r.got) + '</span>'); showReward('隱藏地點・' + r.spot.name, r.got, r.spot.line); audPlay('quest'); save(); } renderAll(); return; }
-  if (t.id === 'introSkip') { const r = introSkip(st, rt); introBarHide(); for (const e of rt.events) handle(e); rt.events.length = 0; if (!r && st.intro.step >= 2) introPullShow(); else if (!r) storyIntro(); save(); renderAll(); return; }
+  if (t.dataset.pickweapon) { weaponPickShow(t.dataset.pickweapon); return; }
+  if (t.dataset.pickconfirm) { weaponPickConfirm(t.dataset.pickconfirm); return; }
+  if (t.dataset.pickback) { weaponPickShow(pickSel); return; }
+  if (t.dataset.pickgo) { const r = weaponPickStarter(st, t.dataset.pickgo);
+    if (r) { selWeapon = st.weapon; rt.d = derive(st); st.hp = rt.d.maxHp; st.en = rt.d.maxEn; save();
+      addLog('起始武器選定：' + wName(st.weapon) + '。已解鎖 1／20 把，其餘武器用擇器令逐把解鎖。');
+      $('#modal').classList.add('hidden'); renderAll(); introFlow(); }
+    return; }
+  if (t.dataset.wlockact) { const [kind, w] = t.dataset.wlockact.split(':');
+    if (kind === 'unlock') { const r = weaponUnlockWithToken(st, w);
+      if (r.ok) { save(); addLog('<span class="k-gold">解鎖武器：' + wName(w) + '。消耗擇器令 1 個，剩 ' + r.tokensLeft + ' 個。</span>');
+        showReward('武器解鎖', {}, '消耗擇器令 1 個，剩 ' + r.tokensLeft + ' 個', '<p class="note">已解鎖 <b>' + wName(w) + '</b>，可隨時在武器頁換上出戰。</p>'); renderPanel(); }
+      else toast(r.why === 'no-token' ? '擇器令不足：還差 ' + r.short + ' 個' : '這把武器已經解鎖了', 1, 3600); }
+    else if (kind === 'reselect') { const r = weaponFreeReselect(st, w);
+      if (r) { selWeapon = w; rt.d = derive(st); save(); addLog('<span class="k-gold">免費重選起始武器：' + wName(r.from) + ' 改回未解鎖，' + wName(r.to) + ' 成為起始武器（免費機會已用掉）。</span>');
+        showReward('起始武器重選完成', {}, '免費機會已用掉', '<p class="note">' + wName(r.from) + ' 已改回未解鎖；<b>' + wName(r.to) + '</b> 已解鎖並成為起始武器。</p>'); renderAll(); }
+      else toast('免費重選已用掉，或第一章主線已結束', 1, 3600); }
+    else if (kind === 'tokenbuy') { const r = tokenBuy(st);
+      if (r.ok) { save(); addLog('<span class="k-gold">商店購買擇器令 1 個：花 ' + fmt(r.paidSilver) + ' 銀兩，剩 ' + fmt(r.silverLeft) + ' 銀兩；擇器令共 ' + r.tokens + ' 個（本週已買 ' + r.bought + '／' + r.weekly + '）。</span>');
+        showReward('購買完成', r.got, '商店・擇器令限購', '<p class="note">花費銀兩 ' + fmt(r.paidSilver) + '，剩 ' + fmt(r.silverLeft) + ' 銀兩。本週已買 ' + r.bought + '／' + r.weekly + ' 個，本地時間週一重置。</p>'); renderPanel(); }
+      else toast(r.why === 'weekly-limit' ? '本週擇器令限購已買完，本地時間週一重置' : '銀兩不足：還差 ' + fmt(r.short || 0), 1, 3600); }
+    return; }
+  if (t.id === 'introSkip') { if (weaponPickPending(st)) { weaponPickShow(); return; } const r = introSkip(st, rt); introBarHide(); for (const e of rt.events) handle(e); rt.events.length = 0; if (!r && st.intro.step >= 2) introPullShow(); else if (!r) storyIntro(); save(); renderAll(); return; }
   if (t.id === 'ultBtn') {
     const r = castUlt(st, rt);
     if (r) { ultShow(GAME.ult.name + '・' + GAME.ults[st.weapon].name); for (const e of rt.events) handle(e); rt.events.length = 0; save(); renderAll(); }
@@ -13790,6 +14491,31 @@ document.addEventListener('click', ev => {
   if (t.dataset.rec) { recTab = t.dataset.rec; if (recTab === 'codex') { cxChap = curChap(); cxSel = null; } renderPanel(); animPanel(); return; }
   if (t.dataset.cxch) { cxChap = t.dataset.cxch; cxSel = null; renderPanel(); return; }
   if (t.dataset.cx) { cxSel = cxSel === t.dataset.cx ? null : t.dataset.cx; renderPanel(); return; }
+  if (t.dataset.jadeinfo) { showJadeInfo(); return; }
+  if (t.dataset.petpull) { petPullShow(+t.dataset.petpull); return; }
+  if (t.dataset.petpullgo) { petPullGo(t); return; }
+  if (t.id === 'petChip') { const PF = petStateFx(st); if (PF.activeName) { $('#modalBody').innerHTML = '<h2>出戰靈寵・' + PF.activeName + '</h2><p class="note">被動（常駐生效）：' + petFxText(PF.active) + '<br>收藏加成：' + petFxText(PF.collection) + '<br>靈寵加成合計：' + petFxText(PF.total) + '<br>換寵、升星、餵食到主城「靈寵閣」。</p><button class="btn" id="closeModal">知道了</button>'; $('#modal').classList.remove('hidden'); } return; }
+  if (t.dataset.petactive) { if (petSetActive(st, t.dataset.petactive)) { rt.d = derive(st); petBattleLog(); toast('換 ' + petById(t.dataset.petactive).name + ' 出戰'); save(); } renderAll(); return; }
+  if (t.dataset.petstar) { const r = petStarUp(st, t.dataset.petstar);
+    if (r) { rt.d = derive(st); addLog('<span class="k-gold">靈寵升星「' + r.name + '」★' + r.from + ' → ★' + r.to + '：碎片 -' + r.cost + '（剩 ' + r.shardsLeft + '）；被動 ' + petFxText(r.fxBefore) + ' → ' + petFxText(r.fxAfter) + '</span>');
+      $('#modalBody').innerHTML = '<h2>靈寵升星完成</h2><div class="sub">' + esc(r.name) + '・★' + r.from + ' → ★' + r.to + '</div><ul class="rewlist"><li><span>碎片 -' + r.cost + '（剩 ' + r.shardsLeft + '）</span></li><li><span>被動：' + petFxText(r.fxBefore) + ' → ' + petFxText(r.fxAfter) + '</span></li></ul><button class="btn" id="closeModal">收下</button>';
+      $('#modal').classList.remove('hidden'); save(); }
+    else { const c = petStarCost(st, t.dataset.petstar); toast(c && c.maxed ? '已經滿星 ★5' : '碎片不夠，還差 ' + (c ? c.short : '?') + ' 個（重複抽到同隻轉碎片）', 2, 3600); }
+    renderAll(); return; }
+  if (t.dataset.petfeed) { const sel = document.getElementById('petFeedMat-' + t.dataset.petfeed), mat = sel && sel.value;
+    const r = mat ? petFeed(st, t.dataset.petfeed, mat) : null;
+    if (r && r.ok) { rt.d = derive(st); addLog('<span class="k-gold">餵食靈寵「' + r.name + '」Lv.' + r.from + ' → Lv.' + r.to + '：' + r.mat + ' -' + r.n + '（剩 ' + r.matLeft + '）；被動 ' + petFxText(r.fxBefore) + ' → ' + petFxText(r.fxAfter) + '</span>');
+      $('#modalBody').innerHTML = '<h2>餵食完成</h2><div class="sub">' + esc(r.name) + '・Lv.' + r.from + ' → Lv.' + r.to + '</div><ul class="rewlist"><li><span>' + r.mat + ' -' + r.n + '（剩 ' + r.matLeft + '）</span></li><li><span>被動：' + petFxText(r.fxBefore) + ' → ' + petFxText(r.fxAfter) + '</span></li></ul><button class="btn" id="closeModal">收下</button>';
+      $('#modal').classList.remove('hidden'); save(); }
+    else if (r && r.why === 'not-enough-mat') toast(r.mat + '不夠：要 ' + r.need + ' 份，你有 ' + r.have + ' 份，還差 ' + r.short + ' 份，換一種材料或去刷', 2, 4200);
+    else toast('餵不了：等級已達上限（照你的等級）或沒有地區材料', 2, 3600);
+    renderAll(); return; }
+  if (t.dataset.jadebuy) { showJadeBuyConfirm(); return; }
+  if (t.dataset.jadebuyconfirm) { const r = jadeBuy(st);
+    if (r.ok) { addLog('<span class="k-gold">巡守商店買靈契玉：靈契玉 +1 顆（共 ' + r.jade + ' 顆），扣銀兩 ' + fmt(r.paidSilver) + '（剩 ' + fmt(r.silverLeft) + '），本週已買 ' + r.bought + '／' + r.weekly + ' 顆</span>');
+      showReward('買靈契玉', r.got, '以銀兩購買・扣銀兩 ' + fmt(r.paidSilver) + '・剩 ' + fmt(r.silverLeft) + ' 銀兩・本週還可買 ' + r.left + ' 顆'); audPlay('quest'); save(); }
+    else toast(r.why === 'weekly-limit' ? '本週限購買滿了，週一重置' : '銀兩不夠，還差 ' + fmt(r.short), 2, 3600);
+    renderAll(); return; }
   if (t.dataset.dclaim !== undefined) { const r = dailyClaim(st, rt, +t.dataset.dclaim); if (r) { addLog('<span class="k-gold">每日委託完成（' + dailyTaskText(r.task).tag + '），獲得：' + gotText(r.got) + '</span>'); showReward('每日委託完成', r.got, dailyTaskText(r.task).tag + '・' + dailyTaskText(r.task).goal); audPlay('quest'); save(); } renderAll(); return; }
   if (t.dataset.dbonus) { const r = dailyClaimBonus(st, rt); if (r) { addLog('<span class="k-gold">每日全勤獎，獲得：' + gotText(r.got) + '</span>'); showReward('每日全勤獎', r.got, '今天的委託全部完成了'); audPlay('quest'); save(); } renderAll(); return; }
   if (t.dataset.sign) { const r = signClaim(st, rt); if (r) { addLog('<span class="k-gold">七日簽到第 ' + r.day + ' 天，獲得：' + gotText(r.got) + '</span>'); showReward('七日簽到・第 ' + r.day + ' 天', r.got); audPlay('quest'); save(); } renderAll(); return; }
@@ -13845,6 +14571,26 @@ document.addEventListener('click', ev => {
   if (t.dataset.gemin) { const [slot, k] = t.dataset.gemin.split(':'); if (gemSocket(st, slot, k)) { rt.d = derive(st); toast(slot + '鑲上' + GAME.gems.types[k].name); save(); } renderAll(); return; }
   if (t.dataset.gemup) { if (gemUpgrade(st, t.dataset.gemup)) { rt.d = derive(st); toast(t.dataset.gemup + '寶石 Lv.' + st.gemSlot[t.dataset.gemup].lv); save(); } renderAll(); return; }
   if (t.dataset.gemout) { if (gemUnsocket(st, t.dataset.gemout)) { rt.d = derive(st); toast('寶石拆下，返還庫存'); save(); } renderAll(); return; }
+  if (t.dataset.star !== undefined) { showGearStar(+t.dataset.star); return; } // v0.55 精煉升星確認窗
+  if (t.dataset.starup !== undefined) {
+    const r = gearStarUp(st, +t.dataset.starup);
+    if (r) {
+      rt.d = derive(st); st.hp = Math.min(st.hp, rt.d.maxHp);
+      const ate = r.fodder.length ? r.fodder.map(x => x.name + '（' + x.s + '・' + gearTierNameOf(x.tier) + '・Lv.' + x.lv + '・' + GAME.gear.quality[x.q].name + '，星值 ' + x.val + '）').join('、') : '無（靠已累積星值）';
+      const matTx = Object.entries(r.mats).map(([k, n]) => k + ' -' + n).join('、');
+      addLog('<span class="k-gold">精煉升星「' + gearName(r.it) + '」' + r.from + ' 星 → ' + r.to + ' 星：吃掉 ' + ate + '；花費 ' + (matTx ? matTx + '、' : '') + '銀兩 -' + fmt(r.silver) + '；基礎值 ' + Object.keys(r.baseAfter).map(k => GAME.gear.baseNames[k] + ' +' + r.baseBefore[k] + ' → +' + r.baseAfter[k]).join('、') + (r.creditAfter ? '；多出的星值 ' + r.creditAfter + ' 點累積到下一星' : '') + (r.wasted ? '；多出的星值 ' + r.wasted + ' 點滿星浪費' : '') + '</span>');
+      toast('精煉升星：' + gearName(r.it) + ' ' + r.from + ' 星 → ' + r.to + ' 星', 1, 3600);
+      $('#modalBody').innerHTML = '<h2>精煉升星完成</h2><div class="sub">' + esc(gearName(r.it)) + '・' + r.from + ' 星 → ' + r.to + ' 星</div>' +
+        '<p class="note">基礎值：' + gearBasePairText(r.baseBefore, r.baseAfter) + '（只加基礎值，詞條不變）</p>' +
+        '<p class="note" style="margin-top:8px">吃掉的裝備（星值合計 ' + r.fodderVal + ' 點）：</p><ul class="rewlist">' + (r.fodder.length ? r.fodder.map(x => '<li><span>' + esc(x.name) + '（' + x.s + '・' + gearTierNameOf(x.tier) + '・Lv.' + x.lv + '・' + GAME.gear.quality[x.q].name + '，星值 ' + x.val + '）</span></li>').join('') : '<li><span>無，靠已累積星值</span></li>') + '</ul>' +
+        '<p class="note">花費：' + (matTx ? matTx + '、' : '') + '銀兩 -' + fmt(r.silver) + '（剩 ' + fmt(st.silver) + ' 銀兩）' +
+        (r.creditAfter ? '<br>多出的星值 ' + r.creditAfter + ' 點已累積到下一星（下一星需要 ' + starNeedTotal(r.it) + ' 點）。' : '') +
+        (r.wasted ? '<br>多出的星值 ' + r.wasted + ' 點滿星後沒地方累積，已浪費。' : '') + '</p>' +
+        '<button class="btn" id="closeModal">收下</button>';
+      $('#modal').classList.remove('hidden'); save();
+    } else { toast('升星不了：星值、材料或銀兩不夠，看確認窗差多少'); showGearStar(+t.dataset.starup); }
+    renderAll(); return;
+  }
   if (t.dataset.inherit !== undefined) { inheritSrc = inheritSrc === +t.dataset.inherit ? 0 : +t.dataset.inherit; if (inheritSrc) toast('選一件同部位裝備，點「傳承到這件」：最好的一條詞條會傳過去，舊裝備消耗'); renderPanel(); return; }
   if (t.dataset.inheritto !== undefined) { const r = inheritAffix(st, inheritSrc, +t.dataset.inheritto); if (r) { inheritSrc = 0; addLog('<span class="k-gold">傳承：' + gearName(r.src) + '的「' + affixText(r.dst, r.affix) + '」傳到' + gearName(r.dst) + '（精魄 -' + r.cost.soul + '）</span>'); toast('傳承完成：' + affixText(r.dst, r.affix)); save(); } else toast('傳承不了：要同部位、同武器，詞條要比對方好，精魄也要夠'); renderAll(); return; }
   if (t.dataset.wash) { const id = +t.dataset.wash; washSel = washSel === id ? 0 : id; washLocks = []; renderPanel(); return; }
@@ -13889,7 +14635,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.salv) {
     const id = +t.dataset.salv, it = st.gear.find(x => x.id === id);
     if (it && !it.lock) {
-      if (it.q >= 3 && !(salvArm.id === id && salvArm.t > Date.now())) { salvArm = { id, t: Date.now() + 4000 }; renderPanel(); return; }
+      if ((it.q >= 3 || gearStar(it) > 0) && !(salvArm.id === id && salvArm.t > Date.now())) { salvArm = { id, t: Date.now() + 4000 }; renderPanel(); return; } // v0.55 升星過的裝備手動分解也要按兩次確認（v0.56 修註解吃掉大括號的語法錯誤）
       const g = salvageGear(st, [id]); salvArm = { id: 0, t: 0 };
       if (g.n) { toast('分解' + gearName(it) + '：' + salvageText(g), 1, 3600); addLog('<span class="k-gold">分解' + gearName(it) + '，獲得：' + salvageText(g) + '</span>'); save(); }
     }
@@ -13926,7 +14672,11 @@ document.addEventListener('click', ev => {
     }
     case 'collectClaim': { const r = collectClaim(st); if (r) { rt.d = derive(st); addLog('<span class="k-lv">圖鑑收集里程碑：' + r.lines.join('、') + '</span>'); $('#modalBody').innerHTML = '<h2>圖鑑收集里程碑</h2><div class="sub">永久加成已自動生效</div><ul>' + r.lines.map(x => '<li>' + x + '</li>').join('') + '</ul><p class="note">目前收集加成合計：' + collectFxText(r.fx) + '</p><button class="btn" id="closeModal">知道了</button>'; $('#modal').classList.remove('hidden'); save(); } break; }
     case 'cxClaim': { const r = codexClaim(st, rt); if (r) { rt.d = derive(st); addLog('<span class="k-lv">圖鑑獎勵 ' + r.n + ' 份，獲得：' + gotText(r) + '</span>'); showReward('圖鑑獎勵', r, '魔物圖鑑里程碑'); audPlay('quest'); save(); } break; }
+    case 'unlockWeapon': weaponUnlockConfirm(selWeapon); break;
+    case 'freeReselect': weaponReselectConfirm(selWeapon); break;
+    case 'tokenBuy': tokenBuyConfirm(); break;
     case 'doSwap': {
+      if (!weaponUnlocked(st, selWeapon)) { toast(wName(selWeapon) + '尚未解鎖：用擇器令解鎖後才能換上', 1, 3600); break; } // v0.57 未解鎖不可裝備/出戰
       if (rt.tower) { towerEnd(st, rt, 'leave'); for (const e of rt.events) handle(e); rt.events.length = 0; }
       const ratio = st.hp / rt.d.maxHp; st.weapon = selWeapon; pend = [0, 0, 0, 0, 0, 0, 0, 0];
       const gift = ensureWeaponGear(st, st.weapon); if (gift) setTimeout(() => toast('巡守司配發了一件' + gearName(gift)), 1700);
@@ -14041,6 +14791,7 @@ function start() {
 function startEnter(loaded, res) {
   if (res) showReport(res.sum, res.away);
   if (!loaded || introPending(st)) introFlow(); // v0.34 新遊戲先走開局教學；教學中途離開的，回來接著走
+  else petGiftNotice(res ? 900 : 0); // v0.56 老存檔新手靈契玉通知明細（只跳一次）
   if (cloud.ok && cloudMeta().on) cloudBoot();
 }
 function startRest() {
