@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.58.0</title>
+<title>天星界・御劍者 v0.65.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -157,6 +157,12 @@ textarea{width:100%;height:80px;background:#0c0d0e;color:var(--text);border:1px 
 .rewlist li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:14.5px}
 .rewlist li::before{content:'✦';color:var(--gold);flex:0 0 auto}
 .rewlist li span{flex:1}
+.itemicon{width:34px;height:34px;object-fit:cover;border-radius:7px;flex-shrink:0;vertical-align:middle}
+.itemicon.sm{width:22px;height:22px;border-radius:5px}
+.itemicon.big{width:64px;height:64px;border-radius:10px}
+.rewlist .itemicon{width:28px;height:28px}
+.pt .itemicon{width:100%;height:100%;border-radius:8px;position:absolute;inset:0;object-fit:cover}
+.pt{position:relative;overflow:hidden}
 .loc{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .loc .where{flex:1;min-width:0}
 .loc .where small{display:block;font-size:11px;color:var(--muted)}
@@ -923,6 +929,8 @@ body{min-height:0;padding:0}
 .boot.out{opacity:0;pointer-events:none}
 .boot canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .boot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.boot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.boot video.on{opacity:1}
 .boot img.on{opacity:1}
 .boot .bootScrim{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;background:linear-gradient(180deg,rgba(6,6,16,.6),rgba(6,6,16,0) 32%,rgba(6,6,16,0) 66%,rgba(6,6,16,.75));pointer-events:none}
 .boot.art .bootScrim{opacity:1}
@@ -960,7 +968,7 @@ body{min-height:0;padding:0}
 </style>
 </head>
 <body>
-<div class="boot hidden" id="boot" aria-label="開場畫面"><canvas id="bootCv"></canvas><img id="bootArt" alt=""><div class="bootScrim"></div>
+<div class="boot hidden" id="boot" aria-label="開場畫面"><canvas id="bootCv"></canvas><video id="bootVid" muted loop playsinline autoplay preload="auto" poster="img/login-poster.webp"></video><img id="bootArt" alt=""><div class="bootScrim"></div>
   <div class="bootTx"><div class="b1">天星界</div><div class="b2">御劍者</div><i></i></div>
   <div class="bootFoot"><div class="bootSt" id="bootSt"></div><div class="bootBar"><b id="bootBar"></b></div><div class="bootGo">點一下進入</div><div class="bootVer" id="bootVer"></div></div></div>
 <div class="wrap app" id="app">
@@ -1033,7 +1041,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.58.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.65.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -9035,9 +9043,9 @@ function mobSvg(key) { const m = GAME.monsters[key]; return ART[m.art](Object.as
    載不到（單檔 index.html 沒帶 img 資料夾）就 onerror 隱藏，遊戲照常跑。 */
 const artImg = (src, cls, alt, style) => '<img class="' + cls + '" src="img/' + src + '.webp" alt="' + (alt || '') + '" loading="lazy" onerror="this.remove()"' + (style ? ' style="' + style + '"' : '') + '>';
 const petArt = (id, cls) => artImg('pet-' + id, cls || 'artimg petthumb', '');
-const FATE_ART = { mingjian:1, youhui:1, jiutian:1, baicao:1, jinfeng:1, yingfeng:1, kunshang:1, liuying:1, baichuan:1, pianxian:1 };
+const FATE_ART = { mingjian:1, youhui:1, jiutian:1, baicao:1, jinfeng:1, yingfeng:1, kunshang:1, liuying:1, baichuan:1, pianxian:1, zhong:1, qiufeng:1, xuanyin:1, shangji:1, pojun:1, ningxi:1, yujin:1, chengshi:1, yixi:1, shifeng:1, kumu:1, guru:1, fengguo:1, fuxiu:1, yuyun:1, shangyu:1, nangzhong:1, bangshang:1, shanye:1, yunyi:1 }; // v0.59 30 張全專屬
 const FATE_ART_BASE = ['mingjian','youhui','jiutian','baicao','jinfeng','yingfeng','kunshang','liuying','baichuan','pianxian'];
-function fateArt(k, cls) { // 10 張專屬卡面；其餘 19 張先借同風格卡面＋色相偏移占位（缺圖清單見 README v0.58）
+function fateArt(k, cls) { // v0.59 起 30 張全專屬卡面（變色占位只剩未知 key 的保險）
   if (FATE_ART[k]) return artImg('fate-' + k, cls || 'fthumb', '');
   let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return artImg('fate-' + FATE_ART_BASE[h % 10], cls || 'fthumb', '', 'filter:hue-rotate(' + (40 + h % 240) + 'deg) saturate(.85)');
@@ -9045,13 +9053,78 @@ function fateArt(k, cls) { // 10 張專屬卡面；其餘 19 張先借同風格�
 const GEAR_SLOT_ART = { '頭冠':'gear-slot-head', '衣甲':'gear-slot-body', '護腕':'gear-slot-wrist', '靴履':'gear-slot-feet', '佩飾':'gear-slot-acc' };
 const GEAR_W_ART = { '扇':'gear-weapon-fan', '琴':'gear-weapon-qin', '長槍':'gear-weapon-spear', '劍、盾':'gear-weapon-shield' };
 function gearArtSrc(it) { return it.s === '武器' ? (GEAR_W_ART[GAME.weapons[it.w].weapon] || 'gear-weapon-sword') : GEAR_SLOT_ART[it.s]; }
-const MOB_ART = { yanguimen:1, jiaxingshou:1, huamingzhe:1, wanjialaozu:1, yaolinggezhu:1, liaoyuezhu:1, duanlushou:1, lianbanshou:1 };
-function mobArtSrc(key) { // 精英/Boss 8 張專屬；一般怪 40 張照首次出沒章節風格分配（前期/中期/魔界/萬里）
+// v0.65 藥/道具圖：藥瓶10、特殊10、材料10（69種材料照類別分配，之後補專屬）
+const POT_ART = { '止血草':'item-pot3','小還丹':'item-pot1','中還丹':'item-pot8','大還丹':'item-pot5','凝神丹':'item-pot2','虎骨酒':'item-pot7','鐵皮散':'item-pot6','明目丹':'item-pot10','聚魄香':'item-pot4','拾遺囊':'item-pot9' };
+const SP_ART = { silver:'item-sp1', merit:'item-sp2', fate:'item-sp3', jade:'item-sp4', token:'item-sp5', boost:'item-sp6', month:'item-sp7', fund:'item-sp8', gem:'item-sp9', gem2:'item-sp10', soul:'item-mat7', pages:'item-mat9', exp:'item-mat8', lotus:'item-mat6', dust:'item-sp9' };
+function matArtSrc(k) {
+  if (k === '精魄') return 'item-mat7'; if (k === '天陰蓮心' || k === '蓮子') return 'item-mat6';
+  if (/草|花|葉|蓮|藥|果|根|藤|木|菇|苔|芽|枝/.test(k)) return 'item-mat1';
+  if (/牙|骨|角|爪|殼|甲|蹄/.test(k)) return 'item-mat3';
+  if (/羽|毛|翼/.test(k)) return 'item-mat4'; if (/鱗|皮|革/.test(k)) return 'item-mat5';
+  if (/絲|布|綢|錦|緞/.test(k)) return 'item-mat9'; if (/幣|錢/.test(k)) return 'item-mat8';
+  if (/影|魂|魄|魔|暗|血|瘴|煞/.test(k)) return 'item-mat10';
+  if (/晶|石|核|玉|珠|砂|鐵|銅|銀|金|礦|珀|髓/.test(k)) return 'item-mat' + (2 + ([...k].reduce((a,c)=>a+c.charCodeAt(0),0) % 2) * 5);
+  return 'item-mat' + (1 + ([...k].reduce((a,c)=>a+c.charCodeAt(0),0) % 10));
+}
+const itemIcon = (src, cls) => artImg(src, 'itemicon ' + (cls || ''), '');
+function rewardIcon(line) {
+  for (const n in POT_ART) if (line.startsWith(n)) return POT_ART[n];
+  if (line.startsWith('銀兩')) return SP_ART.silver; if (line.startsWith('經驗')) return SP_ART.exp;
+  if (line.startsWith('功績')) return SP_ART.merit; if (line.startsWith('精魄')) return SP_ART.soul;
+  if (line.startsWith('天御殘頁')) return SP_ART.pages; if (line.startsWith('靈契玉')) return SP_ART.jade;
+  if (line.startsWith('擇器令')) return SP_ART.token; if (line.startsWith('免費尋命')) return SP_ART.fate;
+  if (line.startsWith('天陰蓮心') || line.startsWith('蓮子')) return SP_ART.lotus;
+  if (line.includes('寶石')) return SP_ART.gem;
+  if (line.startsWith('命塵')) return SP_ART.dust; if (line.startsWith('門潮加速券')) return SP_ART.boost;
+  if (line.startsWith('成長基金')) return SP_ART.fund; if (line.startsWith('巡守月卡')) return SP_ART.month;
+  const m = line.match(/^(.+?) ×/); if (m && GAME.materials[m[1]]) return matArtSrc(m[1]);
+  return null;
+}
+const MOB_ART = { yanguimen:1, jiaxingshou:1, huamingzhe:1, wanjialaozu:1, yaolinggezhu:1, liaoyuezhu:1, duanlushou:1, lianbanshou:1, shuyao:1, chijiao:1, langwang:1, gujiang:1, yuyi:1, xianfeng:1, jiuwang:1, yuanshou:1, wumian:1, jiumeng:1 }; // v0.59 加一到五章精英/Boss 10 張
+const MOB_ART_MAP = { // v0.64 怪物圖不重複第二批：248 種怪、178 張不同圖（專屬18＋圖池160，含 mob-u1..80）；108 種獨佔、140 種兩兩共用70張，同區/同章節絕不共臉。產生器 tools/gen_mobart62.js
+  bingjia:'mob-u33',bingyushou:'mob-u15',cailangmu:'mob-ch8-8',canbing:'mob-u3',canjiang:'mob-u4',canyang:'mob-u64',
+  canying:'mobg-demon1',chanxin:'mob-u55',chaoyu:'mob-u79',chaozhu:'mobg-wanli1',chihou:'mobg-demon8',chihu:'mobg-early6',
+  chijia:'mob-u37',chiyu:'mob-u27',chushi:'mobg-wanli4',cideng:'mobg-early9',danling:'mobg-wanli8',danlu:'mobg-wanli9',
+  danshi:'mob-ch6-1',daocao:'mob-u10',denghun:'mob-u56',dengnu:'mob-ch7-5',dielang:'mob-u62',dongyuanjianshou:'mob-ch7-10',
+  duanjian:'mob-u25',duanluhe:'mob-u31',fandan:'mobg-wanli7',fengdie:'mob-u47',fengfu:'mob-u7',fengheshou:'mob-ch8-5',
+  fenghun:'mob-u9',fengma:'mob-ch7-2',fengya:'mob-u8',fengyan:'mobg-mid8',fengyao:'mob-u38',fengye:'mobg-early8',
+  gemeng:'mob-u6',gewei:'mob-ch8-7',geying:'mob-ch8-8',gezhong:'mobg-wanli10',gezhongkui:'mob-u18',guanqiankui:'mob-u27',
+  gujing:'mob-u12',guya:'mob-u58',guzhaoying:'mob-ch6-9',hanhu:'mob-u49',hanya:'mob-u34',hedingyu:'mob-ch8-7',
+  heizong:'mobg-early10',huadie:'mob-ch6-4',huahun:'mob-ch6-6',huangpo:'mob-u1',huanqiying:'mob-ch8-1',huayao:'mob-u19',
+  huazhu:'mob-ch6-5',hunjiang:'mobg-new6',huoxi:'mob-u28',jiahu:'mob-ch7-3',jianchan:'mob-u66',jiangjiao:'mob-u75',
+  jiangling:'mobg-wanli2',jianou:'mob-u13',jianying:'mobg-demon2',jiaxingying:'mob-ch7-3',jieying:'mob-u77',jingdi:'mobg-new7',
+  jingzhu:'mob-u78',jiuling:'mobg-new1',jiuying:'mobg-mid7',kuangkeng:'mobg-new10',kuteng:'mobg-demon7',langtaishou:'mob-ch8-9',
+  lanhua:'mobg-new9',leiying:'mobg-wanli3',lengying:'mob-u52',lianyao:'mob-u46',lianyu:'mob-ch6-3',liaohuo:'mobg-demon4',
+  liaoshanjianke:'mob-ch8-2',liaoyue:'mob-u7',licheng:'mob-ch8-10',lindaojianlang:'mob-ch7-8',linghu:'mob-u4',lingshuangshi:'mob-ch7-1',
+  lingying:'mobg-mid4',liufengying:'mob-ch8-6',liugui:'mobg-wanli2',liuren:'mob-ch7-10',liuxu:'mob-u15',liuya:'mobg-mid1',
+  liuyao:'mob-u18',liuying:'mob-u20',liying:'mob-u14',longjia:'mobg-mid10',longxi:'mobg-mid9',lufeng:'mob-u40',
+  luhua:'mob-u73',luhuo:'mobg-wanli8',lunjia:'mobg-demon10',luying:'mob-ch7-1',lvtanke:'mob-u11',lvwenying:'mob-u16',
+  maisui:'mobg-early4',mengdie:'mob-u74',menghua:'mob-u76',menqianjian:'mob-ch8-6',mofengjianmo:'mob-ch8-5',molie:'mob-ch6-8',
+  moyi:'mob-u30',muyuan:'mobg-new4',qidengnu:'mob-ch8-2',qilingying:'mob-ch8-4',qingli:'mobg-mid5',qinglian:'mob-ch6-2',
+  qingmiao:'mobg-early1',qingquan:'mob-ch7-6',qingshe:'mob-u16',qingsichan:'mob-u20',qingtaishou:'mob-ch7-9',qingying:'mob-ch7-7',
+  qinxueying:'mob-u23',qiuyan:'mob-u70',quanling:'mob-u6',quling:'mobg-mid2',ranling:'mobg-demon3',shafeng:'mobg-wanli7',
+  shanfu:'mobg-new8',shangbingying:'mob-u25',shanggu:'mob-u63',shangjiang:'mob-u65',shangluying:'mob-u22',shanlan:'mob-u8',
+  shanliaoying:'mob-ch8-3',shengluzhi:'mob-u17',shengluzhizhe:'mob-u19',shenwa:'mob-u41',shigu:'mobg-demon6',shijie:'mobg-new2',
+  shijing:'mob-u71',shimu:'mobg-wanli5',shishi:'mob-u17',shiwei:'mob-u57',shiyong:'mob-u23',shoulukui:'mob-u33',
+  shoumenyin:'mob-ch8-1',shouzhong:'mob-ch7-6',shuanglang:'mob-u31',shuangpo:'mob-u50',shuangren:'mob-u48',shuiche:'mob-ch7-8',
+  shuigui:'mob-u60',shuimu:'mobg-mid6',sitaiwei:'mob-u21',suishi:'mob-u2',taifeng:'mobg-wanli1',tangezhuying:'mob-u12',
+  tanweng:'mob-u9',tanyu:'mob-u39',tengzhu:'mob-u54',tianjia:'mobg-early5',tianyinlianshi:'mob-ch8-4',tw_moon:'mobg-demon3',
+  tw_origin:'mobg-demon4',tw_shadow:'mobg-demon5',tw_star:'mobg-demon6',tw_sword:'mobg-demon7',wujie:'mob-u1',wujiegezhu:'mob-u3',
+  wulang:'mob-u2',wuxingying:'mob-u29',xiadaolang:'mob-u28',xiadaowukui:'mob-u30',xiange:'mob-u42',xianwanying:'mob-u32',
+  xianzhu:'mob-u59',xiaofeng:'mobg-wanli6',xiaojianke:'mob-ch7-9',xiaolinghu:'mob-ch7-2',xiayun:'mobg-wanli4',xiayunleijiang:'mobg-wanli6',
+  xieying:'mob-u45',xingshou:'mobg-demon9',xishe:'mob-u80',xiwu:'mobg-early7',xuedie:'mob-u61',xuepo:'mob-u32',
+  xueshe:'mob-u35',xueteng:'mob-u36',xuexianchan:'mob-u24',xuexianqinshi:'mob-u26',xueyuhu:'mob-u13',xueyuqie:'mob-u14',
+  xunwei:'mob-u51',yanji:'mobg-demon5',yaoling:'mob-u5',yaoren:'mobg-wanli10',yaotong:'mobg-wanli9',yefu:'mobg-new3',
+  yeling:'mob-u68',yequan:'mobg-early2',yewei:'mob-u69',yexun:'mob-u29',yeya:'mob-u11',yeyunying:'mob-ch8-10',
+  yingli:'mob-u72',yingque:'mobg-mid3',yingren:'mob-u43',yingzhu:'mob-u44',yinhu:'mob-u22',yinteng:'mob-u53',
+  yiting:'mob-u24',youhuo:'mobg-early3',youjian:'mob-u26',youyunxiang:'mob-ch7-7',yuehun:'mob-ch6-7',yueke:'mob-u21',
+  yuetanli:'mob-ch7-4',yueying:'mobg-new5',yunhu:'mobg-wanli5',yuque:'mobg-demon1',yuying:'mob-u67',zhangwu:'mobg-demon2',
+  zhaodenge:'mob-ch6-10',zhaohun:'mobg-wanli3',zhongjianying:'mob-ch7-5',zhongsi:'mob-u10',zhuangmengshou:'mob-ch8-3',zhuangwei:'mob-ch7-4',
+  zhulan:'mob-ch8-9',zhuling:'mob-u5',
+};
+function mobArtSrc(key) { // 精英/Boss 18 張專屬；其餘照 MOB_ART_MAP 一種一張（共用者與不同章節的怪共用）
   if (MOB_ART[key]) return 'mob-' + key;
-  const w = codexWhere(key), chId = w.length ? w[0].chapterId : 'yin';
-  const pool = (chId === 'shou' || chId === 'qing') ? 'early' : (chId === 'wanli' || chId === 'wanli2') ? 'wanli' : chId === 'yin' ? 'demon' : 'mid';
-  let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return 'mobg-' + pool + (h % 10 + 1);
+  return MOB_ART_MAP[key] || 'mobg-demon1';
 }
 const NPC_ART = [['御晨曦','npc-yuchenxi'],['溫遲','npc-wenchi'],['御星晨','npc-yuxingchen'],['洛青衣','npc-luoqingyi'],['迎客使','npc-luoqingyi'],['鐵匠','npc-smith'],['鑄','npc-smith'],['老將','npc-general'],['將軍','npc-general'],['商','npc-merchant'],['萬寶','npc-merchant'],['藥','npc-herb'],['百草','npc-herb']];
 function npcArtSrc(name) { const hit = NPC_ART.find(([k]) => name && name.includes(k)); return hit ? hit[1] : null; }
@@ -9875,9 +9948,51 @@ function mobSprite(key) {
   const S = mobSize(key), id = key + ':' + S;
   if (SC.mob[id]) return SC.mob[id].ready ? SC.mob[id] : null;
   const ent = SC.mob[id] = { ready: false };
+  // v0.61 戰鬥怪物改用 img/ 立繪（照 mobArtSrc 分配，與圖鑑同一張臉）；載不到 fallback 原像素圖
+  const art = (typeof mobArtSrc === 'function') ? mobArtSrc(key) : null;
+  if (art) {
+    SC.mobArtCache = SC.mobArtCache || {};
+    const cached = SC.mobArtCache[art];
+    const build = img => {
+      const rank = GAME.monsters[key].rank;
+      const DW = rank === 'boss' ? 58 : rank === 'elite' ? 48 : 40; // 顯示寬（邏輯像素），放大到看得出差異
+      const DH = Math.round(DW * Math.min(1.35, Math.max(.85, img.height / img.width)));
+      const Q = SC.Q, [c, x] = mkCv(DW * Q, DH * Q);
+      x.scale(Q, Q); x.imageSmoothingEnabled = true;
+      const rad = 4, clip = () => { x.beginPath(); if (x.roundRect) x.roundRect(.5, .5, DW - 1, DH - 1, rad); else x.rect(.5, .5, DW - 1, DH - 1); };
+      clip(); x.save(); x.clip();
+      // cover 裁切填滿卡面
+      const sc = Math.max(DW / img.width, DH / img.height), w = img.width * sc, h = img.height * sc;
+      x.drawImage(img, (DW - w) / 2, (DH - h) / 2, w, h);
+      x.restore();
+      clip(); x.lineWidth = rank ? 1.6 : 1; x.strokeStyle = rank === 'boss' ? '#e8b84a' : rank === 'elite' ? '#ff8a7a' : 'rgba(20,16,12,.85)'; x.stroke();
+      // 碎片顏色從立繪取樣
+      const bits = [], sm = mkCv(16, 16)[1]; sm.drawImage(img, 0, 0, 16, 16);
+      try { const d = sm.getImageData(0, 0, 16, 16).data;
+        for (let i = 0; i < 48; i++) { const px = Math.random() * 16 | 0, py = Math.random() * 16 | 0, p = (py * 16 + px) * 4;
+          bits.push([(px / 16 - .5) * DW, (py / 16 - 1) * DH, hexOf(d[p], d[p + 1], d[p + 2])]); }
+      } catch (e) { for (let i = 0; i < 40; i++) bits.push([(Math.random() - .5) * DW, -Math.random() * DH, '#c9b8ff']); }
+      Object.assign(ent, { ready: true, art: true, n: c, f: flipCv(c), w: whiteCv(c), wf: whiteCv(flipCv(c)), S: DW, Hgt: DH, foot: DH, bits });
+    };
+    if (cached && cached.complete && cached.naturalWidth) { build(cached); return ent; }
+    if (cached && cached.failed) { /* fallthrough to pixel */ }
+    else {
+      const img = cached || (SC.mobArtCache[art] = new Image());
+      (img._waiters = img._waiters || []).push({ build, ent, S, key });
+      if (!cached) {
+        img.onload = () => { for (const w of img._waiters) w.build(img); img._waiters = []; };
+        img.onerror = () => { img.failed = true; for (const w of img._waiters) mobSpritePixel(w.key, w.ent, w.S); img._waiters = []; };
+        img.src = 'img/' + art + '.webp';
+      }
+      return null;
+    }
+  }
+  mobSpritePixel(key, ent, S);
+  return null;
+}
+function mobSpritePixel(key, ent, S) {
   const img = new Image();
   img.onload = () => {
-    // v0.26 用 Q 倍尺寸轉向量圖，細節保留下來；黑邊加兩圈細像素，粗細跟地圖上一格一樣
     const Q = SC.Q, OW = Q, S2 = S * Q, W2 = S2 + OW * 2, [c, x] = mkCv(W2, W2); x.imageSmoothingEnabled = true; x.drawImage(img, OW, OW, S2, S2);
     const id2 = x.getImageData(0, 0, W2, W2), d = id2.data;
     for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : 0;
@@ -9889,15 +10004,12 @@ function mobSprite(key) {
       for (const p of add) { d[p * 4] = 29; d[p * 4 + 1] = 26; d[p * 4 + 2] = 23; d[p * 4 + 3] = 255; }
     }
     x.putImageData(id2, 0, 0);
-    // 圖的最下緣當作腳
     let bot = W2 - 1; outer: for (let py = W2 - 1; py >= 0; py--) for (let px = 0; px < W2; px++) if (d[(py * W2 + px) * 4 + 3]) { bot = py; break outer; }
-    // 倒下時碎成的像素：從身上挑幾十個點，記下位置和顏色
     const bits = [];
     for (let i = 0; i < Math.min(56, body.length); i++) { const p = body[Math.random() * body.length | 0], px = p % W2, py = p / W2 | 0; bits.push([(px - W2 / 2) / Q, (py - bot - 1) / Q, hexOf(d[p * 4], d[p * 4 + 1], d[p * 4 + 2])]); }
-    Object.assign(ent, { ready: true, n: c, f: flipCv(c), w: whiteCv(c), wf: whiteCv(flipCv(c)), S: W2 / Q, foot: (bot + 1) / Q, bits });
+    Object.assign(ent, { ready: true, n: c, f: flipCv(c), w: whiteCv(c), wf: whiteCv(flipCv(c)), S: W2 / Q, Hgt: W2 / Q, foot: (bot + 1) / Q, bits });
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mobSvg(key).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
-  return null;
 }
 
 /* ----- 建立場景 ----- */
@@ -10247,9 +10359,9 @@ function drawMob(x, e, cam, t) {
   if (e.uid == null) a *= .92;
   if (a <= 0) return;
   x.save(); x.translate(snapQ(e.x - cam.x + ox), snapQ(e.y - cam.y + oy)); x.scale(sx, sy);
-  x.globalAlpha = a; x.drawImage(img, -s.S / 2, -s.foot, s.S, s.S);
-  if (e.flash > 0 && !e.die) { x.globalAlpha = .6 * a; x.drawImage(flip ? s.wf : s.w, -s.S / 2, -s.foot, s.S, s.S); }
-  if (e.die && e.die < .12) { x.globalAlpha = .7; x.drawImage(flip ? s.wf : s.w, -s.S / 2, -s.foot, s.S, s.S); }
+  x.globalAlpha = a; x.imageSmoothingEnabled = !!s.art; x.drawImage(img, -s.S / 2, -s.foot, s.S, s.Hgt || s.S); x.imageSmoothingEnabled = false;
+  if (e.flash > 0 && !e.die) { x.globalAlpha = .6 * a; x.drawImage(flip ? s.wf : s.w, -s.S / 2, -s.foot, s.S, s.Hgt || s.S); }
+  if (e.die && e.die < .12) { x.globalAlpha = .7; x.drawImage(flip ? s.wf : s.w, -s.S / 2, -s.foot, s.S, s.Hgt || s.S); }
   x.restore(); x.globalAlpha = 1;
   if (e.m && e.m.stunned > 0 && !e.die) for (let i = 0; i < 3; i++) { const a2 = t * 4 + i * 2.1; R(x, snapQ(e.x - cam.x + Math.cos(a2) * 6), snapQ(e.y - cam.y - s.foot - 2 + Math.sin(a2) * 2), 1, 1, '#ffe27a'); }
 }
@@ -11460,8 +11572,8 @@ function audPanel() {
      遠處偶爾劃過劍光、一個御劍者踩著劍從左邊飛到右邊（拖一道光）、地上飄起靈光
    - 離線結算在這頁分段跑（engine.js 的 simBegin／simRun／simEnd），進度條跟著走；跑完顯示這段時間擊倒幾隻、銀兩多少
    - 跑完：設定「開場畫面」開著 → 等點一下才進遊戲（順便讓音樂可以開始播）；關掉 → 只有要結算離線時才出現，算完自己消失
-   - 手繪主視覺：img/ 裡放 title-portrait（直式，手機）、title-landscape（橫式，電腦），build.py 會填進 TITLE_ART；
-     有圖的話，結算完圖淡入蓋在像素動畫上（像素動畫是讀取畫面，手繪圖是標題畫面）
+   - v0.63 美加核准：開場改用生成動畫影片無限循環（login-loop.mp4，御劍者乘劍飛過星空雲海，起訖同錨圖接點平順）；
+     影片載不到/不支援/減少動態時 fallback 原本像素動畫（v0.61 還原版）
    畫法：整張畫在很小的畫布上（手機約 130×280、電腦約 256×160，一格 3～5 個螢幕點），放大時不模糊，跟戰鬥畫面一樣是像素風 */
 const TITLE_ART = {"p": "img/title-portrait.png", "l": "img/title-landscape.png"};
 const BOOT = { on: false, raf: 0, last: 0, t0: 0, W: 0, H: 0, P: 3, L: null, stars: [], wins: [], clouds: [], motes: [], streaks: [], trail: [], rider: null, nextRider: 0.6, nextStreak: 2, tower: null, peak: null, art: null, artOk: false, ready: false, go: null };
@@ -11596,7 +11708,6 @@ function bootFrame(ts) {
   BOOT.raf = requestAnimationFrame(bootFrame);
   const slow = BOOT.reduce, now = ts / 1000;
   if (slow && now - BOOT.last < 0.2) return;
-  if (BOOT.artAt && now - BOOT.artAt > 1.4) return; // 手繪圖已經整張蓋住，不用再畫
   const dt = Math.min(0.1, BOOT.last ? now - BOOT.last : 0.016); BOOT.last = now;
   const t = now - BOOT.t0, { W, H, L } = BOOT, x = BOOT.ctx, rnd = BOOT.rnd;
   x.imageSmoothingEnabled = false;
@@ -11673,15 +11784,18 @@ function bootShow() {
   BOOT.raf = requestAnimationFrame(bootFrame);
   BOOT.onResize = () => { if (BOOT.on) bootBuild(); };
   addEventListener('resize', BOOT.onResize);
-  // 手繪主視覺：直的螢幕用直式、橫的用橫式（沒有就用另一張）
-  if (TITLE_ART) {
-    const portrait = innerHeight >= innerWidth, src = portrait ? (TITLE_ART.p || TITLE_ART.l) : (TITLE_ART.l || TITLE_ART.p), img = $('#bootArt');
-    img.onload = () => { BOOT.artOk = true; if (BOOT.ready) bootArtOn(); };
-    img.onerror = () => { BOOT.artOk = false; };
-    img.src = src;
-  }
+  bootVideo();
 }
-function bootArtOn() { $('#bootArt').classList.add('on'); $('#boot').classList.add('art'); BOOT.artAt = performance.now() / 1000; }
+// v0.63 生成動畫影片：無限循環（loop），錨圖當 poster 載入底圖；播起來才淡入並停 canvas 省電，
+// 載不到/不支援/減少動態就留在原本像素動畫（canvas 一直在底下畫著，fallback 不用切換）
+function bootVideo() {
+  const v = $('#bootVid'); if (!v || BOOT.reduce) return;
+  v.muted = true; v.loop = true; v.playsInline = true;
+  v.onplaying = () => { if (!BOOT.on) return; v.classList.add('on'); $('#boot').classList.add('art'); cancelAnimationFrame(BOOT.raf); BOOT.vidOn = true; };
+  v.onerror = () => { v.classList.remove('on'); v.removeAttribute('src'); };
+  if (!v.getAttribute('src')) v.src = 'login-loop.mp4';
+  const p = v.play(); if (p && p.catch) p.catch(() => { /* 自動播放被擋：留像素動畫，點一下進入照舊 */ });
+}
 function bootStatus(text, frac) {
   $('#bootSt').textContent = text;
   $('#bootBar').style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
@@ -11692,12 +11806,12 @@ function bootReady(text, wait, go) {
   if (!wait) { bootHide(go); return; }
   BOOT.ready = true; BOOT.go = go;
   const el = $('#boot'); el.classList.add('ready');
-  if (BOOT.artOk) bootArtOn();
   const enter = ev => { if (ev.type === 'keydown' && !['Enter', ' ', 'Spacebar'].includes(ev.key)) return; el.removeEventListener('click', enter); removeEventListener('keydown', enter); bootHide(BOOT.go); };
   el.addEventListener('click', enter); addEventListener('keydown', enter);
 }
 function bootHide(go) {
   const el = $('#boot');
+  const v = $('#bootVid'); if (v) { try { v.pause(); } catch (e) {} v.classList.remove('on'); } BOOT.vidOn = false;
   el.classList.add('out');
   if (go) go();
   setTimeout(() => { BOOT.on = false; cancelAnimationFrame(BOOT.raf); removeEventListener('resize', BOOT.onResize); el.classList.add('hidden'); el.classList.remove('out'); BOOT.trail = []; BOOT.streaks = []; BOOT.rider = null; }, 650);
@@ -11709,6 +11823,36 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.65.0', d: '2026-12-26', items: [
+    '藥和道具都有圖片了：10 種藥品各一張藥瓶圖（戰鬥藥水按鈕、背包藥品列都換上），銀兩、功績、免費尋命、靈契玉、擇器令、加速券、月卡、成長基金、寶石、精魄、天御殘頁都有圖示，商店和獎勵明細窗看得到',
+    '69 種材料先照類別分配 10 張材料圖（草藥、晶石、獸牙、羽毛、鱗片、蓮子、絲綢、暗影……），材料頁、點材料看哪裡掉、強化花費列都換上，之後再補每種材料專屬圖',
+    '玩法、數值、存檔都沒動',
+  ] },
+  { v: '0.64.0', d: '2026-12-26', items: [
+    '怪物圖不重複第二批：再新增 40 張小怪圖重新分配——248 種怪用 178 張不同圖，108 種已經有自己獨佔的臉，剩下 140 種兩兩共用（同一個地方、同章節的怪絕不共用）。之後再補 70 張就全部不重複了',
+    '玩法、數值、存檔都沒動',
+  ] },
+  { v: '0.63.0', d: '2026-12-26', items: [
+    '開場畫面改用生成動畫影片：御劍者乘劍飛過星空雲海，無限循環連續播放，點一下進入、離線結算進度條照舊。影片載不到時自動退回原本的像素動畫，設定裡的開場畫面開關照舊有效',
+    '玩法、數值、存檔都沒動',
+  ] },
+  { v: '0.62.0', d: '2026-12-26', items: [
+    '怪物圖不重複第一批：新增 40 張小怪圖，全部怪物重新分配——248 種怪用 138 張不同圖，每張圖最多 2 種怪共用，而且同一個地方一起出現的怪、同一章節的怪絕不共用同一張臉。圖鑑和戰鬥畫面都換上，之後還會再補圖把共用的也分開',
+    '玩法、數值、存檔都沒動',
+  ] },
+  { v: '0.61.0', d: '2026-12-26', items: [
+    '開場畫面還原原本的動畫：星空、彎月、遠山魔峰、天霖市窗燈、踩劍飛過的御劍者全程播著，主視覺靜圖不再淡入蓋住動畫。離線結算進度條和點一下進入照舊',
+    '戰鬥畫面的怪物改用立繪圖：跟圖鑑同一張臉、放大顯示，六七八章小怪差異看得出來了；精英紅框、首領金框。血條、名字、受擊閃爍、倒下碎片照舊。玩家角色保留原本像素動畫（有走路揮招動作）',
+  ] },
+  { v: '0.60.0', d: '2026-12-26', items: [
+    '六、七、八章一般怪物換上各自專屬的新面孔：第六章陰區、第七章萬里、第八章深處各 10 張，三章的臉完全分開，不再共用舊的魔界與萬里圖池。圖鑑和戰鬥顯示都換上',
+    '一到五章怪物圖照舊，精英與首領的專屬立繪也沒動。玩法、數值、存檔都沒動',
+  ] },
+  { v: '0.59.0', d: '2026-12-26', items: [
+    '美術補齊：一到五章精英與首領補上專屬立繪（城心古樹、譚主・赤蛟、霜原狼王、守城古將、羽衣舊魂、魔界先鋒・蝕月、鷲王、原初之獸、界主・無面、月華舊夢），圖鑑和戰鬥顯示都換上',
+    '命格卡面補齊：30 張命格全部有自己的專屬卡面，不再借圖變色占位。尋命翻牌、命盤、命匣列表都看得到',
+    '一般怪物圖再多 10 張新面孔，併入前期與中期章節的分配池，同章節重複臉變少。玩法、數值、存檔都沒動',
+  ] },
   { v: '0.58.0', d: '2026-12-26', items: [
     '美術大改第一批：武器、靈寵、命格、裝備、怪物、人物、地圖背景全部換上新立繪（深藍星空底的繪畫風）。20 把武器立繪取代舊剪影，選起始武器和武器頁都看得到',
     '靈寵 12 隻各有立繪：靈寵閣列表、抽卡翻牌、戰鬥畫面出戰小圖示都換上，☆5 金光邊框、☆4 紫光。命格卡面先上 10 張專屬圖（鳴劍騰風、幽輝燦芒、九天引雷、百草知心、金風踏野、迎鋒不折、捆傷之刃、流螢渡夜、百川歸海、翩躚紅舞），其餘命格先借同風格卡面變色占位，之後補齊',
@@ -12511,7 +12655,7 @@ function renderBars() {
   const P = GAME.potionRules, names = ['止血草', '小還丹', '中還丹', '大還丹', '凝神丹'].filter(n => (st.items[n] || 0) > 0 || (n !== '止血草' && st.lv >= GAME.items[n].lv))
     .concat(Object.keys(GAME.items).filter(n => GAME.items[n].kind === 'buff' && ((st.items[n] || 0) > 0 || Object.values(st.buffs).some(b => b.item === n))));
   const pb = $('#potBar'), pkey = names.join(',');
-  if (pkey !== lastPot) { lastPot = pkey; potDots(names.length); pb.innerHTML = names.map(n => { const it = GAME.items[n]; return '<button class="pt ' + it.kind + '" data-pot="' + n + '" title="' + n + '">' + it.seal + '<span class="n"></span><span class="a"></span><span class="tm"></span><i></i></button>'; }).join(''); }
+  if (pkey !== lastPot) { lastPot = pkey; potDots(names.length); pb.innerHTML = names.map(n => { const it = GAME.items[n]; return '<button class="pt ' + it.kind + '" data-pot="' + n + '" title="' + n + '">' + itemIcon(POT_ART[n]) + '<span class="n"></span><span class="a"></span><span class="tm"></span><i></i></button>'; }).join(''); }
   for (const n of names) {
     const el = pb.querySelector('[data-pot="' + n + '"]'); if (!el) continue;
     const it = GAME.items[n], c = st.items[n] || 0, act = it.kind === 'buff' ? Object.values(st.buffs).find(b => b.item === n) : null;
@@ -12597,7 +12741,7 @@ function costRows(cost) {
   let h = '<div class="costrow"><span class="seal sm" style="background:var(--gold-d);color:#f7e7c2">銀</span>銀兩<span class="n ' + (st.silver >= cost.silver ? 'ok' : 'no') + '">' + fmt(st.silver) + ' / ' + fmt(cost.silver) + '</span></div>';
   for (const k in cost.mats) {
     const have = st.mats[k] || 0;
-    h += '<div class="costrow"><button class="matlink" data-matinfo="' + k + '" title="點看哪裡掉"><span class="seal sm" style="background:var(--gold-d);color:#f7e7c2">' + GAME.materials[k].seal + '</span>' + k + '</button>' +
+    h += '<div class="costrow"><button class="matlink" data-matinfo="' + k + '" title="點看哪裡掉">' + itemIcon(matArtSrc(k), 'sm') + ' ' + k + '</button>' +
       '<span class="n ' + (have >= cost.mats[k] ? 'ok' : 'no') + '">' + fmt(have) + ' / ' + fmt(cost.mats[k]) + '</span></div>';
   }
   return h;
@@ -12641,17 +12785,17 @@ function renderTabs() {
 
 // v0.24：原本的「背包」併進「背包・裝備」的「物品」
 function itemsPanel() {
-    let h = '<div class="sec"><h3>銀兩 ' + fmt(st.silver) + '</h3></div>';
+    let h = '<div class="sec"><h3>' + itemIcon(SP_ART.silver, 'sm') + ' 銀兩 ' + fmt(st.silver) + '</h3></div>';
     h += '<div class="sec"><h3>藥品</h3><label class="toggle"><span>血量低於多少時，自動服用回復藥</span><select id="potThr">' + GAME.potionRules.thresholds.map(t => '<option value="' + t + '"' + (st.potion.thr === t ? ' selected' : '') + '>' + Math.round(t * 100) + '%</option>').join('') + '</select></label>';
     for (const [n, it] of Object.entries(GAME.items)) {
       const have = st.items[n] || 0, active = it.kind === 'buff' && st.buffs[it.buff];
       if (!have && !active && (it.kind === 'buff' || it.kind === 'hot')) continue;
       if (it.kind === 'buff') {
         const blocked = active && active.item !== n;
-        h += '<div class="itemrow"><span class="seal bf">' + it.seal + '</span><div><b>' + n + '<em>×' + fmt(have) + '</em></b><small>' + it.desc + (active && !blocked ? '　剩 ' + Math.ceil(active.t / 60) + ' 分鐘' : blocked ? '　（已有' + active.item + '生效中）' : '') + '</small></div>' +
+        h += '<div class="itemrow">' + itemIcon(POT_ART[n]) + '<div><b>' + n + '<em>×' + fmt(have) + '</em></b><small>' + it.desc + (active && !blocked ? '　剩 ' + Math.ceil(active.t / 60) + ' 分鐘' : blocked ? '　（已有' + active.item + '生效中）' : '') + '</small></div>' +
           '<div class="ctl"><button data-use="' + n + '"' + (have && !blocked ? '' : ' disabled') + '>' + (active && !blocked ? '延長' : '使用') + '</button><label><input type="checkbox" data-bauto="' + n + '"' + (st.buffAuto[n] ? ' checked' : '') + '>用完自動續</label></div></div>';
       } else {
-        h += '<div class="itemrow"><span class="seal' + (it.kind === 'en' ? ' en' : '') + '">' + it.seal + '</span><div><b>' + n + '<em>×' + fmt(have) + '</em></b><small>' + it.desc + (it.kind === 'en' ? '　戰鬥中氣力不足時使用' : '') + '</small></div>' +
+        h += '<div class="itemrow">' + itemIcon(POT_ART[n]) + '<div><b>' + n + '<em>×' + fmt(have) + '</em></b><small>' + it.desc + (it.kind === 'en' ? '　戰鬥中氣力不足時使用' : '') + '</small></div>' +
           '<div class="ctl"><label><input type="checkbox" data-auto="' + n + '"' + (st.potion.auto[n] ? ' checked' : '') + '>自動使用</label></div></div>';
       }
     }
@@ -12659,7 +12803,7 @@ function itemsPanel() {
     h += '<div class="sec"><h3>材料</h3></div><div class="mats">';
     for (const k in GAME.materials) {
       const m = GAME.materials[k];
-      h += '<button class="mat" data-matinfo="' + k + '"><span class="seal mid">' + m.seal + '</span><div><b>' + k + '</b><small>' + m.desc + '</small></div><em>' + fmt(st.mats[k] || 0) + '</em></button>'; // v0.24.9 點了看完整說明
+      h += '<button class="mat" data-matinfo="' + k + '">' + itemIcon(matArtSrc(k)) + '<div><b>' + k + '</b><small>' + m.desc + '</small></div><em>' + fmt(st.mats[k] || 0) + '</em></button>'; // v0.24.9 點了看完整說明
     }
     return h + '</div>';
 }
@@ -12762,7 +12906,7 @@ function renderPanel() {
       h += '<div class="sec" style="margin-top:14px"><h3>委託板</h3><p class="note">' + (featureOpen(st, 'board') ? '各地的人託你收集材料。交付後會貼上新的委託；已交付 ' + st.boardDone + ' 張。' : '完成主線〈南門〉後開放。') + '</p></div>';
       if (featureOpen(st, 'board')) st.board.forEach((rq, i) => {
         const T = GAME.requests[rq.mat], have = st.mats[rq.mat] || 0, ok = have >= rq.n, rc = GAME.board.rerollCost(st.lv);
-        h += '<div class="npc quest req"><div class="giver"><span class="seal mid">' + GAME.materials[rq.mat].seal + '</span><div><b>' + T.giver + '</b><br><span>收集<button class="matlink" data-matinfo="' + rq.mat + '" title="點看哪裡掉">' + rq.mat + '</button> ×' + rq.n + '</span></div></div>' +
+        h += '<div class="npc quest req">'<div class="giver">' + itemIcon(matArtSrc(rq.mat)) + '<div><b>' + T.giver + '</b><br><span>收集<button class="matlink" data-matinfo="' + rq.mat + '" title="點看哪裡掉">' + rq.mat + '</button> ×' + rq.n + '</span></div></div>' +
           '<p>' + dlgFill(T.text) + '</p><div class="barrow"><span>持有</span><div class="bar exp"><i style="width:' + Math.min(100, have / rq.n * 100) + '%"></i></div><em>' + fmt(have) + ' / ' + rq.n + '</em></div>' +
           '<p style="margin-top:8px">報酬：銀兩 ' + fmt(rq.silver) + '、經驗 ' + fmt(Math.round(expRef(st.lv) * rq.expPct)) + '、' + rq.item[0] + '×' + rq.item[1] + '</p>' +
           '<div class="ptbar"><button class="btn" data-turnin="' + i + '"' + (ok ? '' : ' disabled') + '>交付</button><button class="btn ghost" data-reroll="' + i + '"' + (st.silver >= rc ? '' : ' disabled') + '>換一張（銀兩 ' + fmt(rc) + '）</button></div></div>';
@@ -12940,7 +13084,7 @@ function rewardText(R) {
 function gotText(g) { return rewardTextOf(g); }
 function rewardListHtml(got) {
   const lines = rewardLines(got);
-  return lines.length ? '<ul class="rewlist">' + lines.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>'
+  return lines.length ? '<ul class="rewlist">' + lines.map(x => { const ic = rewardIcon(x); return '<li>' + (ic ? itemIcon(ic) : '') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>'
     : '<p class="note" style="margin:10px 0">這次沒有獎勵。</p>';
 }
 // 統一領獎窗：標題＋逐項明細＋（可選）說明，領了什麼一眼看完
@@ -12996,12 +13140,12 @@ function payPanel() {
     '<p class="note">商店暫時以銀兩購買，價格都寫在按鈕上，買之前會再跳確認窗逐項寫清楚。你目前有 <b>' + fmt(st.silver || 0) + ' 銀兩</b>。' + (test ? '測試模式：模擬購買，不扣銀兩。' : '') + '</p></div>';
   // 月卡
   const mAct = monthActive(st), mCan = monthCanClaim(st);
-  h += '<div class="sec" style="margin-top:14px"><h3>巡守月卡</h3><p class="note">30 天，每天領一份：' + rewardText(GP.month.daily(st)) + '。購買當下立刻給：' + rewardText(GP.month.instant) + '。還沒到期續買，天數往後延，不會吃掉剩下的。' + (st.fate.open ? '' : '命盤還沒開也沒關係：免費尋命次數先存著（目前共存 ' + (st.fate.free || 0) + ' 次），第二章〈尋命〉命盤打開後到「尋命」直接抽，不會不見。') + '</p></div>' +
+  h += '<div class="sec" style="margin-top:14px"><h3>' + itemIcon(SP_ART.month, 'sm') + ' 巡守月卡</h3><p class="note">30 天，每天領一份：' + rewardText(GP.month.daily(st)) + '。購買當下立刻給：' + rewardText(GP.month.instant) + '。還沒到期續買，天數往後延，不會吃掉剩下的。' + (st.fate.open ? '' : '命盤還沒開也沒關係：免費尋命次數先存著（目前共存 ' + (st.fate.free || 0) + ' 次），第二章〈尋命〉命盤打開後到「尋命」直接抽，不會不見。') + '</p></div>' +
     '<div class="npc quest"><div class="goal">' + (mAct ? '月卡生效中，還剩 ' + monthDaysLeft(st) + ' 天（到 ' + P.month.until + '）' + (mCan ? '，今天的還沒領' : '，今天領過了') : '還沒有月卡') + '</div>' +
     '<div class="ptbar"><button class="btn" data-paymonth="1"' + (mCan ? '' : ' disabled') + '>' + (mCan ? '領今天的月卡' : mAct ? '明天再來領' : '買了月卡才能領') + '</button>' + buyBtn('month', GP.month.silverPrice, mAct ? '以銀兩續買' : '以銀兩購買') + '</div></div>';
   // 成長基金
   const fp = fundProgress(st), chNames = ['第一章', '第二章', '第三章', '第四章', '第五章', '第六章', '第七章', '第八章'];
-  h += '<div class="sec" style="margin-top:14px"><h3>成長基金</h3><p class="note">一次買斷，每過完一章領一份，晚買也能補領已經過的章節。獎勵都是免費管道也拿得到的東西。' + (st.fate.open ? '' : '命盤還沒開時領到的免費尋命次數先存著，開盤後再抽，不會不見。') + '</p></div>' +
+  h += '<div class="sec" style="margin-top:14px"><h3>' + itemIcon(SP_ART.fund, 'sm') + ' 成長基金</h3><p class="note">一次買斷，每過完一章領一份，晚買也能補領已經過的章節。獎勵都是免費管道也拿得到的東西。' + (st.fate.open ? '' : '命盤還沒開時領到的免費尋命次數先存著，開盤後再抽，不會不見。') + '</p></div>' +
     '<div class="npc quest"><div class="goal">' + (P.fund.owned ? '已購買，過章就來領' : '還沒有成長基金') + '</div>' +
     fp.map(m => '<div class="barrow"><span>' + chNames[m.ch] + '</span><div class="bar exp"><i style="width:' + (m.done ? 100 : 0) + '%"></i></div><em>' + (m.claimed ? '已領' : m.done ? '可領' : '未過章') + '</em></div>' +
       '<p class="note" style="margin:2px 0 8px">報酬：' + rewardText(m.reward) + '</p>' +
@@ -13009,12 +13153,12 @@ function payPanel() {
     (P.fund.owned ? '' : '<div class="ptbar one">' + buyBtn('fund', GP.fund.silverPrice) + '</div>') + '</div>';
   // 加速券
   const bAct = boostActive(st);
-  h += '<div class="sec" style="margin-top:14px"><h3>門潮加速券</h3><p class="note">用一張開 2 小時門潮加成（經驗、銀兩、掉落 +50%），跟門潮時段同值、不疊加。離線結算也吃得到。</p></div>' +
+  h += '<div class="sec" style="margin-top:14px"><h3>' + itemIcon(SP_ART.boost, 'sm') + ' 門潮加速券</h3><p class="note">用一張開 2 小時門潮加成（經驗、銀兩、掉落 +50%），跟門潮時段同值、不疊加。離線結算也吃得到。</p></div>' +
     '<div class="npc quest"><div class="goal">持有 ' + P.boost.tickets + ' 張' + (bAct ? '，加速進行中（到 ' + new Date(P.boost.until).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }) + '）' : '') + '</div>' +
     '<div class="ptbar"><button class="btn" data-payboost="1"' + (P.boost.tickets > 0 ? '' : ' disabled') + '>用一張加速券</button>' + buyBtn('boost5', GP.boost.silverPrice) + '</div></div>';
   // v0.56 靈契玉銀兩限購
   const JI = jadeBuyInfo(st);
-  h += '<div class="sec" style="margin-top:14px"><h3>靈契玉限購</h3><p class="note">靈契玉是抽靈寵專用的稀有貨幣，主要靠免費來源拿（點靈寵閣裡的靈契玉看來源清單）。商店每週限購 ' + JI.weekly + ' 顆、每顆 ' + fmt(JI.price) + ' 銀兩，本地時間週一重置（本週從 ' + JI.weekKey + ' 起算）。</p></div>' +
+  h += '<div class="sec" style="margin-top:14px"><h3>' + itemIcon(SP_ART.jade, 'sm') + ' 靈契玉限購</h3><p class="note">靈契玉是抽靈寵專用的稀有貨幣，主要靠免費來源拿（點靈寵閣裡的靈契玉看來源清單）。商店每週限購 ' + JI.weekly + ' 顆、每顆 ' + fmt(JI.price) + ' 銀兩，本地時間週一重置（本週從 ' + JI.weekKey + ' 起算）。</p></div>' +
     '<div class="npc quest"><div class="goal">持有靈契玉 ' + petEnsure(st).jade + ' 顆・本週已買 ' + JI.bought + '／' + JI.weekly + ' 顆（還可買 ' + JI.left + ' 顆）</div>' +
     '<p class="note" style="margin-top:8px">' + (JI.left <= 0 ? '本週買滿了，週一重置後再來。' : JI.short > 0 ? '銀兩不夠，還差 ' + fmt(JI.short) + ' 銀兩。' : '買 1 顆：扣 ' + fmt(JI.price) + ' 銀兩，靈契玉 +1 顆，買完剩 ' + fmt(JI.silver - JI.price) + ' 銀兩。') + '</p>' +
     '<div class="ptbar one"><button class="btn" data-jadebuy="1"' + (JI.can ? '' : ' disabled') + '>買靈契玉 1 顆・' + fmt(JI.price) + ' 銀兩</button></div></div>';
@@ -13043,7 +13187,7 @@ function petPityText() {
 }
 function showJadeInfo() {
   const P = petEnsure(st), JI = jadeBuyInfo(st);
-  $('#modalBody').innerHTML = '<div class="matinfo"><h2>靈契玉</h2><div class="sub">持有 ' + P.jade + ' 顆</div>' +
+  $('#modalBody').innerHTML = '<div class="matinfo">' + itemIcon(SP_ART.jade, 'big') + '<h2>靈契玉</h2><div class="sub">持有 ' + P.jade + ' 顆</div>' +
     '<p class="desc">抽靈寵專用的稀有貨幣：主城靈寵閣單抽 1 顆、十連 10 顆。稀有但免費可得，免費約每週 10–15 顆，約 6–9 週攢到一次 90 抽硬保底。</p>' +
     '<h4>哪裡拿</h4><ul>' + GAME.pet.sources.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
     '<h4>目前狀態</h4><ul><li>' + petPityText() + '</li><li>商店限購：本週已買 ' + JI.bought + '／' + JI.weekly + ' 顆（還可買 ' + JI.left + ' 顆），每顆 ' + fmt(JI.price) + ' 銀兩，本地時間週一重置</li></ul>' +
@@ -13829,7 +13973,7 @@ function matInfo(k) {
     (z.open ? '<button class="btn" data-matgo="' + z.zone + '">前往</button>' : '<button class="btn ghost" disabled>未開放</button>') + '</li>').join('') + '</ul>' +
     (R.zones.length > 8 ? '<p class="note">還有 ' + (R.zones.length - 8) + ' 個地區也會掉，上面是掉率較高、已開放的。</p>' : '') : '<p class="note">野外魔物不掉這個材料。</p>') +
     (R.notes.length ? '<ul>' + R.notes.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '');
-  $('#modalBody').innerHTML = '<div class="matinfo"><h2>' + k + '</h2><div class="sub">持有 ' + fmt(st.mats[k] || 0) + '</div><p class="desc">' + m.desc + '</p>' +
+  $('#modalBody').innerHTML = '<div class="matinfo">' + itemIcon(matArtSrc(k), 'big') + '<h2>' + k + '</h2><div class="sub">持有 ' + fmt(st.mats[k] || 0) + '</div><p class="desc">' + m.desc + '</p>' +
     '<h4>哪裡掉（點「前往」直接過去刷）</h4>' + srcHtml +
     '<h4>拿去做什麼</h4>' + (use.length ? '<ul>' + use.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="note">目前還沒有用處</p>') +
     '<div style="height:12px"></div><button class="btn" id="closeModal">知道了</button></div>';
