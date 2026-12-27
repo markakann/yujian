@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.81.1</title>
+<title>天星界・御劍者 v0.82.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1050,7 +1050,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.81.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.82.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -9955,7 +9955,7 @@ function playerFrames(w) {
 }
 
 /* ----- 魔物：把原本的圖縮成小格子，加黑邊 ----- */
-function mobSize(key) { const m = GAME.monsters[key]; return m.rank === 'boss' ? 46 : m.rank === 'elite' ? 36 : 28; }
+function mobSize(key) { const m = GAME.monsters[key]; return m.rank === 'boss' ? 38 : m.rank === 'elite' ? 28 : 22; } // v0.82 mob shrink
 function mobSprite(key) {
   const S = mobSize(key), id = key + ':' + S;
   if (SC.mob[id]) return SC.mob[id].ready ? SC.mob[id] : null;
@@ -9967,7 +9967,7 @@ function mobSprite(key) {
     const cached = SC.mobArtCache[art];
     const build = img => {
       const rank = GAME.monsters[key].rank;
-      const DW = rank === 'boss' ? 54 : rank === 'elite' ? 45 : 37; // v0.79 像素怪放大配合人物
+      const DW = rank === 'boss' ? 40 : rank === 'elite' ? 30 : 24; // v0.82 怪縮小：普通約人物1-1.5倍高、精英約1.8倍、boss約2.5倍（DH上限=DW*1.35）
       const DH = Math.round(DW * Math.min(1.35, Math.max(.85, img.height / img.width)));
       const Q = SC.Q, [c, x] = mkCv(DW * Q, DH * Q);
       x.scale(Q, Q); x.imageSmoothingEnabled = false; // v0.79 像素銳利
@@ -11960,6 +11960,10 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.82.0', d: '2026-12-27', items: [
+    '怪物縮小：戰鬥場景普通怪約人物 1～1.5 倍高、精英約 1.8 倍、首領約 2.5 倍，不再比人物大數倍；血條和名字跟著新尺寸走',
+    '舞台怪物同步縮小；圖鑑大圖維持原尺寸方便看清楚；玩法、數值、存檔都沒動',
+  ] },
   { v: '0.81.1', d: '2026-12-27', items: [
     '修正慧的大小：上一版縮的是圖片外框（38），框裡的人物實際還比城鎮 NPC 高約 68%，沒有真的跟原本小人一樣小；這版改照人物本身的高度對齊，慧跟原本小人、NPC 一樣高',
     '慧腳下的影子、光池、圈圈和受擊／護盾光罩同步縮回跟其他角色同級，不再大一圈',
@@ -12797,7 +12801,7 @@ function renderArena() {
     const key = mobs.map(m => m.uid).join(',') + ':' + st.weapon; // v0.75 換武器舞台人物跟著換
     if (shownGroup !== key) {
       shownGroup = key; shownInfo = ''; shownMob = null;
-      const size = mobs.length > 5 ? 35 : [106, 83, 67, 55, 45][mobs.length - 1]; // v0.73 舞台怪物再縮小20%
+      const size = mobs.length > 5 ? 28 : [72, 58, 48, 40, 34][mobs.length - 1]; // v0.82 舞台怪物同步縮小配合人物比例
       if (SC.on) $('#scOv').innerHTML = ''; else stage.innerHTML = '<div class="mobs' + (mobs.length > 5 ? ' many' : '') + '">' + mobs.map(m => '<div class="mobc" data-uid="' + m.uid + '"><div class="mob' + (m.rank ? ' elite' : '') + '" style="width:' + size + 'px;height:' + Math.round(size * 1.25) + 'px">' + artImg(mobArtSrc(m.key), 'mobart', '') + '</div>' +
         '<div class="mlabel"><span class="seal st"></span><span class="nm">' + m.label + '</span></div><div class="bar hp mini"><i></i></div><div class="floaters"></div></div>').join('') + '</div>';
     }
