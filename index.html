@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.88.0</title>
+<title>天星界・御劍者 v0.88.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -535,6 +535,7 @@ button:active:not(:disabled){transform:scale(.95)}
 .petcard.locked{opacity:.72}
 .petcard .ph2{display:flex;gap:9px;align-items:center}
 .petcard .ph2 b{font-family:var(--serif);font-size:15px}
+.petfx{font-size:15px;font-weight:700;color:var(--text);line-height:1.6;margin:6px 0}.petfx .fxnum{color:#f2d58a;font-weight:800}.petfx .fxlab{color:var(--gold)}
 .petcard select{max-width:130px;padding:6px;border-radius:7px;background:var(--panel);color:var(--text);border:1px solid var(--line)}
 .jadebtn{border:1px solid #6e5a2f;border-radius:9px;padding:7px 12px;color:#f2d58a;background:#2b2110;font-family:var(--serif)}
 .petchip{position:absolute;left:10px;bottom:96px;z-index:5;display:flex;gap:6px;align-items:center;padding:5px 10px 5px 5px;border-radius:999px;border:1px solid #6e5a2fb8;background:#1b1d20cc;color:#f2e7cf;font-size:12px}
@@ -1052,7 +1053,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.88.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.88.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -12029,6 +12030,10 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.88.1', d: '2026-12-27', items: [
+    '靈寵被動文字放大：靈寵頁、圖鑑、抽卡結果的被動改大字加粗，數值金色突出，不再跟說明一樣小',
+    '玩法、數值、存檔都沒動',
+  ] },
   { v: '0.88.0', d: '2026-12-27', items: [
     '新增 12 隻靈寵：☆2 白花貓、黃毛狗、冰霜鯉、火焰鼠；☆3 耀金羊、蔓花蛇、闇仙馬、厲影蜂；☆4 斑斑牛、瑤光駒、伏星豬；☆5 獵星雲豹（名字與星級照美加名單，被動比照同星級）',
     '靈寵總數 12 隻變 24 隻，抽卡機率與保底不變，同星級內每隻等機率；圖鑑、收集階梯同步到 24 隻',
@@ -13568,6 +13573,7 @@ function petBattleLog() { // 出戰被動是常駐百分比：出城/換寵時�
   const PF = petStateFx(st);
   if (PF.activeName) addLog('<span class="k-gold">靈寵出戰：' + PF.activeName + ' 被動生效（' + petFxText(PF.active) + '，常駐）' + (Object.keys(PF.collection).length ? '；收藏加成 ' + petFxText(PF.collection) : '') + '</span>');
 }
+function petFxHtml(fx){ return petFxText(fx).replace(/\+([\d.]+)%/g,'<span class="fxnum">+$1%</span>'); } // v0.88.1 被動數值金色突出
 function renderPetChip() {
   const el = $('#petChip'); if (!el || !st) return;
   const P = petEnsure(st), def = P.active && petById(P.active), o = def && P.owned[P.active];
@@ -13585,11 +13591,11 @@ function petGachaHtml() { // v0.86 商店內的靈寵閣抽卡區
     '<p class="note" style="margin-top:8px">' + petPityText() + '<br>機率：☆5 傳說 0.6%、☆4 稀有 5.4%、☆3 優良 34%、☆2 普通 60%（同檔內每隻等機率）。十連保底 ☆4 以上至少一隻。免費約每週 10–15 顆玉，約 6–9 週一次硬保底。</p>' +
     '<div class="fpull"><button class="btn" data-petpull="1"' + (P.jade >= 1 ? '' : ' disabled') + '>單抽<small>1 顆靈契玉' + (P.jade >= 1 ? '' : '（還差 ' + (1 - P.jade) + ' 顆）') + '</small></button>' +
     '<button class="btn" data-petpull="10"' + (P.jade >= 10 ? '' : ' disabled') + '>十連<small>10 顆靈契玉・保底 ☆4 以上' + (P.jade >= 10 ? '' : '（還差 ' + (10 - P.jade) + ' 顆）') + '</small></button></div>' +
-    '<p class="note">收藏 ' + PF.ownedCount + '／' + GAME.pet.list.length + ' 隻' + (PF.activeName ? '・出戰「' + PF.activeName + '」被動：' + petFxText(PF.active) : '・還沒有出戰靈寵') +
-    '<br>收藏加成（未出戰的每隻給 10%，每項封頂 +2%）：' + petFxText(PF.collection) + '<br>靈寵加成合計：' + petFxText(PF.total) + '</p></div>';
+    '<p class="note">收藏 ' + PF.ownedCount + '／' + GAME.pet.list.length + ' 隻' + (PF.activeName ? '・出戰「' + PF.activeName + '」被動：<span class="petfx">' + petFxHtml(PF.active) + '</span>' : '・還沒有出戰靈寵') +
+    '<br>收藏加成（未出戰的每隻給 10%，每項封頂 +2%）：<span class="petfx">' + petFxHtml(PF.collection) + '</span><br>靈寵加成合計：<span class="petfx">' + petFxHtml(PF.total) + '</span></p></div>';
   if (petLast) h += '<div class="sec"><h3>上次抽到的</h3><div class="flast">' + petLast.map(r =>
     '<div' + (r.rarity >= 4 ? ' class="goldrow"' : '') + '><span class="fst" style="color:' + PET_C[r.rarity] + '">☆' + r.rarity + '</span> ' + r.name +
-    '<small>' + (r.isNew ? '新' : '重複，碎片 +' + r.shards + '（共 ' + r.shardsTotal + '）') + (r.viaHard ? '・硬保底' : r.viaSoft ? '・軟保底' : '') + (r.viaTen ? '・十連保底' : '') + '</small></div>').join('') + '</div></div>';
+    '<small>' + (r.isNew ? '新' : '重複，碎片 +' + r.shards + '（共 ' + r.shardsTotal + '）') + (r.viaHard ? '・硬保底' : r.viaSoft ? '・軟保底' : '') + (r.viaTen ? '・十連保底' : '') + '</small><div class="petfx"><span class="fxlab">被動</span>：' + petFxHtml(petFxOf(petById(r.id), (petEnsure(st).owned[r.id]||{}).star||1, (petEnsure(st).owned[r.id]||{}).lv||1)) + '</div></div>').join('') + '</div></div>';
   return h;
 }
 function petPanel() { // 主城靈寵閣：改跳商店抽卡
@@ -13609,18 +13615,18 @@ function petCards(mode) { // v0.87 home=只顯示已擁有（含出戰/升星/�
     const o = P.owned[def.id], isActive = P.active === def.id;
     let x = '<div class="petcard' + (isActive ? ' active' : o ? '' : ' locked') + '"><div class="ph2">' + petArt(def.id, 'artimg petthumb r' + def.rarity + (o ? '' : ' sil')) +
       '<div><b>' + def.name + '</b> <span style="color:' + PET_C[def.rarity] + '">☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '</span><br><span class="note">' + def.role + (o ? '・升星 ★' + o.star + '／5・Lv.' + o.lv + '／' + Math.max(1, st.lv) + '・碎片 ' + o.shards : '・未擁有') + (isActive ? '・<b>出戰中</b>' : '') + '</span></div></div>' +
-      (o ? '<p class="note" style="margin:6px 0">' + def.desc + '<br>被動（目前）：' + petFxText(petFxOf(def, o.star, o.lv)) + '</p>' : '<p class="note" style="margin:6px 0">尚未擁有・取得方式：到「商店」用靈契玉抽靈寵（☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '檔）<br>被動（滿星滿等）：' + petFxText(petFxOf(def, 5, 60)) + '</p>');
+      (o ? '<p class="note" style="margin:6px 0">' + def.desc + '</p><p class="petfx"><span class="fxlab">被動（目前）</span>：' + petFxHtml(petFxOf(def, o.star, o.lv)) + '</p>' : '<p class="note" style="margin:6px 0">尚未擁有・取得方式：到「商店」用靈契玉抽靈寵（☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '檔）</p><p class="petfx"><span class="fxlab">被動（滿星滿等）</span>：' + petFxHtml(petFxOf(def, 5, 60)) + '</p>');
     if (o && mode === 'home') {
       const sc = petStarCost(st, def.id), fc = petFeedCost(st, def.id);
       x += '<div class="ptbar"><button class="btn' + (isActive ? ' ghost' : '') + '" data-petactive="' + def.id + '"' + (isActive ? ' disabled' : '') + '>' + (isActive ? '出戰中' : '換牠出戰') + '</button>' +
         '<button class="btn ghost" data-petstar="' + def.id + '"' + (sc.maxed || !sc.ok ? ' disabled' : '') + '>' +
         (sc.maxed ? '已滿星 ★5' : '升星 ★' + sc.star + '→★' + sc.toStar + '（碎片 ' + sc.have + '／' + sc.need + (sc.short ? '，還差 ' + sc.short : '') + '）') + '</button></div>';
-      if (!sc.maxed) x += '<p class="note">升星後被動：' + petFxText(sc.fxBefore) + ' → ' + petFxText(sc.fxAfter) + '</p>';
+      if (!sc.maxed) x += '<p class="petfx"><span class="fxlab">升星後被動</span>：' + petFxHtml(sc.fxBefore) + ' → ' + petFxHtml(sc.fxAfter) + '</p>';
       if (fc.maxed) x += '<p class="note">等級已達上限 Lv.' + fc.cap + '（照你的等級，你升級後上限跟著漲）。</p>';
       else x += '<div class="ptbar"><select id="petFeedMat-' + def.id + '" aria-label="餵食材料">' +
         (feedMats.length ? feedMats.map(k => '<option value="' + k + '">' + k + '（持有 ' + fmt(st.mats[k]) + '）</option>').join('') : '<option value="">沒有地區材料</option>') + '</select>' +
         '<button class="btn ghost" data-petfeed="' + def.id + '"' + (feedMats.length ? '' : ' disabled') + '>餵食升 Lv.' + fc.lv + '→' + fc.toLv + '（材料 ×' + fc.n + '）</button></div>' +
-        '<p class="note">餵食後被動：' + petFxText(fc.fxBefore) + ' → ' + petFxText(fc.fxAfter) + '。地區材料任選一種，精魄和天陰蓮心不能餵。</p>';
+        '<p class="petfx"><span class="fxlab">餵食後被動</span>：' + petFxHtml(fc.fxBefore) + ' → ' + petFxHtml(fc.fxAfter) + '</p><p class="note">地區材料任選一種，精魄和天陰蓮心不能餵。</p>';
     }
     return x + '</div>';
   }).join('') + '</div>';
@@ -13632,8 +13638,8 @@ function petHomePanel() {
     '<p>出戰 1 隻被動全額生效，其餘收藏每隻給 10% 收藏加成（每項封頂 +2%）。重複抽到轉碎片升星，餵地區材料升等級（上限照你的等級）。</p>' +
     '<p class="note" style="margin-top:8px">已收集 <b>' + PF.ownedCount + '／' + total + ' 隻</b>' +
     (nextTier ? '・收集下一階 ' + nextTier + ' 隻，還差 ' + (nextTier - PF.ownedCount) + ' 隻' : '・已全收集') +
-    '<br>出戰：' + (PF.activeName ? '「' + PF.activeName + '」被動 ' + petFxText(PF.active) : '還沒有出戰靈寵（抽到第一隻會自動出戰）') +
-    '<br>收藏加成：' + petFxText(PF.collection) + '<br>靈寵加成合計：' + petFxText(PF.total) + '</p></div>';
+    '<br>出戰：' + (PF.activeName ? '「' + PF.activeName + '」被動 <span class="petfx">' + petFxHtml(PF.active) + '</span>' : '還沒有出戰靈寵（抽到第一隻會自動出戰）') +
+    '<br>收藏加成：<span class="petfx">' + petFxHtml(PF.collection) + '</span><br>靈寵加成合計：<span class="petfx">' + petFxHtml(PF.total) + '</span></p></div>';
   return h + petCards('home');
 }
 function petCodexPanel() { // v0.87 靈寵圖鑑移至圖鑑頁：24隻全列，未擁有剪影＋取得方式
@@ -13697,7 +13703,7 @@ function petRevealDone() {
     '<li><span>☆' + x.rarity + ' ' + PET_TIER[x.rarity] + '「' + x.name + '」（' + x.role + '）' +
     (x.isNew ? '・新靈寵，★1 Lv.1' : '・重複，轉碎片 +' + x.shards + '（共 ' + x.shardsTotal + '，升星用）') +
     (x.viaHard ? '・90 抽硬保底' : x.viaSoft ? '・軟保底（這一抽 ☆5 機率 ' + (Math.round(x.rate5 * 1000) / 10) + '%）' : '') +
-    (x.viaTen ? '・十連保底' : '') + '</span></li>').join('') + '</ul>' +
+    (x.viaTen ? '・十連保底' : '') + '<br><span class="petfx"><span class="fxlab">被動</span>：' + petFxHtml(petFxOf(petById(x.id), (petEnsure(st).owned[x.id]||{}).star||1, (petEnsure(st).owned[x.id]||{}).lv||1)) + '</span></span></li>').join('') + '</ul>' +
     '<p class="note">花費靈契玉 ' + r.cost + ' 顆，剩 ' + r.jadeLeft + ' 顆。' + petPityText() + '</p>' +
     '<button class="btn" id="closeModal">收下</button>';
   if (hint) hint.outerHTML = detail;
