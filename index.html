@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.90.0</title>
+<title>天星界・御劍者 v0.90.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -107,9 +107,9 @@ header h1 small{font-family:var(--sans);font-size:11px;color:var(--faint);letter
 .cost{display:grid;gap:6px;margin:10px 0}
 .costrow{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#f2ead8}
 .costline{font-size:15px;font-weight:700;color:#f2ead8;line-height:1.7}
-.costline .ok{color:#4caf6d}.costline .no{color:#e05555}
+.costline .ok{color:var(--gold)}.costline .no{color:var(--faint)}
 .costrow .n{margin-left:auto;font-variant-numeric:tabular-nums}
-.costrow .n.ok{color:#4caf6d}.costrow .n.no{color:#e05555}
+.costrow .n.ok{color:var(--gold)}.costrow .n.no{color:var(--faint)}.costrow .n small{font-size:12px;font-weight:400}
 .btn{display:block;width:100%;padding:12px;border-radius:10px;background:var(--ver);color:#fff6ea;font-family:var(--serif);font-size:16px;letter-spacing:.15em;font-weight:600}
 .btn:disabled{background:var(--panel2);color:var(--faint);cursor:default}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);letter-spacing:.05em;font-size:14px;font-weight:400}
@@ -1070,7 +1070,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.90.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.90.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -12053,6 +12053,11 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.90.1', d: '2026-12-27', items: [
+    '花費格式改清楚：左邊寫需要數量、右邊寫持有數量；夠了金色字、不夠灰色字（差多少小字標出）',
+    '升星、強化、洗鍊、技能、商店、抽靈寵的花費全部同一種格式',
+    '玩法、數值、存檔都沒動',
+  ] },
   { v: '0.90.0', d: '2026-12-27', items: [
     '全遊戲文字排版檢查：靈寵、圖鑑、裝備、強化、洗鍊、升星、命格、商店、每日、地圖、技能、屬性、背包、武器、主城、設定、獎勵與離線結算全部重排',
     '加成逐項分行對齊（名稱左、數值右），不再串成一長行；說明拆成條列，標題、說明、數值層次分明',
@@ -13141,12 +13146,18 @@ function potDots(n) { const pages = Math.max(1, Math.ceil(n / 6)), el = $('#potD
 function potPage() { const pb = $('#potBar'), i = Math.round(pb.scrollTop / Math.max(1, pb.clientHeight)); $('#potDots').querySelectorAll('i').forEach((x, k) => x.classList.toggle('on', k === i)); }
 
 function starHtml(n) { return '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i>'; }
+// v0.90.1 花費格式：左邊需要數量、右邊持有數量；夠=金色字、不夠=灰色字（差多少小字）
+function costNum(need, have) {
+  const ok = have >= need;
+  return '<span class="n ' + (ok ? 'ok' : 'no') + '">需要 ' + fmt(need) + ' / 持有 ' + fmt(have) + (ok ? '' : ' <small>差 ' + fmt(need - have) + '</small>') + '</span>';
+}
+function costRow(iconNameHtml, need, have) {
+  return '<div class="costrow">' + iconNameHtml + costNum(need, have) + '</div>';
+}
 function costRows(cost) {
-  let h = '<div class="costrow">' + itemIcon(SP_ART.silver, 'sm') + '銀兩<span class="n ' + (st.silver >= cost.silver ? 'ok' : 'no') + '">有 ' + fmt(st.silver) + ' / 需要 ' + fmt(cost.silver) + (st.silver >= cost.silver ? ' ✓' : ' ✗ 差 ' + fmt(cost.silver - st.silver)) + '</span></div>';
+  let h = costRow(itemIcon(SP_ART.silver, 'sm') + '銀兩', cost.silver, st.silver);
   for (const k in cost.mats) {
-    const have = st.mats[k] || 0;
-    h += '<div class="costrow"><button class="matlink" data-matinfo="' + k + '" title="點看哪裡掉">' + itemIcon(matArtSrc(k), 'sm') + ' ' + k + '</button>' +
-      '<span class="n ' + (have >= cost.mats[k] ? 'ok' : 'no') + '">有 ' + fmt(have) + ' / 需要 ' + fmt(cost.mats[k]) + (have >= cost.mats[k] ? ' ✓' : ' ✗ 差 ' + fmt(cost.mats[k] - have)) + '</span></div>';
+    h += costRow('<button class="matlink" data-matinfo="' + k + '" title="點看哪裡掉">' + itemIcon(matArtSrc(k), 'sm') + ' ' + k + '</button>', cost.mats[k], st.mats[k] || 0);
   }
   return h;
 }
@@ -13529,7 +13540,7 @@ function showPayConfirm(id) { // 購買前確認窗：逐項寫內容、價格�
   const price = prod.silverPrice, have = Math.floor(st.silver || 0), short = price - have;
   $('#modalBody').innerHTML = '<h2>' + esc(prod.name) + '</h2><div class="sub">以銀兩購買・確認</div>' +
     '<p class="note">買到什麼：</p><ul class="rewlist">' + payContentLines(id).map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' +
-    '<p class="note" style="margin-top:10px">價格：<b>' + fmt(price) + ' 銀兩</b><br>你目前有：' + fmt(have) + ' 銀兩<br>' +
+    '<div class="cost" style="margin-top:10px">' + costRow(itemIcon(SP_ART.silver, 'sm') + '銀兩', price, have) + '</div><p class="note">' +
     (test ? '測試模式：模擬購買，不扣銀兩。'
       : owned ? '你已經有了，不用再買，也不會扣銀兩。'
       : short > 0 ? '<b>銀兩不夠，還差 ' + fmt(short) + ' 銀兩</b>，先去刷怪存夠再來。'
@@ -13681,7 +13692,7 @@ function petCards(mode) { // v0.87 home=只顯示已擁有（含出戰/升星/�
       const sc = petStarCost(st, def.id), fc = petFeedCost(st, def.id);
       x += '<div class="ptbar"><button class="btn' + (isActive ? ' ghost' : '') + '" data-petactive="' + def.id + '"' + (isActive ? ' disabled' : '') + '>' + (isActive ? '出戰中' : '換牠出戰') + '</button>' +
         '<button class="btn ghost" data-petstar="' + def.id + '"' + (sc.maxed || !sc.ok ? ' disabled' : '') + '>' +
-        (sc.maxed ? '已滿星 ★5' : '升星 ★' + sc.star + '→★' + sc.toStar + '（碎片 ' + sc.have + '／' + sc.need + (sc.short ? '，還差 ' + sc.short : '') + '）') + '</button></div>';
+        (sc.maxed ? '已滿星 ★5' : '升星 ★' + sc.star + '→★' + sc.toStar + '（碎片需要 ' + sc.need + '／持有 ' + sc.have + (sc.short ? '，差 ' + sc.short : '') + '）') + '</button></div>';
       if (!sc.maxed) x += petFxDeltaHtml('升星後被動（目前 → 升星後）', sc.fxBefore, sc.fxAfter);
       if (fc.maxed) x += '<p class="note">等級已達上限 Lv.' + fc.cap + '（照你的等級，你升級後上限跟著漲）。</p>';
       else x += '<div class="ptbar"><select id="petFeedMat-' + def.id + '" aria-label="餵食材料">' +
@@ -13724,7 +13735,7 @@ function petPullShow(n) {
   $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">靈寵閣・' + (n === 10 ? '十連保底 ☆4 以上一隻' : '單抽') + '</div><h2>抽靈寵</h2>' +
     '<div class="ipull' + (n === 1 ? ' one' : '') + '">' + Array.from({ length: n }, () =>
       '<div class="icard"><div class="in"><div class="bk">寵</div><div class="fc"></div></div></div>').join('') + '</div>' +
-    '<p class="note">' + petPityText() + '</p>' + fxRowsHtml([['☆5 傳說機率','0.6%'],['☆4 稀有機率','5.4%'],['☆3 優良機率','34.0%'],['☆2 普通機率','60.0%']]) + '<p class="costline">花費 ' + fmt(n) + ' 顆靈契玉（你有 ' + fmt(P.jade) + ' 顆，抽完剩 ' + fmt(P.jade - n) + ' 顆）。</p>' +
+    '<p class="note">' + petPityText() + '</p>' + fxRowsHtml([['☆5 傳說機率','0.6%'],['☆4 稀有機率','5.4%'],['☆3 優良機率','34.0%'],['☆2 普通機率','60.0%']]) + '<div class="cost">' + costRow(itemIcon(SP_ART.jade, 'sm') + '靈契玉', n, P.jade) + '</div><p class="note">抽完剩 ' + fmt(P.jade - n) + ' 顆。</p>' +
     '<button class="btn ipullBtn" data-petpullgo="' + n + '">' + (n === 10 ? '十連（10 顆）' : '單抽（1 顆）') + '</button>' +
     '<button class="btn ghost" id="closeModal" style="margin-top:8px">先不要</button>';
   $('#modal').classList.remove('hidden');
@@ -13785,7 +13796,7 @@ function showJadeBuyConfirm() {
   $('#modalBody').innerHTML = '<h2>買靈契玉 1 顆</h2><div class="sub">巡守商店・銀兩限購確認</div>' +
     '<ul class="rewlist"><li><span>靈契玉 +1 顆（抽靈寵用）</span></li>' +
     '<li><span>本週限購 ' + JI.weekly + ' 顆，已買 ' + JI.bought + ' 顆，買完還可買 ' + Math.max(0, JI.left - 1) + ' 顆（本地時間週一重置）</span></li></ul>' +
-    '<p class="note" style="margin-top:10px">價格：<b>' + fmt(JI.price) + ' 銀兩</b><br>你目前有：' + fmt(JI.silver) + ' 銀兩<br>' +
+    '<div class="cost" style="margin-top:10px">' + costRow(itemIcon(SP_ART.silver, 'sm') + '銀兩', JI.price, JI.silver) + '</div><p class="note">' +
     (JI.left <= 0 ? '<b>本週買滿了</b>，週一重置後再來。' : JI.short > 0 ? '<b>銀兩不夠，還差 ' + fmt(JI.short) + ' 銀兩</b>。' : '買完還剩：' + fmt(JI.silver - JI.price) + ' 銀兩') + '</p>' +
     '<div class="ptbar"><button class="btn" data-jadebuyconfirm="1"' + (JI.can ? '' : ' disabled') + '>確認以銀兩購買</button>' +
     '<button class="btn ghost" id="closeModal">先不要</button></div>';
@@ -13952,7 +13963,7 @@ function forgePanel() {
     else h += '<p class="note">合計 +' + R.at + '：' + R.opts.map(o => o.name).join(' / ') + '（還差 ' + (R.at - n) + ' 次）</p>';
   }
   h += '</div>' + gemPanel();
-  h += '<div class="txsub">強化說明</div><ul class="txlist"><li>點一個部位，出三個選項自己選一個；還沒選不扣費。</li><li>武器、衣甲也三選一：拿固定攻擊／血量，或少拿一點換一條詞條。</li><li>花費照六個部位合計是第幾次算；第 5、10、15…次是突破，要特殊材料，詞條數值加倍。</li><li>強化綁在部位上，換裝備、換武器不用重練。</li><li>目前每部位最多 +' + forgeCap(st) + '，六部位合計 +' + forgeMax(st) + '。</li><li>花費區左邊是你持有的量，紅色是還差的。</li></ul>';
+  h += '<div class="txsub">強化說明</div><ul class="txlist"><li>點一個部位，出三個選項自己選一個；還沒選不扣費。</li><li>武器、衣甲也三選一：拿固定攻擊／血量，或少拿一點換一條詞條。</li><li>花費照六個部位合計是第幾次算；第 5、10、15…次是突破，要特殊材料，詞條數值加倍。</li><li>強化綁在部位上，換裝備、換武器不用重練。</li><li>目前每部位最多 +' + forgeCap(st) + '，六部位合計 +' + forgeMax(st) + '。</li><li>花費區左邊是需要的量、右邊是你持有的量；夠了金色字，不夠灰色字。</li></ul>';
   return h;
 }
 
@@ -14238,7 +14249,7 @@ function washPanel(it) {
     if (a[2]) h += '<p class="note">' + affixText(it, a) + '（固定）</p>';
     else h += '<button class="btn' + (washLocks.includes(i) ? '' : ' ghost') + '" data-wlock="' + i + '" style="margin:2px">' + (washLocks.includes(i) ? '🔒 ' : '') + affixText(it, a) + '</button>';
   });
-  h += '<p class="costline" style="margin-top:6px">花費：精魄 <span class="' + ((st.mats['精魄'] || 0) >= c.soul ? 'ok' : 'no') + '">' + fmt(c.soul) + '（有 ' + fmt(st.mats['精魄'] || 0) + '）</span>、銀兩 <span class="' + (st.silver >= c.silver ? 'ok' : 'no') + '">' + fmt(c.silver) + '（有 ' + fmt(st.silver) + '）</span></p>' +
+  h += '<div class="cost" style="margin-top:6px">' + costRow(itemIcon(matArtSrc('精魄'), 'sm') + '精魄', c.soul, st.mats['精魄'] || 0) + costRow(itemIcon(SP_ART.silver, 'sm') + '銀兩', c.silver, st.silver) + '</div>' +
     '<button class="btn" data-wdo="' + it.id + '"' + (afford ? '' : ' disabled') + '>洗練</button> <button class="btn ghost" data-wash="' + it.id + '">收起</button></div>';
   return h;
 }
@@ -14262,7 +14273,7 @@ function showGearStar(id, justUp) { // v0.69 升星成功留在原窗，可直�
         : '<p class="note">行囊裡沒有可以吃的同部位裝備。</p>') +
       (() => { const haveStar = c.credit + c.fodderVal, enough = !c.short.star; // v0.89.1 花費統一寫下面一區：星值/銀兩/材料各一行有/需要/夠不夠
         return '<p class="note" style="margin-top:10px"><b>花費</b></p><div class="cost">' +
-        '<div class="costrow"><span class="seal sm" style="background:#8a6d1f;color:#ffe9a8">★</span>星值<span class="n ' + (enough ? 'ok' : 'no') + '">有 ' + haveStar + ' / 需要 ' + c.needTotal + (enough ? ' ✓ 夠了' : ' ✗ 差 ' + c.short.star) + '</span></div>' +
+        costRow('<span class="seal sm" style="background:#8a6d1f;color:#ffe9a8">★</span>星值', c.needTotal, haveStar) +
         costRows(c) + '</div>' +
         '<ul class="txlist"><li>星值怎麼拿：吃同部位裝備換星值。</li><li>已累積 ' + c.credit + ' 點＋這次素材 ' + c.fodderVal + ' 點。</li><li>行囊裡可吃的同部位裝備共 ' + c.fodderHave + ' 件、星值 ' + c.fodderHaveVal + ' 點。</li><li>' +
         (c.short.star ? '，<b>還差 ' + c.short.star + ' 點</b>，先去刷同部位裝備（記得把自動分解調低或關掉，不然素材會先被分解）'
@@ -14756,7 +14767,7 @@ function weaponReselectConfirm(w) {
 function tokenBuyConfirm() {
   const ti = tokenBuyInfo(st);
   $('#modalBody').innerHTML = '<h2>買擇器令</h2><div class="sub">解鎖武器用</div>' +
-    '<p class="note">購買：擇器令 1 個<br>價格：' + fmt(ti.price) + ' 銀兩<br>目前銀兩：' + fmt(ti.silver) + '<br>買完剩：' + fmt(Math.max(0, ti.silver - ti.price)) + ' 銀兩<br>本週限購：已買 ' + ti.bought + '／' + ti.weekly + ' 個（本地時間週一重置）<br>目前持有擇器令：' + fmt(ti.tokens) + ' 個，買完 ' + fmt(ti.tokens + 1) + ' 個</p>' +
+    '<p class="note">購買：擇器令 1 個</p><div class="cost">' + costRow(itemIcon(SP_ART.silver, 'sm') + '銀兩', ti.price, ti.silver) + '</div><p class="note">買完剩：' + fmt(Math.max(0, ti.silver - ti.price)) + ' 銀兩<br>本週限購：已買 ' + ti.bought + '／' + ti.weekly + ' 個（本地時間週一重置）<br>目前持有擇器令：' + fmt(ti.tokens) + ' 個，買完 ' + fmt(ti.tokens + 1) + ' 個</p>' +
     '<button class="btn" data-wlockact="tokenbuy">確認購買</button><button class="btn ghost" id="closeModal">先不要</button>';
   $('#modal').classList.remove('hidden');
 }
