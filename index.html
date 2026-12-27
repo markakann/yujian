@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.86.0</title>
+<title>天星界・御劍者 v0.87.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1052,7 +1052,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.86.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.87.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -12017,6 +12017,11 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.87.0', d: '2026-12-27', items: [
+    '靈寵介面只顯示自己有的：出戰、升星、餵食、收集加成都在這裡，沒抽到的不再列出來',
+    '靈寵圖鑑移去「圖鑑」：圖鑑頁新增靈寵圖鑑分頁，12 隻全列，未擁有的剪影＋取得方式',
+    '玩法、數值、存檔都沒動',
+  ] },
   { v: '0.86.0', d: '2026-12-27', items: [
     '靈寵閣放進商店：抽靈寵改在「商店」裡單抽／十連，保底計數照舊；主城靈寵閣改成跳去商店，靈寵圖鑑、出戰、升星在主畫面「靈寵」',
     '靈契玉顯示在右上角，跟銀兩一起，點它看來源清單',
@@ -13333,7 +13338,7 @@ function renderPanel() {
     h += '</div><p class="note" style="margin-top:8px">' + (WL57.mode === 'open' ? '設定上御劍者原則上一人一把武器，你的存檔全開可隨時更換。' : '設定上御劍者原則上一人一把武器；解鎖的武器可隨時更換，未解鎖的先看數值招式、之後用擇器令解鎖。') + '等級、防具、部位強化、命格共用，武器部位每把分開。名器的方向：' + Object.entries(GAME.gear.dirs).map(([k, v]) => k + '＝' + v.desc).join('、') + '。</p>';
     p.innerHTML = h;
   } else if (tab === 'codex') {
-    p.innerHTML = '<div class="subtabs s3"><button data-cxt="mob" class="' + (cxTab === 'mob' ? 'on' : '') + '">魔物圖鑑' + (codexReady() ? ' <span class="k-gold">●</span>' : '') + '</button><button data-cxt="story" class="' + (cxTab === 'story' ? 'on' : '') + '">劇情日誌</button><button data-cxt="trail" class="' + (cxTab === 'trail' ? 'on' : '') + '">沿路</button></div>' + (cxTab === 'story' ? storyPanel() : cxTab === 'trail' ? trailPanel() : codexPanel());
+    p.innerHTML = '<div class="subtabs four"><button data-cxt="mob" class="' + (cxTab === 'mob' ? 'on' : '') + '">魔物圖鑑' + (codexReady() ? ' <span class="k-gold">●</span>' : '') + '</button><button data-cxt="pet" class="' + (cxTab === 'pet' ? 'on' : '') + '">靈寵圖鑑</button><button data-cxt="story" class="' + (cxTab === 'story' ? 'on' : '') + '">劇情日誌</button><button data-cxt="trail" class="' + (cxTab === 'trail' ? 'on' : '') + '">沿路</button></div>' + (cxTab === 'story' ? storyPanel() : cxTab === 'trail' ? trailPanel() : cxTab === 'pet' ? petCodexPanel() : codexPanel());
   } else if (tab === 'log') {
     p.innerHTML = '<div class="sec loglist">' + logs.map(l => '<div>' + l + '</div>').join('') + '</div><p class="note">最近 ' + logs.length + ' 則。</p>';
   } else if (tab === 'settings') {
@@ -13573,20 +13578,22 @@ function petGachaHtml() { // v0.86 商店內的靈寵閣抽卡區
 function petPanel() { // 主城靈寵閣：改跳商店抽卡
   const PN = cityNpc('pet');
   let h = PN ? cityHdr('pet', PN, '#3a2f14', '#f2d58a', '') : '';
-  h += '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">靈寵閣</h3><p>抽靈寵搬到「商店」裡了，在那裡用靈契玉單抽／十連，保底計數照舊。靈寵圖鑑、出戰、升星在主畫面「靈寵」。</p><div class="ptbar one"><button class="btn" data-t="pay">去商店抽靈寵</button></div></div>';
+  h += '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">靈寵閣</h3><p>抽靈寵搬到「商店」裡了，在那裡用靈契玉單抽／十連，保底計數照舊。出戰、升星在主畫面「靈寵」，靈寵圖鑑在「圖鑑」裡。</p><div class="ptbar one"><button class="btn" data-t="pay">去商店抽靈寵</button></div></div>';
   return h;
 }
 function petHint() { const P = petEnsure(st); return Object.keys(P.owned).some(id => { const c = petStarCost(st, id); return c && !c.maxed && c.ok; }); }
-function petCards() {
+function petCards(mode) { // v0.87 home=只顯示已擁有（含出戰/升星/餵食）；codex=12隻全列（未擁有剪影，無操作鈕）
   const P = petEnsure(st);
   const feedMats = Object.keys(GAME.materials).filter(k => k !== '精魄' && k !== '天陰蓮心' && (st.mats[k] || 0) > 0)
     .sort((a, b) => (st.mats[b] || 0) - (st.mats[a] || 0));
-  return '<div class="petgrid">' + GAME.pet.list.slice().sort((a, b) => b.rarity - a.rarity).map(def => {
+  const list = GAME.pet.list.slice().sort((a, b) => b.rarity - a.rarity).filter(def => mode !== 'home' || P.owned[def.id]);
+  if (!list.length) return '<div class="sec"><p class="note">還沒有靈寵。到「商店」用靈契玉抽靈寵，抽到的會出現在這裡；全部 12 隻的樣子與取得方式在「圖鑑」的靈寵圖鑑。</p></div>';
+  return '<div class="petgrid">' + list.map(def => {
     const o = P.owned[def.id], isActive = P.active === def.id;
     let x = '<div class="petcard' + (isActive ? ' active' : o ? '' : ' locked') + '"><div class="ph2">' + petArt(def.id, 'artimg petthumb r' + def.rarity + (o ? '' : ' sil')) +
       '<div><b>' + def.name + '</b> <span style="color:' + PET_C[def.rarity] + '">☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '</span><br><span class="note">' + def.role + (o ? '・升星 ★' + o.star + '／5・Lv.' + o.lv + '／' + Math.max(1, st.lv) + '・碎片 ' + o.shards : '・未擁有') + (isActive ? '・<b>出戰中</b>' : '') + '</span></div></div>' +
-      (o ? '<p class="note" style="margin:6px 0">' + def.desc + '<br>被動（目前）：' + petFxText(petFxOf(def, o.star, o.lv)) + '</p>' : '<p class="note" style="margin:6px 0">尚未擁有・取得方式：到主城靈寵閣用靈契玉抽靈寵（☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '檔）<br>被動（滿星滿等）：' + petFxText(petFxOf(def, 5, 60)) + '</p>');
-    if (o) {
+      (o ? '<p class="note" style="margin:6px 0">' + def.desc + '<br>被動（目前）：' + petFxText(petFxOf(def, o.star, o.lv)) + '</p>' : '<p class="note" style="margin:6px 0">尚未擁有・取得方式：到「商店」用靈契玉抽靈寵（☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '檔）<br>被動（滿星滿等）：' + petFxText(petFxOf(def, 5, 60)) + '</p>');
+    if (o && mode === 'home') {
       const sc = petStarCost(st, def.id), fc = petFeedCost(st, def.id);
       x += '<div class="ptbar"><button class="btn' + (isActive ? ' ghost' : '') + '" data-petactive="' + def.id + '"' + (isActive ? ' disabled' : '') + '>' + (isActive ? '出戰中' : '換牠出戰') + '</button>' +
         '<button class="btn ghost" data-petstar="' + def.id + '"' + (sc.maxed || !sc.ok ? ' disabled' : '') + '>' +
@@ -13604,13 +13611,18 @@ function petCards() {
 function petHomePanel() {
   const P = petEnsure(st), PF = petStateFx(st), total = GAME.pet.list.length;
   const tiers = [4, 8, 12], nextTier = tiers.find(n => PF.ownedCount < n);
-  let h = '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">靈寵圖鑑</h3>' +
+  let h = '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">我的靈寵</h3>' +
     '<p>出戰 1 隻被動全額生效，其餘收藏每隻給 10% 收藏加成（每項封頂 +2%）。重複抽到轉碎片升星，餵地區材料升等級（上限照你的等級）。</p>' +
     '<p class="note" style="margin-top:8px">已收集 <b>' + PF.ownedCount + '／' + total + ' 隻</b>' +
     (nextTier ? '・收集下一階 ' + nextTier + ' 隻，還差 ' + (nextTier - PF.ownedCount) + ' 隻' : '・已全收集') +
     '<br>出戰：' + (PF.activeName ? '「' + PF.activeName + '」被動 ' + petFxText(PF.active) : '還沒有出戰靈寵（抽到第一隻會自動出戰）') +
     '<br>收藏加成：' + petFxText(PF.collection) + '<br>靈寵加成合計：' + petFxText(PF.total) + '</p></div>';
-  return h + petCards();
+  return h + petCards('home');
+}
+function petCodexPanel() { // v0.87 靈寵圖鑑移至圖鑑頁：12隻全列，未擁有剪影＋取得方式
+  const P = petEnsure(st), PF = petStateFx(st);
+  return '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">靈寵圖鑑</h3>' +
+    '<p>全部 ' + GAME.pet.list.length + ' 隻，已收集 <b>' + PF.ownedCount + '／' + GAME.pet.list.length + ' 隻</b>。未擁有的顯示剪影與取得方式；出戰、升星、餵食在主畫面「靈寵」。</p></div>' + petCards('codex');
 }
 function petPullShow(n) {
   const P = petEnsure(st);
