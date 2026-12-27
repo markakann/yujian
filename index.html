@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.81.0</title>
+<title>天星界・御劍者 v0.81.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1050,7 +1050,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.81.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.81.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -10281,11 +10281,11 @@ function sceneDraw(dt) {
   // v0.77 腳下軟影：兩層橢圓（外淡內濃）讓人物/怪物站在地面上，不是貼紙
   const softShadow = (cx, cy, rx) => { x.globalAlpha = .16; ell(x, cx, cy, Math.round(rx * 1.35), Math.max(2, Math.round(rx * .42)), '#000000'); x.globalAlpha = .34; ell(x, cx, cy, rx, Math.max(2, Math.round(rx * .3)), '#000000'); };
   for (const e of all) if (vis(e)) softShadow(Math.round(e.x - cam.x), Math.round(e.y - cam.y), Math.round(e.size * .34));
-  if (P.st !== 'down') softShadow(Math.round(P.x - cam.x), Math.round(P.y - cam.y), st.weapon === '慧' ? 12 : 7);
-  x.globalAlpha = .10; ell(x, Math.round(P.x - cam.x), Math.round(P.y - cam.y), st.weapon === '慧' ? 22 : 16, 6, '#ffe9bf'); // 地面光池
+  if (P.st !== 'down') softShadow(Math.round(P.x - cam.x), Math.round(P.y - cam.y), 7);
+  x.globalAlpha = .10; ell(x, Math.round(P.x - cam.x), Math.round(P.y - cam.y), 16, 6, '#ffe9bf'); // 地面光池
   if (st.inTown) for (const n of SC.npcs || []) ell(x, Math.round(n.x - cam.x), Math.round(n.y - cam.y), 6, 2, '#000000');
   x.globalAlpha = 1;
-  ring(x, Math.round(P.x - cam.x), Math.round(P.y - cam.y), st.weapon === '慧' ? 12 : 8, 4, 'rgba(120,200,255,.75)'); // v0.77 慧腳下圈同步放大
+  ring(x, Math.round(P.x - cam.x), Math.round(P.y - cam.y), 8, 4, 'rgba(120,200,255,.75)'); // 腳下圈（v0.81.1 慧跟其他角色同尺寸）
   const T = rt.mob && SC.ents.get(rt.mob.uid);
   if (T && !T.die && rt.mode === 'fight' && SC.ents.size > 1) ring(x, Math.round(T.x - cam.x), Math.round(T.y - cam.y), Math.round(T.size * .38), Math.round(T.size * .13), Math.sin(t * 6) > 0 ? '#f2d58a' : '#c9a45c');
   for (const e of SC.ents.values()) if (e.rank && !e.die && vis(e)) ring(x, Math.round(e.x - cam.x), Math.round(e.y - cam.y), Math.round(e.size * .45 + Math.sin(t * 3) * 1.5), Math.round(e.size * .16), e.rank === 'boss' ? '#f2d58a' : '#ff8a7a');
@@ -10422,7 +10422,8 @@ function drawHuiPainterly(x, P, cam, t) {
 }
 
 /* v0.79 慧高品質像素幀動畫：hero-pixel-hui 橫條 8 幀（走路4+攻擊4），
-   v0.81 顯示跟原本程式小人一樣小（38px）、像素銳利；載不到 fallback v0.78 繪畫風。 */
+   v0.81.1 顯示尺寸照「人物可見高」對齊原本程式小人（框 23px，見下方 DW 註解）、像素銳利；
+   載不到 fallback v0.78 繪畫風。 */
 let huiPix = null;
 function drawHuiPixel(x, P, cam, t) {
   if (!huiPix) {
@@ -10439,17 +10440,17 @@ function drawHuiPixel(x, P, cam, t) {
   else if (P.win > 0) fr = 5;
   else fr = (t * 1.6 | 0) & 1;
   let hop = 0; if (P.win > 0) { const k = 1.8 - P.win; if (k < 1.1) hop = Math.abs(Math.sin(k * 5.7)) * 4; }
-  const DW = 38, DH = 38; // v0.81 跟原本程式小人一樣小（PO.h=38），跟 NPC 同比例
+  const DW = 23, DH = 23; // v0.81.1 框高不是人物高：幀圖 144 內人物可見高 140，23×140/144≈22.4，跟原本小人可見高 22 一樣（v0.81 用框 38 人物實際 36.9，比 NPC 高約 68%）
   x.save(); x.translate(X, Y - hop); x.scale(P.face, 1);
   if (P.st === 'down') { x.rotate(-Math.PI / 2); x.globalAlpha = .8; }
   x.imageSmoothingEnabled = false;
   x.drawImage(huiPix.img, fr * 144, 0, 144, 144, -DW / 2, -DH, DW, DH);
   if (P.hurt > .04 && P.st !== 'down') { x.globalAlpha = .35; x.globalCompositeOperation = 'source-atop'; }
   x.restore();
-  if (P.hurt > .04 && P.st !== 'down') { x.save(); x.globalAlpha = .30; x.beginPath(); x.ellipse(X, Y - 18 - hop, 10, 18, 0, 0, 7); x.fillStyle = '#ff6a5a'; x.fill(); x.restore(); }
+  if (P.hurt > .04 && P.st !== 'down') { x.save(); x.globalAlpha = .30; x.beginPath(); x.ellipse(X, Y - 11 - hop, 6, 11, 0, 0, 7); x.fillStyle = '#ff6a5a'; x.fill(); x.restore(); }
   if (rt.shield >= 1 && rt.d && P.st !== 'down') {
     const k = Math.min(1, rt.shield / rt.d.maxHp * 2.5);
-    x.save(); x.beginPath(); x.ellipse(X, Y - 19 - hop, 13, 20, 0, 0, 7);
+    x.save(); x.beginPath(); x.ellipse(X, Y - 11.5 - hop, 8, 12, 0, 0, 7);
     x.globalAlpha = (.09 + .11 * k) * (1 + .25 * Math.sin(t * 3)); x.fillStyle = '#a9d6ff'; x.fill();
     x.globalAlpha = .35 + .35 * k; x.strokeStyle = '#d8eeff'; x.lineWidth = .8; x.stroke(); x.restore();
   }
@@ -11959,6 +11960,11 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.81.1', d: '2026-12-27', items: [
+    '修正慧的大小：上一版縮的是圖片外框（38），框裡的人物實際還比城鎮 NPC 高約 68%，沒有真的跟原本小人一樣小；這版改照人物本身的高度對齊，慧跟原本小人、NPC 一樣高',
+    '慧腳下的影子、光池、圈圈和受擊／護盾光罩同步縮回跟其他角色同級，不再大一圈',
+    '玩法、數值、存檔都沒動',
+  ] },
   { v: '0.81.0', d: '2026-12-27', items: [
     '人物縮回跟原本小人一樣小，跟城鎮 NPC 同比例，不再大三倍',
     '怪物像素圖高畫質重切：248 隻照名字不變，圖放大近一倍、邊緣更銳利，圖鑑和戰鬥都更清楚',
