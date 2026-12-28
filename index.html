@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.5.2</title>
+<title>天星界・御劍者 v1.5.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1148,7 +1148,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.5.2', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.5.3', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -2288,8 +2288,9 @@ GAME.layout = {
 // 把章節攤平成狩獵區清單；每一區要探索（擊倒一定數量的魔物）才會開放下一區
 GAME.explore = { need(z) {
   const R = GAME.rules, L = gOf(z.needLv || z.lv[0]); // 指定等級的區域，探索量照原本的等級算（天霖市上調一級但不多打）；v0.23 照成長值算
-  if (L >= R.lateFrom) return Math.round(R.exploreLateBase + R.exploreLatePer * (L - R.lateFrom)); // 第三章起
-  return Math.round((R.exploreBase + R.explorePer * L + R.exploreSq * L * L) / earlyMul(L));
+  // v1.5.3 探索需求全區 ×0.75：原中後期每小地區 880~1,400 隻、且下一區要探索完上一區才開，主線被探索量卡住；降後約 660~1,090 隻
+  if (L >= R.lateFrom) return Math.round((R.exploreLateBase + R.exploreLatePer * (L - R.lateFrom)) * 0.75); // 第三章起
+  return Math.round((R.exploreBase + R.explorePer * L + R.exploreSq * L * L) / earlyMul(L) * 0.75);
 } };
 GAME.zones = [];
 for (const ch of GAME.chapters) if (ch.open) ch.places.forEach((pl, pi) => pl.zones.forEach(z => {
@@ -2350,6 +2351,15 @@ GAME.skillBar = 5; // 招式欄格數
 GAME.skillSets = { free: 2, max: 5, price: [20000, 50000, 100000] };
 // v0.21 防禦型傷害打八折；v0.22 攻擊依比例算以後，防禦型的力量、智慧星數低，攻擊自然比較低，八折拿掉
 GAME.roleDmg = {};
+// v1.5.3 每把武器攻擊吃哪一項、物理或魔法：必須在流派（v0.93）/秘傳（v0.94）招式生成之前賦值，
+// 否則那 120 招 stat=undefined（顯示「效果吃undefined」、緩速/易傷/吸血 NaN）、魔法武器說明還寫成物理傷害
+GAME.weaponAtk = {
+  '萬': ['力量', '物'], '天': ['智慧', '魔'], '皇': ['力量', '物'], '必': ['力量', '物'], '暗': ['智慧', '魔'],
+  '武': ['力量', '物'], '術': ['智慧', '魔'], '神': ['力量', '物'], '聖': ['力量', '物'], '霸': ['力量', '物'],
+  '銀': ['力量', '物'], '弓': ['力量', '物'], '玉': ['智慧', '魔'], '慧': ['智慧', '魔'], '降': ['力量', '物'],
+  '閃': ['力量', '物'], '星': ['力量', '物'], '誅': ['力量', '物'], '闇': ['智慧', '魔'], '仙': ['智慧', '魔']
+};
+for (const w in GAME.weaponAtk) { GAME.weapons[w].atkStat = GAME.weaponAtk[w][0]; GAME.weapons[w].magic = GAME.weaponAtk[w][1] === '魔'; }
 GAME.skills = {
   '萬': [
     { name: '橫掃', type: 'active', lv: 1, stat: '抵擋', cd: 6, cost: 15, dmg: [2.0, 2.7], aoe: true, desc: '以戟橫掃，對所有魔物造成 {dmg} 傷害。', flavor: '戟桿掃過的地方，草都伏下去。' },
@@ -2597,9 +2607,9 @@ GAME.rareBooks = { perDay: 3, sundayExtra: 1, prices: [600000, 900000, 1300000, 
     '誅': [['誅天流', '誅天雙劍', '劍意誅天'], ['雙璧流', '雙璧合圍', '雙劍護身'], ['疾影流', '疾影千斬', '影隨劍至'], ['無情流', '無情絕劍', '劍心無情']],
     '銀': [['斷天流', '斷天一劍', '劍氣沖霄'], ['明鏡流', '明鏡劍圍', '心如明鏡'], ['御劍流', '御劍飛仙', '劍隨心至'], ['無鋒流', '無鋒重劍', '大巧不工']],
     '閃': [['萬毒流', '萬毒攻心', '毒體天成'], ['金蠱流', '金蠱附體', '百蠱朝王'], ['瘟疫流', '瘟疫橫行', '疫氣護身'], ['無形流', '無形之毒', '毒無形跡']],
-    '闇': [['焚丹流', '焚丹烈焰', '爐火純青'], ['九轉流', '九轉金丹', '丹成九轉'], ['煙霞流', '煙霞滿爐', '霞光護體'], ['太極流', '太極丹爐', '陰陽調和']],
-    '降': [['奪命流', '奪命一刺', '見血封喉'], ['夜行流', '夜行無蹤', '影遁千里'], ['千刃流', '千刃連環', '刃刃相連'], ['無痕流', '無痕絕刺', '刺出無痕']],
-    '霸': [['橫天流', '橫天一棍', '棍掃八方'], ['柱天流', '柱天一棍', '力擎天柱'], ['四兩流', '四兩千斤', '借力使力'], ['無敵流', '無敵棍法', '棍出無敵']]
+    '闇': [['焚丹流', '焚丹烈焰', '爐火青青'], ['九轉流', '九轉金丹', '丹成九轉'], ['煙霞流', '煙霞滿爐', '霞光護體'], ['太極流', '太極丹爐', '陰陽調和']],
+    '降': [['奪命流', '奪命一刺', '喉間一線'], ['夜行流', '夜行無蹤', '影遁千里'], ['千刃流', '千刃連環', '刃刃相連'], ['無痕流', '無痕絕刺', '刺出無痕']],
+    '霸': [['橫天流', '橫天一棍', '棍掃八方'], ['柱天流', '柱天一棍', '力擎天柱'], ['四兩流', '借力千斤', '借力使力'], ['無敵流', '無敵棍法', '棍出無敵']]
   };
   const flavors = ['秘傳不輕傳，書肆老闆只在某些日子拿出來。', '這一招是壓箱底的，學會了別到處說。', '江湖上聽過這一派的人多，見過的人少。', '書頁邊緣有前人寫的小字，照著練快很多。'];
   Object.keys(DATA).forEach((w, wi) => {
@@ -3405,13 +3415,7 @@ GAME.formula = {
    普攻、爆擊率、爆擊傷害吃這一項；物理或魔法決定打的是魔物的物理防禦還是魔法防禦、吃哪一邊的門檻獎勵、續航吃體力還是靈力。
    閃（毒蠱）力量、智慧同為 4★，定為混合型：普攻物理吃力量、招式魔法吃智慧，兩個 4★ 都用得到。
    招式各自吃自己那一項（stat）：吃智慧的是魔法傷害、吃力量的是物理傷害，其他的跟著武器。 */
-GAME.weaponAtk = {
-  '萬': ['力量', '物'], '天': ['智慧', '魔'], '皇': ['力量', '物'], '必': ['力量', '物'], '暗': ['智慧', '魔'],
-  '武': ['力量', '物'], '術': ['智慧', '魔'], '神': ['力量', '物'], '聖': ['力量', '物'], '霸': ['力量', '物'],
-  '銀': ['力量', '物'], '弓': ['力量', '物'], '玉': ['智慧', '魔'], '慧': ['智慧', '魔'], '降': ['力量', '物'],
-  '閃': ['力量', '物'], '星': ['力量', '物'], '誅': ['力量', '物'], '闇': ['智慧', '魔'], '仙': ['智慧', '魔']
-};
-for (const w in GAME.weaponAtk) { GAME.weapons[w].atkStat = GAME.weaponAtk[w][0]; GAME.weapons[w].magic = GAME.weaponAtk[w][1] === '魔'; }
+// v1.5.3 weaponAtk 表提前到技能生成之前（見 GAME.skills 前）：原在此才賦值，流派/秘傳 120 招 stat=undefined、緩速等效果 NaN
 GAME.weapons['閃'].mix = '物理、魔法都打（看招式）';
 GAME.weapons['閃'].bite = 0.3; // 普攻打中中毒的魔物，蠱追加一口魔法傷害（魔法攻擊的 30%）
 /* ---------- v0.22 攻擊依比例算 ----------
@@ -3423,7 +3427,8 @@ GAME.atkW = {
   '物': { '力量': 1, '敏捷': 0.5, '抵擋': 0.25, '體力': 0.25 },
   '魔': { '智慧': 1, '控制': 0.5, '守護': 0.25, '靈力': 0.25 }
 };
-GAME.skX = { '萬': 0.81, '天': 0.77, '皇': 0.87, '必': 0.70, '暗': 0.87, '武': 0.64, '術': 1.60, '神': 0.55, '聖': 0.79, '霸': 0.67, '銀': 1.19, '弓': 1.35, '玉': 1.33, '慧': 0.89, '降': 1.05, '閃': 0.75, '星': 1.17, '誅': 1.53, '闇': 0.61, '仙': 1.23 };
+// v1.5.3 術小調 1.60→1.50（與誅 1.53 同級最高，待美加確認）
+GAME.skX = { '萬': 0.81, '天': 0.77, '皇': 0.87, '必': 0.70, '暗': 0.87, '武': 0.64, '術': 1.50, '神': 0.55, '聖': 0.79, '霸': 0.67, '銀': 1.19, '弓': 1.35, '玉': 1.33, '慧': 0.89, '降': 1.05, '閃': 0.75, '星': 1.17, '誅': 1.53, '闇': 0.61, '仙': 1.23 };
 for (const w in GAME.skX) GAME.weapons[w].skX = GAME.skX[w];
 function atkSum(stats, magic) { const W = GAME.atkW[magic ? '魔' : '物']; let S = 0; for (const k in W) S += W[k] * stats[statIdx(k)]; return S; }
 // 招式用這一項屬性做什麼（屬性頁顯示用）
@@ -4037,7 +4042,7 @@ GAME.main = {
     { title: '百草', lv: 2, npc: '宋苓',
       lines: ['你就是溫遲說的新人？手臂上那道傷，先別逞強。', '帶五根草芯來，我配一帖藥給你。以後缺藥，就來百草堂。'],
       goal: { type: 'collect', mat: '草芯', n: 5 }, goalText: '交付草芯 5 根',
-      reward: { silver: 100, expPct: 0.15, items: { '小還丹': 10 } }, unlock: 'shop', unlockText: '「百草堂」開放了：可以買回復藥、調製增益藥。' },
+      reward: { silver: 100, expPct: 0.15, items: { '小還丹': 10 } }, unlock: 'shop', unlockText: '「百草堂」開放了：回復藥、增益藥都可以用銀兩買。' },
     { title: '麥田', zone: 'wd1', lv: 2, npc: '五頓村・老農',
       lines: ['麥子還沒黃，田裡就先有東西在走。', '晚上聽得到殼摩擦的聲音，像有人蹲在田埂上磨刀。'],
       goal: { type: 'kill', keys: ['maisui', 'tianjia'], n: 12 }, goalText: '擊倒麥穗靈或田甲蟲 12 隻',
@@ -5815,6 +5820,10 @@ function freshState() {
 }
 // 舊存檔升級：v0.1 的息區狩獵區已移到第五章
 function migrate(st) {
+  // v1.5.3 老存檔小數材料/銀兩取整（月卡/簽到精魄曾給小數）
+  if (st.mats) for (const k in st.mats) if (!Number.isInteger(st.mats[k])) st.mats[k] = Math.round(st.mats[k] || 0);
+  if (st.items) for (const k in st.items) if (!Number.isInteger(st.items[k])) st.items[k] = Math.round(st.items[k] || 0);
+  if (!Number.isInteger(st.silver)) st.silver = Math.round(st.silver || 0);
   if ((st.v || 0) < 20 && st.lv > 1) { // v0.23 等級壓縮：累積經驗不變，換算成新等級；裝備等級照同樣比例換
     const tot = expCum(st.lv) + (st.exp || 0), L = lvFromOld(st.lv, st.exp);
     st.lvOld = st.lv; st.lv = L; st.exp = Math.max(0, Math.round(tot - expCum(gOf(L))));
@@ -6111,7 +6120,7 @@ function skillDmgX(ml) { return 1 + GAME.mastery.dmgPer * (ml - 1); }
 function skillVarOf(st, w, i) { const v = st && st.skillVar && st.skillVar[w] && st.skillVar[w][i]; return v === 0 || v === 1 ? v : null; }
 function resolveSkill(d, sw, s, i, ml, varIdx) {
   const t = skillT(ml), dx = skillDmgX(ml);
-  const sv = d.stats[statIdx(s.stat)];
+  const sv0 = d.stats[statIdx(s.stat)], sv = Number.isFinite(sv0) ? sv0 : (d.stats[statIdx((GAME.weapons[d.w] || {}).atkStat)] || 0); // v1.5.3 stat 缺失/異常不讓效果變 NaN
   const sf = 1 + GAME.formula.rate('sf', sv, d.lv); // 吃的屬性越高，非傷害效果越強（評等，最多約 1.8 倍）
   const r = { i, s, ml, t, sf };
   // v0.22：傷害用武器的攻擊（依比例算）；閃的招式可以指定物理或魔法（dtype）、用哪一邊的攻擊（atkFrom）、兩邊相加的一半（atkMix）
@@ -6144,7 +6153,7 @@ const SKILL_KEY_TXT = { dmg: '傷害', strike: '追擊傷害', counter: '反擊�
 const SKILL_VALUE_KEYS = [...COEF_KEYS, ...SCALE_KEYS, ...PLAIN_KEYS, 'heal', 'chance', 'stun'];
 function skillValues(d, s, i, ml, varIdx) {
   const r = resolveSkill(d, 0, s, i, ml, varIdx);
-  return SKILL_VALUE_KEYS.filter(k => typeof r[k] === 'number').map(k => ({ k, label: SKILL_KEY_TXT[k] || k, v: r[k], atk: r.atk }));
+  return SKILL_VALUE_KEYS.filter(k => Number.isFinite(r[k])).map(k => ({ k, label: SKILL_KEY_TXT[k] || k, v: r[k], atk: r.atk }));
 }
 // ml → ml+1 的逐項差異；升 Lv.3 時 nextVar 是要選的變招（0 鋒／1 守），沒給就只算等級本身
 function skillUpDiff(d, s, i, ml, varIdx, nextVar) {
@@ -7660,12 +7669,11 @@ function mainClaim(st, rt, skip, forceSkip) {
     { const rawExp = expRef(st.lv) * (R.expPct || 0) + (st.main.expFrac || 0); // v1.1.0 經驗拆小步：小數結轉，合計與拆之前一致（同等級領完誤差 <1）
       got.exp = Math.round(rawExp); st.main.expFrac = rawExp - got.exp; }
     for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
-  for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; } // v0.92 技能書等材料獎勵
-    for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; }
+    for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; } // v0.92 技能書等材料獎勵（v1.5.3 刪重複迴圈：原實際給 2 倍、明細 1 倍）
     if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear.q, { slot: R.gear.slot, set: R.gear.set }); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; got.gearTier = gearTier(it); const gt = gearTargetText(st, it); if (gt) got.gearTarget = gt; }
     if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
     if (R.fate) { st.fate.free = (st.fate.free || 0) + R.fate; got.fate = R.fate; }
-    if (R.book) { if (!skillKnown(st, st.weapon, R.book) && !hasBook(st, st.weapon, R.book)) { gainBook(st, rt, st.weapon, R.book, 'main'); got.book = bookName(st.weapon, R.book); } else { const pr = GAME.books.priceOf(st.weapon, R.book); st.silver += pr; got.silver += pr; } }
+    if (R.book) { if (!skillKnown(st, st.weapon, R.book) && !hasBook(st, st.weapon, R.book)) { gainBook(st, rt, st.weapon, R.book, 'main'); got.book = bookName(st.weapon, R.book); } else { const pr = GAME.books.priceOf(st.weapon, R.book); got.silver += pr; } } // v1.5.3 折銀只進明細、下面 st.silver += got.silver 一次（原重複加 2 倍）
   } else got.silver = Math.round(R.silver / 2);
   if (s.goal.type === 'fate') st.fate.open = true; // 略過這一步也一樣打開命盤
   st.silver += got.silver;
@@ -9054,7 +9062,7 @@ function rerollBounty(st, i) {
 
 /* ---------- v0.18 萬寶齋：精魄、天御殘頁限量補貨（離線也算時間） ---------- */
 GAME.shop = {
-  npc: { name: '陸平', title: '天霖市・萬寶齋掌櫃', seal: '寶', line: '東西不多，每隔一陣子補一次貨。銀兩擺著不用，可不會自己變成劍。' },
+  npc: { name: '陸平', title: '天霖市・萬寶齋掌櫃', seal: '寶', line: '東西不多，每隔一陣子補一次貨。銀兩擺著不用，可不會自己變成武器。' },
   soul: { every: 4 * 3600, batch(lv) { return Math.round(50 + 5 * gOf(lv)); }, price(lv) { return Math.round(3 * (gOf(lv) + 4)); } },
   postNow(lv) { return Math.round(100 * (gOf(lv) + 4)); },   // 懸賞立刻貼出
   // v0.49 殘頁兌換（萬寶齋）：囤積的殘頁換缺的精魄/銀兩，匯率照等級放大
@@ -9268,15 +9276,16 @@ function dailyTaskProgress(st, t) {
 function dailyGrant(st, rt, R) {
   const got = { silver: 0, exp: 0, soul: 0, pages: 0, items: {}, mats: {}, gear: null, fateFree: 0, fateCard: null, jade: 0 };
   if (R.silverX) R = Object.assign({}, R, { silver: dailySilverBase(st) * R.silverX });
-  if (R.silver) { st.silver += R.silver; got.silver = R.silver; }
-  if (R.soul) { st.mats['精魄'] = (st.mats['精魄'] || 0) + R.soul; got.soul = R.soul; }
-  if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
-  if (R.jade) { petEnsure(st).jade += R.jade; got.jade = R.jade; } // v0.56 靈契玉（全勤/簽到/月卡/基金）
-  for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
-  for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; } // v0.92 技能書等材料獎勵
+  // v1.5.3 獎勵一律整數：月卡/簽到精魄公式含 gOf 小數，原會給小數精魄、明細與持有都出現小數
+  if (R.silver) { got.silver = Math.round(R.silver); st.silver += got.silver; }
+  if (R.soul) { got.soul = Math.round(R.soul); st.mats['精魄'] = (st.mats['精魄'] || 0) + got.soul; }
+  if (R.pages) { got.pages = Math.round(R.pages); st.pages = (st.pages || 0) + got.pages; }
+  if (R.jade) { got.jade = Math.round(R.jade); petEnsure(st).jade += got.jade; } // v0.56 靈契玉（全勤/簽到/月卡/基金）
+  for (const k in R.items || {}) { got.items[k] = Math.round(R.items[k]); st.items[k] = (st.items[k] || 0) + got.items[k]; }
+  for (const k in R.mats || {}) { got.mats[k] = Math.round(R.mats[k]); st.mats[k] = (st.mats[k] || 0) + got.mats[k]; } // v0.92 技能書等材料獎勵
   // v0.43.1 命盤未開（第二章〈尋命〉前）領到的免費尋命先存進 st.fate.free，不會遺失或過期，
   // 命盤打開後 fatePull 先扣免費次數；直接給的命格（fateStar）同樣先進命匣。
-  if (R.fateFree && st.fate) { st.fate.free = (st.fate.free || 0) + R.fateFree; got.fateFree = R.fateFree; }
+  if (R.fateFree && st.fate) { got.fateFree = Math.round(R.fateFree); st.fate.free = (st.fate.free || 0) + got.fateFree; }
   // 名品只有武器：gearQ 4（簽到第 7 天未開盤的等值轉換、成長基金第四章）固定給目前武器的名品，
   // 不然隨機到其他部位會被 genGear 降成珍品，跟預覽寫的「名品」對不上
   if (R.gearQ && st.equip) { const it = genGear(st, st.lv, R.gearQ, R.gearQ >= 4 ? { slot: '武器', w: st.weapon } : {}); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; got.gearTier = gearTier(it); const gt = gearTargetText(st, it); if (gt) got.gearTarget = gt; }
@@ -13063,6 +13072,16 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.5.3', d: '2026-12-28', items: [
+    '主線獎勵修正：材料獎勵原本實際給 2 倍、明細只寫 1 倍，現在實際與明細一致；主線招式書已學會折成銀兩時也不再重複加',
+    '招式效果修正：流派與秘傳共 120 招的「效果吃哪項屬性」原本是空的，說明會出現「效果吃undefined」、緩速等效果顯示 NaN% 且實際沒生效；現在照武器屬性正確計算，魔法武器的招式說明也改回魔法傷害',
+    '技能圖示重繪：流派 120 招與秘傳 160 招原本跨武器共用同一套圖案，現在每把武器有自己的圖騰（戟、法球、扇、丹爐……），流派/秘傳框色、主動放射與被動圓環、效果徽記都保留，一眼分得出是哪把武器的招',
+    '同武器重名招式改名：霸的秘傳主動改「借力千斤」、降的秘傳被動改「喉間一線」、闇的秘傳被動改「爐火青青」，不再跟同武器的其他招同名',
+    '精魄不再出現小數：月卡與簽到的精魄獎勵改為整數，已經累積的小數會在讀取存檔時取整',
+    '舊說明改正：增益藥是在百草堂用銀兩買（不是調製）；平衡小調：術的招式倍率 1.60 改為 1.50',
+    '技能頁三合一：「招式欄／學習／升級」三個分頁拿掉，改成一頁看完——招式組裝配、技能列表詳述都在同一頁；未學會的招在卡片下方寫書從哪來，已學會的直接在卡片下方升級，升級前後對照也在卡片裡，按下去不再跳窗；天御也在同一頁升級',
+    '探索需求降低：每個小地區要擊倒的數量全區改為原來的 75%（中後期原本約 880~1,400 隻，現在約 660~1,090 隻），主線推進不再被探索量卡那麼久；已經探索完的地區照舊算完成',
+  ] },
   { v: '1.5.2', d: '2026-12-28', items: [
     '尋命多抽：銀兩（加已存的免費次數）足夠抽 50／100／1000 次時，尋命頁會多出對應抽數的按鈕，不用一次一次按十連；抽完照星級合計，☆3 以上逐列寫明',
     '手機主城版面修正：進主城後下方 NPC 列左右讓開主畫面兩側的圓形按鈕，不再互相擋住',
@@ -14406,7 +14425,7 @@ function itemsPanel() {
           '<div class="ctl"><label><input type="checkbox" data-auto="' + n + '"' + (st.potion.auto[n] ? ' checked' : '') + '>自動使用</label></div></div>';
       }
     }
-    h += '<ul class="txlist"><li>回復藥先用勾選中效果最好的。</li><li>增益藥在城鎮百草堂調製；同一類增益一次只能有一種，持續時間可累加到 4 小時。</li><li>離線時藥品一樣照設定使用。</li></ul></div>';
+    h += '<ul class="txlist"><li>回復藥先用勾選中效果最好的。</li><li>增益藥在城鎮百草堂用銀兩買；同一類增益一次只能有一種，持續時間可累加到 4 小時。</li><li>離線時藥品一樣照設定使用。</li></ul></div>';
     h += '<div class="sec"><h3>資源分流</h3><ul class="txlist"><li><b>技能書</b>（技能素材）：招式升級專用，Lv.2 要 8 本、Lv.3 要 24 本。</li><li><b>精魄</b>（強化素材）：部位強化、洗鍊、傳承專用。</li><li><b>地區材料</b>（裝備素材）：裝備升星、名品淬鍊、裝備製作專用（在「背包・裝備」的「製作」頁）。</li><li><b>天御殘頁</b>：天御專用（換天御書、升天御等級）；每日不再給，精英、首領、主線第二章、守塔者才有。</li></ul></div>';
     h += '<div class="sec"><h3>材料</h3></div><div class="mats">';
     for (const k in GAME.materials) {
@@ -14650,7 +14669,7 @@ function patrolPanel() { // v0.96 巡守紀錄移至圖鑑最後分頁
 function castCfgPanel() { // v0.96 技能施放設定移至設定「戰鬥設定」
   const w = st.weapon, d = rt.d, list = GAME.skills[w] || [], custom = !!(st.skillOrder && st.skillOrder[w]), order = activeOrder(st, d, w).map(r => r.i);
   const acts = list.map((x, i) => i).filter(i => list[i].type === 'active' && skillKnown(st, w, i));
-  let h = '<div class="sec"><h3>技能施放設定（' + wName(w) + '）</h3><ul class="txlist"><li>每一招可以設施放條件、留' + d.enName + '和施放順序。</li><li>招式裝配（放進招式欄）在技能頁「招式欄」。</li></ul>';
+  let h = '<div class="sec"><h3>技能施放設定（' + wName(w) + '）</h3><ul class="txlist"><li>每一招可以設施放條件、留' + d.enName + '和施放順序。</li><li>招式裝配（放進招式欄）在技能頁的技能列表卡片裡。</li></ul>';
   h += acts.length ? acts.map(i => { const s2 = list[i], c = skillCfg(st, w, i), k = order.indexOf(i), inSet = c.on;
     return '<div class="skill compact"><div class="sh">' + (s2.art ? artImg(s2.art, 'skic', s2.name) : '') + '<b>' + s2.name + '</b><span class="lvreq">' + (inSet ? '招式欄中' : '未裝進招式欄') + '</span></div>' +
     '<div class="scfg"><select data-scond="' + i + '" aria-label="施放條件">' + GAME.conds.map(([v, t]) => '<option value="' + v + '"' + (c.cond === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
@@ -15711,13 +15730,6 @@ function skillDiffHtml(d, s, i, ml, varIdx, nextVar, head) {
     (vd ? '<br>變招・' + (nextVar === 0 ? '鋒式' : '守式') + '「<b>' + vd.name + '</b>」：' + vd.desc : '') +
     '<br><span class="same">冷卻、耗氣不變</span></div>';
 }
-function showSkillUp(title, sub, lines) {
-  $('#modalBody').innerHTML = '<h2>' + esc(title) + '</h2><div class="sub">' + esc(sub) + '</div>' +
-    '<p class="note">這次升級的變化：</p><ul class="rewlist">' +
-    lines.map(x => '<li><span>' + x + '</span></li>').join('') + '</ul>' +
-    '<button class="btn" id="closeModal">知道了</button>';
-  $('#modal').classList.remove('hidden');
-}
 /* ---------- 天陰五大塔、位階 ---------- */
 const LOTUS_C = { star: '#8fa8ff', moon: '#e8e4c8', shadow: '#9a7ac8', origin: '#e8b04a', sword: '#cfe0f0' };
 /* v1.5.0 手機版階級入口（美加：手機版階級要去哪看，電腦找得到）：
@@ -15844,7 +15856,7 @@ function ultCard(w, d) {
     (known ? '<div class="skvals"><span>目前傷害倍率 ×' + f3(ultMult(st, w)) + '</span></div>' : '') + up + (known ? '' : bookLine(w, 'u')) + '<div class="sf">「' + U.flavor + '」</div></div>';
 }
 // v0.24.5 招式組：技能頁最上面挑要編哪一組；勾「放進這組」就是把招放進那一組
-let skEdit = { w: '', k: 0 }, skTab = 'bar'; // v0.95 技能頁分頁：招式欄/學習/升級
+let skEdit = { w: '', k: 0 }; // v1.5.3 技能頁三合一：招式欄裝配＋技能列表詳述＋學習/升級同欄，不再分頁
 const SET_NO = ['一', '二', '三', '四', '五'];
 function setEditK(w) { const S = skillSets(st, w); if (skEdit.w !== w || !S.sets[skEdit.k]) skEdit = { w, k: S.cur }; return skEdit.k; }
 function setsCard(w) {
@@ -15863,10 +15875,8 @@ function skillPanel(w, d, mine) {
   const ek = mine ? setEditK(w) : 0, emem = mine ? setMembers(st, w, ek) : [], eCur = mine && ek === skillSets(st, w).cur;
   const intro = '<div class="sec"><h3>' + wName(w) + '的招式</h3><ul class="txlist"><li>第一招入門就會；其他招式讀招式書才學得會（書肆買得到，魔物也會掉）。</li><li>招式定位：基礎招前期學（Lv.1~21）；每把武器 3 個流派、共 6 招流派技能，學習等級廣撒 Lv.18~88（100 等內），書肆自由買書學習；流派主動自己挑著裝進招式欄（' + GAME.skillBar + ' 格），被動學會就一直有效。</li><li>流派共鳴：同流派主動裝進招式欄＋被動已學會，主動傷害 +12.0%、被動效果 ×1.5。</li><li>流派專精：同流派主動＋被動學滿，解鎖專精被動（不用裝欄，學滿就生效）。</li><li>招式連攜：特定兩招主動同裝招式欄，觸發連攜加成（見下方專精與連攜）。</li><li>秘傳技能：每把武器再多 4 個秘傳流派、共 8 招，學習等級 Lv.100~140（100 等以上），不在常駐書單、魔物也不掉，只在書肆「秘傳書架」不定期上架（每日輪替 3 本、週日 4 本）；買到學會後一樣自由搭配、流派共鳴。已經學會的招式不會被收回，照常可用。</li><li>招式升級只吃技能書＋銀兩（Lv.2：技能書 8 本；Lv.3：技能書 24 本）。</li><li>招式 Lv.2：角色 Lv.' + GAME.mastery.needLv[2] + ' 以後開放。</li><li>招式 Lv.3：第三章（角色 Lv.' + GAME.mastery.needLv[3] + '）開放，並選變招（' + wName(w) + '鋒式「' + variantOf(w, 0).name + '」／守式「' + variantOf(w, 1).name + '」，選了不能改）。</li><li>每級傷害 +15.0%，效果也往上限走。</li><li>說明裡金色是目前數值，括號裡是 Lv.' + GAME.mastery.max + ' 數值；升級前逐項列前後對照。</li>' +
     (mine ? '<li>招式欄 ' + barCount(st, w) + '／' + GAME.skillBar + ' 格：使用中那一組全部自動施放，點一下也能手動放。</li>' : '') + '</ul></div>';
-  let h = '<div class="subtabs three">' + [['bar', '招式欄'], ['learn', '學習'], ['up', '升級']].map(([k, n]) => '<button data-sktab="' + k + '" class="' + (skTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
-  if (skTab === 'learn') h += intro + ultCard(w, d);
-  if (skTab === 'bar' && mine) h += setsCard(w);
-  if (skTab === 'bar') { // v0.95 專精與連攜狀態（d 只算目前武器；看別把武器時不顯示）
+  let h = intro + (mine ? setsCard(w) : ''); // v1.5.3 三合一：一頁看完裝配、詳述、學習、升級；天御也在同頁升級
+  { // 專精與連攜狀態（d 只算目前武器；看別把武器時不顯示）
     if (w === st.weapon && d.specs) {
       h += '<div class="sec"><h3>流派專精</h3>' + (d.specs.length
         ? '<ul class="txlist">' + d.specs.map(x => '<li><b>' + x.school + '・' + x.kind + '</b>：' + x.desc + '（已解鎖，生效中）</li>').join('') + '</ul>'
@@ -15875,15 +15885,15 @@ function skillPanel(w, d, mine) {
         '<li><b>' + c.name + '</b>：「' + c.aName + '」＋「' + c.bName + '」同裝招式欄，' + c.desc + '（' + (c.on ? '已觸發，生效中' : '未觸發，兩招都裝上才生效') + '）</li>').join('') + '</ul></div>';
     }
   }
-  const card = (s, i, mode) => { let ch = ''; mode = mode || skTab;
+  const card = (s, i) => { let ch = '';
     const known = skillKnown(st, w, i), learned = known, [ml, xp] = masteryOf(st, w, i);
     const varIdx = skillVarOf(st, w, i);
     const cur = resolveSkill(d, sw, s, i, ml, varIdx), max = resolveSkill(d, sw, s, i, GAME.mastery.max, varIdx), ty = TYPE_TXT[s.type];
     const maxed = ml >= GAME.mastery.max, up = learned && !maxed ? skillUpCost(st, w, i) : null, needLv = learned && !maxed ? skillUpLv(st, w, i) : 0;
-    ch += '<div class="skill' + (mode === 'up' ? ' compact' : '') + (learned ? '' : ' lock') + '"><div class="sh">' + (s.art ? artImg(s.art, 'skic', s.name) : '') + '<b>' + s.name + '</b><span class="pill' + (s.rare != null ? ' ultp' : '') + '">' + (s.tier || '基礎') + '</span>' + (s.school ? '<span class="pill">' + s.school + '</span>' : '') + '<span class="pill ' + ty[1] + '">' + ty[0] + '</span><span class="lvreq">' + (learned ? '招式 Lv.' + ml + (maxed ? '（目前最高）' : '') : known ? 'Lv.' + s.lv + ' 學會' : 'Lv.' + s.lv + ' 可研讀') + '</span></div>' +
-      (mode === 'up' ? '' : '<div class="sm">' + skillSm(w, s, d) + '</div><div class="sd">' + skillDesc(s, cur, max) + '</div>' + (learned ? skillValsHtml(d, s, i, ml, varIdx) : '')) +
+    ch += '<div class="skill' + (learned ? '' : ' lock') + '"><div class="sh">' + (s.art ? artImg(s.art, 'skic', s.name) : '') + '<b>' + s.name + '</b><span class="pill' + (s.rare != null ? ' ultp' : '') + '">' + (s.tier || '基礎') + '</span>' + (s.school ? '<span class="pill">' + s.school + '</span>' : '') + '<span class="pill ' + ty[1] + '">' + ty[0] + '</span><span class="lvreq">' + (learned ? '招式 Lv.' + ml + (maxed ? '（目前最高）' : '') : known ? 'Lv.' + s.lv + ' 學會' : 'Lv.' + s.lv + ' 可研讀') + '</span></div>' +
+      '<div class="sm">' + skillSm(w, s, d) + '</div><div class="sd">' + skillDesc(s, cur, max) + '</div>' + (learned ? skillValsHtml(d, s, i, ml, varIdx) : '') +
       (ml >= 3 && varIdx !== null ? '<div class="skup"><div class="cost">變招・' + (varIdx === 0 ? '鋒式' : '守式') + '「<b style="color:var(--gold)">' + variantOf(w, varIdx).name + '</b>」：' + variantOf(w, varIdx).desc + '</div></div>' : '') +
-      (mode === 'up' && up ? (ml + 1 === 3 ?
+      (up ? (ml + 1 === 3 ?
         '<div class="skvar">' +
           '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 0, '選鋒式「' + variantOf(w, 0).name + '」升 Lv.3') + '</div>' +
           '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 1, '選守式「' + variantOf(w, 1).name + '」升 Lv.3') + '</div>' +
@@ -15896,31 +15906,25 @@ function skillPanel(w, d, mine) {
         skillDiffHtml(d, s, i, ml, varIdx, undefined, '升到 Lv.' + (ml + 1) + ' 後') +
         (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：角色 Lv.' + needLv + ' 以後開放</div></div>' :
         '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：' + costRows(up) + '</div><button class="btn" data-skup="' + i + '" data-skw="' + w + '"' + (canAfford(st, up) ? '' : ' disabled') + '>升級</button></div>')) : '') +
-      (mode === 'learn' && !known ? bookLine(w, i) : '');
-    if (mode === 'bar' && mine && learned && s.type === 'active') { // v0.96 招式欄只留裝配，施放設定移至設定
+      (!known ? bookLine(w, i) : ''); // 未學：學習入口（書從哪來/到書肆）；已學：上面就是升級鈕
+    if (mine && learned && s.type === 'active') { // v0.96 招式欄只留裝配，施放設定移至設定
       const inSet = emem.includes(i);
       ch += '<div class="scfg"><label><input type="checkbox" data-son="' + i + '"' + (inSet ? ' checked' : '') + '>' + (eCur ? '放進招式欄' : '放進第' + SET_NO[ek] + '組') + '</label></div>';
     }
-    ch += (mode === 'up' ? '' : '<div class="sf">「' + s.flavor + '」</div>') + '</div>';
+    ch += '<div class="sf">「' + s.flavor + '」</div></div>';
     return ch;
   };
-  if (skTab === 'bar') { // 招式欄：只列已學會主動，勾選裝配/條件/留氣
-    const acts = list.map((s, i) => i).filter(i => list[i].type === 'active' && skillKnown(st, w, i));
-    h += '<div class="sec"><h3>已學會主動（勾「放進招式欄」裝配）</h3></div>' + (acts.length ? acts.map(i => card(list[i], i, 'bar')).join('') : '<p class="note">還沒有學會的主動招，去「學習」頁看。</p>');
-  } else if (skTab === 'up') { // 升級：小分欄、只顯示已學會
-    const learnedIdx = list.map((s, i) => i).filter(i => skillKnown(st, w, i));
-    h += '<p class="note">只列已學會的招式，升級吃技能書＋銀兩。</p><div class="skgrid">' + learnedIdx.map(i => card(list[i], i, 'up')).join('') + '</div>';
-  } else { // 學習：基礎在前，之後照流派分組
-    list.forEach((s, i) => { if (!s.school) h += card(s, i, 'learn'); });
-    const schools = [...new Set(list.filter(s => s.school).map(s => s.school))];
-    for (const school of schools) {
-      const idx = list.map((s, i) => i).filter(i => list[i].school === school);
-      const syn = idx.some(i => list[i].type === 'passive' && skillKnown(st, w, i)) && idx.some(i => list[i].type === 'active' && skillKnown(st, w, i) && skillCfg(st, w, i).on);
-      h += '<div class="sec"><h3>' + school + (syn ? '・流派共鳴中' : '') + '</h3><ul class="txlist"><li>' + (syn ? '主動傷害 +12.0%、被動效果 ×1.5，正在生效。' : '主動裝進招式欄＋被動學會，觸發流派共鳴：主動傷害 +12.0%、被動效果 ×1.5。') + '</li></ul></div>';
-      idx.forEach(i => { h += card(list[i], i, 'learn'); });
-    }
+  h += ultCard(w, d); // 天御同處：未學看書從哪來，已學直接在這裡升級
+  h += '<div class="sec"><h3>技能列表</h3><ul class="txlist"><li>已學會的主動招在卡片裡勾「放進招式欄」裝配；未學會的卡片下方寫書從哪來；已學會的卡片下方直接升級（升級前後對照也在卡片裡，不跳窗）。</li></ul></div>';
+  list.forEach((s, i) => { if (!s.school) h += card(s, i); });
+  const schools = [...new Set(list.filter(s => s.school).map(s => s.school))];
+  for (const school of schools) {
+    const idx = list.map((s, i) => i).filter(i => list[i].school === school);
+    const syn = idx.some(i => list[i].type === 'passive' && skillKnown(st, w, i)) && idx.some(i => list[i].type === 'active' && skillKnown(st, w, i) && skillCfg(st, w, i).on);
+    h += '<div class="sec"><h3>' + school + (syn ? '・流派共鳴中' : '') + '</h3><ul class="txlist"><li>' + (syn ? '主動傷害 +12.0%、被動效果 ×1.5，正在生效。' : '主動裝進招式欄＋被動學會，觸發流派共鳴：主動傷害 +12.0%、被動效果 ×1.5。') + '</li></ul></div>';
+    idx.forEach(i => { h += card(list[i], i); });
   }
-  if (mine && skTab === 'bar') h += '<p class="note">技能施放設定（施放條件、留' + d.enName + '、施放順序）在「設定」的「戰鬥設定」裡。</p>';
+  if (mine) h += '<p class="note">技能施放設定（施放條件、留' + d.enName + '、施放順序）在「設定」的「戰鬥設定」裡。</p>';
   return h;
 }
 function bookPanel() {
@@ -16509,9 +16513,9 @@ document.addEventListener('click', ev => {
   if (t.dataset.ultup !== undefined) {
     const w = t.dataset.ultup, L = ultLv(st, w), before = ultMult(st, w);
     if (upgradeUlt(st, w)) {
-      toast(GAME.ult.name + '升到 Lv.' + ultLv(st, w)); save(); renderAll();
-      showSkillUp('天御升級', GAME.ult.name + '・' + GAME.ults[w].name + ' Lv.' + L + ' → Lv.' + ultLv(st, w),
-        ['天御傷害倍率 ×' + f3(before) + ' → <b>×' + f3(ultMult(st, w)) + '</b> <span class="up">+' + pct(ultMult(st, w) / before - 1) + '</span>']);
+      toast(GAME.ult.name + '・' + GAME.ults[w].name + ' 升到 Lv.' + ultLv(st, w)); // v1.5.3 升級不跳窗：明細進紀錄，卡片直接更新
+      addLog('<span class="k-lv">天御升級：' + GAME.ults[w].name + ' Lv.' + L + ' → Lv.' + ultLv(st, w) + '，傷害倍率 ×' + f3(before) + ' → ×' + f3(ultMult(st, w)) + '（+' + pct(ultMult(st, w) / before - 1) + '）</span>');
+      save(); renderAll();
       return;
     }
     renderAll(); return;
@@ -16561,7 +16565,6 @@ document.addEventListener('click', ev => {
   if (t.dataset.replay) { storyReplay(t.dataset.replay); return; }
   if (t.dataset.cxt) { cxTab = t.dataset.cxt; renderPanel(); animPanel(); return; }
   if (t.dataset.settab) { setTab = t.dataset.settab; if (setTab === 'ver') { try { localStorage.setItem('yujian-seen-ver', GAME.meta.version); } catch (e) {} renderTabs(); } renderPanel(); animPanel(); return; }
-  if (t.dataset.sktab) { skTab = t.dataset.sktab; renderPanel(); return; }
   if (t.id === 'tNote') { noteNext(); return; }
   if (t.dataset.npc) { if (!st.inTown) { renderTown(); toast('主城 NPC 要進主城才找得到，城外不會走過去找人', 1, 3200); return; } if (SC.on && townWalk(t.dataset.npc)) return; townOpen(t.dataset.npc); return; } // v0.30.1 像素主城：走過去找人，到了才開；v1.5.1 城郊不觸發
   if (t.dataset.leave) { townLeave(); return; }
@@ -16643,8 +16646,10 @@ document.addEventListener('click', ev => {
     const diffLines = skillDiffLines(diff);
     if (choice === 0 || choice === 1) diffLines.push('變招・' + (choice === 0 ? '鋒式' : '守式') + '「<b>' + variantOf(w, choice).name + '</b>」：' + variantOf(w, choice).desc); // v0.46 升級明細寫專屬變招
     if (upgradeSkill(st, rt, w, i, choice)) {
-      for (const e of rt.events) handle(e); rt.events.length = 0; save(); renderAll();
-      showSkillUp('招式升級', s.name + ' Lv.' + ml + ' → Lv.' + (ml + 1) + (ml + 1 === 3 ? '・變招「' + (choice === 0 ? '鋒式' : '守式') + '・' + variantOf(w, choice).name + '」' : ''), diffLines);
+      for (const e of rt.events) handle(e); rt.events.length = 0;
+      toast(s.name + ' 升到 Lv.' + (ml + 1)); // v1.5.3 升級不跳窗：明細進紀錄，卡片直接更新
+      addLog('<span class="k-lv">招式升級：' + s.name + ' Lv.' + ml + ' → Lv.' + (ml + 1) + (ml + 1 === 3 ? '・變招「' + (choice === 0 ? '鋒式' : '守式') + '・' + variantOf(w, choice).name + '」' : '') + (diffLines.length ? '（' + diffLines.join('；') + '）' : '') + '</span>');
+      save(); renderAll();
       return;
     }
     renderAll(); return;
