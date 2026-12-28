@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.5.3</title>
+<title>天星界・御劍者 v1.6.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1148,7 +1148,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.5.3', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -2288,7 +2288,7 @@ GAME.layout = {
 // 把章節攤平成狩獵區清單；每一區要探索（擊倒一定數量的魔物）才會開放下一區
 GAME.explore = { need(z) {
   const R = GAME.rules, L = gOf(z.needLv || z.lv[0]); // 指定等級的區域，探索量照原本的等級算（天霖市上調一級但不多打）；v0.23 照成長值算
-  // v1.5.3 探索需求全區 ×0.75：原中後期每小地區 880~1,400 隻、且下一區要探索完上一區才開，主線被探索量卡住；降後約 660~1,090 隻
+  // v1.6.0 探索需求全區 ×0.75：原中後期每小地區 880~1,400 隻、且下一區要探索完上一區才開，主線被探索量卡住；降後約 660~1,090 隻
   if (L >= R.lateFrom) return Math.round((R.exploreLateBase + R.exploreLatePer * (L - R.lateFrom)) * 0.75); // 第三章起
   return Math.round((R.exploreBase + R.explorePer * L + R.exploreSq * L * L) / earlyMul(L) * 0.75);
 } };
@@ -2351,7 +2351,7 @@ GAME.skillBar = 5; // 招式欄格數
 GAME.skillSets = { free: 2, max: 5, price: [20000, 50000, 100000] };
 // v0.21 防禦型傷害打八折；v0.22 攻擊依比例算以後，防禦型的力量、智慧星數低，攻擊自然比較低，八折拿掉
 GAME.roleDmg = {};
-// v1.5.3 每把武器攻擊吃哪一項、物理或魔法：必須在流派（v0.93）/秘傳（v0.94）招式生成之前賦值，
+// v1.6.0 每把武器攻擊吃哪一項、物理或魔法：必須在流派（v0.93）/秘傳（v0.94）招式生成之前賦值，
 // 否則那 120 招 stat=undefined（顯示「效果吃undefined」、緩速/易傷/吸血 NaN）、魔法武器說明還寫成物理傷害
 GAME.weaponAtk = {
   '萬': ['力量', '物'], '天': ['智慧', '魔'], '皇': ['力量', '物'], '必': ['力量', '物'], '暗': ['智慧', '魔'],
@@ -3415,7 +3415,7 @@ GAME.formula = {
    普攻、爆擊率、爆擊傷害吃這一項；物理或魔法決定打的是魔物的物理防禦還是魔法防禦、吃哪一邊的門檻獎勵、續航吃體力還是靈力。
    閃（毒蠱）力量、智慧同為 4★，定為混合型：普攻物理吃力量、招式魔法吃智慧，兩個 4★ 都用得到。
    招式各自吃自己那一項（stat）：吃智慧的是魔法傷害、吃力量的是物理傷害，其他的跟著武器。 */
-// v1.5.3 weaponAtk 表提前到技能生成之前（見 GAME.skills 前）：原在此才賦值，流派/秘傳 120 招 stat=undefined、緩速等效果 NaN
+// v1.6.0 weaponAtk 表提前到技能生成之前（見 GAME.skills 前）：原在此才賦值，流派/秘傳 120 招 stat=undefined、緩速等效果 NaN
 GAME.weapons['閃'].mix = '物理、魔法都打（看招式）';
 GAME.weapons['閃'].bite = 0.3; // 普攻打中中毒的魔物，蠱追加一口魔法傷害（魔法攻擊的 30%）
 /* ---------- v0.22 攻擊依比例算 ----------
@@ -3427,7 +3427,7 @@ GAME.atkW = {
   '物': { '力量': 1, '敏捷': 0.5, '抵擋': 0.25, '體力': 0.25 },
   '魔': { '智慧': 1, '控制': 0.5, '守護': 0.25, '靈力': 0.25 }
 };
-// v1.5.3 術小調 1.60→1.50（與誅 1.53 同級最高，待美加確認）
+// v1.6.0 術小調 1.60→1.50（與誅 1.53 同級最高，待美加確認）
 GAME.skX = { '萬': 0.81, '天': 0.77, '皇': 0.87, '必': 0.70, '暗': 0.87, '武': 0.64, '術': 1.50, '神': 0.55, '聖': 0.79, '霸': 0.67, '銀': 1.19, '弓': 1.35, '玉': 1.33, '慧': 0.89, '降': 1.05, '閃': 0.75, '星': 1.17, '誅': 1.53, '闇': 0.61, '仙': 1.23 };
 for (const w in GAME.skX) GAME.weapons[w].skX = GAME.skX[w];
 function atkSum(stats, magic) { const W = GAME.atkW[magic ? '魔' : '物']; let S = 0; for (const k in W) S += W[k] * stats[statIdx(k)]; return S; }
@@ -5464,63 +5464,21 @@ GAME.main9 = {
 GAME.main9.steps.forEach(s => { const who = s.npc.split('・').pop(); s.talk = s.lines.map(l => who + '：' + l); });
 
 GAME.mains = [GAME.main, GAME.main2, GAME.main3, GAME.main4, GAME.main5, GAME.main6, GAME.main7, GAME.main8, GAME.main9];
-/* ---------- v1.1.0 主線任務數量倍增（美加）：第一到八章 3 倍、第九章起 4 倍，總量不變 ----------
-   原始每一步拆成 questMult(ch) 小步（標題加・其一/其二…）：
-   - 擊倒/收集/剋制/施放/圖鑑星/懸賞等數量目標照比例拆，合計＝原目標；巡守秒數照比例拆，合計秒數不變。
-   - 分配/穿裝/強化/塔層等「達到門檻」型拆成遞增門檻，最後一小步＝原門檻。
-   - 精英/首領擊倒 1 隻、打開命盤這種拆不開的一次性目標，前後補「確認/回報」小步（ready），不重打同一隻。
-   - 獎勵：經驗 expPct 除以倍率（合計不變，領取時小數進位結轉）、銀兩/藥品/材料/殘頁/免費尋命整數拆分合計不變、
-     裝備/招式書這種一件的放最後一小步、功績只在最後一小步給（合計不變）、解鎖功能在最後一小步。
-   - 劇情：接任務對話只在第一小步、回報對話與劇情日誌只在最後一小步，故事節點位置不變、不重播。
-   第九章之後新增章節只要照舊寫 steps 並 push 進 GAME.mains，倍率自動套 4 倍。 */
+/* ---------- v1.6.0 主線任務重做（美加：一個任務拆三步幹嘛，弄回去，空白任務自己想填補） ----------
+   還原 v1.1.0 的拆小步：183 個原始任務標題/目標/對話/日誌完整保留，不再有・其一/其二/其三。
+   數量照舊倍增（第一到八章 3 倍、第九章起 4 倍），空白由新增人物支線任務填補：
+   - 每個原始任務前插入 (倍率-1) 個支線任務（第一章第一個任務〈報到〉先報到、支線在其後），
+     支線人物/劇情為麻糬自寫、待美加確認；人物照章節輪替，同一章不重複出場太密。
+   - 支線目標用同區（或前一區）一般魔物：擊倒為主，穿插巡守/收集材料/剋制擊倒，不打精英首領、不卡門檻。
+   - 獎勵總量不變：原始任務的獎勵照倍率均分給同組支線＋原始任務（經驗 expPct 均分、銀兩/藥品/材料/
+     殘頁/免費尋命整數均分、裝備/招式書留原始任務、功績只給原始任務、解鎖在原始任務），合計與拆分前一致。
+   第九章之後新增章節只要照舊寫 steps 並 push 進 GAME.mains，倍率自動套 4 倍、支線自動填補。 */
 GAME.questMult = chIdx => chIdx >= 8 ? 4 : 3;
-function questSplitInt(total, parts) { // 整數拆分，合計＝total，餘數給前面幾份
+function questSplitInt(total, parts) { // 整數均分，合計＝total，餘數給前面幾份
   const base = Math.floor(total / parts), rem = total - base * parts;
   return Array.from({ length: parts }, (_, i) => base + (i < rem ? 1 : 0));
 }
-const QUEST_DIFF = ['kill', 'counter', 'collect', 'stat', 'codex', 'bounty']; // 數量型（collect 是交付量）
-const QUEST_ABS = ['alloc', 'equip', 'forge', 'gearQ', 'tower', 'mastery']; // 門檻型
-function questGoalText(s, amount) {
-  const g = s.goal;
-  if (g.type === 'survive') {
-    const t = amount % 60 === 0 ? (amount / 60) + ' 分鐘' : amount < 60 ? amount + ' 秒' : Math.floor(amount / 60) + ' 分 ' + (amount % 60) + ' 秒';
-    return s.goalText.replace(/\d+ 分鐘/, t);
-  }
-  if (g.type === 'mastery') return s.goalText.replace(/Lv\.\d+/, 'Lv.' + amount);
-  if (g.type === 'gearQ' && !s.goalText.includes(String(g.n)))
-    return '穿上 ' + amount + ' 件' + ((GAME.gear.quality[g.q] || {}).name || '精品') + '以上的裝備';
-  // 把目標量那個數字換成本小步的量（只換第一個獨立數字，+76（每部位 +24）這類只換 +76）
-  return s.goalText.replace(new RegExp('(^|[^0-9])' + g.n + '([^0-9]|$)'), (m, a, b) => a + amount + b);
-}
-function questGoalParts(s, parts) {
-  const g = s.goal, npc = String(s.npc || '').split('・').pop();
-  const ready = i => ({ goal: { type: 'ready', n: 1 },
-    goalText: i === 0 ? '確認〈' + s.title + '〉的狀況' : i === parts - 1 ? '向' + npc + '回報〈' + s.title + '〉' : '整理〈' + s.title + '〉的進度' });
-  const real = (goal, amount) => ({ goal, goalText: amount === undefined ? s.goalText : questGoalText(s, amount) });
-  // 一次性/拆不開：確認小步在前、真目標居中、回報小步在後
-  const withReady = reals => {
-    const out = [], rd = parts - reals.length;
-    if (rd > 0) out.push(ready(0));
-    out.push(...reals);
-    while (out.length < parts) out.push(ready(out.length));
-    return out;
-  };
-  if (g.type === 'survive') return questSplitInt(g.sec, parts).map(sec => real(Object.assign({}, g, { sec }), sec));
-  if (g.type === 'fate') return withReady([real(Object.assign({}, g))]);
-  if (QUEST_DIFF.includes(g.type)) {
-    if (g.n >= parts) return questSplitInt(g.n, parts).map(n => real(Object.assign({}, g, { n }), n));
-    return withReady(Array.from({ length: g.n }, () => real(Object.assign({}, g, { n: 1 }), g.n === 1 ? undefined : 1)));
-  }
-  if (QUEST_ABS.includes(g.type)) {
-    if (g.type === 'mastery') { // 熟練度起步就是 Lv.1：確認＋Lv.2＋Lv.3（第九章 4 倍時多一個回報小步）
-      const ths = []; for (let lv = 2; lv <= g.n; lv++) ths.push(lv);
-      return withReady(ths.map(n => real(Object.assign({}, g, { n }), n)));
-    }
-    let acc = 0;
-    return questSplitInt(g.n, parts).map(a => { acc += a; return real(Object.assign({}, g, { n: acc }), acc); });
-  }
-  return withReady([real(Object.assign({}, g))]); // 未知型別保底：真目標一份＋確認/回報補齊
-}
+const QUEST_DIFF = ['kill', 'counter', 'collect', 'stat', 'codex', 'bounty']; // 數量型（遷移結轉用）
 function questRewardParts(R, parts) {
   const out = Array.from({ length: parts }, () => ({ silver: 0, expPct: (R.expPct || 0) / parts }));
   questSplitInt(R.silver || 0, parts).forEach((v, i) => out[i].silver = v);
@@ -5528,25 +5486,96 @@ function questRewardParts(R, parts) {
     questSplitInt(R[key][k], parts).forEach((v, i) => { if (v) (out[i][key] = out[i][key] || {})[k] = v; });
   for (const key of ['pages', 'fate']) if (R[key])
     questSplitInt(R[key], parts).forEach((v, i) => { if (v) out[i][key] = v; });
-  if (R.gear) out[parts - 1].gear = R.gear; // 一件的獎勵放最後一小步，總量不變
+  if (R.gear) out[parts - 1].gear = R.gear; // 一件的獎勵留原始任務，總量不變
   if (R.book) out[parts - 1].book = R.book;
   return out;
 }
+// v1.6.0 支線人物池（麻糬自寫、待美加確認）：每章 14 位照順序輪替出場，名字不與該章原任務 NPC 重複
+const SIDE_NPCS = [
+  [['阿禾', '佃戶'], ['小滿', '賣菜姑娘'], ['河生', '擺渡學徒'], ['田伯', '老佃農'], ['楓姑', '採楓人'], ['阿石', '石匠'], ['守夜阿婆', '守夜人'], ['礦嫂', '礦工家屬'], ['小吏阿平', '關驛小吏'], ['洗藥女阿蘋', '採藥學徒'], ['鑄劍學徒阿錘', '鐵匠學徒'], ['巡田少年阿青', '巡田人'], ['藥簍翁', '賣藥老人'], ['挑夫阿根', '挑夫']],
+  [['守田阿嫂', '農婦'], ['柳下漁翁', '漁夫'], ['花匠阿蕊', '花匠'], ['驛卒阿飛', '驛卒'], ['城門小卒', '守門卒'], ['冰窖學徒阿凜', '冰窖學徒'], ['譚邊採血藤女', '採藥人'], ['竹籬匠阿篾', '竹匠'], ['說書學徒小硯', '說書學徒'], ['釀酒學徒阿麴', '釀酒學徒'], ['夜巡更夫', '更夫'], ['柳堤賣茶翁', '茶攤主人'], ['獵戶阿弓', '獵戶'], ['洗衣婦阿浣', '洗衣婦']],
+  [['曲橋賣花女', '賣花女'], ['戲臺小旦阿綾', '戲班小旦'], ['水榭琴師', '琴師'], ['鷲巢採羽人', '採羽人'], ['山村獵手阿矛', '獵手'], ['譚邊漁娘', '漁娘'], ['廟前賣香婆', '賣香婆'], ['皮影學徒阿剪', '皮影學徒'], ['守臺學徒阿露', '守臺學徒'], ['寒村樵夫', '樵夫'], ['分部文書阿卷', '文書'], ['籐道採籐人', '採籐人'], ['橋頭算命先生', '算命先生'], ['村塾先生', '塾師']],
+  [['空市集攤販阿燈', '攤販'], ['水底街船伕', '船伕'], ['燒窯學徒阿陶', '燒窯學徒'], ['塚邊種樹翁', '種樹老人'], ['練劍坪雜役', '雜役'], ['葉城賣柿翁', '賣柿老人'], ['酒肆跑堂阿盞', '跑堂'], ['譚中採蓮女', '採蓮女'], ['江口縴夫', '縴夫'], ['倒影池擦鏡人', '擦鏡人'], ['城牆補磚匠', '補磚匠'], ['古樹下棋翁', '棋翁'], ['夜市賣燈女', '賣燈女'], ['驛道修鞋匠', '修鞋匠']],
+  [['曬羽場阿羽', '曬羽工'], ['守火學徒阿焰', '守火學徒'], ['石村拾荒老人', '拾荒老人'], ['觀星學徒阿衡', '觀星學徒'], ['潮洞採貝少年', '採貝少年'], ['石陣掃地僧', '掃地僧'], ['河邊洗衣女', '洗衣女'], ['風洞聽風人', '聽風人'], ['煉丹學徒阿爐', '煉丹學徒'], ['蓮池採蓮翁', '採蓮翁'], ['百花養蜂女', '養蜂女'], ['宿營舊卒', '老卒'], ['瘴林採藥婆', '採藥婆'], ['村口賣餅嫂', '賣餅嫂']],
+  [['燈田種燈人', '種燈人'], ['結霜田農婦', '農婦'], ['假星臺掃臺人', '掃臺人'], ['沉劍譚漁夫', '漁夫'], ['幽香街調香女', '調香女'], ['隘口守卒', '守卒'], ['冰屋守夜學徒', '守夜學徒'], ['炭窯燒炭翁', '燒炭翁'], ['蓮瓣掃階女', '掃階女'], ['門前石階修路人', '修路人'], ['孤燈下賣粥婆', '賣粥婆'], ['劍塚守墓學徒', '守墓學徒'], ['凍原獵手阿雪', '獵手'], ['接引站茶水小廝', '茶水小廝']],
+  [['官道驛卒', '驛卒'], ['迎客庭灑掃女', '灑掃女'], ['千里驛道里程匠', '里程匠'], ['長巷點燈人', '點燈人'], ['水車河修車匠', '修車匠'], ['金柳林守林人', '守林人'], ['雷雨坡避雨客', '行商'], ['丹爐房看爐童', '看爐童'], ['霧劫長廊倖存學徒', '閣中學徒'], ['妖靈庭院飼狐女', '飼狐女'], ['契書庫抄書吏', '抄書吏'], ['岳客坪挑山工', '挑山工'], ['試劍臺磨劍匠', '磨劍匠'], ['天閣城賣報少年', '賣報少年']],
+  [['祈籤攤算籤婆', '算籤婆'], ['等令坪賣茶翁', '賣茶翁'], ['封河堤巡堤人', '巡堤人'], ['自修水閘老閘工', '閘工'], ['材場搬木工', '搬木工'], ['空倉守倉人', '守倉人'], ['講古長廊聽書客', '聽書客'], ['雪原羽信信使', '信使'], ['織坊繅絲女', '繅絲女'], ['絲市牙人', '牙人'], ['傷兵營護理女', '護理女'], ['守關營地伙夫', '伙夫'], ['武行坪陪練漢', '陪練漢'], ['飛升路口賣水翁', '賣水翁']],
+  [['州界舊驛驛卒', '驛卒'], ['夜貨棚守棚人', '守棚人'], ['遷徙獸徑追蹤獵手', '獵手'], ['倒流淺灘漁夫', '漁夫'], ['河心石洲擺渡人', '擺渡人'], ['落羽坡拾羽少年', '拾羽少年'], ['無里長坡挑夫', '挑夫'], ['藏瑕長廊掃廊女', '掃廊女'], ['谷底藥田藥農學徒', '藥農學徒'], ['煎藥長廊看火童', '看火童'], ['桐花大道掃花女', '掃花女'], ['守桐坪老鶴飼主', '飼鶴人'], ['墜星舊坑挖土工', '挖土工'], ['星屑深坑守夜人', '守夜人']],
+];
+// 支線台詞模板（麻糬自寫）：{npc}{role}{place}{zone}{mon}{orig}{mat} 代入
+const SIDE_TALK = [
+  ['我是{place}的{role}{npc}。〈{orig}〉那邊的事我聽說了，可眼下{zone}這邊，{mon}鬧得人沒法過日子。', '你那把〔武器〕看著就可靠。替我清一清，工錢照巡守司的規矩，不會虧你。'],
+  ['{npc}，{place}的{role}。先別急著往〈{orig}〉去，{zone}的{mon}這幾天越來越多。', '我一個{role}拿它們沒辦法。你順手處理了，我這邊也好交代。'],
+  ['御劍者？來得正好。我是{npc}，在{place}做{role}。', '{zone}那邊{mon}堵著路，貨進不來、人出不去。幫個忙，之後〈{orig}〉的路也清靜些。'],
+  ['我是{npc}。{place}的人都說，這陣子{zone}的{mon}不對勁。', '你去看看，該清的清掉。回來跟我說一聲，我才敢讓家裡人往那邊走。'],
+  ['{role}{npc}，見過御劍者。〈{orig}〉的事不急在這一時，{zone}先出事了。', '{mon}把我幹活的地方佔了。替我趕一趕，酬勞我照付。'],
+  ['我叫{npc}，{place}的{role}。昨晚{zone}那邊動靜大得很，是{mon}。', '你本事大，去壓一壓。壓住了，這一帶的人今晚能睡個好覺。'],
+];
+const SIDE_BACK = [
+  ['{npc}：清靜了。這下我能安心幹活了，多謝。', '（{npc}把酬勞塞給你，又往{zone}方向看了兩眼，才放心回去。）'],
+  ['{npc}：好身手。{place}的人都說，御劍者路過的地方，夜裡都安靜些。'],
+  ['{npc}：這就對了。〈{orig}〉那邊你接著忙，我這邊不耽誤你了。'],
+  ['（{npc}數了數酬勞，一文不少地遞過來。）', '{npc}：下次路過{place}，來我這兒坐坐。'],
+  ['{npc}：{mon}退了就好。不是我膽小，是這陣子怪事太多，人心裡沒底。'],
+  ['{npc}：辛苦了。你那把〔武器〕，比傳聞裡還利落。'],
+];
+const SIDE_TITLES = ['{place}的{mon}', '{mon}擾{zone}', '替{npc}清路', '{zone}不清靜', '{npc}的託付', '順手清{mon}', '{place}夜話', '{mon}堵路'];
+function sideQuest(chIdx, s, oi, si, seq, zoneId, reward, usedTitles) {
+  const zone = GAME.zones.find(z => z.id === zoneId) || GAME.zones[0];
+  const pool = SIDE_NPCS[Math.min(chIdx, SIDE_NPCS.length - 1)];
+  const [npcName, role] = pool[seq % pool.length];
+  const normals = zone.spawns.map(x => x[0]).filter(k => GAME.monsters[k] && !GAME.monsters[k].rank);
+  const monKey = normals[(oi + si) % normals.length] || zone.spawns[0][0];
+  const mon = GAME.monsters[monKey].name;
+  const fill = t => t.replace(/\{npc\}/g, npcName).replace(/\{role\}/g, role).replace(/\{place\}/g, zone.place)
+    .replace(/\{zone\}/g, zone.name).replace(/\{mon\}/g, mon).replace(/\{orig\}/g, s.title);
+  let title = fill(SIDE_TITLES[(oi * 7 + si * 3 + chIdx) % SIDE_TITLES.length]);
+  if (usedTitles.has(title)) title = title + '・' + npcName;
+  usedTitles.add(title);
+  const gIdx = seq; // 章內支線序號，決定目標型別輪替
+  let goal, goalText;
+  const drop = (GAME.monsters[monKey].drops || []).find(d => d[0] !== '精魄');
+  if (gIdx % 7 === 3 && s.lv >= 5) { // 巡守（前期等級太低不派巡守）
+    const sec = 180 + (gIdx % 3) * 60;
+    goal = { type: 'survive', zone: zone.id, sec };
+    goalText = '在' + zone.place + '・' + zone.name + '巡守 ' + (sec / 60) + ' 分鐘，中途不重傷';
+  } else if (gIdx % 7 === 5 && drop) { // 收集材料
+    const n = drop[1] >= 0.5 ? 4 : drop[1] >= 0.25 ? 2 : 1;
+    goal = { type: 'collect', mat: drop[0], n };
+    goalText = '收集' + drop[0] + ' ' + n + ' 份，交給' + npcName;
+  } else if (gIdx % 11 === 7 && s.lv >= 3) { // 剋制擊倒
+    const n = 3 + Math.min(5, Math.floor(s.lv / 15));
+    goal = { type: 'counter', n };
+    goalText = '以剋制架勢擊倒魔物 ' + n + ' 隻（' + npcName + '想看看御劍者的看勢本事）';
+  } else { // 擊倒同區一般魔物
+    const keys = normals.length > 1 && si % 2 ? normals.slice(0, 2) : [monKey];
+    const n = Math.max(6, Math.min(36, Math.round(5 + s.lv * 0.35) + si * 2));
+    goal = { type: 'kill', keys, n };
+    goalText = '擊倒' + keys.map(k => GAME.monsters[k].name).join('或') + ' ' + n + ' 隻';
+  }
+  const lines = SIDE_TALK[(oi + si * 2 + chIdx) % SIDE_TALK.length].map(fill);
+  const back = SIDE_BACK[(oi * 2 + si + chIdx) % SIDE_BACK.length].map(fill);
+  return {
+    title, zone: zone.id, lv: s.lv, npc: zone.place + '・' + npcName,
+    lines, talk: lines.map(l => npcName + '：' + l),
+    goal, goalText, reward, back,
+    log: '替' + zone.place + '的' + role + npcName + '處理了' + zone.name + '的事（〈' + title + '〉）。',
+    side: true, orig: oi, origTitle: s.title,
+  };
+}
 GAME.mains.forEach((C, chIdx) => {
-  const parts = GAME.questMult(chIdx), orig = C.steps;
-  C.questMult = parts; C.origCount = orig.length;
+  const mult = GAME.questMult(chIdx), orig = C.steps;
+  C.questMult = mult; C.origCount = orig.length; C.sideCount = orig.length * (mult - 1);
+  const usedTitles = new Set(orig.map(s => s.title));
+  let prevZone = null;
   C.steps = orig.flatMap((s, oi) => {
-    const goals = questGoalParts(s, parts), rewards = questRewardParts(s.reward, parts);
-    return goals.map((gp, pi) => Object.assign({}, s, {
-      title: s.title + '・' + ['其一', '其二', '其三', '其四'][pi],
-      origTitle: s.title, orig: oi, part: pi, parts,
-      goal: gp.goal, goalText: gp.goalText, reward: rewards[pi],
-      lines: pi === 0 ? s.lines : [], talk: pi === 0 ? s.talk : [],
-      back: pi === parts - 1 ? s.back : [], log: pi === parts - 1 ? s.log : null,
-      hint: pi === 0 ? s.hint : undefined,
-      unlock: pi === parts - 1 ? s.unlock : undefined,
-      unlockText: pi === parts - 1 ? s.unlockText : undefined
-    }));
+    const zoneId = s.zone || prevZone || (orig.slice(oi + 1).find(x => x.zone) || {}).zone || GAME.zones[0].id;
+    if (s.zone) prevZone = s.zone;
+    const rewards = questRewardParts(s.reward, mult);
+    const sides = Array.from({ length: mult - 1 }, (_, si) => sideQuest(chIdx, s, oi, si, oi * (mult - 1) + si, zoneId, rewards[si], usedTitles));
+    const main = Object.assign({}, s, { side: false, orig: oi, origTitle: s.title, reward: rewards[mult - 1] });
+    // 第一章第一個任務先報到再接支線；其餘支線在原始任務前填補，原始任務收尾該段
+    return (chIdx === 0 && oi === 0) ? [main, ...sides] : [...sides, main];
   });
 });
 
@@ -5783,7 +5812,7 @@ function powerOf(d, lv) {
 
 function newState() {
   return {
-    v: 27, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
+    v: 28, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
     main: { step: 0, base: 0, surv: 0, gated: true, done: false }, skillVar: {}, // v0.37 變招選擇（升 Lv.3 時二選一）
     items: { '小還丹': 10, '止血草': 15 }, herbGiven: true, potion: { auto: { '止血草': true, '小還丹': true, '中還丹': true, '大還丹': true, '凝神丹': false }, thr: 0.4 }, buffs: {}, buffAuto: {}, board: [], boardDone: 0, silver: 0, mats: {}, zone: GAME.zones[0].id, auto: true,
     hp: null, en: null,
@@ -5820,7 +5849,7 @@ function freshState() {
 }
 // 舊存檔升級：v0.1 的息區狩獵區已移到第五章
 function migrate(st) {
-  // v1.5.3 老存檔小數材料/銀兩取整（月卡/簽到精魄曾給小數）
+  // v1.6.0 老存檔小數材料/銀兩取整（月卡/簽到精魄曾給小數）
   if (st.mats) for (const k in st.mats) if (!Number.isInteger(st.mats[k])) st.mats[k] = Math.round(st.mats[k] || 0);
   if (st.items) for (const k in st.items) if (!Number.isInteger(st.items[k])) st.items[k] = Math.round(st.items[k] || 0);
   if (!Number.isInteger(st.silver)) st.silver = Math.round(st.silver || 0);
@@ -5941,7 +5970,7 @@ function migrate(st) {
     const R = GAME.ranks.merit, D = { k: {}, pl: {} };
     let m = 0;
     const ch = st.main ? (st.main.ch || 0) : 0;
-    for (let c = 0; c < ch && c < GAME.mains.length; c++) m += (GAME.mains[c].origCount || GAME.mains[c].steps.length) * R.main; // v1.1.0 功績照原始步數算（拆小步不膨脹）
+    for (let c = 0; c < ch && c < GAME.mains.length; c++) m += (GAME.mains[c].origCount || GAME.mains[c].steps.length) * R.main; // v1.1.0 功績照原始任務數算（支線不膨脹）
     if (st.main) { const OC = GAME.mains[ch] || GAME.main; m += (st.main.done ? (OC.origCount || OC.steps.length) : Math.min(st.main.step || 0, OC.origCount || OC.steps.length)) * R.main; }
     for (const k in (st.stats && st.stats.kills) || {}) { const r = GAME.monsters[k] && GAME.monsters[k].rank; if (r && !k.startsWith('tw_')) { D.k[k] = 1; m += R[r]; } }
     for (const c of GAME.chapters) if (c.open) for (const pl of c.places) if (pl.zones.every(z => ((st.explore || {})[z.id] || 0) >= z.need)) { D.pl[pl.name] = 1; m += R.place; }
@@ -5966,31 +5995,44 @@ function migrate(st) {
   payEnsure(st); // v0.43 付費點骨架：老存檔補欄位（未購買狀態）
   if (!st.pet) st.pet = newPetState(); else petEnsure(st); // v0.56 老存檔：靈契玉 0 起＋一次新手 3 玉（giftPending 通知明細，只給一次不重複）
   if (!st.wlock) st.wlock = openWeaponLock(); else weaponLockEnsure(st); // v0.57 老存檔（無 wlock 標記）直接全開不鎖；新存檔照標記走解鎖版
-  if ((st.v || 0) < 27 && st.main) { // v1.1.0 主線拆小步遷移：舊步號×倍率＝新起點，已完成章節不重打；
-    // 進行中那一步的已累積進度（擊倒數/巡守秒數）結轉成 carry，不用重打；獎勵照小步領，總量不變
+  if ((st.v || 0) < 28 && st.main && !st.main.done && (st.main.step || 0) > 0) { // v1.6.0 任務重做遷移：還原拆小步、支線填補（step 0 是新章節開頭，照新清單從頭走）
+    // 舊步號兩種：v<27 是原始步號、v27 是拆小步步號。兩種都落在「目前原始任務」的位置：
+    // 已領過的小步獎勵份額＝跳過的支線份額，總量不重複不短少；進行中進度結轉 carry，不用重打、不卡關。
     const C = GAME.mains[st.main.ch || 0] || GAME.main, mult = C.questMult || GAME.questMult(st.main.ch || 0);
-    const oi = Math.max(0, Math.min(st.main.step || 0, C.origCount || 0));
+    const wasSplit = (st.v || 0) === 27;
+    const oi = Math.max(0, Math.min(wasSplit ? Math.floor((st.main.step || 0) / mult) : (st.main.step || 0), (C.origCount || 1) - 1));
+    const part = wasSplit ? (st.main.step || 0) % mult : 0;
+    const origStep = C.steps.find(x => x.orig === oi && !x.side);
     let carry = null;
-    if (!st.main.done && oi < (C.origCount || 0)) {
-      const group = C.steps.slice(oi * mult, oi * mult + mult);
-      const realGoal = (group.find(x => x.goal.type !== 'ready') || {}).goal;
-      if (realGoal && QUEST_DIFF.includes(realGoal.type) && realGoal.type !== 'collect') {
-        const total = group.filter(x => x.goal.type === realGoal.type).reduce((a, x) => a + x.goal.n, 0);
-        const doneN = Math.max(0, Math.min(total, mainBase(st, realGoal) - (st.main.base || 0)));
-        if (doneN > 0) carry = { type: realGoal.type, n: doneN };
-      } else if (realGoal && realGoal.type === 'survive') {
-        const total = group.reduce((a, x) => a + (x.goal.sec || 0), 0);
-        const doneN = Math.max(0, Math.min(total, st.main.surv || 0));
+    if (origStep) {
+      const g = origStep.goal;
+      if (QUEST_DIFF.includes(g.type) && g.type !== 'collect') {
+        // v27 已領小步的目標量合計＋目前小步已累積＝原始目標已完成量（boss 1 隻在中間小步，領過就不用重打）
+        // 目標量小於倍率時舊拆法是確認/真目標/回報，真目標在第 1 小步，已領份額不能照均分算（boss 沒打不能算打完）
+        const claimed = !wasSplit ? 0 : g.n >= mult ? questSplitInt(g.n, mult).slice(0, part).reduce((a, b) => a + b, 0)
+          : Math.max(0, Math.min(g.n, part - 1));
+        const cur = Math.max(0, mainBase(st, g) - (st.main.base || 0));
+        const carry0 = st.main.carry && st.main.carry.type === g.type ? st.main.carry.n : 0;
+        const doneN = Math.max(0, Math.min(g.n, claimed + cur + carry0));
+        if (doneN > 0) carry = { type: g.type, n: doneN };
+      } else if (g.type === 'survive') {
+        const claimed = wasSplit ? questSplitInt(g.sec, mult).slice(0, part).reduce((a, b) => a + b, 0) : 0;
+        const carry0 = st.main.carry && st.main.carry.type === 'survive' ? st.main.carry.n : 0;
+        const doneN = Math.max(0, Math.min(g.sec, claimed + Math.floor(st.main.surv || 0) + carry0));
         if (doneN > 0) carry = { type: 'survive', n: doneN };
+      } else if (g.type === 'collect' && wasSplit && part > 0) {
+        // v27 已交付的小步材料退回，原始任務照原量交付，不多扣
+        const back = questSplitInt(g.n, mult).slice(0, part).reduce((a, b) => a + b, 0);
+        if (back > 0) st.mats[g.mat] = (st.mats[g.mat] || 0) + back;
       }
-      // collect（材料在身上照小步交付扣除）與門檻型（照目前數值）不用結轉，進度本身還在
+      // 門檻型（分配/穿裝/強化/塔層/熟練度/圖鑑等）照目前數值，不用結轉
+      st.main.step = C.steps.indexOf(origStep);
     }
-    st.main.step = oi * mult;
     mainBegin(st);
     if (carry) st.main.carry = carry; else delete st.main.carry;
     fateOpenCheck(st); // 步號換算後重判命盤是否已打開
   }
-  st.v = 27; // v1.1.0 主線任務數量倍增（步號改小步制）
+  st.v = 28; // v1.6.0 任務重做（原始任務＋人物支線，步號照新清單）
   return st;
 }
 
@@ -6120,7 +6162,7 @@ function skillDmgX(ml) { return 1 + GAME.mastery.dmgPer * (ml - 1); }
 function skillVarOf(st, w, i) { const v = st && st.skillVar && st.skillVar[w] && st.skillVar[w][i]; return v === 0 || v === 1 ? v : null; }
 function resolveSkill(d, sw, s, i, ml, varIdx) {
   const t = skillT(ml), dx = skillDmgX(ml);
-  const sv0 = d.stats[statIdx(s.stat)], sv = Number.isFinite(sv0) ? sv0 : (d.stats[statIdx((GAME.weapons[d.w] || {}).atkStat)] || 0); // v1.5.3 stat 缺失/異常不讓效果變 NaN
+  const sv0 = d.stats[statIdx(s.stat)], sv = Number.isFinite(sv0) ? sv0 : (d.stats[statIdx((GAME.weapons[d.w] || {}).atkStat)] || 0); // v1.6.0 stat 缺失/異常不讓效果變 NaN
   const sf = 1 + GAME.formula.rate('sf', sv, d.lv); // 吃的屬性越高，非傷害效果越強（評等，最多約 1.8 倍）
   const r = { i, s, ml, t, sf };
   // v0.22：傷害用武器的攻擊（依比例算）；閃的招式可以指定物理或魔法（dtype）、用哪一邊的攻擊（atkFrom）、兩邊相加的一半（atkMix）
@@ -7580,10 +7622,7 @@ function mainBase(st, g) {
 }
 function mainBegin(st) {
   const s = mainStep(st);
-  if (s && s.goal.type === 'ready') { // 確認小步先記下下一小步的起點：確認期間打的也算進去，不白打
-    const nx = mainCh(st).steps[st.main.step + 1];
-    st.main.base = nx && nx.orig === s.orig && QUEST_DIFF.includes(nx.goal.type) ? mainBase(st, nx.goal) : 0;
-  } else st.main.base = s ? mainBase(st, s.goal) : 0;
+  st.main.base = s ? mainBase(st, s.goal) : 0;
   st.main.surv = 0;
 }
 function mainProgress(st) {
@@ -7599,13 +7638,12 @@ function mainProgress(st) {
   else if (g.type === 'mastery') cur = Math.max(...[0, 1, 2].map(i => masteryOf(st, st.weapon, i)[0]));
   else if (g.type === 'equip') cur = equipCount(st);
   else if (g.type === 'gearQ') cur = equippedList(st).filter(it => it.q >= g.q).length;
-  else if (g.type === 'ready') cur = 1; // v1.1.0 確認/回報小步：按回報就完成
-  if (st.main.carry && st.main.carry.type === g.type) cur += st.main.carry.n; // v1.1.0 遷移/超額結轉的進度
+  if (st.main.carry && st.main.carry.type === g.type) cur += st.main.carry.n; // v1.6.0 遷移結轉的進度
   return { cur: Math.min(cur, need), need, done: cur >= need, raw: cur };
 }
 function mainCanSkip(st) { const s = mainStep(st); return !!s && st.lv >= s.lv + 3; }
 // v1.5.1 一鍵略過（美加：偵測玩家已越過主線劇情可略過，改一鍵略過，每次最多到該章節結束）
-// 偵測照既有門檻：玩家等級 >= 目前步驟建議等級 +3。預估照等級連續可略過幾小步（ready 確認小步算可回報）；
+// 偵測照既有門檻：玩家等級 >= 目前步驟建議等級 +3。預估照等級連續可略過幾步；
 // 實際執行時已完成目標的步驟照常全額回報，所以可能比預估多，但絕不跨章。
 function mainSkipInfo(st) {
   const C = mainCh(st), s = mainStep(st);
@@ -7613,7 +7651,7 @@ function mainSkipInfo(st) {
   let count = 0;
   for (let i = st.main.step; i < C.steps.length; i++) {
     const x = C.steps[i];
-    if (st.lv >= x.lv + 3 || x.goal.type === 'ready') count++;
+    if (st.lv >= x.lv + 3) count++;
     else break;
   }
   const stop = C.steps[st.main.step + count] || null;
@@ -7632,8 +7670,7 @@ function mainSkipChapter(st, rt) {
     const s = mainStep(st); if (!s) break;
     const p = mainProgress(st);
     if (!p.done && !mainCanSkip(st)) break; // 等級追上這一步就停，不硬跳
-    const readyStep = s.goal.type === 'ready';
-    const r = mainClaim(st, rt, !p.done || readyStep, readyStep); if (!r) break; // 確認小步照略過獎勵，實質已完成目標全額
+    const r = mainClaim(st, rt, !p.done); if (!r) break; // 未完成照略過獎勵，實質已完成目標全額
     results.push(r);
     got.silver += r.got.silver || 0; got.exp += r.got.exp || 0; got.merit += r.got.merit || 0;
     got.pages += r.got.pages || 0; got.fate += r.got.fate || 0; got.token += r.got.token || 0;
@@ -7644,12 +7681,27 @@ function mainSkipChapter(st, rt) {
     if (r.chapterEnd) { chapterEnd = r.chapterEnd; break; } // 最多到該章節結束
   }
   if (!results.length) return null;
+  // v1.6.0 美加：一鍵略過到章節結束，地圖要推進到下一章地區（原本探索沒補完、下一章地區開不了，人還留在舊區）
+  // 略過＝已越過這段路：下一章第一個任務地區之前的地區探索補滿，並把人移到該地區（塔裡不移）。
+  let movedTo = null;
+  if (chapterEnd && !st.main.done && !(rt && rt.tower)) {
+    const target = mainCh(st).steps.find(x => x.zone);
+    const tz = target && zoneById(target.zone);
+    if (tz) {
+      st.explore = st.explore || {};
+      for (const z of GAME.zones) if (z.idx < tz.idx) st.explore[z.id] = Math.max(st.explore[z.id] || 0, z.need);
+      if (st.zone !== tz.id) {
+        st.zone = tz.id; movedTo = tz;
+        if (rt) { rt.mob = null; rt.mobs = []; if (rt.mode === 'fight') { rt.mode = 'search'; rt.wait = GAME.rules.searchSec; } emit(rt, { t: 'move', zone: tz.id }); }
+      }
+    }
+  }
   const ns = st.main.done ? null : mainStep(st);
   return { results, count: results.length, skipped: results.filter(r => r.skipped).length,
     completed: results.filter(r => !r.skipped).length, got, chapter: C, chapterEnd,
     unlocks: results.filter(r => r.step.unlock).map(r => r.step.unlockText),
     logs: results.filter(r => r.step.log).map(r => r.step.log),
-    stopTitle: chapterEnd ? null : (ns ? ns.title : null), stopLv: chapterEnd ? null : (ns ? ns.lv : null) };
+    movedTo, stopTitle: chapterEnd ? null : (ns ? ns.title : null), stopLv: chapterEnd ? null : (ns ? ns.lv : null) };
 }
 function mainTick(st, rt, dt) {
   const s = mainStep(st); if (!s || s.goal.type !== 'survive') return;
@@ -7657,8 +7709,7 @@ function mainTick(st, rt, dt) {
   else st.main.surv += dt;
 }
 // 回報主線；skip 是等級遠超過建議等級時直接略過
-// forceSkip（v1.5.1 一鍵略過的確認/回報小步）：目標雖是 ready 自動完成，獎勵照略過算（只一半銀兩），
-// 不然高等玩家略過低章會靠確認小步領到照目前等級放大的全額經驗
+// forceSkip 保留參數相容舊呼叫：true 時獎勵照略過算（只一半銀兩）
 function mainClaim(st, rt, skip, forceSkip) {
   const s = mainStep(st), p = mainProgress(st);
   if (!s || (!p.done && !(skip && mainCanSkip(st)))) return null;
@@ -7666,20 +7717,19 @@ function mainClaim(st, rt, skip, forceSkip) {
   if (p.done && !forceSkip) {
     if (s.goal.type === 'collect') st.mats[s.goal.mat] -= s.goal.n;
     got.silver = R.silver;
-    { const rawExp = expRef(st.lv) * (R.expPct || 0) + (st.main.expFrac || 0); // v1.1.0 經驗拆小步：小數結轉，合計與拆之前一致（同等級領完誤差 <1）
+    { const rawExp = expRef(st.lv) * (R.expPct || 0) + (st.main.expFrac || 0); // 經驗均分小數結轉，合計與原任務一致（同等級領完誤差 <1）
       got.exp = Math.round(rawExp); st.main.expFrac = rawExp - got.exp; }
     for (const k in R.items || {}) { st.items[k] = (st.items[k] || 0) + R.items[k]; got.items[k] = R.items[k]; }
-    for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; } // v0.92 技能書等材料獎勵（v1.5.3 刪重複迴圈：原實際給 2 倍、明細 1 倍）
+    for (const k in R.mats || {}) { st.mats[k] = (st.mats[k] || 0) + R.mats[k]; got.mats[k] = R.mats[k]; } // v0.92 技能書等材料獎勵（v1.6.0 刪重複迴圈：原實際給 2 倍、明細 1 倍）
     if (R.gear && st.equip) { const it = genGear(st, st.lv, R.gear.q, { slot: R.gear.slot, set: R.gear.set }); it.isNew = true; st.gear.push(it); got.gear = gearName(it); got.gearQ = it.q; got.gearTier = gearTier(it); const gt = gearTargetText(st, it); if (gt) got.gearTarget = gt; }
     if (R.pages) { st.pages = (st.pages || 0) + R.pages; got.pages = R.pages; }
     if (R.fate) { st.fate.free = (st.fate.free || 0) + R.fate; got.fate = R.fate; }
-    if (R.book) { if (!skillKnown(st, st.weapon, R.book) && !hasBook(st, st.weapon, R.book)) { gainBook(st, rt, st.weapon, R.book, 'main'); got.book = bookName(st.weapon, R.book); } else { const pr = GAME.books.priceOf(st.weapon, R.book); got.silver += pr; } } // v1.5.3 折銀只進明細、下面 st.silver += got.silver 一次（原重複加 2 倍）
+    if (R.book) { if (!skillKnown(st, st.weapon, R.book) && !hasBook(st, st.weapon, R.book)) { gainBook(st, rt, st.weapon, R.book, 'main'); got.book = bookName(st.weapon, R.book); } else { const pr = GAME.books.priceOf(st.weapon, R.book); got.silver += pr; } } // v1.6.0 折銀只進明細、下面 st.silver += got.silver 一次（原重複加 2 倍）
   } else got.silver = Math.round(R.silver / 2);
   if (s.goal.type === 'fate') st.fate.open = true; // 略過這一步也一樣打開命盤
   st.silver += got.silver;
   if (got.exp) gainExp(st, rt, got.exp);
-  if ((p.done || skip) && (s.part === undefined || s.part === s.parts - 1)) { addMerit(st, rt, GAME.ranks.merit.main); got.merit = GAME.ranks.merit.main; } // v1.1.0 功績只在每段最後一小步給，總量不變
-  const baseBefore = st.main.base, carryBefore = st.main.carry;
+  if ((p.done || skip) && !s.side) { addMerit(st, rt, GAME.ranks.merit.main); got.merit = GAME.ranks.merit.main; } // v1.6.0 功績只給原始任務，支線不給，總量不變
   st.main.step++;
   let chapterEnd = null;
   if (!mainStep(st)) {
@@ -7689,20 +7739,7 @@ function mainClaim(st, rt, skip, forceSkip) {
     if (GAME.mains[(st.main.ch || 0) + 1]) { st.main.ch = (st.main.ch || 0) + 1; st.main.step = 0; mainBegin(st); } // 進下一章
     else st.main.done = true;
     delete st.main.carry;
-  } else {
-    mainBegin(st);
-    // v1.1.0 超額進度結轉下一小步（同一段、同型別）：還沒回報就多打的擊倒數/多巡守的秒數不白費
-    const ns = mainStep(st);
-    if (skip || forceSkip || !ns || ns.orig !== s.orig) delete st.main.carry;
-    else if (s.goal.type === ns.goal.type && (QUEST_DIFF.includes(s.goal.type) || s.goal.type === 'survive')) {
-      const excess = Math.max(0, (p.raw || 0) - p.need);
-      if (excess > 0) st.main.carry = { type: ns.goal.type, n: excess }; else delete st.main.carry;
-    } else if (s.goal.type === 'ready' && QUEST_DIFF.includes(ns.goal.type)) {
-      const gained = Math.max(0, mainBase(st, ns.goal) - (baseBefore || 0)) + (carryBefore && carryBefore.type === ns.goal.type ? carryBefore.n : 0);
-      if (gained > 0) st.main.carry = { type: ns.goal.type, n: gained }; else delete st.main.carry;
-    } else if (carryBefore && carryBefore.type === ns.goal.type) st.main.carry = carryBefore;
-    else delete st.main.carry;
-  }
+  } else { mainBegin(st); delete st.main.carry; }
   return { step: s, got, skipped: !p.done || !!forceSkip, chapterEnd };
 }
 function featureOpen(st, f) {
@@ -9276,7 +9313,7 @@ function dailyTaskProgress(st, t) {
 function dailyGrant(st, rt, R) {
   const got = { silver: 0, exp: 0, soul: 0, pages: 0, items: {}, mats: {}, gear: null, fateFree: 0, fateCard: null, jade: 0 };
   if (R.silverX) R = Object.assign({}, R, { silver: dailySilverBase(st) * R.silverX });
-  // v1.5.3 獎勵一律整數：月卡/簽到精魄公式含 gOf 小數，原會給小數精魄、明細與持有都出現小數
+  // v1.6.0 獎勵一律整數：月卡/簽到精魄公式含 gOf 小數，原會給小數精魄、明細與持有都出現小數
   if (R.silver) { got.silver = Math.round(R.silver); st.silver += got.silver; }
   if (R.soul) { got.soul = Math.round(R.soul); st.mats['精魄'] = (st.mats['精魄'] || 0) + got.soul; }
   if (R.pages) { got.pages = Math.round(R.pages); st.pages = (st.pages || 0) + got.pages; }
@@ -13072,6 +13109,13 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.6.0', d: '2026-12-28', items: [
+    '主線任務重做：原本一個任務拆成其一、其二、其三小步的做法拿掉了，183 個原始任務完整還原，標題、目標、對話都照原樣',
+    '任務數量照舊是 3 倍（第九章 4 倍），空白改由新增的人物支線任務填補：每章有 14 位新人物輪流出場託付事情，擊倒、巡守、收集材料、剋制擊倒都有自己的對話和劇情日誌',
+    '經驗總量不變：原始任務的經驗、銀兩、藥品、材料照倍率均分給同組支線與原始任務，裝備、招式書、功績、功能解鎖照舊在原始任務給，合計跟重做前一樣',
+    '老存檔不用重打：正在進行的任務會落在原本那個任務上，已打的進度結轉保留；已完成的章節照舊算完成',
+    '一鍵略過到章節結束後，地圖會推進到下一章的地區：沿路地區探索補滿、人直接移到下一章第一個任務的地區，不會留在舊地區開不了新圖',
+  ] },
   { v: '1.5.3', d: '2026-12-28', items: [
     '主線獎勵修正：材料獎勵原本實際給 2 倍、明細只寫 1 倍，現在實際與明細一致；主線招式書已學會折成銀兩時也不再重複加',
     '招式效果修正：流派與秘傳共 120 招的「效果吃哪項屬性」原本是空的，說明會出現「效果吃undefined」、緩速等效果顯示 NaN% 且實際沒生效；現在照武器屬性正確計算，魔法武器的招式說明也改回魔法傷害',
@@ -15856,7 +15900,7 @@ function ultCard(w, d) {
     (known ? '<div class="skvals"><span>目前傷害倍率 ×' + f3(ultMult(st, w)) + '</span></div>' : '') + up + (known ? '' : bookLine(w, 'u')) + '<div class="sf">「' + U.flavor + '」</div></div>';
 }
 // v0.24.5 招式組：技能頁最上面挑要編哪一組；勾「放進這組」就是把招放進那一組
-let skEdit = { w: '', k: 0 }; // v1.5.3 技能頁三合一：招式欄裝配＋技能列表詳述＋學習/升級同欄，不再分頁
+let skEdit = { w: '', k: 0 }; // v1.6.0 技能頁三合一：招式欄裝配＋技能列表詳述＋學習/升級同欄，不再分頁
 const SET_NO = ['一', '二', '三', '四', '五'];
 function setEditK(w) { const S = skillSets(st, w); if (skEdit.w !== w || !S.sets[skEdit.k]) skEdit = { w, k: S.cur }; return skEdit.k; }
 function setsCard(w) {
@@ -15875,7 +15919,7 @@ function skillPanel(w, d, mine) {
   const ek = mine ? setEditK(w) : 0, emem = mine ? setMembers(st, w, ek) : [], eCur = mine && ek === skillSets(st, w).cur;
   const intro = '<div class="sec"><h3>' + wName(w) + '的招式</h3><ul class="txlist"><li>第一招入門就會；其他招式讀招式書才學得會（書肆買得到，魔物也會掉）。</li><li>招式定位：基礎招前期學（Lv.1~21）；每把武器 3 個流派、共 6 招流派技能，學習等級廣撒 Lv.18~88（100 等內），書肆自由買書學習；流派主動自己挑著裝進招式欄（' + GAME.skillBar + ' 格），被動學會就一直有效。</li><li>流派共鳴：同流派主動裝進招式欄＋被動已學會，主動傷害 +12.0%、被動效果 ×1.5。</li><li>流派專精：同流派主動＋被動學滿，解鎖專精被動（不用裝欄，學滿就生效）。</li><li>招式連攜：特定兩招主動同裝招式欄，觸發連攜加成（見下方專精與連攜）。</li><li>秘傳技能：每把武器再多 4 個秘傳流派、共 8 招，學習等級 Lv.100~140（100 等以上），不在常駐書單、魔物也不掉，只在書肆「秘傳書架」不定期上架（每日輪替 3 本、週日 4 本）；買到學會後一樣自由搭配、流派共鳴。已經學會的招式不會被收回，照常可用。</li><li>招式升級只吃技能書＋銀兩（Lv.2：技能書 8 本；Lv.3：技能書 24 本）。</li><li>招式 Lv.2：角色 Lv.' + GAME.mastery.needLv[2] + ' 以後開放。</li><li>招式 Lv.3：第三章（角色 Lv.' + GAME.mastery.needLv[3] + '）開放，並選變招（' + wName(w) + '鋒式「' + variantOf(w, 0).name + '」／守式「' + variantOf(w, 1).name + '」，選了不能改）。</li><li>每級傷害 +15.0%，效果也往上限走。</li><li>說明裡金色是目前數值，括號裡是 Lv.' + GAME.mastery.max + ' 數值；升級前逐項列前後對照。</li>' +
     (mine ? '<li>招式欄 ' + barCount(st, w) + '／' + GAME.skillBar + ' 格：使用中那一組全部自動施放，點一下也能手動放。</li>' : '') + '</ul></div>';
-  let h = intro + (mine ? setsCard(w) : ''); // v1.5.3 三合一：一頁看完裝配、詳述、學習、升級；天御也在同頁升級
+  let h = intro + (mine ? setsCard(w) : ''); // v1.6.0 三合一：一頁看完裝配、詳述、學習、升級；天御也在同頁升級
   { // 專精與連攜狀態（d 只算目前武器；看別把武器時不顯示）
     if (w === st.weapon && d.specs) {
       h += '<div class="sec"><h3>流派專精</h3>' + (d.specs.length
@@ -15972,7 +16016,7 @@ function renderMain() {
   const act = mainCanSkip(st) ? '<button class="mact claim" data-main="skip" aria-label="一鍵略過主線，最多到本章結束">一鍵略過</button>' : p.done ? '<button class="mact claim" data-main="claim">回報</button>' : go && zoneUnlocked(st, s.zone) ? '<button class="mact" data-main="go">前往</button>' : ''; // v1.5.1 偵測已越過主線（等級>=建議+3）就給一鍵略過，不被前往蓋掉
   box.innerHTML = '<button class="mstrip" data-main="detail" aria-label="主線詳情"><span class="tag main">主線</span><b>' + s.title + '</b><span class="mg">' + s.goalText + '</span><span class="mp">' + prog + '</span><i class="mbar" style="width:' + (p.cur / p.need * 100) + '%"></i></button>' + act;
 }
-function stepNo(i) { // v1.1.0 小步制後一章最多 63 步（第九章起 4 倍更多），中文數字寫到百位
+function stepNo(i) { // 一章最多 84 步（第九章 4 倍），中文數字寫到百位
   const n = '一二三四五六七八九', v = i + 1;
   const cn = v < 10 ? n[v - 1] : v < 20 ? '十' + (v % 10 ? n[v % 10 - 1] : '') : n[Math.floor(v / 10) - 1] + '十' + (v % 10 ? n[v % 10 - 1] : '');
   return '第' + cn + '步';
@@ -16239,18 +16283,20 @@ function showSkipConfirm() {
   const sk = mainSkipInfo(st); if (!sk.can) { toast('還不能略過：等級要到建議等級 +3（目前 Lv.' + st.lv + '，這一步建議 Lv.' + sk.stepLv + '）', 1, 3600); return; }
   $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">' + sk.chapter + '</div><h2>一鍵略過主線</h2>' +
     '<p class="note">偵測到你已越過這段主線：你 Lv.' + sk.lv + '，目前〈' + sk.title + '〉建議 Lv.' + sk.stepLv + '。</p>' +
-    '<ul class="rewlist"><li><span>範圍：從〈' + sk.title + '〉起，連續略過約 ' + sk.count + ' 小步，最多到' + (sk.toChapterEnd ? '本章結束' : '〈' + sk.stopTitle + '〉（建議 Lv.' + sk.stopLv + '）之前') + '；不會跨章，下一章要再按一次</span></li>' +
-     '<li><span>略過的步驟（含確認／回報小步）：只拿一半銀兩，不拿經驗與物品</span></li>' +
+    '<ul class="rewlist"><li><span>範圍：從〈' + sk.title + '〉起，連續略過約 ' + sk.count + ' 步，最多到' + (sk.toChapterEnd ? '本章結束' : '〈' + sk.stopTitle + '〉（建議 Lv.' + sk.stopLv + '）之前') + '；不會跨章，下一章要再按一次</span></li>' +
+     '<li><span>略過的任務：只拿一半銀兩，不拿經驗與物品</span></li>' +
     '<li><span>目標已完成的步驟：照常全額回報</span></li>' +
     '<li><span>功績、功能解鎖、命盤開啟、章末擇器令：照常給</span></li>' +
-    '<li><span>劇情對話不逐段播，劇情日誌照常記下，之後可在圖鑑重看</span></li></ul>' +
+    '<li><span>劇情對話不逐段播，劇情日誌照常記下，之後可在圖鑑重看</span></li>' +
+    (sk.toChapterEnd ? '<li><span>略過到本章結束後，地圖會推進到下一章的地區，不會留在舊地區</span></li>' : '') + '</ul>' +
     '<div class="ptbar"><button class="btn" data-main="skipgo">確認一鍵略過</button><button class="btn ghost" id="closeModal">先不要</button></div>';
   $('#modal').classList.remove('hidden');
 }
 function storySkipChapter() {
   const r = mainSkipChapter(st, rt); if (!r) { toast('還不能略過這段主線', 1, 3200); return; }
   for (const e of rt.events) handle(e); rt.events.length = 0;
-  addLog('<span class="k-lv">主線一鍵略過：' + r.chapter.chapter + '共 ' + r.count + ' 小步（略過 ' + r.skipped + '、完成回報 ' + r.completed + '），獲得：' + gotText(r.got) + '</span>');
+  addLog('<span class="k-lv">主線一鍵略過：' + r.chapter.chapter + '共 ' + r.count + ' 步（略過 ' + r.skipped + '、完成回報 ' + r.completed + '），獲得：' + gotText(r.got) + '</span>');
+  if (r.movedTo) addLog('<span class="k-lv">地圖推進到下一章地區：' + r.movedTo.countryName + '・' + r.movedTo.place + '・' + r.movedTo.name + '</span>');
   for (const u of r.unlocks) addLog('<span class="k-lv">' + u + '</span>');
   for (const l of r.logs) addLog('<span class="k-gold">劇情日誌：' + dlgFill(l) + '</span>');
   if (r.chapterEnd) { addLog('<span class="k-lv">' + r.chapterEnd.chapter + '　完。' + (st.main.done ? '' : mainCh(st).chapter + '開始') + '</span>');
@@ -16258,8 +16304,8 @@ function storySkipChapter() {
   save(); audPlay('quest'); lastMain = '';
   storyNext = { chapterEnd: r.chapterEnd, step: r.results[r.results.length - 1].step, batch: r };
   $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">' + r.chapter.chapter + '</div><h2>一鍵略過完成</h2>' +
-    '<p class="note">共處理 ' + r.count + ' 小步：略過 ' + r.skipped + ' 小步、目標已完成回報 ' + r.completed + ' 小步。' +
-    (r.chapterEnd ? '已到本章結束，沒有跨章。' : '停在〈' + r.stopTitle + '〉（建議 Lv.' + r.stopLv + '），這一步等級還沒越過。') + '</p>' +
+    '<p class="note">共處理 ' + r.count + ' 步：略過 ' + r.skipped + ' 步、目標已完成回報 ' + r.completed + ' 步。' +
+    (r.chapterEnd ? '已到本章結束，沒有跨章。' + (r.movedTo ? '地圖已推進到下一章地區：' + r.movedTo.place + '・' + r.movedTo.name + '。' : '') : '停在〈' + r.stopTitle + '〉（建議 Lv.' + r.stopLv + '），這一步等級還沒越過。') + '</p>' +
     '<p class="note">獲得：</p>' + rewardListHtml(r.got) +
     r.unlocks.map(u => '<div class="unlockline">' + u + '</div>').join('') +
     (r.logs.length ? '<div class="slogline">劇情日誌已記下 ' + r.logs.length + ' 則，可在圖鑑劇情日誌重看。</div>' : '') +
@@ -16275,7 +16321,7 @@ function storyReward(r) {
 }
 function storyContinue() {
   const r = storyNext; storyNext = null; $('#modal').classList.add('hidden'); if (!r) return;
-  if (!r.chapterEnd) { const ns = mainStep(st); if (ns && ns.part > 0) return; storyStart(); return; } // v1.1.0 同一段的下一小步不跳任務卡，主畫面任務條看得到目標
+  if (!r.chapterEnd) { storyStart(); return; } // v1.6.0 每個任務都有自己的接任務對話，照常播
   const C = r.chapterEnd, N = st.main.done ? null : mainCh(st);
   talkPlay(epiLines(C), C.chapter.split('　')[0] + '・', () => chapEndCard(C, N, () => N ? chapStartCard(N, storyStart) : showStep()));
 }
@@ -16293,7 +16339,7 @@ function storyPanel() {
   for (let c = last; c >= 0; c--) {
     const C = GAME.mains[c], n = c < ch || st.main.done ? C.steps.length : st.main.step;
     h += '<div class="sec slog"><h3>' + C.chapter + (n >= C.steps.length ? '<small>完</small>' : '') + '</h3>' + (C.tagline ? '<p class="note">' + dlgFill(C.tagline) + '</p>' : '');
-    for (let i = 0; i < n; i++) { const s = C.steps[i]; if (!s.log) continue; h += '<button class="slrow" data-replay="' + c + ':' + i + '"><b>' + (s.origTitle || s.title) + '</b><span>' + dlgFill(s.log) + '</span></button>'; } // v1.1.0 日誌只列故事節點（每段最後一小步），不列確認/中間小步
+    for (let i = 0; i < n; i++) { const s = C.steps[i]; if (!s.log) continue; h += '<button class="slrow" data-replay="' + c + ':' + i + '"><b>' + s.title + '</b><span>' + dlgFill(s.log) + '</span></button>'; } // v1.6.0 原始任務與支線都有日誌，逐任務列
     if (c === ch && !st.main.done) { const s = C.steps[n]; h += '<button class="slrow cur" data-replay="' + c + ':' + n + '"><b>' + s.title + '</b><span>進行中：' + s.goalText + '</span></button>'; }
     if (storyEpilogueVisible(st, c)) h += '<button class="slrow" data-replay="' + c + ':epi"><b>' + C.epilogue.title + '</b><span>' + dlgFill(C.epilogue.log) + '</span></button>'; // v0.52 過場依進度推導顯示，老存檔不用重打
     h += '</div>';
@@ -16322,8 +16368,7 @@ function storyReplay(key) {
   const i = Number(is), s = GAME.mains[c] && GAME.mains[c].steps[i]; if (!s) return;
   const cur = !st.main.done && c === (st.main.ch || 0) && i === st.main.step;
   if (!isWide()) { tab = null; renderTabs(); renderPanel(); }
-  const first = s.part ? GAME.mains[c].steps[i - s.part] : s; // v1.1.0 接任務對話在第一小步、回報在最後一小步，重看時拼回來
-  talkPlay(stepTalk(first).concat(cur ? [] : stepBack(s)), '〈' + (s.origTitle || s.title) + '〉');
+  talkPlay(stepTalk(s).concat(cur ? [] : stepBack(s)), '〈' + s.title + '〉');
 }
 function renderAll() { if (SC.on !== !!(st.fx && st.fx.scene)) sceneApply(); lastSk = lastPot = lastBoost = ''; renderBars(); renderUlt(); renderHero(); renderLoc(); lastMain = ''; renderMain(); renderArena(); renderLog(); renderTabs(); renderPanel(); renderSide(true); renderTown(); }
 
@@ -16513,7 +16558,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.ultup !== undefined) {
     const w = t.dataset.ultup, L = ultLv(st, w), before = ultMult(st, w);
     if (upgradeUlt(st, w)) {
-      toast(GAME.ult.name + '・' + GAME.ults[w].name + ' 升到 Lv.' + ultLv(st, w)); // v1.5.3 升級不跳窗：明細進紀錄，卡片直接更新
+      toast(GAME.ult.name + '・' + GAME.ults[w].name + ' 升到 Lv.' + ultLv(st, w)); // v1.6.0 升級不跳窗：明細進紀錄，卡片直接更新
       addLog('<span class="k-lv">天御升級：' + GAME.ults[w].name + ' Lv.' + L + ' → Lv.' + ultLv(st, w) + '，傷害倍率 ×' + f3(before) + ' → ×' + f3(ultMult(st, w)) + '（+' + pct(ultMult(st, w) / before - 1) + '）</span>');
       save(); renderAll();
       return;
@@ -16647,7 +16692,7 @@ document.addEventListener('click', ev => {
     if (choice === 0 || choice === 1) diffLines.push('變招・' + (choice === 0 ? '鋒式' : '守式') + '「<b>' + variantOf(w, choice).name + '</b>」：' + variantOf(w, choice).desc); // v0.46 升級明細寫專屬變招
     if (upgradeSkill(st, rt, w, i, choice)) {
       for (const e of rt.events) handle(e); rt.events.length = 0;
-      toast(s.name + ' 升到 Lv.' + (ml + 1)); // v1.5.3 升級不跳窗：明細進紀錄，卡片直接更新
+      toast(s.name + ' 升到 Lv.' + (ml + 1)); // v1.6.0 升級不跳窗：明細進紀錄，卡片直接更新
       addLog('<span class="k-lv">招式升級：' + s.name + ' Lv.' + ml + ' → Lv.' + (ml + 1) + (ml + 1 === 3 ? '・變招「' + (choice === 0 ? '鋒式' : '守式') + '・' + variantOf(w, choice).name + '」' : '') + (diffLines.length ? '（' + diffLines.join('；') + '）' : '') + '</span>');
       save(); renderAll();
       return;
