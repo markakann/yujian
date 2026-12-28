@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.6.2</title>
+<title>天星界・御劍者 v1.6.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1148,7 +1148,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.2', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.3', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1742,7 +1742,7 @@ const GAME = {
       { name: '凡丹州', pre: 'fd', bg: '#2c2e36', lv: [62, 63], group: [4, 6], mobs: ["fandan", "luhuo", "yaotong"], zn: ["丹坊長街", "凡丹爐房", "藥童院", "廢丹坑", "丹衣晾場", "九轉舊爐"] },
       { name: '霧劫閣', pre: 'wu', bg: '#2c2e36', lv: [63, 64], group: [4, 6], mobs: ["wujie", "gezhong", "wulang"], elite: 'wujiegezhu', zn: ["霧門", "劫霧長廊", "閣鐘樓", "霧狼原", "霧劫臺", "霧劫閣心"] },
       { name: '妖靈閣', pre: 'yo', bg: '#2c2e36', lv: [64, 65], group: [4, 6], mobs: ["yaoling", "linghu", "gemeng"], elite: 'yaolinggezhu', zn: ["靈契門", "妖靈庭院", "靈狐徑", "夢魘迴廊", "契書庫", "妖靈閣頂"] },
-      { name: '潦岳州', pre: 'la', bg: '#2c2e36', lv: [65, 66], group: [4, 6], mobs: ["liaoyue", "yueke", "shanlan"], elite: 'liaoyuezhu', boss: 'liaoyuezhu', zn: ["岳腳驛站", "潦岳山道", "岳客坪", "山嵐谷", "試劍臺", "潦岳之巔"] }
+      { name: '潦岳州', pre: 'la', bg: '#2c2e36', lv: [65, 66], group: [4, 6], mobs: ["liaoyue", "yueke", "shanlan"], boss: 'liaoyuezhu', zn: ["岳腳驛站", "潦岳山道", "岳客坪", "山嵐谷", "試劍臺", "潦岳之巔"] }
     ] } ,
     { id: 'wanli2', no: '八', name: '萬里深處', open: true, desc: '過了潦岳，王城的號令追不上。有的地方還在等令、等到令過期；有的早就自己做主，名義上還歸萬里；有的表面聽令，私下留著說不清的疑點。', places: [
       { name: '幻祈莊', pre: 'hq', bg: '#2e2a36', lv: [67, 68], group: [4, 6], mobs: ["huanqiying", "qidengnu", "zhuangmengshou"], elite: 'qilingying', zn: ["莊門祈籤", "供令堂", "焚香長廊", "等令坪", "莊後夢田", "祈令堂深處"] },
@@ -1754,7 +1754,7 @@ const GAME = {
       { name: '絲卿臺', pre: 'st', bg: '#36302a', lv: [73, 74], group: [4, 6], mobs: ["qingsichan", "sitaiwei", "shangluying"], zn: ["臺下絲市", "商臺議事廳", "卿絲晾場", "商路驛站", "救濟倉", "絲卿臺頂"] },
       { name: '琴血州', pre: 'qx', bg: '#38262c', lv: [74, 75], group: [4, 6], mobs: ["qinxueying", "xuexianchan", "shangbingying"], elite: 'xuexianqinshi', zn: ["州門琴聲", "傷兵營", "血弦坊", "夜琴坪", "舊戰場", "琴血州心"] },
       { name: '狹武州', pre: 'xia', bg: '#2e2c28', lv: [75, 76], group: [4, 6], mobs: ["xiadaolang", "guanqiankui", "wuxingying"], elite: 'xiadaowukui', zn: ["狹道入口", "守關營地", "關牆", "武行坪", "等援烽火臺", "狹武關心"] },
-      { name: '仙萬州', pre: 'xm', bg: '#26303a', lv: [76, 77], group: [4, 6], mobs: ["xianwanying", "duanluhe", "shoulukui"], elite: 'duanlushou', boss: 'duanlushou', zn: ["州門鶴影", "修仙者舊居", "斷路石階", "教書坪", "飛升路口", "仙萬州心"] }
+      { name: '仙萬州', pre: 'xm', bg: '#26303a', lv: [76, 77], group: [4, 6], mobs: ["xianwanying", "duanluhe", "shoulukui"], boss: 'duanlushou', zn: ["州門鶴影", "修仙者舊居", "斷路石階", "教書坪", "飛升路口", "仙萬州心"] }
     ] }
  ,
     { id: 'wanli3', no: '九', name: '萬里大地', open: true, desc: '大地不聽號令，也不等號令。三個大地不在號令尺度裡，是沒人管也管不了的野地——獸群集體往一個方向遷、河水倒流一夜、羽毛不屬於凡界，魔界回來的痕跡第一次是實物。', places: [
@@ -1767,7 +1767,7 @@ const GAME = {
       { name: '破谷州', pre: 'pg', bg: '#36302c', lv: [84, 85], group: [4, 6], mobs: ["lieguying", "gudixie", "suiyanshou"], zn: ["破谷入口", "裂谷棧道", "谷底藥田", "碎岩坡", "深谷暗河", "破谷之底"], elite: 'liegujushou' },
       { name: '水姜閣', pre: 'sj', bg: '#24382e', lv: [85, 86], group: [4, 6], mobs: ["jiangshuiling", "shuijiangwa", "yaoying"], zn: ["閣門水渠", "水姜田", "煎藥長廊", "姜水池", "藥香密室", "水姜閣心"] },
       { name: '桐仙州', pre: 'tx', bg: '#2e3630', lv: [86, 87], group: [4, 6], mobs: ["tonghualing", "xiantonghe", "tonglinying"], zn: ["桐花大道", "守桐坪", "仙桐老林", "桐葉深徑", "鶴棲桐臺", "桐仙州心"], elite: 'tongxianying' },
-      { name: '星涯州', pre: 'xa', bg: '#262a3e', lv: [87, 87], group: [4, 6], mobs: ["xingyayng", "kengdiling", "luoxingque"], zn: ["星涯路口", "墜星舊坑", "坑邊石陣", "落星坡", "星屑深坑", "星涯坑底"], elite: 'xingyashou', boss: 'xingyashou' }
+      { name: '星涯州', pre: 'xa', bg: '#262a3e', lv: [87, 87], group: [4, 6], mobs: ["xingyayng", "kengdiling", "luoxingque"], zn: ["星涯路口", "墜星舊坑", "坑邊石陣", "落星坡", "星屑深坑", "星涯坑底"], boss: 'xingyashou' }
     ] }
 
   ],
@@ -5716,7 +5716,7 @@ function zoneUnlockSet(z) {
 for (const z of GAME.zones) zoneUnlockSet(z);
 function zoneUnlockText(z) { return 'Lv.' + z.unlock + (z.unlockExp ? '・經驗 ' + (z.unlockExp * 100).toFixed(1) + '%' : ''); }
 // 獎勵用的「一級經驗」：照舊尺度算，任務、懸賞、委託給的經驗跟 v0.22 一樣多
-function expRef(lv) { return expOld(gOf(lv)); }
+function expRef(lv) { return Math.max(expOld(gOf(lv)), expNeed(lv)); } // v1.6.3 Lv.1 expOld 只有 40，委託/懸賞經驗只剩 +1/+2；獎勵基準至少照本級升級經驗
 
 // 加點門檻：回傳每項解鎖了幾階，以及所有門檻效果的加總
 function tierFx(bonus) {
@@ -6959,6 +6959,7 @@ function startFight(st, rt) {
 
 function enRegenBase(st) { const E = GAME.energy, v = E.regenW && E.regenW[st.weapon]; return v != null ? v : E.regen; } // v0.33 每秒基礎回復（看武器）
 function step(st, rt, dt) {
+  if (weaponPickPending(st)) return; // v1.6.3 起始武器還沒選完不戰鬥、不計時，選完才開始
   const R = GAME.rules;
   let d = rt.d;
   if (st.hp != null && st.hp > d.maxHp) st.hp = d.maxHp; // v0.41 血量縮放後舊存檔血量不超過上限
@@ -9205,7 +9206,7 @@ function refineNamed(st, rt, id) {
 function introPending(st) { return !!(st.intro && !st.intro.done); }
 // 開始教學戰：御晨曦帶打一隻越界的精英。回傳 false 表示不在教學狀態
 function introStart(st, rt) {
-  if (!introPending(st) || rt.introFight) return false;
+  if (!introPending(st) || rt.introFight || weaponPickPending(st)) return false; // v1.6.3 選完武器才開始教學戰
   st.intro.step = 1;
   const m = makeMob(GAME.intro.mobKey, GAME.intro.mobLv, { noBeh: true });
   m.intro = true; m.rank = 'elite'; m.name = GAME.intro.mobName; m.label = GAME.intro.mobName;
@@ -11175,6 +11176,7 @@ function sceneBuild(key) {
   }
   // 起始位置、鏡頭
   SC.pl = { x: W / 2, y: H / 2 + 20, face: 1, st: 'idle', walkT: 0, atk: 0, hurt: 0, pt: null, pause: 1 };
+  if (typeof weaponPickPending === 'function' && weaponPickPending(st)) { SC.pl.x = 24; SC.pl.introWalk = [W / 2, H / 2 + 20]; SC.pl.st = 'walk'; } // v1.6.3 開頭人物先從場景邊緣走進來，到了才選武器
   measureSafe(); { const B = safeBox(); SC.pl.x = clampIn(SC.pl.x, B.x0, B.x1); SC.pl.y = clampIn(SC.pl.y, B.y0, B.y1); }
   { const k = SC.PX || 3, S = SC.safe; SC.cam.x = SC.pl.x - (S.l + (SC.W - S.l - S.r) / 2) / k; SC.cam.y = SC.pl.y - 12 - (S.t + (SC.H - S.t - S.b) / 2) / k; } clampCam();
   initAmb();
@@ -11327,7 +11329,8 @@ function sceneUpdate(dt) {
   P.atk = Math.max(0, P.atk - dt); P.hurt = Math.max(0, P.hurt - dt); P.win = Math.max(0, (P.win || 0) - dt); P.ringOut = Math.max(0, (P.ringOut || 0) - dt);
   const T = rt.mob && SC.ents.get(rt.mob.uid);
   let walking = false;
-  if (mode === 'down') P.st = 'down';
+  if (P.introWalk) { walking = moveTo(P, P.introWalk[0], P.introWalk[1], 55, dt); P.face = 1; P.st = walking ? 'walk' : 'idle'; if (!walking) P.introWalk = null; }
+  else if (mode === 'down') P.st = 'down';
   else if (mode === 'clear') P.st = 'idle';
   else if (mode === 'fight' && T && !T.die) {
     const dx = T.x - P.x, dy = T.y - P.y, d = Math.hypot(dx, dy), want2 = Math.max(reach + T.size * .22, ringR(T));
@@ -13145,6 +13148,15 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.6.3', d: '2026-12-28', items: [
+    '開頭流程：人物先從場景邊緣走進來，走到中央才跳選起始武器；選武器期間不會先攻擊，選完拿起武器揮一下，才開始教學戰',
+    '製作裝備補上九階按鈕（第九章階級），成長基金第九章標題不再顯示 undefined，領取訊息也正確寫第九章',
+    '第七、八、九章最後一區首領不再重複出現兩次，精英位置不再被首領佔掉，材料來源也不再重複列名',
+    '主城切到背景時時間照樣走：10 分鐘內回來，增益藥計時、招式冷卻、補貨都照算，不再停住',
+    '說明改正：名品淬鍊是分九階；強化上限第一到第八章固定合計 +180，第九章起每章 +30（第九章 +210）',
+    '低等級委託與懸賞經驗不再只有 +1、+2，Lv.1 獎勵經驗照本級升級經驗計算',
+    '確認已修：主線材料不再給兩倍，流派與秘傳招的緩速、吸血、易傷效果照常生效，技能頁已是三合一不再有窄直排分頁',
+  ] },
   { v: '1.6.2', d: '2026-12-28', items: [
     '後期技能傷害拉升：流派與秘傳主動招的傷害照學習等級提高（流派 Lv.18 起、秘傳 Lv.100 起，越晚學的拉得越多），秘傳單發現在明顯比初期基礎招痛，不再學了新招卻打得比舊招輕',
     '護盾、緩速、易傷這類效果值不變，冷卻和耗氣也不變；守勢、疾招照舊靠效果吃飯，只是傷害不再低得像沒打',
@@ -14795,7 +14807,7 @@ function martPanel() {
 }
 function refinePanel() {
   const T = GAME.gear.tiers, list = Object.values(st.equip.weapons || {}).filter(it => it && it.q === 4).concat(st.gear.filter(it => it.q === 4));
-  let h = '<div class="sec" style="margin-top:14px"><h3>名品淬鍊</h3><ul class="txlist"><li>名品照裝備等級分八階：' + T.area.map((a, i) => a + T.names[i]).join('、') + '；階數越高詞條越強。</li><li>淬鍊把名品等級拉到你目前的等級，詞條保留。</li><li>花費：銀兩＋該階地區材料；二階以上還要天陰蓮心（天陰塔守塔者掉落）。</li></ul>';
+  let h = '<div class="sec" style="margin-top:14px"><h3>名品淬鍊</h3><ul class="txlist"><li>名品照裝備等級分九階：' + T.area.map((a, i) => a + T.names[i]).join('、') + '；階數越高詞條越強。</li><li>淬鍊把名品等級拉到你目前的等級，詞條保留。</li><li>花費：銀兩＋該階地區材料；二階以上還要天陰蓮心（天陰塔守塔者掉落）。</li></ul>';
   if (!list.length) return h + '<p class="note">你還沒有名品。精英和首領有機會掉落。</p></div>';
   for (const it of list) {
     const c = refineCost(st, it), t = namedTier(it.lv);
@@ -14841,7 +14853,7 @@ function payContentLines(id) { // 確認窗逐項內容（玩家看得懂的白�
   if (id === 'month') return ['巡守月卡 30 天' + (monthActive(st) ? '（續買：天數往後延，不吃掉剩下的 ' + monthDaysLeft(st) + ' 天）' : ''),
     '購買當下立刻給：' + rewardText(GP.month.instant),
     '之後每天到商店領一份：' + rewardText(GP.month.daily(st)) + '（共 30 天，漏領不補）'];
-  if (id === 'fund') { const fp = fundProgress(st); return ['成長基金一次買斷，共 ' + fp.length + ' 份（第一到第八章）',
+  if (id === 'fund') { const fp = fundProgress(st); return ['成長基金一次買斷，共 ' + fp.length + ' 份（第一到第九章）',
     '每過完一章領一份；已經過的 ' + fp.filter(m => m.done).length + ' 章買完就能補領',
     '每份內容在商店的成長基金區逐章列出，獎勵都是免費管道也拿得到的東西']; }
   if (id === 'boost5') return ['門潮加速券 ×5', '用一張開 2 小時門潮加成（經驗、銀兩、掉落各 +50.0%），跟門潮時段同值、不疊加'];
@@ -14875,7 +14887,7 @@ function payPanel() {
     '<div class="npc quest"><div class="goal">' + (mAct ? '月卡生效中，還剩 ' + monthDaysLeft(st) + ' 天（到 ' + P.month.until + '）' + (mCan ? '，今天的還沒領' : '，今天領過了') : '還沒有月卡') + '</div>' +
     '<div class="ptbar"><button class="btn" data-paymonth="1"' + (mCan ? '' : ' disabled') + '>' + (mCan ? '領今天的月卡' : mAct ? '明天再來領' : '買了月卡才能領') + '</button>' + buyBtn('month', GP.month.silverPrice, mAct ? '以銀兩續買' : '以銀兩購買') + '</div></div>';
   // 成長基金
-  const fp = fundProgress(st), chNames = ['第一章', '第二章', '第三章', '第四章', '第五章', '第六章', '第七章', '第八章'];
+  const fp = fundProgress(st), chNames = ['第一章', '第二章', '第三章', '第四章', '第五章', '第六章', '第七章', '第八章', '第九章'];
   h += '<div class="sec" style="margin-top:14px"><h3>' + itemIcon(SP_ART.fund, 'sm') + ' 成長基金</h3><ul class="txlist"><li>一次買斷，每過完一章領一份。</li><li>晚買也能補領已經過的章節。</li><li>獎勵都是免費管道也拿得到的東西。</li>' + (st.fate.open ? '' : '<li>命盤還沒開時領到的免費尋命次數先存著，開盤後再抽，不會不見。</li>') + '</ul></div>' +
     '<div class="npc quest"><div class="goal">' + (P.fund.owned ? '已購買，過章就來領' : '還沒有成長基金') + '</div>' +
     fp.map(m => '<div class="barrow"><span>' + chNames[m.ch] + '</span><div class="bar exp"><i style="width:' + (m.done ? 100 : 0) + '%"></i></div><em>' + (m.claimed ? '已領' : m.done ? '可領' : '未過章') + '</em></div>' +
@@ -15327,7 +15339,7 @@ function forgePanel() {
     else h += '<p class="note">合計 +' + R.at + '：' + R.opts.map(o => o.name).join(' / ') + '（還差 ' + (R.at - n) + ' 次）</p>';
   }
   h += '</div>' + gemPanel();
-  h += '<div class="txsub">強化說明</div><ul class="txlist"><li>點一個部位，出三個選項自己選一個；還沒選不扣費。</li><li>武器、衣甲也三選一：拿固定攻擊／血量，或少拿一點換一條詞條。</li><li>強化只吃精魄（強化素材）＋銀兩；花費照六個部位合計是第幾次算，第 5、10、15…次是突破，額外精魄、詞條數值加倍。</li><li>地區材料是裝備素材，留給裝備升星、名品淬鍊，強化不吃。</li><li>強化綁在部位上，換裝備、換武器不用重練。</li><li>目前每部位最多 +' + forgeCap(st) + '，六部位合計 +' + forgeMax(st) + '；之後每開一章合計上限 +30。</li><li>花費只寫兩個數：左邊是要花的量、右邊是你有的量；金色夠、灰色不夠。</li></ul>';
+  h += '<div class="txsub">強化說明</div><ul class="txlist"><li>點一個部位，出三個選項自己選一個；還沒選不扣費。</li><li>武器、衣甲也三選一：拿固定攻擊／血量，或少拿一點換一條詞條。</li><li>強化只吃精魄（強化素材）＋銀兩；花費照六個部位合計是第幾次算，第 5、10、15…次是突破，額外精魄、詞條數值加倍。</li><li>地區材料是裝備素材，留給裝備升星、名品淬鍊，強化不吃。</li><li>強化綁在部位上，換裝備、換武器不用重練。</li><li>目前每部位最多 +' + forgeCap(st) + '，六部位合計 +' + forgeMax(st) + '；第一到第八章合計上限固定 +180，第九章起每開一章合計上限 +30（第九章 +210）。</li><li>花費只寫兩個數：左邊是要花的量、右邊是你有的量；金色夠、灰色不夠。</li></ul>';
   return h;
 }
 
@@ -15571,7 +15583,7 @@ function gearCraftPanel() {
     '<li>階級照你已到的章節解鎖，目前開到' + gearTierNameOf(maxTier) + '。製作等級是你的等級夾在該階範圍內。</li></ul>';
   h += '<div class="txsub">部位</div><div class="subtabs six">' + GAME.gear.slots.map(sl =>
     '<button data-cslot="' + sl + '" class="' + (craftSlot === sl ? 'on' : '') + '">' + (sl === '武器' ? '武器' : sl) + '</button>').join('') + '</div>';
-  h += '<div class="txsub">階級</div><div class="subtabs four">' + [1, 2, 3, 4, 5, 6, 7, 8].map(t =>
+  h += '<div class="txsub">階級</div><div class="subtabs four">' + Array.from({ length: GAME.gear.craft.tierLv.length }, (_, i) => i + 1).map(t =>
     '<button data-ctier="' + t + '" class="' + (craftTier === t ? 'on' : '') + '"' + (t > maxTier ? ' disabled' : '') + '>' + gearTierNameOf(t) + (t > maxTier ? '（未到）' : '') + '</button>').join('') + '</div>';
   if (!c) return h + '<p class="note">這個階級還沒解鎖，推進主線到對應章節再來。</p></div>';
   const fake = { s: craftSlot, w: st.weapon, q: 2, lv: c.lv, tier: c.tier, a: [] };
@@ -16226,7 +16238,7 @@ function tokenBuyConfirm() {
   $('#modal').classList.remove('hidden');
 }
 function introFlow() {
-  if (weaponPickPending(st)) { weaponPickShow(); return; } // v0.57 開局最前面先選起始武器（教學戰之前；跳過教學也先選）
+  if (weaponPickPending(st)) { if (typeof SC !== 'undefined' && SC.on && SC.pl && SC.pl.introWalk) { sceneWake(); setTimeout(introFlow, 120); return; } weaponPickShow(); return; } // v1.6.3 人物走到場景中央才跳選武器 // v0.57 開局最前面先選起始武器（教學戰之前；跳過教學也先選）
   if (!introPending(st)) { storyIntro(); return; }
   if (st.intro.step >= 2) { introPullShow(); return; } // v0.34.1 中途離開，回來接著按十連
   talkPlay(dlgParse([
@@ -16576,9 +16588,9 @@ document.addEventListener('click', ev => {
   if (t.dataset.pickconfirm) { weaponPickConfirm(t.dataset.pickconfirm); return; }
   if (t.dataset.pickback) { weaponPickShow(pickSel); return; }
   if (t.dataset.pickgo) { const r = weaponPickStarter(st, t.dataset.pickgo);
-    if (r) { selWeapon = st.weapon; rt.d = derive(st); st.hp = rt.d.maxHp; st.en = rt.d.maxEn; save();
+    if (r) { selWeapon = st.weapon; rt.d = derive(st); st.hp = rt.d.maxHp; st.en = rt.d.maxEn; rt.mobs = []; rt.mob = null; rt.mode = 'search'; rt.wait = 2; acc = 0; if (typeof SC !== 'undefined' && SC.pl) { SC.pl.atk = .22; SC.pl.win = .7; } save(); // v1.6.3 選完拿起武器（揮一下）才開始
       addLog('起始武器選定：' + wName(st.weapon) + '。已解鎖 1／20 把，其餘武器用擇器令逐把解鎖。');
-      $('#modal').classList.add('hidden'); renderAll(); introFlow(); }
+      $('#modal').classList.add('hidden'); renderAll(); setTimeout(introFlow, 650); }
     return; }
   if (t.dataset.wlockact) { const [kind, w] = t.dataset.wlockact.split(':');
     if (kind === 'unlock') { const r = weaponUnlockWithToken(st, w);
@@ -16716,7 +16728,7 @@ document.addEventListener('click', ev => {
     else toast(r.why === 'owned' ? '已經有了，不會扣銀兩' : '買不了');
     renderAll(); return; }
   if (t.dataset.paymonth) { const r = monthClaim(st, rt); if (r) { addLog('<span class="k-gold">巡守月卡，獲得：' + gotText(r.got) + '</span>'); showReward('巡守月卡・每日', r.got, '還剩 ' + r.daysLeft + ' 天'); audPlay('quest'); save(); } renderAll(); return; }
-  if (t.dataset.payfund !== undefined) { const r = fundClaim(st, rt, +t.dataset.payfund); if (r) { addLog('<span class="k-gold">成長基金，獲得：' + gotText(r.got) + '</span>'); showReward('成長基金', r.got, '第' + '一二三四五六七八'[r.ch] + '章'); audPlay('quest'); save(); } renderAll(); return; }
+  if (t.dataset.payfund !== undefined) { const r = fundClaim(st, rt, +t.dataset.payfund); if (r) { addLog('<span class="k-gold">成長基金，獲得：' + gotText(r.got) + '</span>'); showReward('成長基金', r.got, '第' + '一二三四五六七八九'[r.ch] + '章'); audPlay('quest'); save(); } renderAll(); return; }
   if (t.dataset.payboost) { const r = boostUse(st); if (r) { toast('門潮加速開啟 2 小時（剩 ' + r.tickets + ' 張券）'); addLog('<span class="k-gold">用了門潮加速券：2 小時經驗、銀兩、掉落各 +50.0%。</span>'); save(); } renderAll(); return; }
   if (t.dataset.payskin) { const s = GAME.pay.skins.find(x => x.id === t.dataset.payskin), cur = s && skinOf(st, s.kind); if (s && cur && cur.id === s.id) { skinUnequip(st, s.kind); toast('卸下' + s.name); } else if (skinEquip(st, t.dataset.payskin)) toast('換上' + s.name); save(); renderAll(); return; }
   if (t.dataset.bclaim !== undefined) {
@@ -16937,7 +16949,7 @@ function tick() {
   const now = Date.now();
   let dt = (now - lastWall) / 1000; lastWall = now;
   if (dt > 3 && st.inTown && dt <= 600) { // v1.5.2 在主城切到背景 10 分鐘內：留在主城，不自己出城（城裡慢慢回血）
-    st.hp = Math.min(rt.d.maxHp, st.hp + rt.d.maxHp * 0.01 * dt); acc = 0; devTick(0, true);
+    st.stats.playSec += dt; for (let t = dt; t > 0; t -= 0.5) step(st, rt, Math.min(0.5, t)); acc = 0; devTick(0, true); // v1.6.3 城裡時間照樣走：增益藥/冷卻/補貨都計時
   } else if (dt > 3) { // 分頁在背景被暫停過：用同一套規則快轉
     const secs = Math.min(dt, GAME.rules.offlineCapSec);
     st.stats.offlineSec += secs;
