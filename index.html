@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.5.1</title>
+<title>天星界・御劍者 v1.5.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -961,12 +961,13 @@ body{min-height:0;padding:0}
 .twnpc .what{grid-column:2;font-size:11px;color:var(--gold)}
 .twact{display:flex;flex-direction:column;gap:7px;margin-top:10px}
 .town.scn{top:auto;bottom:0;padding:0;background:none;overflow:visible;pointer-events:none}
-.town.scn .twbar{pointer-events:auto;margin:0 8px 8px;padding:8px 10px 9px;border:1px solid var(--line);border-radius:12px;background:#151619eb;box-shadow:0 4px 18px #0008}
+.town.scn .twbar{pointer-events:auto;margin:0 72px 8px;padding:8px 10px 9px;border:1px solid var(--line);border-radius:12px;background:#151619eb;box-shadow:0 4px 18px #0008}
 .twtop{display:flex;align-items:center;gap:8px;margin-bottom:7px}.twtop b{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.15em}.twtop span{flex:1;min-width:0;font-size:11px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbtn{flex-shrink:0;padding:5px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:12.5px}
 .twchips{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.twchips button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 4px;border:1px solid var(--line);border-radius:8px;background:#1b1c20;font-size:11px;color:#b9b2a3}
 .twchips .seal{width:22px;height:22px;font-size:12px;border-radius:50%}
 @media (max-height:780px){ .twchips .seal{display:none} .twchips button{padding:7px 0} } /* 矮螢幕：選項只留字 */
+@media (max-width:560px){ .town.scn .twbar{margin:0 64px 6px;padding:7px 7px 8px} .twchips{gap:3px} .twchips button{font-size:10.5px} .twtop b{font-size:16px} } /* v1.5.2 手機主城底欄讓開兩側按鈕 */
 .field.intown #scene{cursor:default}
 .towngate{padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center}.towngate p{margin-bottom:10px;color:#b9b2a3;font-size:13.5px;line-height:1.7}
 .twgo{display:flex;flex-direction:column;gap:7px}.twgo .btn small{display:block;font-size:11px;color:var(--muted)}
@@ -1147,7 +1148,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.5.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.5.2', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -13062,6 +13063,12 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.5.2', d: '2026-12-28', items: [
+    '尋命多抽：銀兩（加已存的免費次數）足夠抽 50／100／1000 次時，尋命頁會多出對應抽數的按鈕，不用一次一次按十連；抽完照星級合計，☆3 以上逐列寫明',
+    '手機主城版面修正：進主城後下方 NPC 列左右讓開主畫面兩側的圓形按鈕，不再互相擋住',
+    '主城不會自己出城了：在主城切到背景 10 分鐘內回來，人還在主城；離開更久照舊出城巡守，NPC 列會一起清掉，不會留著殘影',
+    '版本更新內容文字整理：拿掉只對單一玩家進度講的話，改成一般說明',
+  ] },
   { v: '1.5.1', d: '2026-12-28', items: [
     '尋命開放時機修正：還沒走到鳳城之前，尋命不再開放——命格入口改顯示「命格・未開」、天霖市星盤館標「尋命・未開」，點下去會講明主線第二章到鳳城〈尋命〉才開放；已經存著的免費尋命次數不會不見，開盤後照用',
     '城郊尋路修正：在天霖城郊（或其他主城外）不會再觸發主城 NPC 的尋路——主城 NPC 要進主城才找得到，城外點到也不會隔空走過去開對話',
@@ -13121,7 +13128,7 @@ const CHANGELOG = [
     '之後加新內容不用再為了塞進單檔壓畫質，圖片可以維持高畫質',
   ] },
   { v: '0.97.1', d: '2026-12-28', items: [
-    '強化上限開放：每部位最多 +30、六部位合計 +180，不再照章節卡上限（你現在 88，還有得衝）',
+    '強化上限開放：每部位最多 +30、六部位合計 +180，不再照章節卡上限',
     '之後每開一章，合計上限再 +30（500 等時代約 +600）；共鳴延伸到 +600、突破精魄照公式延伸，費用曲線不爆',
   ] },
   { v: '0.97.0', d: '2026-12-28', items: [
@@ -13244,7 +13251,7 @@ const CHANGELOG = [
     '玩法、數值、存檔都沒動',
   ] },
   { v: '0.88.0', d: '2026-12-27', items: [
-    '新增 12 隻靈寵：☆2 白花貓、黃毛狗、冰霜鯉、火焰鼠；☆3 耀金羊、蔓花蛇、闇仙馬、厲影蜂；☆4 斑斑牛、瑤光駒、伏星豬；☆5 獵星雲豹（名字與星級照美加名單，被動比照同星級）',
+    '新增 12 隻靈寵：☆2 白花貓、黃毛狗、冰霜鯉、火焰鼠；☆3 耀金羊、蔓花蛇、闇仙馬、厲影蜂；☆4 斑斑牛、瑤光駒、伏星豬；☆5 獵星雲豹（被動比照同星級）',
     '靈寵總數 12 隻變 24 隻，抽卡機率與保底不變，同星級內每隻等機率；圖鑑、收集階梯同步到 24 隻',
     '玩法、存檔都沒動',
   ] },
@@ -15338,13 +15345,16 @@ function fatePullPanel() {
   const F = st.fate, G = GAME.fate, free = F.free || 0, FN = cityNpc('fate');
   const can = k => free >= k || st.silver >= (k - Math.min(free, k)) * G.pull;
   let h = (FN ? cityHdr('fate', FN, '#3a2f4a', '#e3d6f5', '') : '') + '<div class="sec"><div class="kv"><span>銀兩</span><span>' + fmt(st.silver) + '</span>' + (free ? '<span>免費尋命</span><span>' + free + ' 次</span>' : '') + '<span>命塵</span><span>' + fmt(F.dust) + '</span><span>已尋命</span><span>' + fmt(F.pulls) + ' 次</span></div></div>';
-  h += '<div class="fpull"><button class="btn" data-fpull="1"' + (can(1) ? '' : ' disabled') + '>尋命一次<small>' + (free ? '免費' : fmt(G.pull) + ' 銀兩') + '</small></button><button class="btn" data-fpull="10"' + (can(10) ? '' : ' disabled') + '>尋命十次<small>' + (free >= 10 ? '免費' : fmt((10 - Math.min(free, 10)) * G.pull) + ' 銀兩') + '</small></button></div>';
+  const fpBtn = k => '<button class="btn" data-fpull="' + k + '"' + (can(k) ? '' : ' disabled') + '>尋命' + (k === 1 ? '一次' : k + ' 次') + '<small>' + (free >= k ? '免費' : fmt((k - Math.min(free, k)) * G.pull) + ' 銀兩') + '</small></button>';
+  h += '<div class="fpull">' + fpBtn(1) + fpBtn(10) + [50, 100, 1000].filter(k => can(k)).map(fpBtn).join('') + '</div>'; // v1.5.2 銀兩（加免費次數）足夠 50/100/1000 抽才多出該抽數按鈕
   h += '<label class="toggle"><span>抽到的命格，自動合成到同名的那一張</span><input type="checkbox" id="fAutoMerge"' + (F.autoMerge ? ' checked' : '') + '></label>';
   h += '<label class="toggle"><span>名字不在編組裡的 ☆1，自動分解成命塵</span><input type="checkbox" id="fAutoDust"' + (F.autoDust ? ' checked' : '') + '></label>';
   h += '<div class="txsub">尋命機率</div>' + fxRowsHtml([['☆1', '75.0%'], ['☆2', '20.0%'], ['☆3', '4.5%'], ['☆4', '0.48%'], ['☆5', '0.02%']]) +
     '<ul class="txlist"><li>' + GAME.fate.pool.length + ' 種命格，抽到的機率一樣。</li><li>同名合成：☆2＝2 張 ☆1、☆3＝4 張 ☆2、☆4＝8 張 ☆3、☆5＝12 張 ☆4。</li></ul>';
   if (fateLast) {
-    h += '<h3 class="serif" style="font-size:14px;margin-top:10px">這次尋到的</h3><div class="flast">' + fateLast.got.map(r => {
+    const gotList = fateLast.got.length > 30 ? fateLast.got.filter(r => r.star >= 3) : fateLast.got; // v1.5.2 大量尋命只逐列 ☆3 以上，其餘照星級合計
+    const starCnt = [1,2,3,4,5].map(s => '☆' + s + ' ×' + fateLast.got.filter(r => r.star === s).length).join('、');
+    h += '<h3 class="serif" style="font-size:14px;margin-top:10px">這次尋到的（共 ' + fateLast.got.length + ' 次：' + starCnt + (fateLast.got.length > 30 ? '；下面只列 ☆3 以上' : '') + '）</h3><div class="flast">' + gotList.map(r => {
       const F2 = GAME.fate.list[r.k], it = fateItem(st, r.id);
       const tail = r.to === 'merge' ? '合成' + (it ? '，現在 ' + fateStarTxt(it.v) : '') + (r.up ? '<b class="up">升到 ☆' + r.up + '</b>' : '') : r.to === 'dust' ? '分解成命塵' : '<b class="new">新</b>';
       return '<div' + (r.star >= 4 ? ' class="goldrow"' : '') + '><span class="fst" style="color:' + FSTAR_C(r.star) + '">☆' + r.star + '</span> ' + F2.name + '<small>' + tail + '</small></div>';
@@ -16827,12 +16837,14 @@ document.addEventListener('click', ev => {
 function tick() {
   const now = Date.now();
   let dt = (now - lastWall) / 1000; lastWall = now;
-  if (dt > 3) { // 分頁在背景被暫停過：用同一套規則快轉
+  if (dt > 3 && st.inTown && dt <= 600) { // v1.5.2 在主城切到背景 10 分鐘內：留在主城，不自己出城（城裡慢慢回血）
+    st.hp = Math.min(rt.d.maxHp, st.hp + rt.d.maxHp * 0.01 * dt); acc = 0; devTick(0, true);
+  } else if (dt > 3) { // 分頁在背景被暫停過：用同一套規則快轉
     const secs = Math.min(dt, GAME.rules.offlineCapSec);
     st.stats.offlineSec += secs;
     const { sum } = simulate(st, secs, rt);
     if (dt > 60) showReport(sum, dt);
-    resetArena(); acc = 0; devTick(0, true);
+    resetArena(); acc = 0; devTick(0, true); renderTown(); // v1.5.2 離線巡守出城後清掉主城 NPC 列，不留殘影
   } else {
     acc += dt; st.stats.playSec += dt; devTick(dt); audTick();
     while (acc >= 0.1) { step(st, rt, 0.1); acc -= 0.1; }
