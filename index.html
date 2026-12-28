@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.96.2</title>
+<title>天星界・御劍者 v0.96.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -576,11 +576,6 @@ button:active:not(:disabled){transform:scale(.95)}
 .field.intown .petchip{display:none}
 .ipull.one{grid-template-columns:repeat(1,96px);justify-content:center}
 .subtabs.five button{font-size:12.5px;padding:8px 1px}
-.dyes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.dyes button{border:1px solid var(--line);border-radius:8px;padding:6px 2px;font-size:12px;line-height:1.35;background:var(--panel)}
-.dyes button i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;border:2px solid #0006}
-.dyes button.on{border-color:var(--gold);background:var(--panel2)}
-.dyes button small{display:block;font-size:10px;color:var(--muted)}
 .skup{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .skup .cost{font-size:14px;font-weight:700;line-height:1.6;flex:1}
 .skup .btn{width:auto;padding:8px 14px;font-size:13px;flex-shrink:0}
@@ -1090,7 +1085,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.96.2', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.96.4', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -8324,21 +8319,24 @@ function rerollBounty(st, i) {
 }
 
 
-/* ---------- v0.18 萬寶齋：精魄、天御殘頁限量補貨（離線也算時間），外觀染坊 ---------- */
+/* ---------- v0.18 萬寶齋：精魄、天御殘頁限量補貨（離線也算時間） ---------- */
 GAME.shop = {
   npc: { name: '陸平', title: '天霖市・萬寶齋掌櫃', seal: '寶', line: '東西不多，每隔一陣子補一次貨。銀兩擺著不用，可不會自己變成劍。' },
   soul: { every: 4 * 3600, batch(lv) { return Math.round(50 + 5 * gOf(lv)); }, price(lv) { return Math.round(3 * (gOf(lv) + 4)); } },
   postNow(lv) { return Math.round(100 * (gOf(lv) + 4)); },   // 懸賞立刻貼出
   // v0.49 殘頁兌換（萬寶齋）：囤積的殘頁換缺的精魄/銀兩，匯率照等級放大
   pageRate(lv) { const g = gOf(lv); return { soul: Math.round(60 + g), silver: Math.round(100 * g), skillbook: 2 }; }, // v0.92 殘頁也可換技能書 1:2
-  dyes: [['月白', '#dcd6c8'], ['墨黑', '#2c2a30'], ['竹青', '#4f7a5a'], ['緋紅', '#a83a34'], ['靛藍', '#2f4a7a'], ['杏黃', '#c8a050'], ['藕荷', '#a888a8'], ['鴉青', '#3a4a5a'], ['赭石', '#8a5a3a'], ['霜灰', '#9aa2aa'], ['胭脂', '#c86a7a'], ['松綠', '#2e5a4a']],
-  dyePrice(i) { return 20000 * (i + 1); }
 };
 function shopInit(st) {
   if (!st.shop) st.shop = {};
   for (const k of ['soul']) if (st.shop[k] === undefined) { st.shop[k] = GAME.shop[k].batch(st.lv); st.shop[k + 'T'] = GAME.shop[k].every; }
-  if (!st.dyes) st.dyes = [];
-  if (!st.dye) st.dye = {};
+  // v0.96.4 染坊刪除（角色圖改過、舊染坊沒用了）：已買顏色照原價退銀兩，紀錄留 st.dyeRefund，只退一次
+  if (!st.dyeRefundDone) {
+    const owned = [...new Set(Array.isArray(st.dyes) ? st.dyes.filter(i => Number.isInteger(i) && i >= 0 && i < 12) : [])];
+    if (owned.length) { const silver = owned.reduce((a, i) => a + 20000 * (i + 1), 0); st.silver = (st.silver || 0) + silver; st.dyeRefund = { n: owned.length, silver }; }
+    st.dyeRefundDone = true;
+  }
+  delete st.dyes; delete st.dye;
 }
 function shopTick(st, dt) {
   if (!st.shop) return;
@@ -8363,13 +8361,6 @@ function exchangePage(st, kind, n) {
   if (kind === 'skillbook') { const v = rate.skillbook * n; st.mats['技能書'] = (st.mats['技能書'] || 0) + v; return { pages: n, skillbook: v }; } // v0.92 舊存檔囤的殘頁可換技能書
   const v = rate.silver * n; st.silver += v; return { pages: n, silver: v };
 }
-function buyDye(st, i) {
-  shopInit(st);
-  if (!GAME.shop.dyes[i] || st.dyes.includes(i) || st.silver < GAME.shop.dyePrice(i)) return false;
-  st.silver -= GAME.shop.dyePrice(i); st.dyes.push(i);
-  return true;
-}
-function setDye(st, w, i) { shopInit(st); if (i === null || i === undefined) delete st.dye[w]; else if (st.dyes.includes(i)) st.dye[w] = i; else return false; return true; }
 // 回報後等新懸賞的那一格：花銀兩立刻貼出來
 function postBounty(st, i) {
   const b = st.bounty && st.bounty.list[i], c = GAME.shop.postNow(st.lv);
@@ -8973,7 +8964,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fateBondState, fateBondsActive, fateBondFx, fateBondFxText, fateBondText, fateBondSnapshot, fateBondDiff, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, exchangePage, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
-  itemPrice, skillUpCost, upgradeSkill, skillVarOf, variantOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, buyDye, setDye, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
+  itemPrice, skillUpCost, upgradeSkill, skillVarOf, variantOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
   zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
   useBuff, buyItem, canCraft, craftItem, genRequest, fillBoard, turnIn, rerollRequest, MAT_LV,
   mainStep, mainProgress, mainClaim, mainCanSkip, featureOpen, mainBegin, storyEpilogueVisible,
@@ -10134,7 +10125,7 @@ const READY = new Set(['弓', '扇']); // 待命就是備戰的樣子：弓拉�
 const POSE_P = { idle: 0, walk: 0, sit: 0, atk0: -.6, atk1: 1, atk2: 1.15 };
 function playerFrame(w, pose, f) {
   const look = WLOOK[w] || WLOOK['銀'], item = GAME.weapons[w].item, WD = WDRAW[item] || WDRAW['長劍'];
-  const dye = st.dye && st.dye[w] !== undefined && GAME.shop.dyes[st.dye[w]], robe = dye ? dye[1] : look[0], pal = { o: OL, h: look[1], H: tint(look[1], 1.6), t: look[2], s: '#f2d2ae', S: '#d6a986', e: '#1d1a17', w: '#ece4d4', r: robe, R: tint(robe, .72), l: tint(robe, 1.18), b: look[2], p: '#3a3530', k: '#2a2420',
+  const robe = look[0], pal = { o: OL, h: look[1], H: tint(look[1], 1.6), t: look[2], s: '#f2d2ae', S: '#d6a986', e: '#1d1a17', w: '#ece4d4', r: robe, R: tint(robe, .72), l: tint(robe, 1.18), b: look[2], p: '#3a3530', k: '#2a2420',
     d: tint(look[1], .66), E: '#ffffff', i: mixC('#1d1a17', look[2], .45), c: '#eba48e', m: '#a85a50', W: '#cfc6b4', B: tint(look[2], .72), T: tint(look[2], .72) };
   const Q = SC.Q, [c, x] = mkCv(PO.w * Q, PO.h * Q), bob = pose === 'walk' ? (f & 1) : pose === 'idle' ? (f & 1) : 0, sit = pose === 'sit' ? 3 : 0;
   x.scale(Q, Q); PFINE = true;
@@ -10421,7 +10412,7 @@ function sceneUpdate(dt) {
   if (SC.lost || (SC.checkT <= 0 && !sceneArtOk())) sceneRefreshArt();
   if (SC.checkT <= 0) SC.checkT = 1;
   const key = sceneKey(); if (key !== SC.key) sceneBuild(key);
-  const pkey = st.weapon + ':' + (st.dye ? st.dye[st.weapon] : ''); // 換武器或染色都要重畫
+  const pkey = st.weapon; // 換武器重畫
   if (SC.pw !== pkey) { SC.pw = pkey; SC.pf = playerFrames(st.weapon); }
   if (st.inTown) { townUpdate(dt); return; } // v0.30 主城：不打怪，主角站在街上
   const P = SC.pl, mode = rt.mode, mobs = rt.mobs || [], byUid = new Map(mobs.map(m => [m.uid, m]));
@@ -12260,6 +12251,13 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.96.4', d: '2026-12-28', items: [
+    '外觀染坊刪除：角色圖改過、舊染坊沒用了，染色功能整組拿掉，商店「外觀」區只留皮膚（武器皮膚／主城裝飾）',
+    '已買過顏色的照原價退銀兩（每種 20,000×序號），退款紀錄寫在商店外觀區，只退一次',
+  ] },
+  { v: '0.96.3', d: '2026-12-28', items: [
+    '靈寵加成明細搬家：出戰被動、收藏加成、靈寵加成合計從商店靈寵閣移到「圖鑑」的靈寵圖鑑上方，商店只留抽靈寵',
+  ] },
   { v: '0.96.2', d: '2026-12-28', items: [
     '行囊分解綁定上面分類：選「能穿的」時，下面分解按鈕的件數和收益只算能穿的，其他武器的裝備不算進去；選「全部」才全部一起算。實際分解也照分類，不只預覽',
     '分解按鈕會寫明範圍（例如「分解慧能穿的 0 件」），換分類會取消原本的分解確認，不會誤按',
@@ -13772,10 +13770,6 @@ function martPanel() {
     '<div class="ctl"><button data-pagex="silver" data-n="1"' + (pagesHave >= 1 ? '' : ' disabled') + '>換 1 張</button><button data-pagex="silver" data-n="10"' + (pagesHave >= 10 ? '' : ' disabled') + '>換 10 張</button></div></div>' +
     '<div class="itemrow">' + itemIcon(SP_ART.skillbook) + '<div><b>殘頁換技能書</b><small>1 張天御殘頁 → 技能書 +' + fmt(pr2.skillbook) + ' 本（目前技能書 ' + fmt(st.mats['技能書'] || 0) + ' 本）</small></div>' +
     '<div class="ctl"><button data-pagex="skillbook" data-n="1"' + (pagesHave >= 1 ? '' : ' disabled') + '>換 1 張</button><button data-pagex="skillbook" data-n="10"' + (pagesHave >= 10 ? '' : ' disabled') + '>換 10 張</button></div></div></div>';
-  const cur = st.dye[st.weapon];
-  h += '<div class="sec"><h3>外觀染坊</h3><ul class="txlist"><li>買下的顏色每把武器都能用。</li><li>換顏色不用錢，只改外觀，不影響戰力。</li><li>目前：' + wName(st.weapon) + (cur !== undefined ? '・' + S.dyes[cur][0] : '・原色') + '</li></ul><div class="dyes">' +
-    '<button data-dye="-1" class="' + (cur === undefined ? 'on' : '') + '"><i style="background:' + (WLOOK[st.weapon] || WLOOK['銀'])[0] + '"></i>原色<small>不用錢</small></button>' +
-    S.dyes.map(([n, c], i) => { const own = st.dyes.includes(i), pr = S.dyePrice(i); return '<button data-dye="' + i + '" class="' + (cur === i ? 'on' : '') + '"' + (!own && st.silver < pr ? ' disabled' : '') + '><i style="background:' + c + '"></i>' + n + '<small>' + (own ? (cur === i ? '使用中' : '換上') : fmt(pr)) + '</small></button>'; }).join('') + '</div></div>';
   return h;
 }
 function refinePanel() {
@@ -13881,7 +13875,7 @@ function payPanel() {
   h += petGachaHtml(); // v0.86 靈寵閣抽卡移入商店
   // 外觀
   const curW = skinOf(st, 'weapon'), curT = skinOf(st, 'town');
-  h += '<div class="sec" style="margin-top:14px"><h3>外觀</h3><ul class="txlist"><li>純外觀、零戰力。</li><li>武器皮膚適用全部 20 把，每把分別裝。</li></ul><div class="kv2"><span class="k">目前' + wName(st.weapon) + '</span><span class="v">' + (curW ? curW.name : '原色') + '</span><span class="k">主城裝飾</span><span class="v">' + (curT ? curT.name : '無') + '</span></div></div>';
+  h += '<div class="sec" style="margin-top:14px"><h3>外觀</h3><ul class="txlist"><li>純外觀、零戰力，只留皮膚。</li><li>武器皮膚適用全部 20 把，每把分別裝。</li>' + (st.dyeRefund ? '<li>染坊已刪除：已買的 ' + st.dyeRefund.n + ' 種顏色照原價退銀兩 ' + fmt(st.dyeRefund.silver) + '（紀錄保留在這裡）。</li>' : '') + '</ul><div class="kv2"><span class="k">目前' + wName(st.weapon) + '</span><span class="v">' + (curW ? curW.name : '原色') + '</span><span class="k">主城裝飾</span><span class="v">' + (curT ? curT.name : '無') + '</span></div></div>';
   for (const s of GP.skins) {
     const own = P.skins.owned.includes(s.id), equipped = s.kind === 'weapon' ? (curW && curW.id === s.id) : (curT && curT.id === s.id);
     h += '<div class="itemrow">' + itemIcon(s.kind === 'weapon' ? 'w' + String(Object.keys(GAME.weapons).indexOf(st.weapon) + 1).padStart(2, '0') : 'bg-ch1') + '<div><b>' + s.name + '<em>' + (s.kind === 'weapon' ? '武器皮膚' : '主城裝飾') + '</em></b><small>' + s.desc + '</small></div>' +
@@ -13949,6 +13943,12 @@ function renderPetChip() {
   if (el.innerHTML !== html) el.innerHTML = html;
   el.classList.remove('hidden');
 }
+function petBonusHtml(PF) { // v0.96.3 靈寵加成明細：圖鑑靈寵分頁上方（商店不再顯示）
+  return '<div class="kv2"><span class="k">出戰中</span><span class="v">' + (PF.activeName ? '「' + PF.activeName + '」' : '還沒有出戰靈寵') + '</span></div>' +
+    (PF.activeName ? '<div class="txsub">出戰被動</div>' + fxRowsHtml(petFxRows(PF.active)) : '') +
+    '<div class="txsub">收藏加成（未出戰每隻 10%，每項封頂 +2.0%）</div>' + (petFxRows(PF.collection).length ? fxRowsHtml(petFxRows(PF.collection)) : '<p class="note">尚無收藏加成。</p>') +
+    '<div class="txsub">靈寵加成合計</div>' + (petFxRows(PF.total).length ? fxRowsHtml(petFxRows(PF.total).map(r => [r[0], r[1], true])) : '<p class="note">尚無加成。</p>');
+}
 function petGachaHtml() { // v0.86 商店內的靈寵閣抽卡區
   const P = petEnsure(st), PF = petStateFx(st);
   let h = '<div class="sec" style="margin-top:14px"><h3>靈寵閣（抽靈寵）</h3></div>';
@@ -13959,11 +13959,7 @@ function petGachaHtml() { // v0.86 商店內的靈寵閣抽卡區
     '<p class="note">' + petPityText() + '</p><ul class="txlist"><li>同檔內每隻等機率；十連保底 ☆4 以上至少一隻。</li><li>免費約每週 10–15 顆玉，約 6–9 週一次硬保底。</li></ul>' +
     '<div class="fpull"><button class="btn" data-petpull="1"' + (P.jade >= 1 ? '' : ' disabled') + '>單抽<small>1 顆靈契玉' + (P.jade >= 1 ? '' : '（還差 ' + (1 - P.jade) + ' 顆）') + '</small></button>' +
     '<button class="btn" data-petpull="10"' + (P.jade >= 10 ? '' : ' disabled') + '>十連<small>10 顆靈契玉・保底 ☆4 以上' + (P.jade >= 10 ? '' : '（還差 ' + (10 - P.jade) + ' 顆）') + '</small></button></div>' +
-    '<div class="kv2"><span class="k">已收集</span><span class="v">' + PF.ownedCount + '／' + GAME.pet.list.length + ' 隻</span>' +
-    '<span class="k">出戰中</span><span class="v">' + (PF.activeName ? '「' + PF.activeName + '」' : '還沒有出戰靈寵') + '</span></div>' +
-    (PF.activeName ? '<div class="txsub">出戰被動</div>' + fxRowsHtml(petFxRows(PF.active)) : '') +
-    '<div class="txsub">收藏加成（未出戰每隻 10%，每項封頂 +2.0%）</div>' + (petFxRows(PF.collection).length ? fxRowsHtml(petFxRows(PF.collection)) : '<p class="note">尚無收藏加成。</p>') +
-    '<div class="txsub">靈寵加成合計</div>' + (petFxRows(PF.total).length ? fxRowsHtml(petFxRows(PF.total).map(r => [r[0], r[1], true])) : '<p class="note">尚無加成。</p>') + '</div>';
+    '<p class="note">出戰被動、收藏加成與靈寵加成合計，移到「圖鑑」的靈寵圖鑑上方看。</p></div>';
   if (petLast) h += '<div class="sec"><h3>上次抽到的</h3><div class="flast">' + petLast.map(r =>
     '<div' + (r.rarity >= 4 ? ' class="goldrow"' : '') + '><span class="fst" style="color:' + PET_C[r.rarity] + '">☆' + r.rarity + '</span> ' + r.name +
     '<small>' + (r.isNew ? '新' : '重複，碎片 +' + r.shards + '（共 ' + r.shardsTotal + '）') + (r.viaHard ? '・硬保底' : r.viaSoft ? '・軟保底' : '') + (r.viaTen ? '・十連保底' : '') + '</small><div class="petfx"><span class="fxlab">被動</span>：' + petFxHtml(petFxOf(petById(r.id), (petEnsure(st).owned[r.id]||{}).star||1, (petEnsure(st).owned[r.id]||{}).lv||1)) + '</div></div>').join('') + '</div></div>';
@@ -14026,7 +14022,7 @@ function petCodexPanel() { // v0.87 靈寵圖鑑移至圖鑑頁：24隻全列，
   return '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">靈寵圖鑑</h3>' +
     '<div class="kv2"><span class="k">全部靈寵</span><span class="v">' + GAME.pet.list.length + ' 隻</span>' +
     '<span class="k">已收集</span><span class="v"><b>' + PF.ownedCount + '／' + GAME.pet.list.length + ' 隻</b></span></div>' +
-    '<ul class="txlist"><li>未擁有的顯示統一剪影與取得方式，獲得後才顯示樣式。</li><li>出戰、升星、餵食在主畫面「靈寵」。</li></ul></div>' + petCards('codex');
+    '<ul class="txlist"><li>未擁有的顯示統一剪影與取得方式，獲得後才顯示樣式。</li><li>出戰、升星、餵食在主畫面「靈寵」。</li></ul>' + petBonusHtml(PF) + '</div>' + petCards('codex');
 }
 function petPullShow(n) {
   const P = petEnsure(st);
@@ -15558,7 +15554,6 @@ document.addEventListener('click', ev => {
   if (t.dataset.bpost !== undefined) { if (postBounty(st, +t.dataset.bpost)) { toast('新的懸賞令貼出來了'); save(); } renderAll(); return; }
   if (t.dataset.pagex) { const r = exchangePage(st, t.dataset.pagex, +t.dataset.n); if (r) { const txt = '天御殘頁 -' + r.pages + ' 張，換到' + (r.soul ? '精魄 +' + fmt(r.soul) : r.skillbook ? '技能書 +' + fmt(r.skillbook) + ' 本' : '銀兩 +' + fmt(r.silver)); toast(txt); addLog('<span class="k-gold">萬寶齋兌換：' + txt + '</span>'); save(); } renderAll(); return; }
   if (t.dataset.mart) { const n = +t.dataset.n; if (buyShop(st, t.dataset.mart, n)) { toast('買了' + (t.dataset.mart === 'soul' ? '精魄' : '天御殘頁') + ' ×' + n); save(); } renderAll(); return; }
-  if (t.dataset.dye !== undefined) { const i = +t.dataset.dye; if (i < 0) setDye(st, st.weapon, null); else if (st.dyes.includes(i)) setDye(st, st.weapon, i); else if (buyDye(st, i)) { setDye(st, st.weapon, i); toast('買下' + GAME.shop.dyes[i][0] + '，已經換上'); } save(); renderAll(); return; }
   if (t.dataset.skup !== undefined) {
     const w = t.dataset.skw, i = +t.dataset.skup, choice = t.dataset.skvar === undefined ? undefined : +t.dataset.skvar;
     const s = GAME.skills[w] && GAME.skills[w][i], ml = masteryOf(st, w, i)[0];
