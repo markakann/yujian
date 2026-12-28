@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.5.0</title>
+<title>天星界・御劍者 v1.5.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -834,6 +834,7 @@ body{min-height:0;padding:0}
 .fn .fi{width:44px;height:44px;border-radius:22px;background:#121315bf;border:1px solid #c9a45c59;display:flex;align-items:center;justify-content:center}
 .fn.on .fi{border-color:var(--gold);background:#2a2416e6}
 .fn .fnl{font-size:10.5px;line-height:1.3;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000}
+.fn.locked,.tabs button.locked{opacity:.55} /* v1.5.1 命格未開放：入口灰掉標未開，點開講明開放時機 */
 .logtk{position:absolute;left:10px;bottom:10px;z-index:4;width:calc(100% - 120px);display:flex;flex-direction:column;gap:1px;text-align:left;font-size:11px;line-height:1.45;color:var(--muted)}
 .logtk div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000,0 0 3px #000}
 .logtk div:last-child{color:var(--text)}
@@ -1146,7 +1147,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.5.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.5.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -7593,17 +7594,66 @@ function mainProgress(st) {
   return { cur: Math.min(cur, need), need, done: cur >= need, raw: cur };
 }
 function mainCanSkip(st) { const s = mainStep(st); return !!s && st.lv >= s.lv + 3; }
+// v1.5.1 一鍵略過（美加：偵測玩家已越過主線劇情可略過，改一鍵略過，每次最多到該章節結束）
+// 偵測照既有門檻：玩家等級 >= 目前步驟建議等級 +3。預估照等級連續可略過幾小步（ready 確認小步算可回報）；
+// 實際執行時已完成目標的步驟照常全額回報，所以可能比預估多，但絕不跨章。
+function mainSkipInfo(st) {
+  const C = mainCh(st), s = mainStep(st);
+  if (!s || (st.main && st.main.done)) return { can: false, chapter: C.chapter, ch: (st.main && st.main.ch) || 0, count: 0, remaining: 0, toChapterEnd: false };
+  let count = 0;
+  for (let i = st.main.step; i < C.steps.length; i++) {
+    const x = C.steps[i];
+    if (st.lv >= x.lv + 3 || x.goal.type === 'ready') count++;
+    else break;
+  }
+  const stop = C.steps[st.main.step + count] || null;
+  return { can: mainCanSkip(st), chapter: C.chapter, ch: st.main.ch || 0, lv: st.lv, stepLv: s.lv, needLv: s.lv + 3,
+    title: s.title, count, remaining: C.steps.length - st.main.step, toChapterEnd: !stop,
+    stopTitle: stop ? stop.title : null, stopLv: stop ? stop.lv : null };
+}
+// 一鍵略過：連續回報/略過目前章節內可略過的步驟，最多到本章結束就停（不跨章，下章要再按一次）。
+// 略過的步驟照既有規則只拿一半銀兩；已完成目標的步驟全額；功績、功能解鎖、命盤開啟、章末擇器令照常。
+function mainSkipChapter(st, rt) {
+  if (!mainCanSkip(st)) return null;
+  const ch0 = st.main.ch || 0, C = mainCh(st), results = [];
+  const got = { silver: 0, exp: 0, items: {}, mats: {}, token: 0, merit: 0, pages: 0, fate: 0, gearNames: [], books: [] };
+  let chapterEnd = null;
+  while (!st.main.done && (st.main.ch || 0) === ch0) {
+    const s = mainStep(st); if (!s) break;
+    const p = mainProgress(st);
+    if (!p.done && !mainCanSkip(st)) break; // 等級追上這一步就停，不硬跳
+    const readyStep = s.goal.type === 'ready';
+    const r = mainClaim(st, rt, !p.done || readyStep, readyStep); if (!r) break; // 確認小步照略過獎勵，實質已完成目標全額
+    results.push(r);
+    got.silver += r.got.silver || 0; got.exp += r.got.exp || 0; got.merit += r.got.merit || 0;
+    got.pages += r.got.pages || 0; got.fate += r.got.fate || 0; got.token += r.got.token || 0;
+    for (const k in r.got.items || {}) got.items[k] = (got.items[k] || 0) + r.got.items[k];
+    for (const k in r.got.mats || {}) got.mats[k] = (got.mats[k] || 0) + r.got.mats[k];
+    if (r.got.gear) got.gearNames.push(r.got.gear + (r.got.gearTier ? '（' + gearTierNameOf(r.got.gearTier) + '・' + (GAME.gear.quality[r.got.gearQ] || {}).name + '）' : ''));
+    if (r.got.book) got.books.push(r.got.book);
+    if (r.chapterEnd) { chapterEnd = r.chapterEnd; break; } // 最多到該章節結束
+  }
+  if (!results.length) return null;
+  const ns = st.main.done ? null : mainStep(st);
+  return { results, count: results.length, skipped: results.filter(r => r.skipped).length,
+    completed: results.filter(r => !r.skipped).length, got, chapter: C, chapterEnd,
+    unlocks: results.filter(r => r.step.unlock).map(r => r.step.unlockText),
+    logs: results.filter(r => r.step.log).map(r => r.step.log),
+    stopTitle: chapterEnd ? null : (ns ? ns.title : null), stopLv: chapterEnd ? null : (ns ? ns.lv : null) };
+}
 function mainTick(st, rt, dt) {
   const s = mainStep(st); if (!s || s.goal.type !== 'survive') return;
   if (rt.mode === 'down' || rt.tower || st.zone !== s.goal.zone) st.main.surv = 0; // 重傷、進塔或離開就重新計算
   else st.main.surv += dt;
 }
 // 回報主線；skip 是等級遠超過建議等級時直接略過
-function mainClaim(st, rt, skip) {
+// forceSkip（v1.5.1 一鍵略過的確認/回報小步）：目標雖是 ready 自動完成，獎勵照略過算（只一半銀兩），
+// 不然高等玩家略過低章會靠確認小步領到照目前等級放大的全額經驗
+function mainClaim(st, rt, skip, forceSkip) {
   const s = mainStep(st), p = mainProgress(st);
   if (!s || (!p.done && !(skip && mainCanSkip(st)))) return null;
   const R = s.reward, got = { silver: 0, exp: 0, items: {}, mats: {}, token: 0 };
-  if (p.done) {
+  if (p.done && !forceSkip) {
     if (s.goal.type === 'collect') st.mats[s.goal.mat] -= s.goal.n;
     got.silver = R.silver;
     { const rawExp = expRef(st.lv) * (R.expPct || 0) + (st.main.expFrac || 0); // v1.1.0 經驗拆小步：小數結轉，合計與拆之前一致（同等級領完誤差 <1）
@@ -7634,7 +7684,7 @@ function mainClaim(st, rt, skip) {
     mainBegin(st);
     // v1.1.0 超額進度結轉下一小步（同一段、同型別）：還沒回報就多打的擊倒數/多巡守的秒數不白費
     const ns = mainStep(st);
-    if (skip || !ns || ns.orig !== s.orig) delete st.main.carry;
+    if (skip || forceSkip || !ns || ns.orig !== s.orig) delete st.main.carry;
     else if (s.goal.type === ns.goal.type && (QUEST_DIFF.includes(s.goal.type) || s.goal.type === 'survive')) {
       const excess = Math.max(0, (p.raw || 0) - p.need);
       if (excess > 0) st.main.carry = { type: ns.goal.type, n: excess }; else delete st.main.carry;
@@ -7644,7 +7694,7 @@ function mainClaim(st, rt, skip) {
     } else if (carryBefore && carryBefore.type === ns.goal.type) st.main.carry = carryBefore;
     else delete st.main.carry;
   }
-  return { step: s, got, skipped: !p.done, chapterEnd };
+  return { step: s, got, skipped: !p.done || !!forceSkip, chapterEnd };
 }
 function featureOpen(st, f) {
   if (!st.main || !st.main.gated || (st.main.ch || 0) > 0) return true;
@@ -7842,6 +7892,9 @@ function fateOpenCheck(st) {
 }
 function fateCanOpen(st) { const s = mainStep(st); return !!(st.fate && !st.fate.open && s && s.goal.type === 'fate'); }
 function fateOpen(st) { if (!fateCanOpen(st)) return false; st.fate.open = true; return true; }
+// v1.5.1 尋命開放時機（美加：還沒到鳳城不應該開放尋命）：主線第二章走到鳳城〈尋命〉那一步（可開盤）或已開盤才算開放；
+// 在那之前入口鎖定講明、尋命不能抽（fatePull 本來就擋未開盤），新手十連/免費次數照舊先存著
+function fateUnlocked(st) { return !!(st && st.fate && (st.fate.open || fateCanOpen(st))); }
 // 命盤格子：打開時 2 格，第三、四、五章各 +1
 function fateSlots(st) {
   if (!st.fate || !st.fate.open) return 0;
@@ -9627,6 +9680,7 @@ function rewardLines(got) {
   if (got.fateStar) a.push('☆' + got.fateStar + ' 命格一張');
   if (Array.isArray(got.fate)) for (const x of got.fate) a.push('☆' + x.star + ' 命格「' + GAME.fate.list[x.k].name + '」' + (x.to === 'merge' ? '（合成' + (x.up ? '，升到 ☆' + x.up : '') + '）' : x.to === 'dust' ? '（分解成命塵）' : '（新）'));
   if (got.book) a.push('招式書 ' + got.book); // v0.92 學招的書叫招式書
+  for (const bname of got.books || []) a.push('招式書 ' + bname); // v1.5.1 一鍵略過彙總多本
   if (got.dust) a.push('命塵 +' + num(got.dust));
   if (got.streak) a.push('連續獎勵：' + got.streak.item + ' ×' + got.streak.n);
   if (got.boost) a.push('門潮加速券 +' + got.boost + ' 張');
@@ -9641,13 +9695,13 @@ function rewardTextOf(got) { return rewardLines(got).join('、'); }
 
 if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf, dailyEnsure, dailyGrant, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, countryById, countryOfChapter, countryOfZone, countryOfCity, countryChapters, countryCities, countryOpen, worldCountry, worldCountryOpen, specialMapOpen, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
   GAME, saveCodeOf, parseSaveCode, saveSummaryOf, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
-  newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fateBondState, fateBondsActive, fateBondFx, fateBondFxText, fateBondText, fateBondSnapshot, fateBondDiff, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
+  newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateUnlocked, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fateBondState, fateBondsActive, fateBondFx, fateBondFxText, fateBondText, fateBondSnapshot, fateBondDiff, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, exchangePage, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
   itemPrice, skillUpCost, upgradeSkill, skillVarOf, variantOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
   zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
   useBuff, buyItem, canCraft, craftItem, genRequest, fillBoard, turnIn, rerollRequest, MAT_LV,
-  mainStep, mainProgress, mainClaim, mainCanSkip, featureOpen, mainBegin, storyEpilogueVisible, fmtShort, fmtExact,
+  mainStep, mainProgress, mainClaim, mainCanSkip, mainSkipInfo, mainSkipChapter, featureOpen, mainBegin, storyEpilogueVisible, fmtShort, fmtExact,
   freshState, genGear, gearName, gearBase, gearTier, gearTierOfLv, gearTierName, inheritAffix, inheritCost, gearDropFor, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
   receiveGear, bestGear, ensureWeaponGear, reviveCost, revive, tierFx, tierLine, mainCh,
   exploreOf, explored, zoneLvOk, zoneExploreOk, placesDone, drinkItem, placeOf, placeProgress, chapterProgress, countryProgress, hiddenSpotById, hiddenRevealed, hiddenClaimed, hiddenReady, hiddenReward, hiddenClaim, newSecret, secretEnsure, secretTick, secretEnter, secretGap,
@@ -10139,7 +10193,11 @@ function showSaveSummary(title, ex) { const el = $('#saveSummary'); if (el) el.i
 // v0.29 主城
 const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '招式書', tower: '上天陰塔', fate: '尋命', pet: '靈寵閣・抽靈寵在商店' };
 const TOWN_SHORT = { quest: '委託', shop: '藥鋪', mart: '雜貨', book: '書肆', tower: '天陰塔', fate: '尋命', pet: '靈寵閣' };
-function townOpen(k) { if (k === 'fate') { fateTab = 'pull'; openSheet('fate'); } else { townTab = k; openSheet('quest'); } }
+function townOpen(k) {
+  if (!st.inTown) { renderTown(); toast('主城 NPC 要進主城才找得到，城外不會走過去找人', 1, 3200); return; } // v1.5.1 城郊不觸發主城 NPC 尋路/開啟
+  if (k === 'fate') { fateTab = fateUnlocked(st) ? 'pull' : 'board'; openSheet('fate'); } // v1.5.1 未到鳳城〈尋命〉：開鎖定說明，不進尋命抽卡
+  else { townTab = k; openSheet('quest'); }
+}
 function cityNpc(k) { const C = st.inTown && cityById(st.inTown); return C ? C.npcs.find(n => n.k === k) : null; }
 // 店裡、巡守司頁面最上面那塊：在哪座城就換成哪座城的人，底下那句照主線走到哪裡說
 function cityHdr(k, N, bg, fg, line) {
@@ -10155,16 +10213,16 @@ function cityLockText(c) { return c.id === 'fc' ? '主線第二章走到鳳城�
 function renderTown() {
   const f = $('#field'), el = $('#town'), id = st.inTown;
   f.classList.toggle('intown', !!id);
-  if (!id) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  if (!id) { el.classList.add('hidden'); el.innerHTML = ''; delete el.dataset.k; return; } // v1.5.1 出城清掉主城 NPC 列與快取，城郊不留可點的 NPC
   const C = cityById(id), z = zoneById(st.zone), scn = !!SC.on;
-  const k = id + ':' + (st.main.ch || 0) + ':' + !!(st.fate && st.fate.open) + ':' + st.zone + ':' + scn;
+  const k = id + ':' + (st.main.ch || 0) + ':' + fateUnlocked(st) + ':' + st.zone + ':' + scn;
   if (el.dataset.k === k && !el.classList.contains('hidden')) return;
   el.dataset.k = k; el.classList.toggle('scn', scn);
   if (scn) // v0.30 像素主城：人站在畫面上，點人就開；底下一條按鈕列（出城、地圖、六攤的捷徑）
     el.innerHTML = '<div class="twbar"><div class="twtop"><b>' + C.name + '</b><span>' + C.sub + '・選一個人走過去</span><button class="tbtn" data-leave="1">出城</button><button class="tbtn" data-t="map">地圖</button></div><div class="twchips">' +
-      C.npcs.map(n => '<button data-npc="' + n.k + '"><span class="seal">' + n.seal + '</span>' + TOWN_SHORT[n.k] + '</button>').join('') + '</div></div>';
+      C.npcs.map(n => { const lk = n.k === 'fate' && !fateUnlocked(st); return '<button data-npc="' + n.k + '"' + (lk ? ' class="locked"' : '') + '><span class="seal">' + n.seal + '</span>' + TOWN_SHORT[n.k] + (lk ? '・未開' : '') + '</button>'; }).join('') + '</div></div>';
   else el.innerHTML = '<div class="twhd"><b>' + C.name + '</b><span>' + C.sub + '</span></div>' +
-    C.npcs.map(n => '<button class="twnpc" data-npc="' + n.k + '"><span class="seal">' + n.seal + '</span><b>' + n.name + '<small>' + n.title + '</small></b><i>' + dlgFill(citySay(st, n)) + '</i><span class="what">' + TOWN_WHAT[n.k] + '</span></button>').join('') +
+    C.npcs.map(n => { const lk = n.k === 'fate' && !fateUnlocked(st); return '<button class="twnpc' + (lk ? ' locked' : '') + '" data-npc="' + n.k + '"><span class="seal">' + n.seal + '</span><b>' + n.name + '<small>' + n.title + '</small></b><i>' + dlgFill(citySay(st, n)) + '</i><span class="what">' + (lk ? '未開放・主線第二章到鳳城〈尋命〉開放' : TOWN_WHAT[n.k]) + '</span></button>'; }).join('') +
     '<div class="twact"><button class="btn" data-leave="1">出城・回到「' + z.name + '」</button><button class="btn ghost" data-t="map">打開地圖</button></div>';
   el.classList.remove('hidden'); if (!scn) el.scrollTop = 0;
 }
@@ -10984,7 +11042,7 @@ function paintSceneBg(name) {
 function chapBgName(chId) { const i = GAME.chapters.findIndex(c => c.id === chId); return i >= 0 ? 'bg-ch' + (i + 1) : null; }
 function sceneBuild(key) {
   if (st.inTown) { SC.key = key; townBuild(st.inTown); return; }
-  SC.npcs = [];
+  SC.npcs = []; SC.townC = null; // v1.5.1 城外場景不留主城 NPC/廣場座標，城郊不觸發主城 NPC 尋路
   SC.key = key; SC.water = []; SC.props = []; SC.ents.clear(); SC.wand = []; SC.fx = []; SC.txt = []; SC.amb = [];
   let B, seed = strHash(key);
   if (rt.tower) B = towerBiome(towerById(rt.tower.id));
@@ -11987,7 +12045,7 @@ function townSafe() {
   return { t: t + 4, b: on(bar) ? R0.bottom - bar.getBoundingClientRect().top + 4 : 0, l: on(sl) ? sl.getBoundingClientRect().right - R0.left : 0, r: on(sr) ? R0.right - sr.getBoundingClientRect().left : 0 };
 }
 function townUpdate(dt) {
-  const P = SC.pl; if (!P) return;
+  const P = SC.pl; if (!P || !st.inTown) return; // v1.5.1 不在主城不跑 NPC 尋路（城郊不觸發）
   if ((SC.safeT -= dt) <= 0) { SC.safeT = .5; SC.safe = townSafe(); }
   P.atk = 0; P.hurt = 0;
   let walking = false;
@@ -12032,13 +12090,14 @@ function townHit(cx, cy) {
 }
 // 走去找那一攤的人：先回廣場再過去（不會穿過別的店），走到了才打開
 function townWalk(k) {
+  if (!st.inTown || !SC.on) return false; // v1.5.1 城郊/城外不觸發主城 NPC 尋路：人要在主城裡，點 NPC 才走過去
   const P = SC.pl, n = (SC.npcs || []).find(q => q.k === k); if (!P || !n) return false;
   const side = n.x > SC.townC[0] ? -1 : 1, tx = n.x + side * 17, ty = n.y + 4, C = SC.townC; // 停在那個人前面一步，不會疊在一起
   const far = Math.hypot(P.x - tx, P.y - ty) > 30;
   P.path = far && Math.hypot(P.x - C[0], P.y - C[1]) > 20 ? [[C[0], C[1]], [tx, ty]] : [[tx, ty]];
   P.goal = n; return true;
 }
-function townArrive(n) { if (typeof townOpen === 'function') townOpen(n.k); }
+function townArrive(n) { if (!st.inTown) return; if (typeof townOpen === 'function') townOpen(n.k); } // v1.5.1 走到一半出城，不在城外打開 NPC
 
 /* ----- 開關、尺寸、主迴圈 ----- */
 function sceneSize() {
@@ -13003,6 +13062,14 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.5.1', d: '2026-12-28', items: [
+    '尋命開放時機修正：還沒走到鳳城之前，尋命不再開放——命格入口改顯示「命格・未開」、天霖市星盤館標「尋命・未開」，點下去會講明主線第二章到鳳城〈尋命〉才開放；已經存著的免費尋命次數不會不見，開盤後照用',
+    '城郊尋路修正：在天霖城郊（或其他主城外）不會再觸發主城 NPC 的尋路——主城 NPC 要進主城才找得到，城外點到也不會隔空走過去開對話',
+    '主線一鍵略過：偵測到你等級已越過目前主線（等級到建議等級 +3），主畫面主線條和任務詳情會出現「一鍵略過」，不用再一步一步按',
+    '一鍵略過每次最多到該章節結束，不會跨章（下一章要再按一次）；如果後面的步驟等級追上來，會停在那一步之前，不硬跳',
+    '按下去先跳確認窗講清範圍和獎勵：略過的步驟（含確認／回報小步）只拿一半銀兩、不拿經驗與物品，目標已完成的步驟照常全額；功績、功能解鎖、命盤開啟、章末擇器令照常給，劇情日誌照常記下可重看',
+    '略過完跳彙總窗：共處理幾小步、略過幾步、完成回報幾步、停在哪裡、獎勵逐項列好，不用自己算',
+  ] },
   { v: '1.5.0', d: '2026-12-28', items: [
     '手機版階級入口補上了：主畫面下方（角色血條下面、招式欄上面）新增一條「階級」條，直接寫你目前的階級（例如玄夜上品）、功績多少／下一品要多少、還差多少，點下去看階級詳情',
     '屬性（角色）頁最上面也新增階級卡：目前階級、功績、下一品還差多少、位階加成逐項列好，點下去一樣看階級詳情（加成多少、功績怎麼拿、白銀考核都在裡面）',
@@ -14305,6 +14372,8 @@ function renderSecretBar() { // v0.38 秘境入口橫幅（戰鬥畫面上，限
   } else bar.classList.add('hidden');
 }
 function renderTabs() {
+  const fateLk = !fateUnlocked(st); // v1.5.1 命格入口未開放標記（主線第二章到鳳城〈尋命〉才開）
+  document.querySelectorAll('[data-t="fate"]').forEach(b => { b.classList.toggle('locked', fateLk); const lb = b.querySelector('.fnl'); if (lb) lb.textContent = fateLk ? '命格・未開' : '命格'; else { const dot = b.querySelector('.dot'); b.textContent = fateLk ? '命格・未開' : '命格'; if (dot) b.appendChild(dot); } b.setAttribute('aria-label', fateLk ? '命格，未開放，主線第二章到鳳城尋命開放' : '命格'); });
   document.querySelectorAll('#tabs button, .side .fn, .setbtn').forEach(b => {
     b.classList.toggle('on', b.dataset.t === tab);
     const dot = (b.dataset.t === 'quest' && (questReady() || (featureOpen(st, 'board') && st.board.some(r => (st.mats[r.mat] || 0) >= r.n)))) || (b.dataset.t === 'gear' && gearHint()) || (b.dataset.t === 'sword' && forgeReady()) || (b.dataset.t === 'fate' && fateHint()) || (b.dataset.t === 'stats' && pointsFree(st, st.weapon) > 0) || (b.dataset.t === 'skill' && bookHint()) || (b.dataset.t === 'quest' && towerOpen(st) && !GAME.towers.some(T => towerBest(st, T.id) > 0)) || (b.dataset.t === 'codex' && codexReady()) || (b.dataset.t === 'daily' && dailyHint(st)) || (b.dataset.t === 'pay' && payHint(st)) || (b.dataset.t === 'pet' && petHint()) || (b.dataset.t === 'map' && (hiddenReady(st).length > 0 || !!(st.secret && st.secret.portal))) || (b.dataset.t === 'settings' && changelogSeen() !== GAME.meta.version);
@@ -14368,7 +14437,7 @@ function renderPanel() {
     if (!co.chapters.includes(viewChap)) viewChap = co.chapters[0];
     if (co.id !== countryOfZone(zoneById(st.zone)).id) h += '<p class="note" style="margin-bottom:8px">正在看' + co.name + '的地區。 <button class="btn ghost" data-mapview="here" style="padding:4px 12px">回到所在地區</button></p>';
     const coCities = countryCities(co);
-    h += '<h3 class="serif" style="font-size:14px;margin:4px 0 6px">' + co.name + '主城<span class="note" style="font-family:var(--sans);font-size:11.5px;margin-left:8px">買藥、招式書、委託、上天陰塔、尋命都在這裡</span></h3><div class="mapcity' + (coCities.length === 1 ? ' one' : '') + '">' + coCities.map(c => {
+    h += '<h3 class="serif" style="font-size:14px;margin:4px 0 6px">' + co.name + '主城<span class="note" style="font-family:var(--sans);font-size:11.5px;margin-left:8px">' + (fateUnlocked(st) ? '買藥、招式書、委託、上天陰塔、尋命都在這裡' : '買藥、招式書、委託、上天陰塔都在這裡；尋命主線第二章到鳳城〈尋命〉才開放') + '</span></h3><div class="mapcity' + (coCities.length === 1 ? ' one' : '') + '">' + coCities.map(c => {
       const open = cityOpen(st, c.id), here = st.inTown === c.id;
       return '<button data-city="' + c.id + '" class="' + (here ? 'on' : '') + '"' + (open && !here ? '' : ' disabled') + '>' + c.name + '<small>' + (here ? '你在這裡' : open ? c.sub : cityLockText(c)) + '</small></button>';
     }).join('') + '</div>';
@@ -15183,7 +15252,7 @@ function fateHint() { return !!(st.fate && ((fateCanOpen(st)) || (st.fate.open &
 function fatePanel() {
   const F = st.fate, G = GAME.fate;
   if (!F.open) {
-    let h = '<div class="epi">命不是寫好的。坐下，我替你把它攤開來看。<cite>── 鳳城・尋命者</cite></div><div class="sec"><p style="font-size:14px;line-height:1.7">鳳城的尋命者能替你攤開命盤。主線走到第二章〈尋命〉那一步，就能在這裡打開。</p>';
+    let h = '<div class="epi">命不是寫好的。坐下，我替你把它攤開來看。<cite>── 鳳城・尋命者</cite></div><div class="sec"><h3 class="serif" style="font-size:15px;margin-bottom:6px">尋命還沒開放</h3><p style="font-size:14px;line-height:1.7">還沒到鳳城，尋命不開放：天霖市城南星盤館的門也關著。主線走到第二章、進鳳城〈尋命〉那一步，鳳城的尋命者才會替你攤開命盤，到時就能在這裡打開、開始尋命。</p>';
     h += fateCanOpen(st) ? '<button class="btn" id="fateOpen">打開命盤</button>' : '<p class="note">命盤打開以後，花銀兩尋命就能得到命格；同名的命格可以合成升星，一張命盤最多放五個。</p>';
     const free = F.free || 0;
     if (F.bag.length || free) {
@@ -15264,6 +15333,7 @@ function fatePick(slot, cur) {
   return h + '</div>';
 }
 function fatePullPanel() {
+  if (!st.fate.open) return '<div class="sec"><h3 class="serif" style="font-size:15px;margin-bottom:6px">尋命還沒開放</h3><p class="note">主線第二章到鳳城〈尋命〉打開命盤後，才能尋命。已存的免費尋命次數不會不見。</p></div>'; // v1.5.1 未開盤不進抽卡
   if (!st.inTown) return townGate('尋命要到主城的星盤（天霖市城南星盤館、鳳城尋命者、天閣城星盤師）。命盤、命匣在哪裡都能看、能換。');
   const F = st.fate, G = GAME.fate, free = F.free || 0, FN = cityNpc('fate');
   const can = k => free >= k || st.silver >= (k - Math.min(free, k)) * G.pull;
@@ -15880,12 +15950,12 @@ function renderMain() {
   const s = mainStep(st), p = mainProgress(st), skip = !p.done && mainCanSkip(st);
   const go = s.zone && st.zone !== s.zone && !p.done;
   const left = s.zone && !p.done && !zoneUnlocked(st, s.zone) ? trailLeft(st, s.zone) : -1; // v0.28 沿路還有幾處
-  const k = st.main.step + ':' + p.cur + ':' + p.done + ':' + skip + ':' + go + ':' + (s.zone ? zoneUnlocked(st, s.zone) + ':' + zoneExploreOk(st, s.zone) : '') + ':' + left;
+  const k = st.main.step + ':' + p.cur + ':' + p.done + ':' + skip + ':' + st.lv + ':' + go + ':' + (s.zone ? zoneUnlocked(st, s.zone) + ':' + zoneExploreOk(st, s.zone) : '') + ':' + left;
   if (lastMain === k) return;
   lastMain = k;
   box.className = 'maincard' + (p.done ? ' ready' : '');
   const prog = left > 0 ? '沿路 ' + left + ' 處' : left === 0 ? zoneUnlockText(zoneById(s.zone)) : s.goal.type === 'survive' ? Math.floor(p.cur / 60) + ':' + String(p.cur % 60).padStart(2, '0') + ' / ' + Math.floor(p.need / 60) + ':00' : p.cur + ' / ' + p.need;
-  const act = p.done ? '<button class="mact claim" data-main="claim">回報</button>' : go && zoneUnlocked(st, s.zone) ? '<button class="mact" data-main="go">前往</button>' : skip ? '<button class="mact" data-main="skip">略過</button>' : '';
+  const act = mainCanSkip(st) ? '<button class="mact claim" data-main="skip" aria-label="一鍵略過主線，最多到本章結束">一鍵略過</button>' : p.done ? '<button class="mact claim" data-main="claim">回報</button>' : go && zoneUnlocked(st, s.zone) ? '<button class="mact" data-main="go">前往</button>' : ''; // v1.5.1 偵測已越過主線（等級>=建議+3）就給一鍵略過，不被前往蓋掉
   box.innerHTML = '<button class="mstrip" data-main="detail" aria-label="主線詳情"><span class="tag main">主線</span><b>' + s.title + '</b><span class="mg">' + s.goalText + '</span><span class="mp">' + prog + '</span><i class="mbar" style="width:' + (p.cur / p.need * 100) + '%"></i></button>' + act;
 }
 function stepNo(i) { // v1.1.0 小步制後一章最多 63 步（第九章起 4 倍更多），中文數字寫到百位
@@ -15905,9 +15975,10 @@ function showStep(prefix, fresh) {
   const s = mainStep(st);
   let h = prefix || '';
   if (s) {
-    const p = mainProgress(st), go = s.zone && st.zone !== s.zone && zoneUnlocked(st, s.zone) && !p.done;
+    const p = mainProgress(st), go = s.zone && st.zone !== s.zone && zoneUnlocked(st, s.zone) && !p.done, sk = mainSkipInfo(st);
     h += '<h2>' + stepNo(st.main.step) + '　' + s.title + '</h2><div class="sub">' + mainCh(st).chapter + '</div>' + (fresh ? '' : dlgHtml(stepTalk(s))) + stepBody(s) +
-      '<div class="ptbar' + (go ? '' : ' one') + '">' + (go ? '<button class="btn" data-main="go">前往' + zoneById(s.zone).name + '</button>' : '') + '<button class="btn ghost" id="closeModal">' + (go ? '稍後' : '知道了') + '</button></div>' +
+      (sk.can ? '<p class="note" style="margin-top:8px">偵測到你已越過這段主線：你 Lv.' + sk.lv + '，這一步建議 Lv.' + sk.stepLv + '。可以一鍵略過，最多到' + (sk.toChapterEnd ? '本章結束' : '等級追上的〈' + sk.stopTitle + '〉之前') + '，不會跨章。</p>' : '') +
+      '<div class="ptbar' + (go || sk.can ? '' : ' one') + '">' + (sk.can ? '<button class="btn" data-main="skip">一鍵略過</button>' : go ? '<button class="btn" data-main="go">前往' + zoneById(s.zone).name + '</button>' : '') + '<button class="btn ghost" id="closeModal">' + (go || sk.can ? '稍後' : '知道了') + '</button></div>' +
       '<button class="tkagain" data-story="again">重看對話</button>';
   } else {
     h += '<h2>' + mainCh(st).chapter + '　完</h2><p class="note" style="margin-bottom:12px">後面的地區還沒開放，先在萬里國巡守。</p><button class="btn" id="closeModal">繼續巡守</button>';
@@ -16149,6 +16220,38 @@ function storyClaim(skip) {
   claimLog(r); save(); audPlay('quest');
   talkPlay(stepBack(r.step), '〈' + r.step.title + '〉', () => storyReward(r));
 }
+// v1.5.1 一鍵略過確認：先講清範圍與獎勵規則，玩家確認才執行（最多到本章結束，不跨章）
+function showSkipConfirm() {
+  const sk = mainSkipInfo(st); if (!sk.can) { toast('還不能略過：等級要到建議等級 +3（目前 Lv.' + st.lv + '，這一步建議 Lv.' + sk.stepLv + '）', 1, 3600); return; }
+  $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">' + sk.chapter + '</div><h2>一鍵略過主線</h2>' +
+    '<p class="note">偵測到你已越過這段主線：你 Lv.' + sk.lv + '，目前〈' + sk.title + '〉建議 Lv.' + sk.stepLv + '。</p>' +
+    '<ul class="rewlist"><li><span>範圍：從〈' + sk.title + '〉起，連續略過約 ' + sk.count + ' 小步，最多到' + (sk.toChapterEnd ? '本章結束' : '〈' + sk.stopTitle + '〉（建議 Lv.' + sk.stopLv + '）之前') + '；不會跨章，下一章要再按一次</span></li>' +
+     '<li><span>略過的步驟（含確認／回報小步）：只拿一半銀兩，不拿經驗與物品</span></li>' +
+    '<li><span>目標已完成的步驟：照常全額回報</span></li>' +
+    '<li><span>功績、功能解鎖、命盤開啟、章末擇器令：照常給</span></li>' +
+    '<li><span>劇情對話不逐段播，劇情日誌照常記下，之後可在圖鑑重看</span></li></ul>' +
+    '<div class="ptbar"><button class="btn" data-main="skipgo">確認一鍵略過</button><button class="btn ghost" id="closeModal">先不要</button></div>';
+  $('#modal').classList.remove('hidden');
+}
+function storySkipChapter() {
+  const r = mainSkipChapter(st, rt); if (!r) { toast('還不能略過這段主線', 1, 3200); return; }
+  for (const e of rt.events) handle(e); rt.events.length = 0;
+  addLog('<span class="k-lv">主線一鍵略過：' + r.chapter.chapter + '共 ' + r.count + ' 小步（略過 ' + r.skipped + '、完成回報 ' + r.completed + '），獲得：' + gotText(r.got) + '</span>');
+  for (const u of r.unlocks) addLog('<span class="k-lv">' + u + '</span>');
+  for (const l of r.logs) addLog('<span class="k-gold">劇情日誌：' + dlgFill(l) + '</span>');
+  if (r.chapterEnd) { addLog('<span class="k-lv">' + r.chapterEnd.chapter + '　完。' + (st.main.done ? '' : mainCh(st).chapter + '開始') + '</span>');
+    if (r.chapterEnd.epilogue && r.chapterEnd.epilogue.log) addLog('<span class="k-gold">劇情日誌：' + dlgFill(r.chapterEnd.epilogue.log) + '</span>'); }
+  save(); audPlay('quest'); lastMain = '';
+  storyNext = { chapterEnd: r.chapterEnd, step: r.results[r.results.length - 1].step, batch: r };
+  $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">' + r.chapter.chapter + '</div><h2>一鍵略過完成</h2>' +
+    '<p class="note">共處理 ' + r.count + ' 小步：略過 ' + r.skipped + ' 小步、目標已完成回報 ' + r.completed + ' 小步。' +
+    (r.chapterEnd ? '已到本章結束，沒有跨章。' : '停在〈' + r.stopTitle + '〉（建議 Lv.' + r.stopLv + '），這一步等級還沒越過。') + '</p>' +
+    '<p class="note">獲得：</p>' + rewardListHtml(r.got) +
+    r.unlocks.map(u => '<div class="unlockline">' + u + '</div>').join('') +
+    (r.logs.length ? '<div class="slogline">劇情日誌已記下 ' + r.logs.length + ' 則，可在圖鑑劇情日誌重看。</div>' : '') +
+    '<button class="btn" data-story="next">繼續</button>';
+  $('#modal').classList.remove('hidden'); renderAll();
+}
 function storyReward(r) {
   storyNext = r;
   $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">' + (r.chapterEnd || mainCh(st)).chapter + '</div><h2>〈' + r.step.title + '〉' + (r.skipped ? '已略過' : '完成') + '</h2>' +
@@ -16282,8 +16385,8 @@ document.addEventListener('change', ev => {
 $('#potBar').addEventListener('scroll', potPage, { passive: true });
 $('#sheetBg').addEventListener('click', () => closeSheet());
 // v0.30 主城：點畫面上的人或店面，開他那一攤
-$('#scene').addEventListener('click', ev => { const n = townHit(ev.clientX, ev.clientY); if (!n) return; audPlay('ui'); townWalk(n.k); });
-$('#scene').addEventListener('mousemove', ev => { if (st.inTown) $('#scene').style.cursor = townHit(ev.clientX, ev.clientY) ? 'pointer' : ''; });
+$('#scene').addEventListener('click', ev => { if (!st.inTown) return; const n = townHit(ev.clientX, ev.clientY); if (!n) return; audPlay('ui'); townWalk(n.k); }); // v1.5.1 城郊點畫面不觸發主城 NPC 尋路
+$('#scene').addEventListener('mousemove', ev => { $('#scene').style.cursor = st.inTown && townHit(ev.clientX, ev.clientY) ? 'pointer' : ''; });
 // v0.24.5 換招式組：dir = 1 下一組、-1 上一組；或直接給組號
 function useSet(k, dir) {
   const w = st.weapon, S = skillSets(st, w), shown = setsShown(st, w);
@@ -16450,7 +16553,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.settab) { setTab = t.dataset.settab; if (setTab === 'ver') { try { localStorage.setItem('yujian-seen-ver', GAME.meta.version); } catch (e) {} renderTabs(); } renderPanel(); animPanel(); return; }
   if (t.dataset.sktab) { skTab = t.dataset.sktab; renderPanel(); return; }
   if (t.id === 'tNote') { noteNext(); return; }
-  if (t.dataset.npc) { if (SC.on && st.inTown && townWalk(t.dataset.npc)) return; townOpen(t.dataset.npc); return; } // v0.30.1 像素主城：走過去找人，到了才開
+  if (t.dataset.npc) { if (!st.inTown) { renderTown(); toast('主城 NPC 要進主城才找得到，城外不會走過去找人', 1, 3200); return; } if (SC.on && townWalk(t.dataset.npc)) return; townOpen(t.dataset.npc); return; } // v0.30.1 像素主城：走過去找人，到了才開；v1.5.1 城郊不觸發
   if (t.dataset.leave) { townLeave(); return; }
   if (t.dataset.city) { townGo(t.dataset.city); return; }
   if (t.dataset.main) {
@@ -16461,7 +16564,9 @@ document.addEventListener('click', ev => {
       if (rt.tower) { towerEnd(st, rt, 'leave'); for (const e of rt.events) handle(e); rt.events.length = 0; }
       st.zone = s.zone; if (rt.mode === 'fight') { rt.mob = null; rt.mobs = []; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; }
       resetArena(); addLog('前往' + zoneTxt(s.zone)); $('#modal').classList.add('hidden'); tab = null; save();
-    } else if (a === 'claim' || a === 'skip') storyClaim(a === 'skip');
+    } else if (a === 'claim') storyClaim(false);
+    else if (a === 'skip') showSkipConfirm(); // v1.5.1 一鍵略過先確認範圍
+    else if (a === 'skipgo') storySkipChapter();
     lastMain = ''; renderAll(); return;
   }
   if (t.dataset.town) { townTab = t.dataset.town; renderPanel(); animPanel(); return; }
@@ -16570,6 +16675,8 @@ document.addEventListener('click', ev => {
   if (t.dataset.fslot !== undefined) { const i = +t.dataset.fslot; fateSlotSel = fateSlotSel === i ? -1 : i; renderPanel(); return; }
   if (t.dataset.fatepick !== undefined) { const id = +t.dataset.fatepick; const bb = fateBondSnapshot(st); if (fateEquip(st, fateSlotSel, id || null)) { fateSlotSel = -1; const bd = fateBondDiff(bb, st); const lost = bb.active.filter(x => !fateBondSnapshot(st).active.includes(x)).map(x => GAME.fate.bonds.find(b => b.id === x).name); fateAfter(id ? '放上' + GAME.fate.list[fateItem(st, id).k].name : '卸下了' + (lost.length ? '（羈絆「' + lost.join('、') + '」關閉）' : '')); fateBondAnnounce(bd, true); } return; }
   if (t.dataset.fpull) {
+    if (!st.fate.open) { toast('尋命還沒開放：主線第二章到鳳城〈尋命〉打開命盤後才能抽', 1, 3600); return; } // v1.5.1
+    if (!st.inTown) { toast('尋命要到主城的星盤抽', 1, 3200); return; }
     const n = +t.dataset.fpull, r = fatePull(st, n);
     if (r) { fateLast = r; const best = r.got.reduce((a, x) => Math.max(a, x.star), 0); addLog('<span class="k-gold">尋命，獲得：' + gotText({ fate: r.got }) + (r.cost ? '（花費銀兩 ' + fmt(r.cost) + '）' : '（免費）') + '</span>'); fateAfter(); fateBondAnnounce({ ownedNew: r.bondsNew, activeNew: r.bondsActiveNew }); if (best >= 4) ultShow('☆' + best + '　' + GAME.fate.list[r.got.find(x => x.star === best).k].name, '尋命', true); }
     else toast('銀兩不夠');
