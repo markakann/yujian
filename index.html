@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.6.7</title>
+<title>天星界・御劍者 v1.6.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -340,7 +340,7 @@ textarea{width:100%;height:80px;background:#0c0d0e;color:var(--text);border:1px 
 .skvar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .skvar .skdiff{margin-top:0}
 .skvar .btn{width:100%;margin-top:6px;padding:9px 6px;font-size:13px}
-.skill .sf{font-family:var(--serif);font-size:12.5px;color:var(--faint);margin-top:6px;letter-spacing:.03em}
+.skill .sf{font-family:var(--serif);font-size:12.5px;color:var(--muted);margin-top:6px;letter-spacing:.03em}
 .skill .barrow{margin-top:8px}
 .wskills{margin-top:8px;font-size:12px;line-height:1.7;color:var(--muted)}
 .wskills b{font-family:var(--serif);color:var(--text);font-size:13px}
@@ -640,7 +640,7 @@ button:active:not(:disabled){transform:scale(.95)}
 .tower .th b{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.06em}
 .tower .th .best{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tower p{font-size:12.5px;color:var(--muted);line-height:1.7;margin:4px 0}
-.tower .tf{font-family:var(--serif);font-size:12px;color:var(--faint)}
+.tower .tf{font-family:var(--serif);font-size:12px;color:var(--muted)}
 .tower .btn{margin-top:8px;font-size:14px;letter-spacing:.05em;padding:9px}
 .pill.rule{background:#3a3220;color:#f2d58a}
 .scene{position:relative;height:300px;margin:-2px -2px 0;border-radius:10px;overflow:hidden;background:#15141a;touch-action:manipulation}
@@ -1149,7 +1149,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.7', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.8', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -7285,8 +7285,9 @@ function learnBook(st, rt, w, i) {
 // 拿到一本書：等級夠就馬上讀，不夠就先收著，升級時自動讀
 function gainBook(st, rt, w, i, src) {
   if (bookKnown(st, w, i)) return false;
-  emit(rt, { t: 'book', name: bookName(w, i), src: src || '' });
-  if (st.lv >= bookLv(w, i)) learnBook(st, rt, w, i);
+  const willLearn = st.lv >= bookLv(w, i);
+  emit(rt, { t: 'book', name: bookName(w, i), src: src || '', learned: willLearn }); // v1.6.8 馬上讀的書只播學會聲，不再通用聲＋招式聲疊播
+  if (willLearn) learnBook(st, rt, w, i);
   else st.books[bookKey(w, i)] = (st.books[bookKey(w, i)] || 0) + 1;
   return true;
 }
@@ -7479,14 +7480,21 @@ function addPoints(st, w, add) {
   st.alloc[w] = cur;
   return true;
 }
-// v1.6.5 加點推薦（美加核准照實際收益）：主屬性 50%、次屬性 20%、體力 15%、敏捷 15%、不吃的屬性 0%
-//   次屬性＝主/體/敏以外，這把武器用得上且星數最高的那項（同星先看攻擊占比、再看招式吃它幾招）；
+// v1.6.5 加點推薦（美加核准照實際收益）：主屬性 50%、次屬性 20%、體力 15%、敏捷 15%、推薦 0% 不分配
+// v1.6.8 次屬性改照實際收益計分，不再星數優先；輸出型先看攻擊占比（算一半明顯勝算四分之一），
+//   防禦型先看招式與治療/防禦用途。計分＝攻擊占比×係數（輸 160、防 60）＋招式吃它每招（輸 4、防 8）
+//   ＋治療型招式（回復/吸血/汲取/治療提升）吃它每招再（輸 6、防 10）
+//   ＋本身用途（抵擋/守護防禦、靈力靈氣與治療藥效各 8 分，控制控場 5 分）＋星數只作小幅修正（每星 1 分）。
+//   例：闇靈力（魔法算四分之一＋5 招、其中 3 招治療）勝守護；仙控制（魔法算一半）勝靈力（算四分之一）。
 //   雙修武器（閃）力量與智慧照星數分主+次的 70%（星數高多分），體力/敏捷各保底 15%。
-//   對面攻擊屬性（魔法武器的力量、物理武器的智慧）不算攻擊、招式也不吃＝0% 不推薦（閃雙打、招式有吃者除外，次屬性候選會納入）。
+//   對面攻擊屬性（魔法武器的力量、物理武器的智慧）不算攻擊＝0% 不推薦（閃雙打除外）；
+//   其他推薦 0% 的屬性其實有作用，標籤只寫「未推薦」，只有對面攻擊屬性才標「不吃」。
 function allocWeights(w) {
   const W = GAME.weapons[w], types = W.mix ? ['物', '魔'] : [W.magic ? '魔' : '物'];
-  const skillN = {}; (GAME.skills[w] || []).forEach(s => { skillN[s.stat] = (skillN[s.stat] || 0) + 1; });
-  if (GAME.ults[w]) skillN[GAME.ults[w].stat] = (skillN[GAME.ults[w].stat] || 0) + 1;
+  const skillN = {}, healN = {};
+  const countSkill = s => { skillN[s.stat] = (skillN[s.stat] || 0) + 1; if (s.heal || s.drain || s.lifesteal || s.leech || s.healUp) healN[s.stat] = (healN[s.stat] || 0) + 1; };
+  (GAME.skills[w] || []).forEach(countSkill);
+  if (GAME.ults[w]) countSkill(GAME.ults[w]);
   const weights = GAME.statNames.map(() => 0);
   const vit = statIdx('體力'), agi = statIdx('敏捷');
   weights[vit] = 15; weights[agi] = 15; // 體敏保底
@@ -7496,18 +7504,28 @@ function allocWeights(w) {
     return weights;
   }
   const main = statIdx(W.atkStat); weights[main] = 50;
-  let sec = -1, best = null;
+  const util = { '抵擋': 8, '守護': 8, '靈力': 8, '控制': 5 };
+  let sec = -1, best = -Infinity;
   GAME.statNames.forEach((n, i) => {
     if (i === main || i === vit || i === agi) return;
     const share = types.reduce((x, t) => x + (GAME.atkW[t][n] || 0), 0);
     const opposite = n === (W.magic ? '力量' : '智慧');
-    if (opposite && !skillN[n]) return; // 無用屬性不推薦
-    if (!share && !skillN[n]) return;
-    const key = [W.stars[i], share, skillN[n] || 0];
-    if (!best || key[0] > best[0] || (key[0] === best[0] && (key[1] > best[1] || (key[1] === best[1] && key[2] > best[2])))) { best = key; sec = i; }
+    if (opposite) return; // 對面攻擊屬性不推薦（標「不吃・未推薦」）
+    if (!share && !skillN[n] && !util[n]) return;
+    const out = W.role === '輸';
+    const score = share * (out ? 160 : 60) + (skillN[n] || 0) * (out ? 4 : 8) + (healN[n] || 0) * (out ? 6 : 10) + (util[n] || 0) + W.stars[i];
+    if (score > best) { best = score; sec = i; }
   });
   if (sec >= 0) weights[sec] = 20; else weights[main] = 70;
   return weights;
+}
+// v1.6.8 屬性列推薦標籤：有推薦不標；推薦 0% 只寫「未推薦」（有作用、只是沒排進推薦），
+//   只有對面攻擊屬性（魔法武器的力量、物理武器的智慧）才寫「不吃・未推薦」；雙修武器沒有對面屬性。
+function allocTag(w, i) {
+  if (allocWeights(w)[i]) return '';
+  const W = GAME.weapons[w];
+  if (!W.mix && GAME.statNames[i] === (W.magic ? '力量' : '智慧')) return '不吃・未推薦';
+  return '未推薦';
 }
 // 剩下的點數照推薦權重分配（星數 × 這把武器用不用得上；最大餘數法）
 // v0.23：每級只有 1 點，原本「只把剩下的點照比例分」每次都會全部加到星數最高的那一項；
@@ -9830,7 +9848,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, exchangePage, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
   itemPrice, skillUpCost, upgradeSkill, skillVarOf, variantOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
-  zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, allocWeights, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
+  zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, allocWeights, allocTag, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
   useBuff, buyItem, canCraft, craftItem, genRequest, fillBoard, turnIn, rerollRequest, MAT_LV,
   mainStep, mainProgress, mainClaim, mainCanSkip, mainSkipZone, mainSkipMapOk, mainSkipInfo, mainSkipChapter, featureOpen, mainBegin, storyEpilogueVisible, fmtShort, fmtExact,
   freshState, genGear, gearName, gearBase, gearTier, gearTierOfLv, gearTierName, inheritAffix, inheritCost, gearDropFor, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
@@ -12276,7 +12294,7 @@ const DEV = { on: SAVE_KEY === TEST_KEY, taps: [], hud: !!devMeta().hud, clock: 
 const devQ = () => GAME.gear.quality.map((q, i) => [i, q.name]);
 const devOpt = (list, cur) => list.map(([v, t]) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
 const devVal = id => { const el = document.getElementById(id); return el ? el.value : ''; };
-const devNum = (id, lo, hi) => { const n = Math.round(Number(devVal(id))); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : null; };
+const devNum = (id, lo, hi) => { const v = String(devVal(id)).trim(); if (!v) return null; const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : null; }; // v1.6.8 空欄位不套用（原本 Number('')=0，清掉欄位按套用會把靈契玉/銀兩歸零）
 const devChIdx = z => GAME.chapters.filter(c => c.open).findIndex(c => c.name === z.chapter);
 
 // 頂端「測試中」橫條、左下角的面板按鈕、標題旁的版本字
@@ -12940,7 +12958,8 @@ function audEvent(e) {
     case 'buff': audPlay('buff'); break;
     case 'towerStart': case 'towerNext': audPlay('tower'); break;
     case 'placeDone': case 'explored': audPlay('place'); break;
-    case 'learn': case 'book': { const sf = audSkillByName(e.name); if (sf) audPlay('skillProc', { name: e.name, sfx: sf, dmg: false, heal: true }, 0); else audPlay('learn'); break; }
+    case 'book': if (!e.learned) audPlay('learn'); break; // 馬上讀的書接著有 learn 事件播該招聲音，這裡不疊通用聲
+    case 'learn': { const sf = audSkillByName(e.name); if (sf) audPlay('skillProc', { name: e.name, sfx: sf, dmg: false, heal: true }, 0); else audPlay('learn'); break; }
     case 'mastery': { const sf = audSkillByName(e.name); if (sf) audPlay('skillProc', { name: e.name, sfx: sf, dmg: false, heal: true }, 0); else audPlay('mastery'); break; }
     case 'codexNew': audPlay('codex'); break;
   }
@@ -13356,6 +13375,14 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.6.8', d: '2026-12-28', items: [
+    '洗練修正：詞條全部鎖定時，洗練按鈕改為不能按並寫明「解鎖至少一條才能洗練」，不再按下去誤報精魄或銀兩不夠',
+    '學會新招的聲音修正：拿到技能書馬上讀會時只播該招自己的聲音，不再跟通用學會聲疊在一起；等級不夠先收著的書照舊有提示聲',
+    '技能與天陰塔的風味文字不再用停用灰，改回正常說明色，不會看起來像沒生效或不能用',
+    '測試面板修正：數字欄位清空按套用不再把靈契玉、銀兩等歸零，空欄位直接不套用',
+    '加點標籤修正：推薦 0% 的屬性只標「未推薦」，不再寫「不吃」；只有對面攻擊屬性（魔法武器的力量、物理武器的智慧）才標「不吃・未推薦」，有作用的屬性不會再自相矛盾',
+    '加點次屬性改照實際收益選，不再星數優先：輸出型先看算進攻擊的比例，防禦型先看招式與治療、防禦用途。闇的次屬性改靈力（治療招式吃靈力），仙的次屬性改控制（魔法算一半，比靈力算四分之一高）',
+  ] },
   { v: '1.6.7', d: '2026-12-28', items: [
     '流派與秘傳招式音效改照武器模擬：琴是撥弦、扇是扇風、劍是劍鳴、槌是重擊、弓是放弦破空、玉珠是敲擊、丹爐是爐火、毒蠱是毒液氣泡，跟舊招式同一種做法，每招照自己的音高與節奏變化，280 招聲音都不重複；基礎招式音效不變',
     '同類被動改疊加：吸血、擊倒加速、低血回復、對震懾目標傷害、汲取這幾類，學了新的同類被動會加總，不再被後學的弱被動蓋掉變弱（例如擊倒加速與吸血，學秘傳被動只會更強）',
@@ -15892,13 +15919,15 @@ function showWashCompare(it, r) {
 function washPanel(it) {
   if (washSel !== it.id) return '';
   const c = washCost(it, washLocks), afford = (st.mats['精魄'] || 0) >= c.soul && st.silver >= c.silver;
+  const allLocked = washLocks.length >= it.a.filter(a => !a[2]).length; // v1.6.8 全鎖定沒有可重骰詞條：擋下並講明，不誤報資源不夠
   let h = '<div class="sec" style="margin:4px 0 10px"><h3>洗練「' + gearName(it) + '」</h3><ul class="txlist"><li>點詞條鎖住想留的，其餘全部重骰。</li><li>鎖越多越貴；名器的固定詞條永遠保留。</li></ul>';
   it.a.forEach((a, i) => {
     if (a[2]) h += '<p class="wash-fixed">🔒 ' + affixText(it, a) + '（固定）</p>'; // v1.6.4 固定詞條照常生效，用正常色不灰字
     else h += '<button class="btn' + (washLocks.includes(i) ? '' : ' ghost') + '" data-wlock="' + i + '" style="margin:2px">' + (washLocks.includes(i) ? '🔒 ' : '') + affixText(it, a) + '</button>';
   });
   h += '<div class="cost" style="margin-top:6px">' + costRow(itemIcon(matArtSrc('精魄'), 'sm') + '精魄', c.soul, st.mats['精魄'] || 0) + costRow(itemIcon(SP_ART.silver, 'sm') + '銀兩', c.silver, st.silver) + '</div>' +
-    '<button class="btn" data-wdo="' + it.id + '"' + (afford ? '' : ' disabled') + '>洗練</button> <button class="btn ghost" data-wash="' + it.id + '">收起</button></div>';
+    (allLocked ? '<p class="note" style="color:var(--gold)">詞條全鎖定了，沒有可重骰的詞條；解鎖至少一條才能洗練。</p>' : '') +
+    '<button class="btn" data-wdo="' + it.id + '"' + (afford && !allLocked ? '' : ' disabled') + '>洗練</button> <button class="btn ghost" data-wash="' + it.id + '">收起</button></div>';
   return h;
 }
 /* v0.55 精煉升星確認窗：逐項寫吃掉什麼、基礎值前後對照、持有 vs 需要、不足差多少 */
@@ -15987,7 +16016,7 @@ function statsPanel(d) {
   GAME.statNames.forEach((n, i) => {
     const tot = al[i] + pend[i], open = openStat === i, tg = pv.tiers[i];
     const nSk = (GAME.skills[st.weapon] || []).filter(s => s.stat === n).length + (GAME.ults[st.weapon] && GAME.ults[st.weapon].stat === n ? 1 : 0);
-    const tags = atkShare(st.weapon, n).map(a => a.name.slice(0, 2) + shareWord(a.w)).concat(nSk ? ['招式 ' + nSk] : []).concat(allocWeights(st.weapon)[i] ? [] : ['不吃・不推薦']).join('・');
+    const tags = atkShare(st.weapon, n).map(a => a.name.slice(0, 2) + shareWord(a.w)).concat(nSk ? ['招式 ' + nSk] : []).concat(allocTag(st.weapon, i) ? [allocTag(st.weapon, i)] : []).join('・');
     const dots = '<span class="tdot">' + GAME.tiers.at.map((x, j) => '<i' + (j < tg ? ' class="on"' : '') + '></i>').join('') + '</span>';
     h += '<div class="srow' + (open ? ' open' : '') + '"><button class="sx" data-sx="' + i + '"><b>' + n + '</b><span class="stars">' + starHtml(w.stars[i]) + '</span><div class="sv"><em' + (pend[i] ? ' class="up"' : '') + '>' + Math.round(pv.stats[i]) + '</em><small>' +
       [tags ? '<span style="color:var(--gold)">' + tags + '</span>' : '', tot ? '加點 +' + tot : '', pv.gearStats[i] ? '裝備 +' + pv.gearStats[i] : ''].filter(x => x).join('・') + dots + '</small></div></button>' +
@@ -16001,7 +16030,7 @@ function statsPanel(d) {
       '<button class="btn warn" id="resetAlloc"' + (al.some(x => x) && st.silver >= rc ? '' : ' disabled') + '>' + (armed ? '再按一次確定' : '重新分配（' + (rc ? '銀兩 ' + fmt(rc) : '免費') + '）') + '</button></div>';
   }
   if (st.lotus) h += '<p class="note" style="color:var(--gold)">蓮子帶來的屬性點：+' + st.lotus + '（每把武器都有）</p>';
-  h += '<div class="txsub">加點說明</div><ul class="txlist"><li>點一項資源，看它影響哪些數值、招式和加點門檻。</li><li>金色字：這一項算進攻擊多少、有幾招的效果吃它。</li><li>每升一級拿 ' + GAME.points.perLevel + ' 點，每點 +1。</li><li>星數決定升級時自動長多少，星數越高長越多。</li><li>「照武器推薦分配」照實際收益加點：主屬性 50%、次屬性 20%、體力 15%、敏捷 15%，無用屬性（例如魔法武器的力量、物理武器的智慧）0% 不分配、不推薦；雙修武器力量與智慧照星數分，體力與敏捷保底。手動加點照舊自由。</li><li>同一項加到 ' + GAME.tiers.at.join('、') + ' 點，各解鎖一個門檻獎勵。</li><li>加到 16／22 點再解鎖流派里程碑（破防、連擊、反傷這類效果）。</li><li>點數每把武器各自一套；每把武器第一次重新分配免費。</li></ul></div>';
+  h += '<div class="txsub">加點說明</div><ul class="txlist"><li>點一項資源，看它影響哪些數值、招式和加點門檻。</li><li>金色字：這一項算進攻擊多少、有幾招的效果吃它。</li><li>每升一級拿 ' + GAME.points.perLevel + ' 點，每點 +1。</li><li>星數決定升級時自動長多少，星數越高長越多。</li><li>「照武器推薦分配」照實際收益加點：主屬性 50%、次屬性 20%、體力 15%、敏捷 15%，次屬性照實際收益選（輸出型先看算進攻擊的比例，防禦型先看招式與治療、防禦用途；星數只作小幅修正）。推薦 0% 不分配：只有對面攻擊屬性（魔法武器的力量、物理武器的智慧）標「不吃・未推薦」，其他有作用但沒排進推薦的只標「未推薦」。雙修武器力量與智慧照星數分，體力與敏捷保底。手動加點照舊自由。</li><li>同一項加到 ' + GAME.tiers.at.join('、') + ' 點，各解鎖一個門檻獎勵。</li><li>加到 16／22 點再解鎖流派里程碑（破防、連擊、反傷這類效果）。</li><li>點數每把武器各自一套；每把武器第一次重新分配免費。</li></ul></div>';
   const row = (name, a, b, txt) => '<span>' + name + '</span><span' + up(a, b) + '>' + txt + '</span>';
   // v0.22：攻擊依比例算，一把武器一個攻擊數字；閃物理、魔法都打，各列一行
   const skAtk = w.mix ? [['魔法攻擊', d.matk, pv.matk]] : [];
@@ -17020,7 +17049,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.inheritto !== undefined) { const r = inheritAffix(st, inheritSrc, +t.dataset.inheritto); if (r) { inheritSrc = 0; addLog('<span class="k-gold">傳承：' + gearName(r.src) + '的「' + affixText(r.dst, r.affix) + '」傳到' + gearName(r.dst) + '（精魄 -' + r.cost.soul + '）</span>'); toast('傳承完成：' + affixText(r.dst, r.affix)); save(); } else { const src = findGearAnywhere(st, inheritSrc); toast('傳承不了：要同部位、同武器，詞條要比對方好；精魄 ' + fmt(src ? inheritCost(src).soul : 0) + ' / ' + fmt(st.mats['精魄'] || 0)); } renderAll(); return; }
   if (t.dataset.wash) { const id = +t.dataset.wash; washSel = washSel === id ? 0 : id; const wit = findGearAnywhere(st, id); washLocks = wit && wit.washLocks ? wit.washLocks.slice() : []; renderPanel(); return; } // v0.89 鎖定記憶
   if (t.dataset.wlock !== undefined) { const i = +t.dataset.wlock; washLocks = washLocks.includes(i) ? washLocks.filter(x => x !== i) : washLocks.concat(i); const wit = findGearAnywhere(st, washSel); if (wit) { wit.washLocks = washLocks.slice(); save(); } renderPanel(); return; }
-  if (t.dataset.wdo) { const it = findGearAnywhere(st, +t.dataset.wdo); const r = it && washAffix(st, it, washLocks); if (r) { rt.d = derive(st); save(); renderAll(); showWashCompare(it, r); } else { toast('精魄或銀兩不夠'); renderAll(); } return; }
+  if (t.dataset.wdo) { const it = findGearAnywhere(st, +t.dataset.wdo); const r = it && washAffix(st, it, washLocks); if (r) { rt.d = derive(st); save(); renderAll(); showWashCompare(it, r); } else { toast(it && washLocks.length >= it.a.filter(a => !a[2]).length ? '詞條全鎖定了，解鎖至少一條才能洗練' : '精魄或銀兩不夠'); renderAll(); } return; }
   if (t.dataset.wkeep) { const it = washCmp && findGearAnywhere(st, washCmp.id); if (it) { addLog('<span class="k-gold">洗練「' + gearName(it) + '」保留新結果：' + it.a.map(a => affixText(it, a)).join('、') + '（費用已扣精魄 ' + fmt(washCmp.cost.soul) + '、銀兩 ' + fmt(washCmp.cost.silver) + '）</span>'); toast('已保留新詞條'); } washCmp = null; $('#modal').classList.add('hidden'); save(); renderAll(); return; }
   if (t.dataset.wdiscard) { const it = washCmp && findGearAnywhere(st, washCmp.id); if (it) { it.a = JSON.parse(JSON.stringify(washCmp.oldA)); rt.d = derive(st); addLog('<span class="k-gold">洗練「' + gearName(it) + '」放棄新結果，保留舊詞條（費用已扣精魄 ' + fmt(washCmp.cost.soul) + '、銀兩 ' + fmt(washCmp.cost.silver) + '，不退費）</span>'); toast('已保留舊詞條，費用不退'); } washCmp = null; $('#modal').classList.add('hidden'); save(); renderAll(); return; }
   if (t.dataset.ft) { fateTab = t.dataset.ft; fateSlotSel = -1; renderPanel(); animPanel(); return; }
