@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.96.1</title>
+<title>天星界・御劍者 v0.96.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1090,7 +1090,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.96.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.96.2', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -12260,6 +12260,10 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.96.2', d: '2026-12-28', items: [
+    '行囊分解綁定上面分類：選「能穿的」時，下面分解按鈕的件數和收益只算能穿的，其他武器的裝備不算進去；選「全部」才全部一起算。實際分解也照分類，不只預覽',
+    '分解按鈕會寫明範圍（例如「分解慧能穿的 0 件」），換分類會取消原本的分解確認，不會誤按',
+  ] },
   { v: '0.96.1', d: '2026-12-28', items: [
     '技能圖示相似修正：慧「扇風」改青色旋風、「羽扇綸巾」改白羽扇綸巾，一眼分得出來',
     '順便盤點全部 374 招圖示，把另外三對太像的一起區分：皇「連刺」（三道槍影）／誅「雙斬」（雙刀交叉）、武「碎岩」（碎岩飛散）／「裂地沉步」（裂地沉步箭頭）、術「靈湧」（藍色漩渦）／玉「溫玉」（綠色玉璧）',
@@ -14515,10 +14519,11 @@ function gearBag() {
       (inheritSrc && inheritSrc !== it.id ? (() => { const src = findGearAnywhere(st, inheritSrc), ic = src ? inheritCost(src).soul : 0, have = st.mats['精魄'] || 0; return '<button data-inheritto="' + it.id + '">傳承到這件（精魄 <span style="color:' + (have >= ic ? 'var(--gold)' : 'var(--faint)') + '">' + fmt(ic) + ' / ' + fmt(have) + '</span>）</button>'; })() : it.a.length && !it.lock ? '<button data-inherit="' + it.id + '">' + (inheritSrc === it.id ? '取消傳承' : '傳承') + '</button>' : '') +
       '<button data-salv="' + it.id + '"' + (it.lock ? ' disabled' : '') + '>' + (armed ? '確定？' : '分解') + '</button></div></div>' + washPanel(it);
   }
-  const bulk = st.gear.filter(it => !it.lock && it.q < bulkQ && !gearAutoProtected(st, it)), soul = bulk.reduce((a, it) => a + salvageValue(it).soul, 0), bulkSilver = bulk.reduce((a, it) => a + salvageValue(it).silver, 0), bulkMats = Object.entries(bulk.reduce((a, it) => { const v = salvageValue(it); for (const k in v.mats) a[k] = (a[k] || 0) + v.mats[k]; return a; }, {})).map(([k, n]) => k + ' +' + n).join('、');
+  const bulkScope = bagFilter === 'mine' ? mine : st.gear; // v0.96.2 分解綁定上面分類：選能穿的只算能穿的，選全部才算全部
+  const bulk = bulkScope.filter(it => !it.lock && it.q < bulkQ && !gearAutoProtected(st, it)), soul = bulk.reduce((a, it) => a + salvageValue(it).soul, 0), bulkSilver = bulk.reduce((a, it) => a + salvageValue(it).silver, 0), bulkMats = Object.entries(bulk.reduce((a, it) => { const v = salvageValue(it); for (const k in v.mats) a[k] = (a[k] || 0) + v.mats[k]; return a; }, {})).map(([k, n]) => k + ' +' + n).join('、');
   h += '<div class="bulk"><select id="bulkQ">' + ['凡品', '良品以下', '精品以下', '珍品以下'].map((t, i) => '<option value="' + (i + 1) + '"' + (bulkQ === i + 1 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
-    '<button class="btn warn" id="doBulk"' + (bulk.length ? '' : ' disabled') + '>' + (bulkArm > Date.now() ? '再按一次確定' : '分解 ' + bulk.length + ' 件（精魄 +' + fmt(soul) + '、銀兩 +' + fmt(bulkSilver) + (bulkMats ? '、' + bulkMats : '') + '）') + '</button></div>' +
-    '<div class="txsub">分解說明</div><ul class="txlist"><li>分解得到精魄、銀兩和該裝備等級地區的材料。</li><li>升星過的裝備分解多給精魄和材料，明細會寫含升星返還多少。</li><li>上鎖、名品、符合目標、升星過的裝備不會被一次分解；套裝照上面開關。</li><li>行囊最多 ' + GAME.gear.bagMax + ' 件，滿了撿到的直接分解（名品、目標、升星過的例外）。</li><li>要留同部位裝備當升星素材，把自動分解調低或關掉。</li></ul>';
+    '<button class="btn warn" id="doBulk"' + (bulk.length ? '' : ' disabled') + '>' + (bulkArm > Date.now() ? '再按一次確定' : '分解' + (bagFilter === 'mine' ? st.weapon + '能穿的 ' : '全部 ') + bulk.length + ' 件（精魄 +' + fmt(soul) + '、銀兩 +' + fmt(bulkSilver) + (bulkMats ? '、' + bulkMats : '') + '）') + '</button></div>' +
+    '<div class="txsub">分解說明</div><ul class="txlist"><li>下面分解按鈕照上面分類算：選「' + st.weapon + '能穿的」只分解能穿的，其他武器的裝備不算進去；選「全部」才全部一起算。</li><li>分解得到精魄、銀兩和該裝備等級地區的材料。</li><li>升星過的裝備分解多給精魄和材料，明細會寫含升星返還多少。</li><li>上鎖、名品、符合目標、升星過的裝備不會被一次分解；套裝照上面開關。</li><li>行囊最多 ' + GAME.gear.bagMax + ' 件，滿了撿到的直接分解（名品、目標、升星過的例外）。</li><li>要留同部位裝備當升星素材，把自動分解調低或關掉。</li></ul>';
   return h;
 }
 let washCmp = null; // v0.89 洗完左右對比 {id, oldA, newA, cost}
@@ -15617,7 +15622,7 @@ document.addEventListener('click', ev => {
   if (t.id === 'fDust') { if (fateDustArm > Date.now()) { const g = fateDust(st, [fateSel]); fateSel = 0; fateDustArm = 0; fateAfter('命塵 +' + g); } else { fateDustArm = Date.now() + 4000; renderPanel(); } return; }
   if (t.id === 'fRename') { const k = $('#fRenameK') && $('#fRenameK').value, it = fateItem(st, fateSel); const bb = fateBondSnapshot(st); if (it && k && fateRename(st, it.id, k)) { addLog('<span class="k-gold">改命：' + GAME.fate.list[k].name + ' ☆5</span>'); fateAfter('改命成功'); fateBondAnnounce(fateBondDiff(bb, st), true); } return; }
   if (t.dataset.gt) { if (gearTab === 'bag' && t.dataset.gt !== 'bag') clearNewGear(); gearTab = t.dataset.gt; renderPanel(); animPanel(); return; }
-  if (t.dataset.gf) { bagFilter = t.dataset.gf; renderPanel(); return; }
+  if (t.dataset.gf) { bagFilter = t.dataset.gf; bulkArm = 0; renderPanel(); return; } // v0.96.2 換分類取消分解確認，避免照舊分類誤按
   if (t.id === 'gTgtAdd') { // v0.51 新增目標
     const S = gearSetEnsure(st), slot = tgtSlotSel, affix = tgtAffixSel;
     if (slot !== 'any' && affix[0] !== 's' && !GAME.gear.pools[slot].includes(affix)) { toast(slot + '不會掉「' + affixLabel(affix) + '」詞條，這組目標永遠不會觸發，換個部位或詞條', 2, 4200); return; }
@@ -15667,7 +15672,7 @@ document.addEventListener('click', ev => {
       break;
     }
     case 'doBulk': {
-      const ids = st.gear.filter(it => !it.lock && it.q < bulkQ && !gearAutoProtected(st, it)).map(it => it.id);
+      const ids = (bagFilter === 'mine' ? st.gear.filter(it => gearOwner(st, it) === st.weapon) : st.gear).filter(it => !it.lock && it.q < bulkQ && !gearAutoProtected(st, it)).map(it => it.id); // v0.96.2 實際分解也照分類，不只預覽
       if (!ids.length) break;
       if (bulkArm > Date.now()) { const g = salvageGear(st, ids); bulkArm = 0; toast('分解 ' + g.n + ' 件：' + salvageText(g), 1, 4200); addLog('<span class="k-gold">分解 ' + g.n + ' 件裝備，獲得：' + salvageText(g) + '</span>'); save(); }
       else bulkArm = Date.now() + 4000;
