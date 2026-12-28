@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.6.5</title>
+<title>天星界・御劍者 v1.6.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1149,7 +1149,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.5', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.6', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -12344,8 +12344,40 @@ function devExit() {
   if (cloud.user) { cloud.last = 0; cloudSync('resume'); }
   toast('已回到正式存檔');
 }
+// v1.6.6 章節入口：以「前面章節已結束」為基準產生測試存檔（等級照本章第一步建議等級、
+// 前面地區探索完成、主線停在本章開頭、裝備/招式/命盤照進度配好），武器沿用目前武器
+function devChapterState(ch) {
+  const C = GAME.mains[ch]; if (!C) return null;
+  const o = freshState(), first = C.steps[0] || {};
+  o.weapon = st.weapon;
+  o.wlock = newWeaponLock(); o.wlock.picked = true; o.wlock.starter = st.weapon;
+  o.wlock.unlocked[st.weapon] = 1; o.wlock.tokens = ch; // 前面每章結束給 1 個擇器令
+  o.lv = Math.max(1, first.lv || 1); o.exp = 0;
+  o.intro = { done: 1 }; // 開局教學已完成
+  const z0 = zoneById(first.zone) || GAME.zones[0];
+  for (const z of GAME.zones) if (z.idx < z0.idx) o.explore[z.id] = z.need; // 前面章節地區探索完成
+  o.zone = z0.id; o.auto = true; o.inTown = false;
+  o.main = { ch, step: 0, base: 0, surv: 0, gated: false, done: false }; mainBegin(o);
+  o.silver = Math.round(2000 * Math.pow(1.55, ch) * (ch + 1));
+  o.merit = ch * 300;
+  // 裝備照章節階級配珍品，強化照章節進度
+  const q = ch >= 2 ? 3 : 2;
+  ensureWeaponGear(o, o.weapon);
+  o.equip.weapons[o.weapon] = genGear(o, o.lv, q, { slot: '武器', w: o.weapon });
+  for (const slot of GAME.gear.slots) if (slot !== '武器') o.equip[slot] = genGear(o, o.lv, q, { slot });
+  forgeSet(o, Math.min(forgeMax(o), ch * 18));
+  // 招式照等級學會、屬性點自動分配
+  o.learned[o.weapon] = (GAME.skills[o.weapon] || []).map(s => o.lv >= (s.lv || 1));
+  o.ultKnown[o.weapon] = ch >= 1;
+  autoPoints(o, o.weapon);
+  if (ch >= 2) { o.fate.open = true; o.fate.free = (o.fate.free || 0) + 20; } // 命盤第二章鳳城開，第三章起基準已開
+  petEnsure(o).jade = 3 + ch * 2; o.pet.giftPending = false;
+  o.hp = derive(o).maxHp; o.en = derive(o).maxEn;
+  return o;
+}
 function devStartState(which) {
   if (which === 'fresh') return freshState();
+  if (/^ch\d+$/.test(which)) return devChapterState(+which.slice(2));
   if (which === 'copy') {
     if (!DEV.on) { save(); return parseSave(JSON.parse(JSON.stringify(st))); }
     try { const raw = localStorage.getItem(REAL_KEY); if (raw) return parseSave(JSON.parse(raw)); } catch (e) {}
@@ -12382,11 +12414,12 @@ function devPanel() {
   const sel = (id, list, cur) => '<select id="' + id + '">' + devOpt(list, cur) + '</select>';
   let h = '<h2>測試面板</h2><div class="sub">' + (DEV.on ? '測試模式中：這份存檔另外存，不會同步雲端。離開後回到正式存檔，中間的時間照離線結算。' : '先選一個起點進入測試模式。正式存檔會先存好，不會被改動。') + '</div>';
 
-  h += '<div class="sec devsec"><h3>起點</h3><div class="devgrid">' + btn('start:copy', DEV.on ? '複製正式存檔' : '從目前進度開始') + btn('start:fresh', '新角色') +
-    DEV_SNAPS.map((s, i) => btn('start:' + i, s.label)).join('') + '</div><p class="note">測試角色是模擬跑出來的存檔（武器：銀），每一章結束時的樣子。</p></div>';
-  // v0.19.3 音效試聽：每一種音效一個按鈕；普攻、爆擊、招式照目前武器的音色
-  const sfxSec = '<div class="sec devsec"><h3>音效試聽</h3><div class="devgrid" style="grid-template-columns:repeat(3,1fr)">' + Object.keys(SFX_NAMES).map(k => '<button class="btn ghost" data-aud="' + k + '">' + SFX_NAMES[k] + '</button>').join('') + '</div><p class="note">普攻、爆擊、招式是目前武器（' + wName(st.weapon) + '）的音色。</p></div>';
-  if (!DEV.on) return h + sfxSec + btn('hud', DEV.hud ? '關閉戰鬥數據' : '打開戰鬥數據') + '<div style="height:8px"></div><button class="btn" id="closeModal">關閉</button>';
+  // v1.6.6 章節入口：每章一個入口，以前面章節已結束的進度為基準（武器沿用目前武器）
+  h += '<div class="sec devsec"><h3>起點</h3><div class="devgrid">' + btn('start:copy', DEV.on ? '複製正式存檔' : '從目前進度開始') + btn('start:fresh', '新角色') + '</div>' +
+    '<h3 style="margin-top:10px">章節入口</h3><div class="devgrid" style="grid-template-columns:repeat(3,1fr)">' +
+    GAME.mains.map((m, i) => btn('start:ch' + i, m.chapter.split('　')[0] + ' Lv.' + (m.steps[0].lv || 1))).join('') +
+    '</div><p class="note">每個入口以前面章節已結束的進度為基準：等級照本章建議、前面地區探索完成、主線停在本章開頭，武器沿用目前的' + wName(st.weapon) + '。</p></div>';
+  if (!DEV.on) return h + btn('hud', DEV.hud ? '關閉戰鬥數據' : '打開戰鬥數據') + '<div style="height:8px"></div><button class="btn" id="closeModal">關閉</button>';
 
   h += '<div class="sec devsec"><h3>角色</h3>' +
     row('等級', num('dvLv', st.lv, 1, 999) + btn('lv', '套用')) +
@@ -12395,6 +12428,7 @@ function devPanel() {
     row(GAME.forge.name, num('dvForge', forgeTotal(st), 0, forgeMax(st)) + btn('forge', '套用')) +
     row('功績', num('dvMerit', st.merit || 0, 0, 999999) + btn('merit', '套用')) +
     row('銀兩', num('dvSilver', Math.floor(st.silver), 0, 999999999) + btn('silver', '套用')) +
+    row('靈契玉', num('dvJade', petEnsure(st).jade, 0, 999999) + btn('jade', '套用') + btn('jadeAdd', '+100')) +
     '<div class="devgrid">' + btn('mats', '材料各 +100') + btn('items', '藥品各 +50') + btn('pages', '天御殘頁 +10') + btn('books', '技能書全學會') + '</div>' +
     '<p class="note">目前：' + rankName(rankOf(st)) + '・加點 ' + (pointsTotal(st) - pointsFree(st, W)) + '／' + pointsTotal(st) + '</p></div>';
 
@@ -12430,7 +12464,7 @@ function devPanel() {
     '<div class="devgrid">' + btn('revive', '重傷立即恢復') + btn('hud', DEV.hud ? '關閉戰鬥數據' : '打開戰鬥數據') + '</div>' +
     '<p class="note">叫出的魔物是這一區的精英等級（區域上限 +1）。命格做好以後，這裡會多一塊命盤設定。</p></div>';
 
-  return h + sfxSec + btn('exit', '離開測試模式，回到正式存檔', 'warn') + '<div style="height:8px"></div><button class="btn" id="closeModal">回去測試</button>';
+  return h + btn('exit', '離開測試模式，回到正式存檔', 'warn') + '<div style="height:8px"></div><button class="btn" id="closeModal">回去測試</button>';
 }
 function devOpen(keepScroll) {
   const body = $('#modalBody'), y = keepScroll ? body.scrollTop : 0;
@@ -12452,7 +12486,7 @@ function devAct(a) {
   if (k === 'hudReset') { devHudReset(); devHudRender(); toast('戰鬥數據已歸零'); return; }
   if (k === 'start') {
     const o = devStartState(arg); if (!o) return;
-    const label = arg === 'fresh' ? '新角色' : arg === 'copy' ? '正式存檔的複本' : DEV_SNAPS[+arg].label;
+    const label = arg === 'fresh' ? '新角色' : arg === 'copy' ? '正式存檔的複本' : /^ch\d+$/.test(arg) ? GAME.mains[+arg.slice(2)].chapter + '入口' : DEV_SNAPS[+arg].label;
     $('#modal').classList.add('hidden');
     devEnter(o, '測試模式：載入' + label + '（Lv.' + o.lv + '・' + wName(o.weapon) + '）');
     toast('測試模式：' + label); return;
@@ -12480,6 +12514,8 @@ function devAct(a) {
     case 'fateClear': st.fate.bag = []; st.fate.sets = newFate().sets; msg = '命匣清空'; break;
     case 'merit': { const n = devNum('dvMerit', 0, 999999); if (n == null) return; st.merit = n; msg = '功績設為 ' + fmt(n) + '（' + rankName(rankOf(st)) + '）'; break; }
     case 'silver': { const n = devNum('dvSilver', 0, 999999999); if (n == null) return; st.silver = n; msg = '銀兩設為 ' + fmt(n); keep = true; break; }
+    case 'jade': { const n = devNum('dvJade', 0, 999999); if (n == null) return; petEnsure(st).jade = n; msg = '靈契玉設為 ' + fmt(n); keep = true; break; }
+    case 'jadeAdd': petEnsure(st).jade += 100; msg = '靈契玉 +100（目前 ' + fmt(petEnsure(st).jade) + '）'; keep = true; break;
     case 'mats': for (const m of Object.keys(GAME.materials)) st.mats[m] = (st.mats[m] || 0) + 100; msg = '每種材料 +100'; keep = true; break;
     case 'items': for (const m of Object.keys(GAME.items)) st.items[m] = (st.items[m] || 0) + 50; msg = '每種藥品 +50'; keep = true; break;
     case 'pages': st.pages = (st.pages || 0) + 10; msg = '天御殘頁 +10'; keep = true; break;
@@ -13241,6 +13277,11 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.6.6', d: '2026-12-28', items: [
+    '測試面板調整：音效試聽整區刪除，不再列一排音效測試按鈕',
+    '測試面板新增章節入口：第一章到第九章每章一個入口，每個入口以前面章節已結束的進度為基準（等級照本章建議、前面地區探索完成、主線停在本章開頭），武器沿用目前武器',
+    '測試面板新增靈契玉欄位：可以直接輸入數量套用，也可以一鍵 +100，自由增加不用再等來源',
+  ] },
   { v: '1.6.5', d: '2026-12-28', items: [
     '技能音效補齊：374 招每招都有自己的聲音——音高、波形、節奏和音符照招式生成，每招參數都不重複，不再全部共用同一個施放聲',
     '照類型分聲形：單體是集中破空、全體是擴散低鳴、護盾是鐘磬罩體、緩速是下墜遲滯、爆擊招是金屬星爆；實際爆擊時另外疊爆擊聲',
