@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v0.97.0</title>
+<title>天星界・御劍者 v0.97.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1088,7 +1088,7 @@ body{min-height:0;padding:0}
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.97.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '0.97.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1682,7 +1682,7 @@ const GAME = {
   forge: {
     name: '部位強化', cap: 10,
     // v0.36 上限跟章節走：天霖國五章照舊 +10，第六章（陰區）開到 +12（設定位先留，突破材料屆時換陰區材料）
-    capByChapter: [10, 12, 14, 16, 18, 20, 24, 30], // v0.49 美加：大幅開放強化上限——各章同步放寬，第八章每部位 +30、六部位合計 180（舊 96）
+    capByChapter: [30, 30, 30, 30, 30, 30, 30, 30], capPerChapterAfter: 5, // v0.97.1 美加核准：目前每部位 +30、六部位合計 180（不再照章節卡）；之後每開一章每部位 +5、合計 +30，500 等時代約 600
     // v0.36 共鳴里程碑：六部位合計每 +10 解鎖一階，二選一（老玩家已達成的可以補選）；總量壓在幾個百分點內
     resonance: [
       { at: 10, opts: [{ k: 'enRegen', v: 0.03, name: '氣息綿長', desc: '氣力／靈氣回復速度 +3%' }, { k: 'potion', v: 0.05, name: '藥力入骨', desc: '藥效 +5%' }] },
@@ -7118,7 +7118,9 @@ function forgeBonus(st) {
   return { atk, hp, fx };
 }
 // v0.36 強化上限跟章節走（第六章開 +12）；老存檔章節照舊讀
-function forgeCap(st) { const ch = Math.min((st.main && st.main.ch) || 0, GAME.forge.capByChapter.length - 1); return GAME.forge.capByChapter[ch]; }
+function forgeCap(st) { const ch = (st.main && st.main.ch) || 0, caps = GAME.forge.capByChapter; return ch < caps.length ? caps[ch] : caps[caps.length - 1] + (ch - caps.length + 1) * (GAME.forge.capPerChapterAfter || 5); }
+// v0.97.1 共鳴延伸到合計 600（每 +10 一階，照既有量級輪替，不膨脹）
+(function () { const R = GAME.forge.resonance, cyc = R.slice(9, 17); for (let at = 190; at <= 600; at += 10) { const base = cyc[(at / 10) % cyc.length]; R.push({ at, opts: base.opts.map(o => ({ k: o.k, v: o.v, name: o.name, desc: o.desc })) }); } })();
 // v0.36 共鳴：合計達門檻解鎖、二選一；已選的加總（沒選的不生效，老玩家可補選）
 function resonanceFx(st) {
   const fx = {}, n = forgeTotal(st), sel = st.resonance || {};
@@ -7156,7 +7158,7 @@ function forgeCost(n) {
   const soulRaw = 3 * Math.pow(n + 1, 1.6);
   const soulDiv = 1 + Math.pow(Math.max(0, n - 59) / 37, 1.2);
   const mats = { '精魄': Math.max(1, Math.round(soulRaw / soulDiv)) };
-  const bt = GAME.forge.breakthroughs[n + 1];
+  const bt = GAME.forge.breakthroughs[n + 1] || ((n + 1) % 5 === 0 ? { '精魄': Math.round(1545 * Math.pow((n + 1) / 180, 0.35)) } : null); // v0.97.1 突破精魄公式延伸到 600+
   if (bt) for (const k in bt) mats[k] = (mats[k] || 0) + bt[k]; // v0.92 突破精魄是額外加的，不是取代
   return { silver, mats, breakthrough: !!bt };
 }
@@ -7187,7 +7189,7 @@ function forgeFxRoll(k, bt, mul) {
   return [k, round3(F.fx[k] * (F.spread[0] + rng() * (F.spread[1] - F.spread[0])) * (bt ? F.btMul : 1) * (mul || 1) * 100) / 100, bt ? 1 : 0];
 }
 function forgeOptions(st, slot) {
-  const F = GAME.forge, bt = !!F.breakthroughs[forgeTotal(st) + 1], pool = F.pool[slot];
+  const F = GAME.forge, bt = (forgeTotal(st) + 1) % 5 === 0, pool = F.pool[slot];
   if (pool) {
     const ks = pool.slice();
     for (let i = ks.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [ks[i], ks[j]] = [ks[j], ks[i]]; }
@@ -12254,6 +12256,10 @@ function bootHide(go) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '0.97.1', d: '2026-12-28', items: [
+    '強化上限開放：每部位最多 +30、六部位合計 +180，不再照章節卡上限（你現在 88，還有得衝）',
+    '之後每開一章，合計上限再 +30（500 等時代約 +600）；共鳴延伸到 +600、突破精魄照公式延伸，費用曲線不爆',
+  ] },
   { v: '0.97.0', d: '2026-12-28', items: [
     '離線戰報「獲得材料／使用藥品」逐項補物品圖片：汐珠、星砂、精魄、技能書等每一項都有自己的圖，名稱和數量照舊一眼看完',
     '手機版秘境入口縮成右上角小膠囊（剩幾分鐘＋進入按鈕），不再一大條擋住戰鬥畫面；秘境進行中也只顯示波次',
@@ -14264,7 +14270,7 @@ function forgePanel() {
     else h += '<p class="note">合計 +' + R.at + '：' + R.opts.map(o => o.name).join(' / ') + '（還差 ' + (R.at - n) + ' 次）</p>';
   }
   h += '</div>' + gemPanel();
-  h += '<div class="txsub">強化說明</div><ul class="txlist"><li>點一個部位，出三個選項自己選一個；還沒選不扣費。</li><li>武器、衣甲也三選一：拿固定攻擊／血量，或少拿一點換一條詞條。</li><li>強化只吃精魄（強化素材）＋銀兩；花費照六個部位合計是第幾次算，第 5、10、15…次是突破，額外精魄、詞條數值加倍。</li><li>地區材料是裝備素材，留給裝備升星、名品淬鍊，強化不吃。</li><li>強化綁在部位上，換裝備、換武器不用重練。</li><li>目前每部位最多 +' + forgeCap(st) + '，六部位合計 +' + forgeMax(st) + '。</li><li>花費只寫兩個數：左邊是要花的量、右邊是你有的量；金色夠、灰色不夠。</li></ul>';
+  h += '<div class="txsub">強化說明</div><ul class="txlist"><li>點一個部位，出三個選項自己選一個；還沒選不扣費。</li><li>武器、衣甲也三選一：拿固定攻擊／血量，或少拿一點換一條詞條。</li><li>強化只吃精魄（強化素材）＋銀兩；花費照六個部位合計是第幾次算，第 5、10、15…次是突破，額外精魄、詞條數值加倍。</li><li>地區材料是裝備素材，留給裝備升星、名品淬鍊，強化不吃。</li><li>強化綁在部位上，換裝備、換武器不用重練。</li><li>目前每部位最多 +' + forgeCap(st) + '，六部位合計 +' + forgeMax(st) + '；之後每開一章合計上限 +30。</li><li>花費只寫兩個數：左邊是要花的量、右邊是你有的量；金色夠、灰色不夠。</li></ul>';
   return h;
 }
 
