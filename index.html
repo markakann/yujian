@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.6.8</title>
+<title>天星界・御劍者 v1.6.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1149,7 +1149,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.8', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.9', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -10573,7 +10573,7 @@ function applyCloud(c) {
   addLog('<span class="k-good">讀取雲端存檔：Lv.' + st.lv + '・' + wName(st.weapon) + '</span>');
   const away = (Date.now() - st.lastSave) / 1000;
   if (away > 30) { const secs = Math.min(away, GAME.rules.offlineCapSec); st.stats.offlineSec += secs; const { sum } = simulate(st, secs, rt); for (const e of rt.events) handle(e); rt.events.length = 0; showReport(sum, away); }
-  save(); renderAll(); toast('已讀取雲端存檔');
+  save(); renderAll(); toast('已讀取雲端存檔'); introFlowSoon();
 }
 function cloudPanel() {
   let h = '<div class="sec"><h3>雲端存檔</h3>';
@@ -11241,8 +11241,9 @@ function sceneBuild(key) {
   }
   // 起始位置、鏡頭
   SC.pl = { x: W / 2, y: H / 2 + 20, face: 1, st: 'idle', walkT: 0, atk: 0, hurt: 0, pt: null, pause: 1 };
-  if (typeof weaponPickPending === 'function' && weaponPickPending(st)) { SC.pl.x = 24; SC.pl.introWalk = [W / 2, H / 2 + 20]; SC.pl.st = 'walk'; } // v1.6.3 開頭人物先從場景邊緣走進來，到了才選武器
-  measureSafe(); { const B = safeBox(); SC.pl.x = clampIn(SC.pl.x, B.x0, B.x1); SC.pl.y = clampIn(SC.pl.y, B.y0, B.y1); }
+  if (typeof weaponPickPending === 'function' && weaponPickPending(st)) { SC.pl.x = 24; SC.pl.introWalk = [W / 2, H / 2 + 20]; SC.pl.introWalkAt = Date.now(); SC.pl.st = 'walk'; } // v1.6.3 開頭人物先從場景邊緣走進來，到了才選武器
+  measureSafe(); { const B = safeBox(); SC.pl.x = clampIn(SC.pl.x, B.x0, B.x1); SC.pl.y = clampIn(SC.pl.y, B.y0, B.y1);
+    if (SC.pl.introWalk) SC.pl.introWalk = [clampIn(SC.pl.introWalk[0], B.x0, B.x1), clampIn(SC.pl.introWalk[1], B.y0, B.y1)]; } // v1.6.9 走位目標夾進安全區，不跟介面推擠打架卡住
   { const k = SC.PX || 3, S = SC.safe; SC.cam.x = SC.pl.x - (S.l + (SC.W - S.l - S.r) / 2) / k; SC.cam.y = SC.pl.y - 12 - (S.t + (SC.H - S.t - S.b) / 2) / k; } clampCam();
   initAmb();
   SC.mood = moodOf(); SC.lights = [];
@@ -11412,7 +11413,7 @@ function sceneUpdate(dt) {
     P.st = walking ? 'walk' : 'idle';
   }
   if (walking) P.walkT += dt;
-  if (P.st !== 'down') nudgeIn(P, SB, dt);
+  if (P.st !== 'down' && !P.introWalk) nudgeIn(P, SB, dt); // v1.6.9 開頭走位中不推擠，避免跟走位目標互相抵銷走不到
   // 鏡頭：主角放在沒被介面蓋住的範圍正中間
   const k = SC.PX || 3, S = SC.safe;
   const cx = P.x - (S.l + (SC.W - S.l - S.r) / 2) / k, cy = P.y - 12 - (S.t + (SC.H - S.t - S.b) / 2) / k;
@@ -12340,7 +12341,8 @@ function devSwap(o, msg) {
   st = o; st.lastSave = Date.now();
   viewChap = curChap(); cxChap = viewChap;
   rt = newRuntime(st); logs = []; resetArena(); pend = [0, 0, 0, 0, 0, 0, 0, 0]; selWeapon = null;
-  devHudReset(); save(); devChrome(); renderAll();
+  if (typeof SC !== 'undefined') SC.key = ''; // v1.6.9 換存檔強制重建場景：新角色人物從邊緣走進來（同區也不沿用舊場景）
+  devHudReset(); save(); devChrome(); renderAll(); if (typeof sceneWake === 'function') sceneWake();
   if (msg) { addLog('<span class="k-lv">' + msg + '</span>'); renderLog(); }
 }
 function devEnter(o, msg) {
@@ -12355,6 +12357,7 @@ function devExit() {
   st = real || freshState();
   viewChap = curChap(); cxChap = viewChap;
   rt = newRuntime(st); logs = []; resetArena(); pend = [0, 0, 0, 0, 0, 0, 0, 0]; selWeapon = null; devHudReset();
+  if (typeof SC !== 'undefined') SC.key = ''; // v1.6.9 回正式存檔同樣重建場景
   $('#modal').classList.add('hidden');
   const away = real ? (Date.now() - st.lastSave) / 1000 : 0;
   if (away > 30) { const secs = Math.min(away, GAME.rules.offlineCapSec); st.stats.offlineSec += secs; const { sum } = simulate(st, secs, rt); rt.events.length = 0; showReport(sum, away); }
@@ -12363,6 +12366,7 @@ function devExit() {
   cloudSay(cloud.user ? '已回到正式存檔' : '');
   if (cloud.user) { cloud.last = 0; cloudSync('resume'); }
   toast('已回到正式存檔');
+  if (typeof introFlowSoon === 'function') introFlowSoon(); // v1.6.9 正式存檔若還沒選起始武器，接回開局流程
 }
 // v1.6.6 章節入口：以「前面章節已結束」為基準產生測試存檔（等級照本章第一步建議等級、
 // 前面地區探索完成、主線停在本章開頭、裝備/招式/命盤照進度配好），武器沿用目前武器
@@ -12509,7 +12513,9 @@ function devAct(a) {
     const label = arg === 'fresh' ? '新角色' : arg === 'copy' ? '正式存檔的複本' : /^ch\d+$/.test(arg) ? GAME.mains[+arg.slice(2)].chapter + '入口' : DEV_SNAPS[+arg].label;
     $('#modal').classList.add('hidden');
     devEnter(o, '測試模式：載入' + label + '（Lv.' + o.lv + '・' + wName(o.weapon) + '）');
-    toast('測試模式：' + label); return;
+    toast('測試模式：' + label);
+    if (typeof introFlowSoon === 'function') introFlowSoon(); // v1.6.9 測試新角色：人物走進來→選武器→教學戰/找怪，原本沒接開局流程會一直找不到怪
+    return;
   }
   if (!DEV.on) return; // 下面的設定只在測試模式裡有效
   if (k === 'exit') { devExit(); return; }
@@ -13375,6 +13381,11 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.6.9', d: '2026-12-28', items: [
+    '開頭修正：用測試模式開新角色時，人物走進場景後會正常跳選起始武器，選完拿起武器就開始教學戰與找怪，不再一直找不到魔物',
+    '開頭走位保險：人物走進來的目標改在畫面安全範圍內，不會被介面推擠卡住；走位超過 7 秒還沒到就直接跳選武器，不卡死',
+    '重新開始、匯入存檔、讀取雲端存檔若還沒選起始武器，也會照開頭流程走進來選武器，選完正常戰鬥',
+  ] },
   { v: '1.6.8', d: '2026-12-28', items: [
     '洗練修正：詞條全部鎖定時，洗練按鈕改為不能按並寫明「解鎖至少一條才能洗練」，不再按下去誤報精魄或銀兩不夠',
     '學會新招的聲音修正：拿到技能書馬上讀會時只播該招自己的聲音，不再跟通用學會聲疊在一起；等級不夠先收著的書照舊有提示聲',
@@ -16498,8 +16509,18 @@ function tokenBuyConfirm() {
     '<button class="btn" data-wlockact="tokenbuy">確認購買</button><button class="btn ghost" id="closeModal">先不要</button>';
   $('#modal').classList.remove('hidden');
 }
+// v1.6.9 換存檔（測試新角色/重新開始/匯入/雲端）後若還沒選起始武器：強制重建場景讓人物走進來，再接開局流程。
+// 原本測試面板換新角色沒呼叫 introFlow，engine 又因未選武器停住戰鬥，人物走進來後一直找不到怪。
+function introFlowSoon() {
+  if (!weaponPickPending(st)) return;
+  if (typeof SC !== 'undefined') { SC.key = ''; sceneWake(); }
+  setTimeout(introFlow, 300);
+}
 function introFlow() {
-  if (weaponPickPending(st)) { if (typeof SC !== 'undefined' && SC.on && SC.pl && SC.pl.introWalk) { sceneWake(); setTimeout(introFlow, 120); return; } weaponPickShow(); return; } // v1.6.3 人物走到場景中央才跳選武器 // v0.57 開局最前面先選起始武器（教學戰之前；跳過教學也先選）
+  if (weaponPickPending(st)) { const P = typeof SC !== 'undefined' && SC.on && SC.pl;
+    if (P && P.introWalk && Date.now() - (P.introWalkAt || 0) < 7000) { sceneWake(); setTimeout(introFlow, 120); return; } // v1.6.9 走位超過 7 秒（場景沒跑/被擋）就直接跳選武器，不卡死在找不到怪
+    if (P) P.introWalk = null;
+    weaponPickShow(); return; } // v1.6.3 人物走到場景中央才跳選武器 // v0.57 開局最前面先選起始武器（教學戰之前；跳過教學也先選）
   if (!introPending(st)) { storyIntro(); return; }
   if (st.intro.step >= 2) { introPullShow(); return; } // v0.34.1 中途離開，回來接著按十連
   talkPlay(dlgParse([
@@ -17180,10 +17201,10 @@ document.addEventListener('click', ev => {
       st = parseSave(o);
       setViewChap(curChap()); lastExportCode = '';
       st.lastSave = Date.now(); rt = newRuntime(st); resetArena(); save();
-      toast('匯入完成：Lv.' + st.lv + '・' + wName(st.weapon) + '・' + zoneById(st.zone).place + '・' + zoneById(st.zone).name, 1, 3200);
+      introFlowSoon(); toast('匯入完成：Lv.' + st.lv + '・' + wName(st.weapon) + '・' + zoneById(st.zone).place + '・' + zoneById(st.zone).name, 1, 3200);
     } catch (e) { toast('存檔碼無法讀取'); } break;
     case 'doReset':
-      if (resetArm > Date.now()) { st = freshState(); rt = newRuntime(st); logs = []; resetArena(); resetArm = 0; save(); toast('已重新開始'); tab = null; setTimeout(introFlow, 300); }
+      if (resetArm > Date.now()) { st = freshState(); rt = newRuntime(st); logs = []; resetArena(); resetArm = 0; save(); toast('已重新開始'); tab = null; introFlowSoon(); } // v1.6.9 重建場景走進來再選武器
       else { resetArm = Date.now() + 4000; } break;
     case 'closeModal': $('#modal').classList.add('hidden'); if (cloud.later) { const f = cloud.later; cloud.later = null; setTimeout(f, 200); } break;
     case 'cloudIn': cloudLogin(); break;
@@ -17222,6 +17243,9 @@ function tick() {
     while (acc >= 0.1) { step(st, rt, 0.1); acc -= 0.1; }
   }
   if (rt.events.length) { for (const e of rt.events) handle(e); rt.events.length = 0; renderLog(); }
+  // v1.6.9 保險：還沒選起始武器、選武器窗又沒開、人物也不在走進來，就接回開局流程（任何換存檔路徑漏呼叫都不會卡在找不到怪）
+  if (weaponPickPending(st) && now - (tick.pickAt || 0) > 1000 && $('#modal').classList.contains('hidden') &&
+      !(typeof SC !== 'undefined' && SC.on && SC.pl && SC.pl.introWalk && now - (SC.pl.introWalkAt || 0) < 7000)) { tick.pickAt = now; introFlow(); }
   storyAutoTick();
   if (now - (tick.dailyAt || 0) > 30000) { tick.dailyAt = now; const before = st.daily && st.daily.date; dailyEnsure(st); const T = tideAt(); if (tick.tideOn !== undefined && T.on !== tick.tideOn) { toast(T.on ? '🌊 門潮來了：經驗、銀兩、掉落 +' + (GAME.daily.tideBonus.exp * 100).toFixed(1) + '%' : '門潮退了', 2); addLog(T.on ? '<span class="k-gold">門潮來了，一小時內經驗、銀兩、掉落加成。</span>' : '門潮退了。'); } tick.tideOn = T.on; if (st.daily.date !== before) { addLog('<span class="k-gold">新的一天：每日委託重置了，記得簽到。</span>'); save(); } panelDirty = true; renderTabs(); }
   if (now - (tick.secAt || 0) > 1000) { tick.secAt = now; renderSecretBar(); if (tab === 'map' && st.secret && st.secret.portal) panelDirty = true; }
