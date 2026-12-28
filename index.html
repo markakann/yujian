@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.6.6</title>
+<title>天星界・御劍者 v1.6.7</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1149,7 +1149,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.6', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.7', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -2656,7 +2656,7 @@ GAME.rareBooks = { perDay: 3, sundayExtra: 1, prices: [600000, 900000, 1300000, 
       const pitch = idx % 37, wave = Math.floor(idx / 37) % 4, rhythm = Math.floor(idx / 148) % 3;
       const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
       const notes = [0, scale[h % scale.length] - 7, scale[Math.floor(h / 16) % scale.length] - 7, scale[Math.floor(h / 256) % scale.length]];
-      s.sfx = { id: idx, kind: s.fxKind, tier: s.tier,
+      s.sfx = { id: idx, kind: s.fxKind, tier: s.tier, weapon: GAME.weapons[w].item, // v1.6.7 流派/秘傳照對應武器模擬音色（琴弦/扇風/劍鳴…）
         school: s.rare != null ? ['鋒', '守', '疾', '全'][s.rare] : s.school ? ['鋒', '守', '疾'][schools.indexOf(s.school) % 3] : '基礎',
         pitch, wave: ['sine', 'triangle', 'square', 'sawtooth'][wave], rhythm,
         base: Math.round(196 * Math.pow(2, pitch / 24) * 100) / 100,
@@ -6277,13 +6277,15 @@ function applySkills(st, d, sw) {
       if (r.cdr) d.cdr = Math.min(GAME.formula.C.cdr, d.cdr + r.cdr); // v0.23：招式的被動照原本的數字，加總不超過天花板
       if (r.tough) { d.ptough = Math.min(GAME.formula.C.tough, d.ptough + r.tough); d.mtough = Math.min(GAME.formula.C.tough, d.mtough + r.tough); }
       if (r.resist) d.resist = Math.min(GAME.formula.C.resist, d.resist + r.resist);
-      if (r.regen) d.lowRegen = r.regen;
-      if (r.lifesteal) d.lifesteal = r.lifesteal;
-      if (r.stunnedBonus) d.stunnedBonus = r.stunnedBonus;
-      if (r.leech) d.leech = r.leech;
+      // v1.6.7 同類被動疊加（美加：誅擊倒加速、降吸血後學秘傳被動蓋掉基礎變弱）：
+      // 原本直接賦值，後學的弱被動（吸血 2~4.5%、擊倒加速 4~8%）會蓋掉基礎強被動；改加總，只會變強不會變弱
+      if (r.regen) d.lowRegen += r.regen;
+      if (r.lifesteal) d.lifesteal += r.lifesteal;
+      if (r.stunnedBonus) d.stunnedBonus += r.stunnedBonus;
+      if (r.leech) d.leech += r.leech;
       if (r.aspd) d.aspd += r.aspd;
       if (r.healUp) d.heal += r.healUp;
-      if (r.killHaste) d.killHaste = r;
+      if (r.killHaste) d.killHaste = { killHaste: (d.killHaste ? d.killHaste.killHaste : 0) + r.killHaste }; // 同類疊加，不蓋掉
       if (r.dr) d.drs.push({ v: Math.min(0.5, r.dr), when: s.when || 'always' });
     }
   });
@@ -12716,8 +12718,80 @@ const famPlay = (e, c, o, t, v) => { const f = audFam(e); FAM[f](c, o, t, v * FA
 function audFam(e) { if (e && e.fam && FAM[e.fam]) return e.fam; const w = typeof st !== 'undefined' && st && GAME.weapons[st.weapon]; return (w && AUD_FAM[w.item]) || 'blade'; }
 
 /* ---- v1.6.5 技能音效：374 招每招專屬 motif（engine 照招式生成參數，音高/波形/節奏/音符零重複）
-   類型定聲形（單體/全體/護盾/緩速/爆擊/被動）、鋒守疾全定音色、秘傳加泛音層；武器音色照舊墊底 ---- */
-function skillMotif(c, o, t, e, v) {
+   類型定聲形（單體/全體/護盾/緩速/爆擊/被動）、鋒守疾全定音色、秘傳加泛音層；武器音色照舊墊底 ----
+   v1.6.7（美加：照舊招方式）：流派/秘傳 280 招不再用電子 motif，改照對應武器模擬音色
+   （琴撥弦、扇風、劍鳴、槌擊、弓弦、玉珠敲擊…，同普攻 FAM 家族），每招照自己的
+   音高/音符/間隔/濾波變化手勢序列，280 招零重複；基礎 94 招完全不動。 */
+function weaponGesture(c, o, t, fam, f, p, i, v) {
+  // f＝這一擊的基準頻率（照招式 base×音符），p.filter/p.sweep 照招式變化；全部用物理模擬原語
+  const sw = p.sweep, fl = p.filter * (0.7 + f / 700);
+  switch (fam) {
+    case 'string': // 琴：撥弦（Karplus-Strong），秘傳/全招補泛音
+      sPluck(c, o, t, f * 2, 0.55 + i * 0.08, 0.34 * v);
+      if (i === 0) sPluck(c, o, t, f, 0.5, 0.16 * v);
+      if (p.tier === '秘傳') sBell(c, o, t + 0.02, f * 4, 0.6, 0.04 * v);
+      break;
+    case 'fan': // 扇：扇風，低通噪聲照招式方向開合
+      sNz(c, o, t, { ft: 'lowpass', f: fl * 0.35, f2: fl * (sw < 0 ? 0.5 : 1.9), a: 0.03, d: 0.16, v: 0.55 * v });
+      sTone(c, o, t, { type: 'triangle', f: f * 2, f2: f * (sw < 0 ? 1.4 : 2.6), a: 0.02, d: 0.12, v: 0.05 * v });
+      break;
+    case 'blade': // 長劍/劍盾：劍鳴，破空＋金屬泛音
+      sNz(c, o, t, { ft: 'bandpass', f: fl, f2: fl * 2.4, q: 1.2, d: 0.09, v: 0.5 * v });
+      sBell(c, o, t + 0.03, f * 7, 0.22, 0.06 * v);
+      break;
+    case 'light': // 雙劍/匕首：輕刃連斬，方向交替
+      sNz(c, o, t, { ft: 'bandpass', f: fl * (i % 2 ? 1.25 : 1), f2: fl * (i % 2 ? 1.4 : 2.6), q: 1.5, d: 0.05, v: 0.42 * v });
+      sBell(c, o, t + 0.02, f * 9, 0.12, 0.035 * v);
+      break;
+    case 'thrust': // 長槍/戟：穿刺破空＋槍桿震動
+      sNz(c, o, t, { ft: 'highpass', f: fl * 0.7, f2: fl * 1.6, d: 0.07, v: 0.42 * v });
+      sTone(c, o, t + 0.04, { f: f * 0.9, f2: f * 0.45, d: 0.09, v: 0.4 * v });
+      break;
+    case 'blunt': // 槌/棍/拳套/機關獸：重擊悶響＋敲擊
+      sTone(c, o, t, { f: f * 0.62, f2: f * 0.22, d: 0.17, v: 0.75 * v });
+      sNz(c, o, t, { ft: 'lowpass', f: fl * 0.4, f2: fl * 0.12, d: 0.08, v: 0.42 * v });
+      break;
+    case 'orb': // 法球/法典/杖：法力風壓，帶通由高往低＋悶風
+      sNz(c, o, t, { ft: 'bandpass', f: fl, f2: fl * 0.3, q: 4, a: 0.03, d: 0.2, v: 0.8 * v });
+      sTone(c, o, t, { f: f * 1.5, f2: f * 0.8, a: 0.03, d: 0.18, v: 0.1 * v });
+      break;
+    case 'jade': // 玉珠：玉珠彈跳上揚＋實心敲擊
+      sTone(c, o, t, { f: f * 1.3, f2: f * 2.7, d: 0.11, v: 0.3 * v });
+      sKnock(c, o, t + 0.09, f * 0.95, 0.8 * v);
+      break;
+    case 'wheel': // 寶輪：旋轉共鳴，窄帶通掃頻
+      sNz(c, o, t, { ft: 'bandpass', f: fl * 0.6, f2: fl * 1.3, q: 8, d: 0.15, v: 0.6 * v });
+      sTone(c, o, t, { type: 'triangle', f: f * 2.6, f2: f * 3.9, d: 0.11, v: 0.1 * v });
+      break;
+    case 'poison': // 毒蠱：毒液氣泡＋蠱蟲振翅
+      sTone(c, o, t, { f: f * 0.8, f2: f * 1.7, a: 0.015, d: 0.1, v: 0.22 * v });
+      sNz(c, o, t + 0.02, { ft: 'bandpass', f: fl * 0.4, q: 4, d: 0.11, v: 0.3 * v });
+      break;
+    case 'furnace': // 丹爐：爐火悶燃＋火星上竄
+      sNz(c, o, t, { ft: 'lowpass', f: fl * 0.3, f2: fl * 0.55, a: 0.02, d: 0.16, v: 0.45 * v });
+      sTone(c, o, t + 0.02, { f: f * 1.6, f2: f * 3.8, d: 0.06, v: 0.16 * v });
+      break;
+    case 'bow': // 弓：放弦＋箭矢破空
+      sPluck(c, o, t, f * 1.4, 0.18, 0.14 * v);
+      sNz(c, o, t + 0.01, { ft: 'bandpass', f: fl * 2.2, f2: fl * 0.7, q: 5, a: 0.025, d: 0.16, v: 0.75 * v });
+      break;
+    default:
+      sNz(c, o, t, { ft: 'bandpass', f: fl, f2: fl * 2.2, q: 1.4, d: 0.09, v: 0.45 * v });
+      sTone(c, o, t, { f: f * 1.2, f2: f * 0.6, d: 0.1, v: 0.2 * v });
+  }
+  if (p.school === '全') sPluck(c, o, t, f * 1.5, 0.4, 0.1 * v); // 全招和聲：多一根弦
+}
+function weaponSkillMotif(c, o, t, e, v) {
+  const p = e && e.sfx; if (!p) return;
+  const fam = (p.weapon && AUD_FAM[p.weapon]) || audFam(e);
+  const schoolGap = p.school === '疾' ? 0.72 : p.school === '守' ? 1.25 : 1;
+  const gap = p.gap * schoolGap, n = p.kind === 'passive' ? 3 : 4;
+  for (let i = 0; i < n; i++) {
+    const f = p.base * Math.pow(2, p.notes[i] / 12);
+    weaponGesture(c, o, t + i * gap, fam, f, p, i, v * (1 - i * 0.13));
+  }
+}
+function skillMotifBasic(c, o, t, e, v) {
   const p = e && e.sfx; if (!p) return;
   const schoolGap = p.school === '疾' ? 0.72 : p.school === '守' ? 1.25 : 1;
   const gap = p.gap * schoolGap, wv = p.wave === 'square' || p.wave === 'sawtooth' ? 0.32 : 0.6;
@@ -12729,6 +12803,11 @@ function skillMotif(c, o, t, e, v) {
     if (p.tier === '秘傳') sBell(c, o, t + i * gap, f * 2, 0.55, 0.045 * v);
   }
   sNz(c, o, t, { ft: 'bandpass', f: p.filter, f2: p.filter * (p.sweep > 0 ? 2.2 : p.sweep < 0 ? 0.45 : 1), q: 2.5, a: 0.004, d: 0.12 + gap * n, v: 0.14 * v });
+}
+function skillMotif(c, o, t, e, v) {
+  const p = e && e.sfx; if (!p) return;
+  if (p.tier === '基礎') skillMotifBasic(c, o, t, e, v); // 基礎招不動
+  else weaponSkillMotif(c, o, t, e, v); // 流派/秘傳：對應武器模擬音色
 }
 function skillTypeLayer(c, o, t, e, v) {
   const kind = (e.sfx && e.sfx.kind) || e.fxKind || (e.aoe ? 'aoe' : 'single');
@@ -13277,6 +13356,11 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.6.7', d: '2026-12-28', items: [
+    '流派與秘傳招式音效改照武器模擬：琴是撥弦、扇是扇風、劍是劍鳴、槌是重擊、弓是放弦破空、玉珠是敲擊、丹爐是爐火、毒蠱是毒液氣泡，跟舊招式同一種做法，每招照自己的音高與節奏變化，280 招聲音都不重複；基礎招式音效不變',
+    '同類被動改疊加：吸血、擊倒加速、低血回復、對震懾目標傷害、汲取這幾類，學了新的同類被動會加總，不再被後學的弱被動蓋掉變弱（例如擊倒加速與吸血，學秘傳被動只會更強）',
+    '確認流派與秘傳招的緩速、易傷、吸血效果照常生效，實戰驗證過',
+  ] },
   { v: '1.6.6', d: '2026-12-28', items: [
     '測試面板調整：音效試聽整區刪除，不再列一排音效測試按鈕',
     '測試面板新增章節入口：第一章到第九章每章一個入口，每個入口以前面章節已結束的進度為基準（等級照本章建議、前面地區探索完成、主線停在本章開頭），武器沿用目前武器',
