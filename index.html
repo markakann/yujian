@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.6.1</title>
+<title>天星界・御劍者 v1.6.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1148,7 +1148,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.2', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -2688,6 +2688,25 @@ GAME.energy = Object.assign({
       const m = ((k === 0 ? E.dmgW1[w] : E.dmgW[w]) || 1) * (E.dmgAll || 1); // v0.33 dmgAll：冷卻再降一成，全部招式傷害 ×0.95
       if (m !== 1) for (const key of ['dmg', 'dot', 'vuln']) if (Array.isArray(s[key])) s[key] = s[key].map(v => +(v * m).toFixed(3));
     });
+  }
+})();
+
+/* v1.6.2 後期技能傷害（美加：後期技能好像沒有初期痛）
+   實測 374 招（200 主動，傷害係數＝dmg×段數＋dot×持續，含連鎖；除以實際冷卻）：
+   調整前中位數 基礎 係數1.82/DPS0.193、流派 0.69/0.063、秘傳 0.93/0.074——
+   後期招模板係數沒隨學習等級成長，又全吃 dmgW（0.4~1.1）與 dmgAll，第一招卻幾乎不吃，
+   所以 Lv.100+ 秘傳單發還不如 Lv.1 基礎招。
+   修法：流派/秘傳主動的 dmg/dot 照學習等級乘 lateMul（護盾/緩速/易傷等效果值不動，
+   守勢/疾招本來就靠效果、傷害次之）；共鳴 +12% 照舊疊加。
+   調整後中位數 流派 係數約1.45、秘傳約2.5（單發約基礎 1.4 倍，爆發型秘傳 Lv.100 約 4.1）；
+   每武器最強 5 招 DPS 合計平均約 +40%（全換後期招的上限），不改冷卻/耗氣。數值麻糬自定，待實機確認。 */
+GAME.lateSkillDmg = { 18: 1.5, 46: 2.4, 76: 2.1, 100: 2.2, 112: 3.2, 124: 2.6, 136: 2.6 };
+(function () {
+  for (const w in GAME.skills) for (const s of GAME.skills[w]) {
+    if (s.type !== 'active' || !s.school) continue;
+    const m = GAME.lateSkillDmg[s.lv]; if (!m) continue;
+    s.lateMul = m;
+    for (const key of ['dmg', 'dot']) if (Array.isArray(s[key])) s[key] = s[key].map(v => +(v * m).toFixed(3));
   }
 })();
 
@@ -13126,6 +13145,10 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.6.2', d: '2026-12-28', items: [
+    '後期技能傷害拉升：流派與秘傳主動招的傷害照學習等級提高（流派 Lv.18 起、秘傳 Lv.100 起，越晚學的拉得越多），秘傳單發現在明顯比初期基礎招痛，不再學了新招卻打得比舊招輕',
+    '護盾、緩速、易傷這類效果值不變，冷卻和耗氣也不變；守勢、疾招照舊靠效果吃飯，只是傷害不再低得像沒打',
+  ] },
   { v: '1.6.1', d: '2026-12-28', items: [
     '一鍵略過前提調整：等級越過主線還不夠，地圖也要先開到該步的地區才能略過；地圖還沒開到那邊時，主線條不會出現一鍵略過，任務詳情會寫明還差哪個地區',
     '一鍵略過只略到地圖已開到的地方為止：批次走到第一個地圖還沒開到的任務就停下，確認窗和完成彙總會寫明停在哪一步、還沒開到哪個地區',
