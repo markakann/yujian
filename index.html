@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.6.0</title>
+<title>天星界・御劍者 v1.6.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1148,7 +1148,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -7641,26 +7641,54 @@ function mainProgress(st) {
   if (st.main.carry && st.main.carry.type === g.type) cur += st.main.carry.n; // v1.6.0 遷移結轉的進度
   return { cur: Math.min(cur, need), need, done: cur >= need, raw: cur };
 }
-function mainCanSkip(st) { const s = mainStep(st); return !!s && st.lv >= s.lv + 3; }
+// v1.6.1 一鍵略過前提（美加）：地圖要先開到該章／該步的地區，沒開到不能略過；
+// 不再靠略過自動補探索、推進地圖或把人移過去。無地區的步驟（整備、尋命等）
+// 照同章前面最近一個有地區的步驟判定；前面沒有就照本章第一個有地區的步驟。
+function mainSkipZone(st, s, stepIdx) {
+  if (!s) return null;
+  if (s.zone) return zoneById(s.zone);
+  const C = mainCh(st);
+  let idx = stepIdx == null ? C.steps.indexOf(s) : stepIdx;
+  if (idx < 0) idx = st.main.step || 0;
+  for (let i = idx - 1; i >= 0; i--) if (C.steps[i].zone) return zoneById(C.steps[i].zone);
+  const first = C.steps.find(x => x.zone);
+  return first ? zoneById(first.zone) : null;
+}
+function mainSkipMapOk(st, s, stepIdx) {
+  const z = mainSkipZone(st, s || mainStep(st), stepIdx);
+  return !z || zoneUnlocked(st, z.id);
+}
+function mainCanSkip(st, s, stepIdx) {
+  const step = s || mainStep(st);
+  return !!step && st.lv >= step.lv + 3 && mainSkipMapOk(st, step, stepIdx);
+}
 // v1.5.1 一鍵略過（美加：偵測玩家已越過主線劇情可略過，改一鍵略過，每次最多到該章節結束）
-// 偵測照既有門檻：玩家等級 >= 目前步驟建議等級 +3。預估照等級連續可略過幾步；
-// 實際執行時已完成目標的步驟照常全額回報，所以可能比預估多，但絕不跨章。
+// 偵測門檻：玩家等級 >= 目前步驟建議等級 +3，而且地圖已開到該步地區（v1.6.1）。
+// 預估只算連續同時符合等級與地圖前提的步驟；實際執行時已完成目標的步驟照常全額回報，
+// 所以可能比預估多，但絕不跨章、也絕不越過第一個地圖還沒開到的步驟。
 function mainSkipInfo(st) {
   const C = mainCh(st), s = mainStep(st);
-  if (!s || (st.main && st.main.done)) return { can: false, chapter: C.chapter, ch: (st.main && st.main.ch) || 0, count: 0, remaining: 0, toChapterEnd: false };
+  if (!s || (st.main && st.main.done)) return { can: false, levelOk: false, mapOk: false, chapter: C.chapter, ch: (st.main && st.main.ch) || 0, count: 0, remaining: 0, toChapterEnd: false, stopReason: null };
   let count = 0;
   for (let i = st.main.step; i < C.steps.length; i++) {
-    const x = C.steps[i];
-    if (st.lv >= x.lv + 3) count++;
+    if (mainCanSkip(st, C.steps[i], i)) count++;
     else break;
   }
   const stop = C.steps[st.main.step + count] || null;
-  return { can: mainCanSkip(st), chapter: C.chapter, ch: st.main.ch || 0, lv: st.lv, stepLv: s.lv, needLv: s.lv + 3,
+  const z = mainSkipZone(st, s, st.main.step);
+  const stopZone = stop ? mainSkipZone(st, stop, st.main.step + count) : null;
+  const levelOk = st.lv >= s.lv + 3, mapOk = mainSkipMapOk(st, s, st.main.step);
+  return { can: levelOk && mapOk, levelOk, mapOk, chapter: C.chapter, ch: st.main.ch || 0, lv: st.lv, stepLv: s.lv, needLv: s.lv + 3,
     title: s.title, count, remaining: C.steps.length - st.main.step, toChapterEnd: !stop,
-    stopTitle: stop ? stop.title : null, stopLv: stop ? stop.lv : null };
+    zone: z ? z.id : null, zoneName: z ? z.place + '・' + z.name : null,
+    stopTitle: stop ? stop.title : null, stopLv: stop ? stop.lv : null,
+    stopZone: stopZone ? stopZone.id : null, stopZoneName: stopZone ? stopZone.place + '・' + stopZone.name : null,
+    stopReason: !stop ? null : !mainSkipMapOk(st, stop, st.main.step + count) ? 'map' : 'level' };
 }
 // 一鍵略過：連續回報/略過目前章節內可略過的步驟，最多到本章結束就停（不跨章，下章要再按一次）。
+// 地圖還沒開到的步驟是硬邊界：就算目標已完成也不在批次裡越過去（單步照常按回報）。
 // 略過的步驟照既有規則只拿一半銀兩；已完成目標的步驟全額；功績、功能解鎖、命盤開啟、章末擇器令照常。
+// v1.6.1：不補探索、不推進地圖、不移動玩家，略過後人留在原地。
 function mainSkipChapter(st, rt) {
   if (!mainCanSkip(st)) return null;
   const ch0 = st.main.ch || 0, C = mainCh(st), results = [];
@@ -7668,6 +7696,7 @@ function mainSkipChapter(st, rt) {
   let chapterEnd = null;
   while (!st.main.done && (st.main.ch || 0) === ch0) {
     const s = mainStep(st); if (!s) break;
+    if (!mainSkipMapOk(st, s, st.main.step)) break; // 地圖還沒開到這一步的地區就停，不自動推進
     const p = mainProgress(st);
     if (!p.done && !mainCanSkip(st)) break; // 等級追上這一步就停，不硬跳
     const r = mainClaim(st, rt, !p.done); if (!r) break; // 未完成照略過獎勵，實質已完成目標全額
@@ -7681,27 +7710,15 @@ function mainSkipChapter(st, rt) {
     if (r.chapterEnd) { chapterEnd = r.chapterEnd; break; } // 最多到該章節結束
   }
   if (!results.length) return null;
-  // v1.6.0 美加：一鍵略過到章節結束，地圖要推進到下一章地區（原本探索沒補完、下一章地區開不了，人還留在舊區）
-  // 略過＝已越過這段路：下一章第一個任務地區之前的地區探索補滿，並把人移到該地區（塔裡不移）。
-  let movedTo = null;
-  if (chapterEnd && !st.main.done && !(rt && rt.tower)) {
-    const target = mainCh(st).steps.find(x => x.zone);
-    const tz = target && zoneById(target.zone);
-    if (tz) {
-      st.explore = st.explore || {};
-      for (const z of GAME.zones) if (z.idx < tz.idx) st.explore[z.id] = Math.max(st.explore[z.id] || 0, z.need);
-      if (st.zone !== tz.id) {
-        st.zone = tz.id; movedTo = tz;
-        if (rt) { rt.mob = null; rt.mobs = []; if (rt.mode === 'fight') { rt.mode = 'search'; rt.wait = GAME.rules.searchSec; } emit(rt, { t: 'move', zone: tz.id }); }
-      }
-    }
-  }
-  const ns = st.main.done ? null : mainStep(st);
+  const ns = chapterEnd || st.main.done ? null : mainStep(st);
+  const stopZone = ns ? mainSkipZone(st, ns, st.main.step) : null;
   return { results, count: results.length, skipped: results.filter(r => r.skipped).length,
     completed: results.filter(r => !r.skipped).length, got, chapter: C, chapterEnd,
     unlocks: results.filter(r => r.step.unlock).map(r => r.step.unlockText),
     logs: results.filter(r => r.step.log).map(r => r.step.log),
-    movedTo, stopTitle: chapterEnd ? null : (ns ? ns.title : null), stopLv: chapterEnd ? null : (ns ? ns.lv : null) };
+    stopTitle: ns ? ns.title : null, stopLv: ns ? ns.lv : null,
+    stopZone: stopZone ? stopZone.id : null, stopZoneName: stopZone ? stopZone.place + '・' + stopZone.name : null,
+    stopReason: !ns ? null : !mainSkipMapOk(st, ns, st.main.step) ? 'map' : 'level' };
 }
 function mainTick(st, rt, dt) {
   const s = mainStep(st); if (!s || s.goal.type !== 'survive') return;
@@ -9748,7 +9765,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
   itemPrice, skillUpCost, upgradeSkill, skillVarOf, variantOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
   zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
   useBuff, buyItem, canCraft, craftItem, genRequest, fillBoard, turnIn, rerollRequest, MAT_LV,
-  mainStep, mainProgress, mainClaim, mainCanSkip, mainSkipInfo, mainSkipChapter, featureOpen, mainBegin, storyEpilogueVisible, fmtShort, fmtExact,
+  mainStep, mainProgress, mainClaim, mainCanSkip, mainSkipZone, mainSkipMapOk, mainSkipInfo, mainSkipChapter, featureOpen, mainBegin, storyEpilogueVisible, fmtShort, fmtExact,
   freshState, genGear, gearName, gearBase, gearTier, gearTierOfLv, gearTierName, inheritAffix, inheritCost, gearDropFor, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
   receiveGear, bestGear, ensureWeaponGear, reviveCost, revive, tierFx, tierLine, mainCh,
   exploreOf, explored, zoneLvOk, zoneExploreOk, placesDone, drinkItem, placeOf, placeProgress, chapterProgress, countryProgress, hiddenSpotById, hiddenRevealed, hiddenClaimed, hiddenReady, hiddenReward, hiddenClaim, newSecret, secretEnsure, secretTick, secretEnter, secretGap,
@@ -13109,6 +13126,11 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.6.1', d: '2026-12-28', items: [
+    '一鍵略過前提調整：等級越過主線還不夠，地圖也要先開到該步的地區才能略過；地圖還沒開到那邊時，主線條不會出現一鍵略過，任務詳情會寫明還差哪個地區',
+    '一鍵略過只略到地圖已開到的地方為止：批次走到第一個地圖還沒開到的任務就停下，確認窗和完成彙總會寫明停在哪一步、還沒開到哪個地區',
+    '拿掉自動推進地圖：略過到章節結束不再自動補探索、不再開下一章地區、也不再把人移過去，略過後人留在原地，下一章地區照舊自己探索開放',
+  ] },
   { v: '1.6.0', d: '2026-12-28', items: [
     '主線任務重做：原本一個任務拆成其一、其二、其三小步的做法拿掉了，183 個原始任務完整還原，標題、目標、對話都照原樣',
     '任務數量照舊是 3 倍（第九章 4 倍），空白改由新增的人物支線任務填補：每章有 14 位新人物輪流出場託付事情，擊倒、巡守、收集材料、剋制擊倒都有自己的對話和劇情日誌',
@@ -16013,7 +16035,7 @@ function renderMain() {
   lastMain = k;
   box.className = 'maincard' + (p.done ? ' ready' : '');
   const prog = left > 0 ? '沿路 ' + left + ' 處' : left === 0 ? zoneUnlockText(zoneById(s.zone)) : s.goal.type === 'survive' ? Math.floor(p.cur / 60) + ':' + String(p.cur % 60).padStart(2, '0') + ' / ' + Math.floor(p.need / 60) + ':00' : p.cur + ' / ' + p.need;
-  const act = mainCanSkip(st) ? '<button class="mact claim" data-main="skip" aria-label="一鍵略過主線，最多到本章結束">一鍵略過</button>' : p.done ? '<button class="mact claim" data-main="claim">回報</button>' : go && zoneUnlocked(st, s.zone) ? '<button class="mact" data-main="go">前往</button>' : ''; // v1.5.1 偵測已越過主線（等級>=建議+3）就給一鍵略過，不被前往蓋掉
+  const act = mainCanSkip(st) ? '<button class="mact claim" data-main="skip" aria-label="一鍵略過主線，最多到本章結束">一鍵略過</button>' : p.done ? '<button class="mact claim" data-main="claim">回報</button>' : go && zoneUnlocked(st, s.zone) ? '<button class="mact" data-main="go">前往</button>' : ''; // v1.6.1 一鍵略過要等級>=建議+3 且地圖已開到該步地區；沒開到不給略過
   box.innerHTML = '<button class="mstrip" data-main="detail" aria-label="主線詳情"><span class="tag main">主線</span><b>' + s.title + '</b><span class="mg">' + s.goalText + '</span><span class="mp">' + prog + '</span><i class="mbar" style="width:' + (p.cur / p.need * 100) + '%"></i></button>' + act;
 }
 function stepNo(i) { // 一章最多 84 步（第九章 4 倍），中文數字寫到百位
@@ -16034,8 +16056,10 @@ function showStep(prefix, fresh) {
   let h = prefix || '';
   if (s) {
     const p = mainProgress(st), go = s.zone && st.zone !== s.zone && zoneUnlocked(st, s.zone) && !p.done, sk = mainSkipInfo(st);
+    const skStop = sk.toChapterEnd ? '本章結束' : sk.stopReason === 'map' ? '地圖還沒開到的〈' + sk.stopTitle + '〉（' + sk.stopZoneName + '）之前' : '等級追上的〈' + sk.stopTitle + '〉之前';
     h += '<h2>' + stepNo(st.main.step) + '　' + s.title + '</h2><div class="sub">' + mainCh(st).chapter + '</div>' + (fresh ? '' : dlgHtml(stepTalk(s))) + stepBody(s) +
-      (sk.can ? '<p class="note" style="margin-top:8px">偵測到你已越過這段主線：你 Lv.' + sk.lv + '，這一步建議 Lv.' + sk.stepLv + '。可以一鍵略過，最多到' + (sk.toChapterEnd ? '本章結束' : '等級追上的〈' + sk.stopTitle + '〉之前') + '，不會跨章。</p>' : '') +
+      (sk.can ? '<p class="note" style="margin-top:8px">偵測到你已越過這段主線：你 Lv.' + sk.lv + '，這一步建議 Lv.' + sk.stepLv + '，地圖也已開到' + sk.zoneName + '。可以一鍵略過，最多到' + skStop + '，不會跨章，也不會自動推進地圖。</p>'
+        : sk.levelOk && !sk.mapOk ? '<p class="note" style="margin-top:8px">等級已越過這段主線，但地圖還沒開到' + sk.zoneName + '，還不能一鍵略過。先探索到那邊，地圖開了才能略過。</p>' : '') +
       '<div class="ptbar' + (go || sk.can ? '' : ' one') + '">' + (sk.can ? '<button class="btn" data-main="skip">一鍵略過</button>' : go ? '<button class="btn" data-main="go">前往' + zoneById(s.zone).name + '</button>' : '') + '<button class="btn ghost" id="closeModal">' + (go || sk.can ? '稍後' : '知道了') + '</button></div>' +
       '<button class="tkagain" data-story="again">重看對話</button>';
   } else {
@@ -16279,16 +16303,19 @@ function storyClaim(skip) {
   talkPlay(stepBack(r.step), '〈' + r.step.title + '〉', () => storyReward(r));
 }
 // v1.5.1 一鍵略過確認：先講清範圍與獎勵規則，玩家確認才執行（最多到本章結束，不跨章）
+// v1.6.1 前提：地圖要先開到該步地區；略過不會自動補探索、推進地圖或移動玩家
 function showSkipConfirm() {
-  const sk = mainSkipInfo(st); if (!sk.can) { toast('還不能略過：等級要到建議等級 +3（目前 Lv.' + st.lv + '，這一步建議 Lv.' + sk.stepLv + '）', 1, 3600); return; }
+  const sk = mainSkipInfo(st);
+  if (!sk.can) { toast(sk.levelOk && !sk.mapOk ? '還不能略過：地圖還沒開到' + sk.zoneName + '，先探索到那邊才能略過' : '還不能略過：等級要到建議等級 +3（目前 Lv.' + st.lv + '，這一步建議 Lv.' + sk.stepLv + '）', 1, 3600); return; }
+  const skStop = sk.toChapterEnd ? '本章結束' : sk.stopReason === 'map' ? '地圖還沒開到的〈' + sk.stopTitle + '〉（' + sk.stopZoneName + '）之前' : '〈' + sk.stopTitle + '〉（建議 Lv.' + sk.stopLv + '）之前';
   $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">' + sk.chapter + '</div><h2>一鍵略過主線</h2>' +
-    '<p class="note">偵測到你已越過這段主線：你 Lv.' + sk.lv + '，目前〈' + sk.title + '〉建議 Lv.' + sk.stepLv + '。</p>' +
-    '<ul class="rewlist"><li><span>範圍：從〈' + sk.title + '〉起，連續略過約 ' + sk.count + ' 步，最多到' + (sk.toChapterEnd ? '本章結束' : '〈' + sk.stopTitle + '〉（建議 Lv.' + sk.stopLv + '）之前') + '；不會跨章，下一章要再按一次</span></li>' +
+    '<p class="note">偵測到你已越過這段主線：你 Lv.' + sk.lv + '，目前〈' + sk.title + '〉建議 Lv.' + sk.stepLv + '，地圖也已開到' + sk.zoneName + '。</p>' +
+    '<ul class="rewlist"><li><span>範圍：從〈' + sk.title + '〉起，連續略過約 ' + sk.count + ' 步，最多到' + skStop + '；不會跨章，下一章要再按一次</span></li>' +
      '<li><span>略過的任務：只拿一半銀兩，不拿經驗與物品</span></li>' +
     '<li><span>目標已完成的步驟：照常全額回報</span></li>' +
     '<li><span>功績、功能解鎖、命盤開啟、章末擇器令：照常給</span></li>' +
     '<li><span>劇情對話不逐段播，劇情日誌照常記下，之後可在圖鑑重看</span></li>' +
-    (sk.toChapterEnd ? '<li><span>略過到本章結束後，地圖會推進到下一章的地區，不會留在舊地區</span></li>' : '') + '</ul>' +
+    '<li><span>不會自動推進地圖：不補探索、不開新地區、不移動位置，略過後人留在原地</span></li></ul>' +
     '<div class="ptbar"><button class="btn" data-main="skipgo">確認一鍵略過</button><button class="btn ghost" id="closeModal">先不要</button></div>';
   $('#modal').classList.remove('hidden');
 }
@@ -16296,7 +16323,6 @@ function storySkipChapter() {
   const r = mainSkipChapter(st, rt); if (!r) { toast('還不能略過這段主線', 1, 3200); return; }
   for (const e of rt.events) handle(e); rt.events.length = 0;
   addLog('<span class="k-lv">主線一鍵略過：' + r.chapter.chapter + '共 ' + r.count + ' 步（略過 ' + r.skipped + '、完成回報 ' + r.completed + '），獲得：' + gotText(r.got) + '</span>');
-  if (r.movedTo) addLog('<span class="k-lv">地圖推進到下一章地區：' + r.movedTo.countryName + '・' + r.movedTo.place + '・' + r.movedTo.name + '</span>');
   for (const u of r.unlocks) addLog('<span class="k-lv">' + u + '</span>');
   for (const l of r.logs) addLog('<span class="k-gold">劇情日誌：' + dlgFill(l) + '</span>');
   if (r.chapterEnd) { addLog('<span class="k-lv">' + r.chapterEnd.chapter + '　完。' + (st.main.done ? '' : mainCh(st).chapter + '開始') + '</span>');
@@ -16305,7 +16331,7 @@ function storySkipChapter() {
   storyNext = { chapterEnd: r.chapterEnd, step: r.results[r.results.length - 1].step, batch: r };
   $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">' + r.chapter.chapter + '</div><h2>一鍵略過完成</h2>' +
     '<p class="note">共處理 ' + r.count + ' 步：略過 ' + r.skipped + ' 步、目標已完成回報 ' + r.completed + ' 步。' +
-    (r.chapterEnd ? '已到本章結束，沒有跨章。' + (r.movedTo ? '地圖已推進到下一章地區：' + r.movedTo.place + '・' + r.movedTo.name + '。' : '') : '停在〈' + r.stopTitle + '〉（建議 Lv.' + r.stopLv + '），這一步等級還沒越過。') + '</p>' +
+    (r.chapterEnd ? '已到本章結束，沒有跨章，地圖和位置都沒有自動推進。' : r.stopReason === 'map' ? '停在〈' + r.stopTitle + '〉，地圖還沒開到' + r.stopZoneName + '，先探索到那邊才能再略過。' : '停在〈' + r.stopTitle + '〉（建議 Lv.' + r.stopLv + '），這一步等級還沒越過。') + '</p>' +
     '<p class="note">獲得：</p>' + rewardListHtml(r.got) +
     r.unlocks.map(u => '<div class="unlockline">' + u + '</div>').join('') +
     (r.logs.length ? '<div class="slogline">劇情日誌已記下 ' + r.logs.length + ' 則，可在圖鑑劇情日誌重看。</div>' : '') +
