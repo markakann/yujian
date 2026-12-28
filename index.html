@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.6.4</title>
+<title>天星界・御劍者 v1.6.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1149,7 +1149,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.4', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.5', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -2643,12 +2643,25 @@ GAME.rareBooks = { perDay: 3, sundayExtra: 1, prices: [600000, 900000, 1300000, 
 /* v0.94.1 原本技能補圖示（美加：原本那些技能也要加上圖示）94 招專屬像素圖 sk941-<武器序>-<招序>，
    照招式意象配圖騰；技能頁/招式欄/書肆原本就讀 s.art，補上即同步。慧「四兩撥千」改名「四兩撥千斤」。 */
 (function () {
+  let sfxIdx = 0; // v1.6.5 每招音效參數獨一無二：全遊戲序號以混合進位編進音高/波形/節奏，374 招零重複
   Object.keys(GAME.skills).forEach((w, wi) => {
     const schools = [...new Set(GAME.skills[w].map(s => s.school).filter(Boolean))];
     GAME.skills[w].forEach((s, i) => { if (!s.art) s.art = 'sk941-' + wi + '-' + i; s.tier = s.rare != null ? '秘傳' : s.school ? '流派' : '基礎';
       // v0.96.1 技能特效：類型定形狀（單體/全體/護盾/緩速/爆擊/被動光環）、流派定顏色（鋒紅守藍疾綠、秘傳紫金、基礎金）
       s.fxKind = s.type !== 'active' ? 'passive' : s.shield ? 'shield' : s.slow ? 'slow' : (s.critBonus || s.forceCrit) ? 'crit' : s.aoe ? 'aoe' : 'single';
-      s.fxColor = s.rare != null ? '#c9a0ff' : s.school ? ['#ff6a5a', '#5aa8ff', '#5ad88a'][schools.indexOf(s.school) % 3] : '#e6c77a'; });
+      s.fxColor = s.rare != null ? '#c9a0ff' : s.school ? ['#ff6a5a', '#5aa8ff', '#5ad88a'][schools.indexOf(s.school) % 3] : '#e6c77a';
+      // v1.6.5 音效：類型定聲形、鋒/守/疾/全定音色、秘傳加泛音；motif 參數照招式名雜湊＋全域序號生成，每招不同
+      const idx = sfxIdx++;
+      let h = 2166136261; for (const ch of (w + '・' + s.name)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } h >>>= 0;
+      const pitch = idx % 37, wave = Math.floor(idx / 37) % 4, rhythm = Math.floor(idx / 148) % 3;
+      const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+      const notes = [0, scale[h % scale.length] - 7, scale[Math.floor(h / 16) % scale.length] - 7, scale[Math.floor(h / 256) % scale.length]];
+      s.sfx = { id: idx, kind: s.fxKind, tier: s.tier,
+        school: s.rare != null ? ['鋒', '守', '疾', '全'][s.rare] : s.school ? ['鋒', '守', '疾'][schools.indexOf(s.school) % 3] : '基礎',
+        pitch, wave: ['sine', 'triangle', 'square', 'sawtooth'][wave], rhythm,
+        base: Math.round(196 * Math.pow(2, pitch / 24) * 100) / 100,
+        notes, gap: [0.045, 0.07, 0.095][rhythm], filter: 900 + (h % 2400), sweep: [-0.5, 0, 0.5][Math.floor(h / 4096) % 3] };
+      s.sfx.sig = [pitch, wave, rhythm, notes.join('.'), s.sfx.gap, s.sfx.filter, s.sfx.sweep].join('|'); });
   });
 })();
 
@@ -6447,6 +6460,7 @@ function procStrike(st, rt, r, coef, target) {
   const o = { skill: r.s.name, proc: true, sure: true, critIfCounter: r.s.critIfCounter, ignoreDef: r.s.ignoreDef, varDef: r.varDef || null }; // v0.46 觸發招也吃專屬變招
   if (r.s.aoe) for (const x of alive(rt)) hitMob(st, rt, r.atk, r.magic, coef || r.strike, o, x); // 貫穿所有魔物
   else hitMob(st, rt, r.atk, r.magic, coef || r.strike, o, m);
+  emit(rt, { t: 'skillSfx', name: r.s.name, sfx: r.s.sfx, aoe: !!r.s.aoe, dmg: true }); // v1.6.5 觸發招專屬音效（只出聲，不進紀錄）
   gainMastery(st, rt, r.i);
 }
 // v0.23：首領被控制的時間打四折、精英六折
@@ -6715,7 +6729,7 @@ function castActive(st, rt, r) {
   if (r.varDef && r.varDef.castShield) { rt.shield = Math.max(rt.shield, shieldOf(d, r.varDef.castShield)); fx.push('變招・' + r.varDef.name + ' 護盾 ' + Math.round(rt.shield)); } // v0.46 守式施放護盾（進戰鬥紀錄看得到）
   if (r.varDef && r.varDef.castHeal) { const b4 = st.hp; healHp(st, rt, d.maxHp * r.varDef.castHeal * (1 + d.heal)); const got = Math.round(st.hp - b4); if (got > 0) fx.push('變招・' + r.varDef.name + ' 回復 ' + got); } // v0.46 守式施放回復
   if (s.brew) { const br = d.triggers.find(x => x.s.on === 'brew'); if (br) { rt.pills = Math.min(br.s.max, (rt.pills || 0) + s.brew); fx.push('煉成一顆丹'); } } // 爐火純青
-  emit(rt, { t: 'cast', name: s.name, total, hits: hitCount, crits, kind, fx, dmg: !!r.dmg, aoe: !!(s.aoe || s.split || s.chain) && targets.length > 1, fxKind: s.fxKind, fxColor: s.fxColor }); // v0.96.1 特效類型/流派色
+  emit(rt, { t: 'cast', name: s.name, total, hits: hitCount, crits, kind, fx, dmg: !!r.dmg, aoe: !!(s.aoe || s.split || s.chain) && targets.length > 1, fxKind: s.fxKind, fxColor: s.fxColor, sfx: s.sfx, heal: !!r.heal, shield: !!r.shield, slow: !!r.slow, vuln: !!r.vuln, dot: !!r.dot }); // v0.96.1 特效類型/流派色；v1.6.5 每招專屬音效參數
   gainMastery(st, rt, r.i);
 }
 
@@ -7463,17 +7477,47 @@ function addPoints(st, w, add) {
   st.alloc[w] = cur;
   return true;
 }
-// 剩下的點數照星數比例分配（最大餘數法）
+// v1.6.5 加點推薦（美加核准照實際收益）：主屬性 50%、次屬性 20%、體力 15%、敏捷 15%、不吃的屬性 0%
+//   次屬性＝主/體/敏以外，這把武器用得上且星數最高的那項（同星先看攻擊占比、再看招式吃它幾招）；
+//   雙修武器（閃）力量與智慧照星數分主+次的 70%（星數高多分），體力/敏捷各保底 15%。
+//   對面攻擊屬性（魔法武器的力量、物理武器的智慧）不算攻擊、招式也不吃＝0% 不推薦（閃雙打、招式有吃者除外，次屬性候選會納入）。
+function allocWeights(w) {
+  const W = GAME.weapons[w], types = W.mix ? ['物', '魔'] : [W.magic ? '魔' : '物'];
+  const skillN = {}; (GAME.skills[w] || []).forEach(s => { skillN[s.stat] = (skillN[s.stat] || 0) + 1; });
+  if (GAME.ults[w]) skillN[GAME.ults[w].stat] = (skillN[GAME.ults[w].stat] || 0) + 1;
+  const weights = GAME.statNames.map(() => 0);
+  const vit = statIdx('體力'), agi = statIdx('敏捷');
+  weights[vit] = 15; weights[agi] = 15; // 體敏保底
+  if (W.mix) {
+    const a = statIdx('力量'), b = statIdx('智慧'), tot = W.stars[a] + W.stars[b];
+    weights[a] = 70 * W.stars[a] / tot; weights[b] = 70 * W.stars[b] / tot;
+    return weights;
+  }
+  const main = statIdx(W.atkStat); weights[main] = 50;
+  let sec = -1, best = null;
+  GAME.statNames.forEach((n, i) => {
+    if (i === main || i === vit || i === agi) return;
+    const share = types.reduce((x, t) => x + (GAME.atkW[t][n] || 0), 0);
+    const opposite = n === (W.magic ? '力量' : '智慧');
+    if (opposite && !skillN[n]) return; // 無用屬性不推薦
+    if (!share && !skillN[n]) return;
+    const key = [W.stars[i], share, skillN[n] || 0];
+    if (!best || key[0] > best[0] || (key[0] === best[0] && (key[1] > best[1] || (key[1] === best[1] && key[2] > best[2])))) { best = key; sec = i; }
+  });
+  if (sec >= 0) weights[sec] = 20; else weights[main] = 70;
+  return weights;
+}
+// 剩下的點數照推薦權重分配（星數 × 這把武器用不用得上；最大餘數法）
 // v0.23：每級只有 1 點，原本「只把剩下的點照比例分」每次都會全部加到星數最高的那一項；
-//   改成看「全部點數」照星數比例應該在哪，剩下的點一點一點補給離目標最遠的那一項
+//   改成看「全部點數」照權重比例應該在哪，剩下的點一點一點補給離目標最遠的那一項；權重 0 的無用屬性永遠不補
 function autoPoints(st, w) {
-  const free = pointsFree(st, w), stars = GAME.weapons[w].stars;
+  const free = pointsFree(st, w), weights = allocWeights(w);
   if (free <= 0) return null;
-  const tot = stars.reduce((a, b) => a + b, 0), al = allocOf(st, w), all = al.reduce((a, b) => a + b, 0) + free;
-  const add = stars.map(() => 0);
+  const tot = weights.reduce((a, b) => a + b, 0), al = allocOf(st, w), all = al.reduce((a, b) => a + b, 0) + free;
+  const add = weights.map(() => 0);
   for (let k = 0; k < free; k++) {
-    let best = 0, bv = -Infinity;
-    stars.forEach((x, i) => { const gap = all * x / tot - (al[i] + add[i]); if (gap > bv + 1e-9 || (Math.abs(gap - bv) <= 1e-9 && x > stars[best])) { bv = gap; best = i; } });
+    let best = -1, bv = -Infinity;
+    weights.forEach((x, i) => { if (!x) return; const gap = all * x / tot - (al[i] + add[i]); if (gap > bv + 1e-9 || (Math.abs(gap - bv) <= 1e-9 && x > weights[best])) { bv = gap; best = i; } });
     add[best]++;
   }
   addPoints(st, w, add);
@@ -9784,7 +9828,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, exchangePage, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
   codexStar, codexStars, codexLevel, codexNeed, codexClaim, codexWhere, fillBounties, bountyStale,
   itemPrice, skillUpCost, upgradeSkill, skillVarOf, variantOf, skillUpCh, gearSetCounts, gearSetFx, namedTier, shopInit, buyShop, postBounty, refineCost, refineNamed, genBounty, bountyProgress, claimBounty, rerollBounty, bountyText, bountyReady,
-  zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
+  zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, allocWeights, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
   useBuff, buyItem, canCraft, craftItem, genRequest, fillBoard, turnIn, rerollRequest, MAT_LV,
   mainStep, mainProgress, mainClaim, mainCanSkip, mainSkipZone, mainSkipMapOk, mainSkipInfo, mainSkipChapter, featureOpen, mainBegin, storyEpilogueVisible, fmtShort, fmtExact,
   freshState, genGear, gearName, gearBase, gearTier, gearTierOfLv, gearTierName, inheritAffix, inheritCost, gearDropFor, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
@@ -12635,6 +12679,54 @@ const FAM_GAIN = { blunt: 0.37, blade: 1.01, light: 1.11, thrust: 0.49, orb: 1.0
 const famPlay = (e, c, o, t, v) => { const f = audFam(e); FAM[f](c, o, t, v * FAM_GAIN[f], e); };
 function audFam(e) { if (e && e.fam && FAM[e.fam]) return e.fam; const w = typeof st !== 'undefined' && st && GAME.weapons[st.weapon]; return (w && AUD_FAM[w.item]) || 'blade'; }
 
+/* ---- v1.6.5 技能音效：374 招每招專屬 motif（engine 照招式生成參數，音高/波形/節奏/音符零重複）
+   類型定聲形（單體/全體/護盾/緩速/爆擊/被動）、鋒守疾全定音色、秘傳加泛音層；武器音色照舊墊底 ---- */
+function skillMotif(c, o, t, e, v) {
+  const p = e && e.sfx; if (!p) return;
+  const schoolGap = p.school === '疾' ? 0.72 : p.school === '守' ? 1.25 : 1;
+  const gap = p.gap * schoolGap, wv = p.wave === 'square' || p.wave === 'sawtooth' ? 0.32 : 0.6;
+  const n = p.kind === 'passive' ? 3 : 4;
+  for (let i = 0; i < n; i++) {
+    const f = p.base * Math.pow(2, p.notes[i] / 12);
+    sTone(c, o, t + i * gap, { type: p.wave, f, f2: f * (1 + p.sweep * 0.18), a: 0.003, d: 0.16 + i * 0.03, v: wv * v * (1 - i * 0.14) });
+    if (p.school === '全') sTone(c, o, t + i * gap, { type: 'sine', f: f * 1.5, a: 0.004, d: 0.2, v: 0.16 * v });
+    if (p.tier === '秘傳') sBell(c, o, t + i * gap, f * 2, 0.55, 0.045 * v);
+  }
+  sNz(c, o, t, { ft: 'bandpass', f: p.filter, f2: p.filter * (p.sweep > 0 ? 2.2 : p.sweep < 0 ? 0.45 : 1), q: 2.5, a: 0.004, d: 0.12 + gap * n, v: 0.14 * v });
+}
+function skillTypeLayer(c, o, t, e, v) {
+  const kind = (e.sfx && e.sfx.kind) || e.fxKind || (e.aoe ? 'aoe' : 'single');
+  if (kind === 'aoe' || e.aoe) { sTone(c, o, t, { f: 88, f2: 40, d: 0.34, v: 0.5 * v }); sNz(c, o, t + 0.02, { ft: 'lowpass', f: 280, f2: 1900, a: 0.04, d: 0.32, v: 0.3 * v }); }
+  else if (kind === 'shield' || e.shield) { sBell(c, o, t, PN.G5, 0.7, 0.14 * v); sTone(c, o, t, { f: 220, f2: 440, a: 0.04, d: 0.3, v: 0.12 * v }); }
+  else if (kind === 'slow' || e.slow) { sTone(c, o, t, { type: 'triangle', f: 880, f2: 330, a: 0.01, d: 0.34, v: 0.14 * v }); sNz(c, o, t, { ft: 'bandpass', f: 2600, f2: 700, q: 3, a: 0.01, d: 0.3, v: 0.16 * v }); }
+  else if (kind === 'crit') { sNz(c, o, t, { ft: 'highpass', f: 4200, d: 0.04, v: 0.2 * v }); sTone(c, o, t, { type: 'square', f: 1500, f2: 620, d: 0.09, v: 0.045 * v }); sTone(c, o, t, { f: 115, f2: 46, d: 0.24, v: 0.3 * v }); }
+  else if (kind === 'passive') { sBell(c, o, t, PN.C6, 0.5, 0.07 * v); }
+  else { sNz(c, o, t, { ft: 'bandpass', f: 1800, f2: 5200, q: 1.4, d: 0.09, v: 0.22 * v }); sTone(c, o, t + 0.02, { f: 300, f2: 140, d: 0.1, v: 0.16 * v }); }
+  if (e.crits > 0 && kind !== 'crit') { sNz(c, o, t + 0.02, { ft: 'highpass', f: 4600, d: 0.035, v: 0.16 * v }); sTone(c, o, t + 0.02, { f: 105, f2: 42, d: 0.2, v: 0.24 * v }); }
+  if (e.heal || !e.dmg) sArp(c, o, t + 0.03, [PN.E6, PN.G6, PN.C7], 0.055, (c2, o2, t2, f) => sBell(c2, o2, t2, f, 0.45, 0.09 * v));
+  if (e.vuln) sTone(c, o, t + 0.05, { type: 'sawtooth', f: 240, f2: 480, d: 0.18, v: 0.05 * v });
+  if (e.dot) sNz(c, o, t + 0.04, { ft: 'bandpass', f: 800, q: 4, d: 0.16, v: 0.12 * v });
+}
+function skillSchoolLayer(c, o, t, e, v) {
+  const sc = e.sfx && e.sfx.school;
+  if (sc === '鋒') sNz(c, o, t, { ft: 'highpass', f: 5200, d: 0.03, v: 0.13 * v });
+  else if (sc === '守') { sTone(c, o, t, { f: 130, f2: 82, a: 0.02, d: 0.34, v: 0.28 * v }); sBell(c, o, t + 0.02, PN.C5, 0.8, 0.08 * v); }
+  else if (sc === '疾') sNz(c, o, t, { ft: 'bandpass', f: 900, f2: 4200, q: 1.6, a: 0.015, d: 0.13, v: 0.2 * v });
+  else if (sc === '全') { sTone(c, o, t, { f: 98, f2: 49, d: 0.4, v: 0.42 * v }); sBell(c, o, t + 0.04, PN.G4, 1.1, 0.1 * v); }
+  if (e.sfx && e.sfx.tier === '秘傳') sBell(c, o, t + 0.06, PN.C7, 1.1, 0.05 * v);
+}
+function castLayer(c, o, t, e, v) {
+  if (QIN.cast && QIN_CAST[e.name] && audFam(e) === 'string') QIN_CAST[e.name](c, o, t, FAM_GAIN.string * QIN_CAST_GAIN[e.name] * v);
+  else famPlay(e, c, o, t, 0.5 * v);
+  skillTypeLayer(c, o, t, e, v);
+  skillSchoolLayer(c, o, t, e, v);
+  skillMotif(c, o, t + 0.015, e, v);
+  sTone(c, o, t, { f: 95, f2: 45, d: 0.22, v: 0.22 * v });
+}
+function audSkillByName(name) {
+  try { const list = (typeof st !== 'undefined' && st && GAME.skills[st.weapon]) || []; const s = list.find(x => x.name === name); return s && s.sfx; } catch (err) { return null; }
+}
+
 /* ---- 每一種音效（名字＝audPlay 用的鍵） ---- */
 const SFX = {
   hit: (c, o, t, e) => {
@@ -12647,11 +12739,8 @@ const SFX = {
   },
   miss: (c, o, t) => sNz(c, o, t, { ft: 'bandpass', f: 1500, f2: 700, q: 2, d: 0.08, v: 0.18 }),
   dodge: (c, o, t) => { sNz(c, o, t, { ft: 'bandpass', f: 800, f2: 3200, q: 1.5, a: 0.02, d: 0.1, v: 0.35 }); sTone(c, o, t + 0.03, { f: PN.A5, f2: PN.E6, d: 0.06, v: 0.06 }); },
-  cast: (c, o, t, e) => {
-    if (QIN.cast && QIN_CAST[e.name] && audFam(e) === 'string') QIN_CAST[e.name](c, o, t, FAM_GAIN.string * QIN_CAST_GAIN[e.name]); else famPlay(e, c, o, t, 0.6);
-    sTone(c, o, t, { f: 95, f2: 45, d: 0.25, v: 0.32 }); sTone(c, o, t + 0.02, { f: 400, f2: 1500, d: 0.22, v: 0.05 });
-    if (e.aoe) sNz(c, o, t + 0.03, { ft: 'lowpass', f: 300, f2: 1800, a: 0.04, d: 0.3, v: 0.22 });
-  },
+  cast: (c, o, t, e) => castLayer(c, o, t, e, 1),
+  skillProc: (c, o, t, e) => castLayer(c, o, t, e, 0.55), // 觸發/被動招：同招專屬 motif，音量較輕
   heal: (c, o, t) => { sArp(c, o, t, [PN.E6, PN.G6, PN.C7], 0.06, (c, o, t, f) => sBell(c, o, t, f, 0.5, 0.12)); sTone(c, o, t, { f: 300, f2: 600, a: 0.05, d: 0.3, v: 0.08 }); },
   ult: (c, o, t) => {
     sTone(c, o, t, { f: 80, f2: 32, d: 0.9, v: 1 }); sNz(c, o, t, { ft: 'lowpass', f: 400, f2: 90, d: 0.6, v: 0.6 });
@@ -12690,17 +12779,18 @@ const SFX = {
   ui: (c, o, t) => sTone(c, o, t, { f: 1800, f2: 1400, d: 0.025, v: 0.05 })
 };
 // 試聽用的名字（測試面板、試聽檔）
-const SFX_NAMES = { hit: '普攻', crit: '爆擊', cast: '招式', castAoe: '群體招式', heal: '治療招式', ult: '天御', mobUlt: '魔物天御', hurt: '被打', hurtCrit: '被爆擊', dodge: '閃過', miss: '落空',
+const SFX_NAMES = { hit: '普攻', crit: '爆擊', cast: '招式', castAoe: '群體招式', castSingle: '單體招式', castShield: '護盾招式', castSlow: '緩速招式', castCrit: '爆擊招式', castRare: '秘傳招式', heal: '治療招式', ult: '天御', mobUlt: '魔物天御', hurt: '被打', hurtCrit: '被爆擊', dodge: '閃過', miss: '落空',
   kill: '擊倒', killElite: '擊倒精英', killBoss: '擊倒首領', eliteIn: '精英出現', bossIn: '首領出現', levelup: '升級', rank: '位階提升', loot1: '掉落良品', loot2: '掉落精品', loot3: '掉落珍品', loot4: '掉落名品',
   down: '重傷', revive: '恢復', potion: '喝藥', buff: '增益藥', tower: '進塔', place: '探索完成', learn: '學會', mastery: '招式升級', codex: '圖鑑', quest: '主線完成', ui: '按鈕' };
 // 試聽的鍵 → 實際要播的音效和參數
 function sfxDemo(k, fam) {
-  const m = { crit: ['hit', { crit: true }], castAoe: ['cast', { aoe: true }], hurtCrit: ['hurt', { crit: true }], killElite: ['kill', { rank: 'elite' }], killBoss: ['kill', { rank: 'boss' }],
+  const demoSfx = kind => { try { const all = Object.values(GAME.skills).flat(); const s = all.find(x => x.sfx && x.sfx.kind === kind && x.sfx.tier === '秘傳') || all.find(x => x.sfx && x.sfx.kind === kind); return s ? { sfx: s.sfx, name: s.name, dmg: kind !== 'shield', aoe: kind === 'aoe', shield: kind === 'shield', slow: kind === 'slow' } : {}; } catch (err) { return {}; } };
+  const m = { crit: ['hit', { crit: true }], castAoe: ['cast', demoSfx('aoe')], castSingle: ['cast', demoSfx('single')], castShield: ['cast', demoSfx('shield')], castSlow: ['cast', demoSfx('slow')], castCrit: ['cast', demoSfx('crit')], castRare: ['cast', demoSfx('aoe')], hurtCrit: ['hurt', { crit: true }], killElite: ['kill', { rank: 'elite' }], killBoss: ['kill', { rank: 'boss' }],
     loot1: ['loot', { q: 1 }], loot2: ['loot', { q: 2 }], loot3: ['loot', { q: 3 }], loot4: ['loot', { q: 4 }] }[k] || [k, {}];
   return [m[0], Object.assign({ fam }, m[1])];
 }
 
-const AUD_GAP = { hit: 0.07, hurt: 0.09, kill: 0.06, loot: 0.12, ui: 0.05, miss: 0.12, dodge: 0.1, cast: 0.12, potion: 0.3, codex: 0.3, place: 0.5, levelup: 0.5, ult: 1, mobUlt: 1, rank: 1 };
+const AUD_GAP = { hit: 0.07, hurt: 0.09, kill: 0.06, loot: 0.12, ui: 0.05, miss: 0.12, dodge: 0.1, cast: 0.12, skillProc: 0.08, potion: 0.3, codex: 0.3, place: 0.5, levelup: 0.5, ult: 1, mobUlt: 1, rank: 1 };
 function audPlay(name, e, gap) {
   const p = audPrefs(), c = AUD.ctx;
   if (!p.sfx || !c || c.state !== 'running' || !SFX[name]) return;
@@ -12719,7 +12809,9 @@ function audEvent(e) {
     case 'hit': if (e.who === 'p') { if (!e.quiet && !e.proc) audPlay('hit', e, e.crit ? 0.03 : null); } else audPlay('hurt', e, e.crit ? 0.02 : null); break;
     case 'miss': if (e.who === 'p' && !e.quiet) audPlay('miss'); break;
     case 'dodge': audPlay('dodge'); break;
-    case 'cast': audPlay(e.dmg ? 'cast' : 'heal', e); break;
+    case 'cast': audPlay('cast', e); break;
+    case 'skillSfx': audPlay('skillProc', e); break;
+    case 'proc': { const sf = !e.quiet && audSkillByName(e.name); if (sf) audPlay('skillProc', { name: e.name, sfx: sf, dmg: true }); break; }
     case 'ult': audPlay('ult'); break;
     case 'mobUlt': audPlay('mobUlt'); break;
     case 'kill': audPlay('kill', e, e.rank ? 0 : null); break;
@@ -12733,8 +12825,8 @@ function audEvent(e) {
     case 'buff': audPlay('buff'); break;
     case 'towerStart': case 'towerNext': audPlay('tower'); break;
     case 'placeDone': case 'explored': audPlay('place'); break;
-    case 'learn': case 'book': audPlay('learn'); break;
-    case 'mastery': audPlay('mastery'); break;
+    case 'learn': case 'book': { const sf = audSkillByName(e.name); if (sf) audPlay('skillProc', { name: e.name, sfx: sf, dmg: false, heal: true }, 0); else audPlay('learn'); break; }
+    case 'mastery': { const sf = audSkillByName(e.name); if (sf) audPlay('skillProc', { name: e.name, sfx: sf, dmg: false, heal: true }, 0); else audPlay('mastery'); break; }
     case 'codexNew': audPlay('codex'); break;
   }
 }
@@ -13149,6 +13241,13 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.6.5', d: '2026-12-28', items: [
+    '技能音效補齊：374 招每招都有自己的聲音——音高、波形、節奏和音符照招式生成，每招參數都不重複，不再全部共用同一個施放聲',
+    '照類型分聲形：單體是集中破空、全體是擴散低鳴、護盾是鐘磬罩體、緩速是下墜遲滯、爆擊招是金屬星爆；實際爆擊時另外疊爆擊聲',
+    '照流派分音色：鋒招明亮銳利、守招低沉厚實、疾招快速上揚、全招多一層和聲；秘傳招再加一層泛音，聽得出跟基礎招、流派招不同',
+    '觸發招觸發時也會出自己的聲音（音量較輕）；被動招學會和升級時播該招的聲音。武器本身的音色照舊墊在底下',
+    '加點推薦改照實際收益分配：主屬性 50%、次屬性 20%、體力 15%、敏捷 15%，無用屬性 0% 不分配、不推薦（例如仙是魔法武器、不吃力量，推薦就不會點力量；物理武器同理不點智慧），雙修武器力量與智慧照星數分、體力與敏捷保底，屬性頁也會標「不吃・不推薦」；手動加點照舊自由',
+  ] },
   { v: '1.6.4', d: '2026-12-28', items: [
     '洗練結果不再列鎖定與固定詞條：它們不變，結果窗只列重骰的詞條，舊詞條正常色、新詞條金色，不再整排灰字看起來像沒生效',
     '洗練面板的固定詞條改正常色標鎖定；全遊戲說明文字不再用停用灰，灰色只留給不能按、還沒達到、資源不夠的地方',
@@ -15763,7 +15862,7 @@ function statsPanel(d) {
   GAME.statNames.forEach((n, i) => {
     const tot = al[i] + pend[i], open = openStat === i, tg = pv.tiers[i];
     const nSk = (GAME.skills[st.weapon] || []).filter(s => s.stat === n).length + (GAME.ults[st.weapon] && GAME.ults[st.weapon].stat === n ? 1 : 0);
-    const tags = atkShare(st.weapon, n).map(a => a.name.slice(0, 2) + shareWord(a.w)).concat(nSk ? ['招式 ' + nSk] : []).join('・');
+    const tags = atkShare(st.weapon, n).map(a => a.name.slice(0, 2) + shareWord(a.w)).concat(nSk ? ['招式 ' + nSk] : []).concat(allocWeights(st.weapon)[i] ? [] : ['不吃・不推薦']).join('・');
     const dots = '<span class="tdot">' + GAME.tiers.at.map((x, j) => '<i' + (j < tg ? ' class="on"' : '') + '></i>').join('') + '</span>';
     h += '<div class="srow' + (open ? ' open' : '') + '"><button class="sx" data-sx="' + i + '"><b>' + n + '</b><span class="stars">' + starHtml(w.stars[i]) + '</span><div class="sv"><em' + (pend[i] ? ' class="up"' : '') + '>' + Math.round(pv.stats[i]) + '</em><small>' +
       [tags ? '<span style="color:var(--gold)">' + tags + '</span>' : '', tot ? '加點 +' + tot : '', pv.gearStats[i] ? '裝備 +' + pv.gearStats[i] : ''].filter(x => x).join('・') + dots + '</small></div></button>' +
@@ -15773,11 +15872,11 @@ function statsPanel(d) {
   if (pn) h += '<div class="ptbar"><button class="btn" id="doAlloc">確定加點（' + pn + '）</button><button class="btn ghost" id="cancelAlloc">取消</button></div>';
   else {
     const rc = resetCostFor(st, st.weapon), armed = resetPtArm > Date.now();
-    h += '<div class="ptbar"><button class="btn ghost" id="autoAlloc"' + (free > 0 ? '' : ' disabled') + '>照星數比例分配</button>' +
+    h += '<div class="ptbar"><button class="btn ghost" id="autoAlloc"' + (free > 0 ? '' : ' disabled') + '>照武器推薦分配</button>' +
       '<button class="btn warn" id="resetAlloc"' + (al.some(x => x) && st.silver >= rc ? '' : ' disabled') + '>' + (armed ? '再按一次確定' : '重新分配（' + (rc ? '銀兩 ' + fmt(rc) : '免費') + '）') + '</button></div>';
   }
   if (st.lotus) h += '<p class="note" style="color:var(--gold)">蓮子帶來的屬性點：+' + st.lotus + '（每把武器都有）</p>';
-  h += '<div class="txsub">加點說明</div><ul class="txlist"><li>點一項資源，看它影響哪些數值、招式和加點門檻。</li><li>金色字：這一項算進攻擊多少、有幾招的效果吃它。</li><li>每升一級拿 ' + GAME.points.perLevel + ' 點，每點 +1。</li><li>星數決定升級時自動長多少，星數越高長越多。</li><li>同一項加到 ' + GAME.tiers.at.join('、') + ' 點，各解鎖一個門檻獎勵。</li><li>加到 16／22 點再解鎖流派里程碑（破防、連擊、反傷這類效果）。</li><li>點數每把武器各自一套；每把武器第一次重新分配免費。</li></ul></div>';
+  h += '<div class="txsub">加點說明</div><ul class="txlist"><li>點一項資源，看它影響哪些數值、招式和加點門檻。</li><li>金色字：這一項算進攻擊多少、有幾招的效果吃它。</li><li>每升一級拿 ' + GAME.points.perLevel + ' 點，每點 +1。</li><li>星數決定升級時自動長多少，星數越高長越多。</li><li>「照武器推薦分配」照實際收益加點：主屬性 50%、次屬性 20%、體力 15%、敏捷 15%，無用屬性（例如魔法武器的力量、物理武器的智慧）0% 不分配、不推薦；雙修武器力量與智慧照星數分，體力與敏捷保底。手動加點照舊自由。</li><li>同一項加到 ' + GAME.tiers.at.join('、') + ' 點，各解鎖一個門檻獎勵。</li><li>加到 16／22 點再解鎖流派里程碑（破防、連擊、反傷這類效果）。</li><li>點數每把武器各自一套；每把武器第一次重新分配免費。</li></ul></div>';
   const row = (name, a, b, txt) => '<span>' + name + '</span><span' + up(a, b) + '>' + txt + '</span>';
   // v0.22：攻擊依比例算，一把武器一個攻擊數字；閃物理、魔法都打，各列一行
   const skAtk = w.mix ? [['魔法攻擊', d.matk, pv.matk]] : [];
@@ -16943,7 +17042,7 @@ document.addEventListener('click', ev => {
     case 'doInstall': if (installPrompt) { installPrompt.prompt(); installPrompt.userChoice.finally(() => { installPrompt = null; panelDirty = true; }); } break;
     case 'doAlloc': if (addPoints(st, st.weapon, pend)) { rt.d = derive(st); st.hp = Math.min(st.hp, rt.d.maxHp); addLog('<span class="k-gold">加點完成：' + pend.map((x, i) => x ? GAME.statNames[i] + '+' + x : '').filter(Boolean).join('、') + '</span>'); pend = [0, 0, 0, 0, 0, 0, 0, 0]; toast('加點完成'); save(); } break;
     case 'cancelAlloc': pend = [0, 0, 0, 0, 0, 0, 0, 0]; break;
-    case 'autoAlloc': { const add = autoPoints(st, st.weapon); if (add) { rt.d = derive(st); addLog('<span class="k-gold">照星數分配：' + add.map((x, i) => x ? GAME.statNames[i] + '+' + x : '').filter(Boolean).join('、') + '</span>'); toast('已分配'); save(); } break; }
+    case 'autoAlloc': { const add = autoPoints(st, st.weapon); if (add) { rt.d = derive(st); addLog('<span class="k-gold">照武器推薦分配：' + add.map((x, i) => x ? GAME.statNames[i] + '+' + x : '').filter(Boolean).join('、') + '</span>'); toast('已分配'); save(); } break; }
     case 'resetAlloc':
       if (resetPtArm > Date.now()) { const c = resetCostFor(st, st.weapon); if (resetPoints(st, st.weapon)) { rt.d = derive(st); st.hp = Math.min(st.hp, rt.d.maxHp); resetPtArm = 0; toast('點數已退回' + (c ? '，花費銀兩 ' + fmt(c) : '')); save(); } }
       else resetPtArm = Date.now() + 4000;
