@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.7.5</title>
+<title>天星界・御劍者 v1.7.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.5', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.6', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -4139,7 +4139,7 @@ GAME.main = {
     { title: '靈泉', zone: 'yf2', lv: 9, npc: '月靈峰・採藥人',
       lines: ['泉水照得出一個人最熟的那一招。', '再往上就是凝鋒頂城。上去之前，把你最順手的那一招練熟。'],
       goal: { type: 'stat', key: 'casts', n: 300 }, goalText: '施放招式 300 次',
-      hint: '主動招式會自動施放；到「技能」可以調整施放順序和條件。招式升級要到柳區（Lv.19）以後。',
+      hint: '主動招式會自動施放；到「技能」可以調整施放順序和條件。招式升 Lv.2 要角色 Lv.10 以後。',
       reward: { silver: 2000, expPct: 0.15, items: { '大還丹': 3 } } },
     { title: '劍塚', zone: 'nf3', lv: 10, npc: '凝鋒頂城・守劍人',
       lines: ['劍塚裡埋的，是沒有回家的御劍者留下的劍。', '最近那些劍會在半夜一起響，像在等誰回來。', '你去的話，別回頭看。'],
@@ -4418,7 +4418,7 @@ GAME.main3 = {
     { title: '參道', lv: 24, npc: '神參道・廟祝',
       lines: ['山神廟裡留了一卷東西，說要等一個「記得所有招式的人」。', '我不懂。你把招式再練一練，也許就懂了。'],
       goal: { type: 'forge', n: 35 }, goalText: '部位強化合計 +35',
-      hint: '第 35 次強化是突破，需要曲弦和鷲羽。',
+      hint: '第 35 次強化是突破，精魄花費會多一些；強化只吃銀兩和精魄。',
       reward: { silver: 26000, expPct: 0.1, mats: { '精魄': 80 } } },
     { title: '皮影', zone: 'xg2', lv: 24, npc: '燮影鎮・皮影匠',
       lines: ['我刻的皮影，有十二個是照著那支隊伍刻的。', '上個月，它們自己從箱子裡走出去了。'],
@@ -4528,7 +4528,7 @@ GAME.main4 = {
     { title: '不放手', lv: 35, npc: '蟬風御村・柯杳（信）',
       lines: ['跟〔武器〕處久了，手會忘記怎麼放開。', '可你還不能放。把心再往〔武器〕裡放深一點。'],
       goal: { type: 'forge', n: 45 }, goalText: '部位強化合計 +45',
-      hint: '第 45 次強化是突破，需要燈芯和殤骨。',
+      hint: '第 45 次強化是突破，精魄花費會多一些；強化只吃銀兩和精魄。',
       reward: { silver: 60000, expPct: 0.1, mats: { '精魄': 150 } } },
     { title: '甜水', zone: 'yn3', lv: 35, npc: '穎譚・漁夫',
       lines: ['穎譚的水最近變甜了，魚也多了。', '老人說，這是有東西要醒過來。'],
@@ -4627,7 +4627,7 @@ GAME.main5 = {
     { title: '守門的人', lv: 44, npc: '古丹城・城主 姜寧',
       lines: ['這顆丹給你。吃下去，〔武器〕會比你先知道門在哪裡。', '可是〔武器〕要夠深，才裝得下。'],
       goal: { type: 'forge', n: 55 }, goalText: '部位強化合計 +55',
-      hint: '第 55 次強化是突破，需要星砂和靈骨。',
+      hint: '第 55 次強化是突破，精魄花費會多一些；強化只吃銀兩和精魄。',
       reward: { silver: 120000, expPct: 0.1, mats: { '精魄': 200 } } },
     { title: '清蓮', zone: 'lt3', lv: 44, npc: '蓮清臺・守池人',
       lines: ['清蓮照得見瘴裡的路。', '最近蓮開得太多了，路反而看不清。'],
@@ -4893,7 +4893,7 @@ GAME.main6 = {
     { title: '變招', lv: 51, npc: '御羽煉',
       lines: ['招式練到第三層，路就分岔了。', '鋒是往前遞，守是站穩了再遞。選一個，別回頭改。'],
       goal: { type: 'mastery', n: 3 }, goalText: '任一招式升到 Lv.3（變招二選一）',
-      hint: '到「技能」頁升級：Lv.3 要角色 Lv.50、進第六章，花銀兩、精魄、陰區材料和天陰蓮心，並選這把武器專屬的鋒式或守式。',
+      hint: '到「技能」頁升級：Lv.3 要角色 Lv.30、主線進第三章，花銀兩和技能書，並選這把武器專屬的鋒式或守式。',
       reward: { silver: 250000, expPct: 0.15, mats: { '精魄': 300 } } },
     { title: '凜道', zone: 'xd3', lv: 52, npc: '攀星',
       lines: ['蕭獨凜道，名字裡有個「獨」字。', '這一次，我們一起走。'],
@@ -5584,7 +5584,7 @@ function sideQuest(chIdx, s, oi, si, seq, zoneId, reward, usedTitles) {
   } else if (gIdx % 11 === 7 && s.lv >= 3) { // 剋制擊倒
     const n = 3 + Math.min(5, Math.floor(s.lv / 15));
     goal = { type: 'counter', n };
-    goalText = '以剋制架勢擊倒魔物 ' + n + ' 隻（' + npcName + '想看看御劍者的看勢本事）';
+    goalText = '以剋制架勢擊倒魔物 ' + n + ' 隻（' + npcName + '想看看〔名字〕的看勢本事）';
   } else { // 擊倒同區一般魔物
     const keys = normals.length > 1 && si % 2 ? normals.slice(0, 2) : [monKey];
     const n = Math.max(6, Math.min(36, Math.round(5 + s.lv * 0.35) + si * 2));
@@ -5979,10 +5979,12 @@ function migrate(st) {
     if (back.n) st.yuxinBack = back;
   }
   if (!st.forge) st.forge = {};
-  const fateHadTen = !!(st.fate && st.fate.tenPullDone);
+  const fateTenField = st.fate && st.fate.tenPullDone !== undefined ? (st.fate.tenPullDone ? 1 : 0) : null;
   st.fate = Object.assign(newFate(), st.fate || {});
-  // v1.7.2 十抽搬到開尋命：舊存檔開頭已抽過（教學完成且尋命次數>=10）標已給，不重複；沒抽過的等開盤給
-  st.fate.tenPullDone = fateHadTen || (st.intro && st.intro.done && (st.fate.pulls || 0) >= 10) ? 1 : 0;
+  // v1.7.2 十抽搬到開尋命：欄位不存在的舊存檔才用尋命次數推斷開頭已抽過；存檔明寫待領（0）照存檔，
+  // 不可因先正常尋命滿 10 次就被讀檔吃掉待領的免費十連（v1.7.6 自查修正）
+  st.fate.tenPullDone = fateTenField !== null ? fateTenField
+    : (st.intro && st.intro.done && (st.fate.pulls || 0) >= 10) ? 1 : 0;
   fateOpenCheck(st);
   if ((st.v || 0) < 19) { // v0.21 招式等級改制：所有招式退回 Lv.1，升級花掉的銀兩和材料全部退還；天御改成集氣（0～100）
     const back = { silver: 0, mats: {}, n: 0 };
@@ -9326,9 +9328,19 @@ function fateGuaranteePull(st) {
   }
   F.pulls += GAME.intro.fatePulls;
   st.stats.fatePulls = (st.stats.fatePulls || 0) + GAME.intro.fatePulls;
+  // v1.7.6 晚領十連（略過開盤後補抽）不可覆寫玩家已排好的編組一、也不可讓同一張占兩格：
+  // 只把最好的兩張填進編組一的空格（照已開放格數），已在編組一的種類跳過
   const best = F.bag.slice().sort((a, b) => b.v - a.v), seen = {};
-  let slot = 0;
-  for (const it of best) { if (slot >= 2) break; if (seen[it.k]) continue; seen[it.k] = 1; F.sets[0][slot++] = it.id; }
+  const set0 = F.sets[0], slots = Math.min(set0.length, Math.max(2, fateSlots(st)));
+  for (const id of set0) { const it = F.bag.find(x => x.id === id); if (it) seen[it.k] = 1; }
+  let placed = 0;
+  for (const it of best) {
+    if (placed >= 2) break;
+    if (seen[it.k] || set0.includes(it.id)) continue;
+    const slot = set0.findIndex((id, i) => i < slots && !id);
+    if (slot < 0) break;
+    seen[it.k] = 1; set0[slot] = it.id; placed++;
+  }
   got.bondsNew = fateBondDiff(bondBefore, st).ownedNew;
   return got;
 }
@@ -12435,7 +12447,8 @@ function devExit() {
   if (typeof SC !== 'undefined') SC.key = ''; // v1.6.9 回正式存檔同樣重建場景
   $('#modal').classList.add('hidden');
   const away = real ? (Date.now() - st.lastSave) / 1000 : 0;
-  if (away > 30) { const secs = Math.min(away, GAME.rules.offlineCapSec); st.stats.offlineSec += secs; const { sum } = simulate(st, secs, rt); rt.events.length = 0; if (!weaponPickPending(st) && !introPending(st)) showReport(sum, away); } // v1.6.10 開頭未走完不跳戰報
+  // v1.7.6 先推進每日，離線擊倒算進今天委託
+  if (away > 30) { const secs = Math.min(away, GAME.rules.offlineCapSec); dailyEnsure(st); st.stats.offlineSec += secs; const { sum } = simulate(st, secs, rt); rt.events.length = 0; if (!weaponPickPending(st) && !introPending(st)) showReport(sum, away); } // v1.6.10 開頭未走完不跳戰報
   save(); devChrome(); renderAll();
   addLog('<span class="k-good">離開測試模式，回到正式存檔</span>'); renderLog();
   cloudSay(cloud.user ? '已回到正式存檔' : '');
@@ -13456,6 +13469,13 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.7.6', d: '2026-12-29', items: [
+    '修正開尋命免費十連待領時，先正常尋命滿 10 次再重新整理，待領十連會消失的問題；待領時命格入口也會亮紅點提醒',
+    '修正晚領免費十連會覆寫已排好的編組一、甚至同一張命格占兩格的問題，現在只填空格',
+    '修正早上開遊戲離線擊倒不算進今天每日委託的問題，離線進度照說明算進今天',
+    '任務提示改回現行規則：招式升 Lv.2 要角色 Lv.10、Lv.3 要 Lv.30 進第三章花銀兩和技能書；部位強化突破只吃銀兩和精魄，不用囤地區材料',
+    '支線目標裡稱呼你改用登記的名字；每日全勤獎預覽補上技能書 ×3，與實際領到的一致',
+  ] },
   { v: '1.7.5', d: '2026-12-29', items: [
     'NPC 畫風再統一：御晨曦、御星晨、團團與星涯獸重繪成與其他 NPC 相同的高品質像素風，不再是亮色 Q 版或過亮的藍金配色',
     '御晨曦維持銀髮束髮男性、御星晨黑髮藍白袍持劍、團團抱著小狐狸、星涯獸藍銀鎧袍持杖，身分與道具保留',
@@ -15588,7 +15608,7 @@ function dailyPanel() {
       '<div class="ptbar one"><button class="btn" data-dclaim="' + i + '"' + (pr.done && !claimed ? '' : ' disabled') + '>' + (claimed ? '已領取' : pr.done ? '領取' : '還沒完成') + '</button></div></div>';
   });
   const bonusReady = dailyBonusReady(st);
-  h += '<div class="npc quest"><div class="goal">全勤獎：五件委託全部領完</div><p class="note" style="margin-top:8px">報酬：' + rewardText({ silver: dailySilverBase(st) * 2, expPct: 0.05, soul: Math.round(40 + gOf(st.lv)), jade: 1 }) + '</p>' +
+  h += '<div class="npc quest"><div class="goal">全勤獎：五件委託全部領完</div><p class="note" style="margin-top:8px">報酬：' + rewardText({ silver: dailySilverBase(st) * 2, expPct: 0.05, soul: Math.round(40 + gOf(st.lv)), jade: 1, mats: { '技能書': 3 } }) + '</p>' +
     '<div class="ptbar one"><button class="btn" data-dbonus="1"' + (bonusReady ? '' : ' disabled') + '>' + (D.bonus ? '已領取' : '領取全勤獎') + '</button></div></div>';
   // 新手目標 / 老存檔補償
   if (D.rookie.comp) {
@@ -15761,7 +15781,7 @@ function fateLine(it, extra) {
   const F = GAME.fate.list[it.k], tx = fateText(it.k, it.v);
   return fateArt(it.k) + '<b>' + F.name + '</b> ' + fateStarTxt(it.v) + '<span class="tag" style="margin-left:6px">' + GAME.fate.sys[F.sys] + '</span>' + (extra || '') + '<small>' + tx.desc + (tx.cost ? '；' + tx.cost : '') + '</small>';
 }
-function fateHint() { return !!(st.fate && ((fateCanOpen(st)) || (st.fate.open && (st.fate.free || 0) > 0))); }
+function fateHint() { return !!(st.fate && (fateTenPullPending(st) || fateCanOpen(st) || (st.fate.open && (st.fate.free || 0) > 0))); } // v1.7.6 待領免費十連也要亮紅點，不然補抽入口沒人看見
 function fatePanel() {
   const F = st.fate, G = GAME.fate;
   if (!F.open) {
@@ -16465,7 +16485,7 @@ function renderMain() {
   box.className = 'maincard' + (p.done ? ' ready' : '');
   const prog = left > 0 ? '沿路 ' + left + ' 處' : left === 0 ? zoneUnlockText(zoneById(s.zone)) : s.goal.type === 'survive' ? Math.floor(p.cur / 60) + ':' + String(p.cur % 60).padStart(2, '0') + ' / ' + Math.floor(p.need / 60) + ':00' : p.cur + ' / ' + p.need;
   const act = mainCanSkip(st) ? '<button class="mact claim" data-main="skip" aria-label="一鍵略過主線，最多到本章結束">一鍵略過</button>' : p.done ? '<button class="mact claim" data-main="claim">回報</button>' : go && zoneUnlocked(st, s.zone) ? '<button class="mact" data-main="go">前往</button>' : ''; // v1.6.1 一鍵略過要等級>=建議+3 且地圖已開到該步地區；沒開到不給略過
-  box.innerHTML = '<button class="mstrip" data-main="detail" aria-label="主線詳情"><span class="tag main">主線</span><b>' + s.title + '</b><span class="mg">' + s.goalText + '</span><span class="mp">' + prog + '</span><i class="mbar" style="width:' + (p.cur / p.need * 100) + '%"></i></button>' + act;
+  box.innerHTML = '<button class="mstrip" data-main="detail" aria-label="主線詳情"><span class="tag main">主線</span><b>' + s.title + '</b><span class="mg">' + dlgFill(s.goalText) + '</span><span class="mp">' + prog + '</span><i class="mbar" style="width:' + (p.cur / p.need * 100) + '%"></i></button>' + act;
 }
 function stepNo(i) { // 一章最多 84 步（第九章 4 倍），中文數字寫到百位
   const n = '一二三四五六七八九', v = i + 1;
@@ -16474,7 +16494,7 @@ function stepNo(i) { // 一章最多 84 步（第九章 4 倍），中文數字�
 }
 function stepBody(s) {
   const left = s.zone && !zoneUnlocked(st, s.zone) ? trailLeft(st, s.zone) : -1, Z = s.zone && zoneById(s.zone);
-  return '<div class="goalbox">目標：' + s.goalText + (s.zone ? '<small>地點：' + zoneTxt(s.zone) + '（建議 Lv.' + s.lv + '）</small>' : '<small>建議 Lv.' + s.lv + '</small>') +
+  return '<div class="goalbox">目標：' + dlgFill(s.goalText) + (s.zone ? '<small>地點：' + zoneTxt(s.zone) + '（建議 Lv.' + s.lv + '）</small>' : '<small>建議 Lv.' + s.lv + '</small>') +
     (left > 0 ? '<small>還沒開放：沿路還要探索完 ' + left + ' 個地方，「' + Z.name + '」才會開。</small>' : left === 0 ? '<small>還沒開放：' + zoneUnlockText(Z) + ' 才能前往。</small>' : '') +
     (s.hint ? '<small>提示：' + dlgFill(s.hint) + '</small>' : '') +
     '<small>獎勵：' + rewardText(s.reward) + '</small></div>';
@@ -16901,7 +16921,7 @@ function storyPanel() {
     const C = GAME.mains[c], n = c < ch || st.main.done ? C.steps.length : st.main.step;
     h += '<div class="sec slog"><h3>' + C.chapter + (n >= C.steps.length ? '<small>完</small>' : '') + '</h3>' + (C.tagline ? '<p class="note">' + dlgFill(C.tagline) + '</p>' : '');
     for (let i = 0; i < n; i++) { const s = C.steps[i]; if (!s.log) continue; h += '<button class="slrow" data-replay="' + c + ':' + i + '"><b>' + s.title + '</b><span>' + dlgFill(s.log) + '</span></button>'; } // v1.6.0 原始任務與支線都有日誌，逐任務列
-    if (c === ch && !st.main.done) { const s = C.steps[n]; h += '<button class="slrow cur" data-replay="' + c + ':' + n + '"><b>' + s.title + '</b><span>進行中：' + s.goalText + '</span></button>'; }
+    if (c === ch && !st.main.done) { const s = C.steps[n]; h += '<button class="slrow cur" data-replay="' + c + ':' + n + '"><b>' + s.title + '</b><span>進行中：' + dlgFill(s.goalText) + '</span></button>'; }
     if (storyEpilogueVisible(st, c)) h += '<button class="slrow" data-replay="' + c + ':epi"><b>' + C.epilogue.title + '</b><span>' + dlgFill(C.epilogue.log) + '</span></button>'; // v0.52 過場依進度推導顯示，老存檔不用重打
     h += '</div>';
   }
@@ -17460,6 +17480,7 @@ function tick() {
     st.stats.playSec += dt; for (let t = dt; t > 0; t -= 0.5) step(st, rt, Math.min(0.5, t)); acc = 0; devTick(0, true); // v1.6.3 城裡時間照樣走：增益藥/冷卻/補貨都計時
   } else if (dt > 3) { // 分頁在背景被暫停過：用同一套規則快轉
     const secs = Math.min(dt, GAME.rules.offlineCapSec);
+    dailyEnsure(st); // v1.7.6 背景快轉跨日時，擊倒算進新的一天（與雲端路徑一致）
     st.stats.offlineSec += secs;
     const { sum } = simulate(st, secs, rt);
     if (dt > 60 && !weaponPickPending(st) && !introPending(st)) showReport(sum, dt); // v1.6.10 開頭未走完切背景不打怪，戰報不蓋教學對話/選武器
@@ -17529,6 +17550,7 @@ async function start() {
     await after(null);
     return;
   }
+  dailyEnsure(st); // v1.7.6 先推進每日狀態，離線擊倒才算進今天的每日委託（與雲端路徑一致）
   st.stats.offlineSec += secs;
   const c = simBegin(st, secs, rt), label = '結算離線 ' + dur(secs) + '⋯⋯';
   let chunk = 300;
