@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.6.10</title>
+<title>天星界・御劍者 v1.7.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1149,7 +1149,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.6.10', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -3394,11 +3394,13 @@ function citySay(st, npc) {
 }
 function enterTown(st, rt, id) {
   id = id || cityNear(st); if (!cityOpen(st, id) || rt.tower || rt.secretRun) return false; // v0.49.1 秘境中不能回城（離開只有通關/重傷兩種，都會通知）
-  if (weaponPickPending(st) || introPending(st)) return false; // v1.6.10 開頭教學沒走完不能進城：進城會清掉教學怪、教學戰在城裡又凍結，只能靠跳過教學脫困
+  // v1.7.0 開頭在天霖市報到：報到階段（step 0）只准進天霖市；教學戰／等十連階段不能進城（會清教學怪、城裡凍結）
+  if (introPending(st) && (st.intro.step >= 1 || id !== 'tl')) return false;
   rt.mobs = []; rt.mob = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; rt.shield = 0; rt.storm = null;
   st.inTown = id; emit(rt, { t: 'town', city: id }); return true;
 }
-function leaveTown(st, rt) { if (!st.inTown) return false; st.inTown = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; emit(rt, { t: 'town', city: null }); return true; }
+function leaveTown(st, rt) { if (!st.inTown) return false; if (introPending(st) && st.intro.step === 0) return false; // v1.7.0 還沒在巡守司報到完、溫遲還沒派差，不能先出城打怪（派差後由 introStart 直接出城）
+  st.inTown = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; emit(rt, { t: 'town', city: null }); return true; }
 function trailLine(id) { return GAME.trail[id] || ''; }
 // 主線要去的地方還沒開：沿路還有幾個地方要探索完
 function trailLeft(st, id) { const T = zoneById(id); return T ? GAME.zones.filter(z => z.idx < T.idx && !explored(st, z)).length : 0; }
@@ -5870,7 +5872,7 @@ function newState() {
 // 新角色：巡守司配發一把尋常長劍和一件粗布衣
 function freshState() {
   const st = newState();
-  st.intro = { step: 0 };
+  st.intro = { step: 0 }; st.inTown = 'tl'; // v1.7.0 新角色先到天霖市巡守司報到，背景是主城不是戰鬥場景；報到講完才出城殺怪
   st.secret = newSecret(true); // v0.38 第一個秘境早一點來（15~30 分鐘），讓新玩家知道有這回事
   st.pay = newPay();
   st.pet = newPetState(); // v0.56 新手靈契玉 3 顆（只給一次，通知明細在進遊戲後跳）
@@ -7434,7 +7436,7 @@ function simBegin(st, seconds, rt) {
   rt = rt || newRuntime(st);
   if (rt.tower) towerEnd(st, rt, 'away');
   const saveEvents = rt.events; rt.events = [];
-  if (st.inTown) { st.inTown = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; } // v0.29 離線時不待在城裡，回原本的地方巡守
+  if (st.inTown && !(introPending(st) && st.intro.step === 0)) { st.inTown = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; } // v0.29 離線回巡守；v1.7.0 開頭報到未完留在天霖市，不被離線結算丟到城外
   const wasOffline = rt.offline; rt.offline = true;
   if (rt.mode === 'down') rt.wait = Math.min(rt.wait, GAME.rules.downSec); // 離線時照原本的速度休養
   return { st, rt, seconds, t: 0, sum, saveEvents, wasOffline, silver0: st.silver, deaths0: st.stats.deaths, totalExp0: st.stats.totalExp };
@@ -9318,7 +9320,7 @@ function introFatePull(st) {
 // v0.34.1 教學戰打完（或跳過教學）：進到「等玩家按十連」這一步，獎勵還不發
 function introAwaitPull(st, rt) {
   if (!introPending(st) || st.intro.step >= 2) return null;
-  st.intro = { step: 2 };
+  st.intro = { step: 2, reported: st.intro.reported ? 1 : 0 }; // v1.7.0 保留已報到標記，教學後第一章〈報到〉對話不重播
   if (rt) { rt.introFight = false; rt.introUlt = false; }
   emit(rt, { t: 'introPullReady' });
   return { awaitPull: true };
@@ -9328,7 +9330,7 @@ function introPull(st, rt) { return introRewards(st, rt); }
 // 教學獎勵：尋命十連＋第一件名品保底（Lv.3 一階名器，自動換上、上鎖）。只發一次，且要在按十連那一步
 function introRewards(st, rt) {
   if (!introPending(st) || st.intro.step !== 2) return null;
-  st.intro = { done: 1 };
+  st.intro = { done: 1, reported: st.intro.reported ? 1 : 0 }; // v1.7.0 同上
   if (rt) { rt.introFight = false; rt.introUlt = false; }
   const fate = introFatePull(st);
   const it = genGear(st, GAME.intro.gearLv, 4, { slot: '武器', w: st.weapon });
@@ -10371,11 +10373,11 @@ function renderTown() {
   f.classList.toggle('intown', !!id);
   if (!id) { el.classList.add('hidden'); el.innerHTML = ''; delete el.dataset.k; return; } // v1.5.1 出城清掉主城 NPC 列與快取，城郊不留可點的 NPC
   const C = cityById(id), z = zoneById(st.zone), scn = !!SC.on;
-  const k = id + ':' + (st.main.ch || 0) + ':' + fateUnlocked(st) + ':' + st.zone + ':' + scn;
+  const k = id + ':' + (st.main.ch || 0) + ':' + fateUnlocked(st) + ':' + st.zone + ':' + scn + ':' + (introPending(st) ? st.intro.step + '/' + (st.intro.reported ? 1 : 0) : 'done'); // v1.7.0 開頭報到階段城裡提示不一樣
   if (el.dataset.k === k && !el.classList.contains('hidden')) return;
   el.dataset.k = k; el.classList.toggle('scn', scn);
   if (scn) // v0.30 像素主城：人站在畫面上，點人就開；底下一條按鈕列（出城、地圖、六攤的捷徑）
-    el.innerHTML = '<div class="twbar"><div class="twtop"><b>' + C.name + '</b><span>' + C.sub + '・選一個人走過去</span><button class="tbtn" data-leave="1">出城</button><button class="tbtn" data-t="map">地圖</button></div><div class="twchips">' +
+    el.innerHTML = '<div class="twbar"><div class="twtop"><b>' + C.name + '</b><span>' + (introPending(st) && st.intro.step === 0 ? '巡守司・先去報到，溫遲在等你' : C.sub + '・選一個人走過去') + '</span><button class="tbtn" data-leave="1">出城</button><button class="tbtn" data-t="map">地圖</button></div><div class="twchips">' +
       C.npcs.map(n => { const lk = n.k === 'fate' && !fateUnlocked(st); return '<button data-npc="' + n.k + '"' + (lk ? ' class="locked"' : '') + '><span class="seal">' + n.seal + '</span>' + TOWN_SHORT[n.k] + (lk ? '・未開' : '') + '</button>'; }).join('') + '</div></div>';
   else el.innerHTML = '<div class="twhd"><b>' + C.name + '</b><span>' + C.sub + '</span></div>' +
     C.npcs.map(n => { const lk = n.k === 'fate' && !fateUnlocked(st); return '<button class="twnpc' + (lk ? ' locked' : '') + '" data-npc="' + n.k + '"><span class="seal">' + n.seal + '</span><b>' + n.name + '<small>' + n.title + '</small></b><i>' + dlgFill(citySay(st, n)) + '</i><span class="what">' + (lk ? '未開放・主線第二章到鳳城〈尋命〉開放' : TOWN_WHAT[n.k]) + '</span></button>'; }).join('') +
@@ -10384,13 +10386,13 @@ function renderTown() {
 }
 function townFlush() { for (const e of rt.events) handle(e); rt.events.length = 0; }
 function townGo(id) {
-  if (weaponPickPending(st) || introPending(st)) { toast('先把開頭走完：選好起始武器、跟御晨曦打完這一場，再進主城', 2, 3600); return false; } // v1.6.10
+  if (introPending(st) && (st.intro.step >= 1 || (id && id !== 'tl'))) { toast(st.intro.step === 0 ? '先在天霖市巡守司報到，講完再說' : '先跟御晨曦打完這一場，再進主城', 2, 3600); return false; } // v1.7.0 開頭就在天霖市報到
   if (rt.tower) { toast('在塔裡不能回城，先離開塔'); return false; }
   if (rt.secretRun) { toast('秘境進行中，不能回城——打完三波或重傷就會回到原地區', 2, 3600); return false; }
   if (!enterTown(st, rt, id)) return false;
   townFlush(); resetArena(); if (!isWide() && tab === 'map') { tab = null; renderTabs(); } renderAll(); save(); toast('抵達' + cityById(st.inTown).name); return true;
 }
-function townLeave() { if (!leaveTown(st, rt)) return; townFlush(); petBattleLog(); if (!isWide()) { tab = null; renderTabs(); } renderAll(); save(); toast('出城，回到「' + zoneById(st.zone).name + '」'); }
+function townLeave() { if (introPending(st) && st.intro.step === 0) { toast('還沒報到完：先聽溫遲把話講完，他派了差才能出城', 2, 3600); return; } if (!leaveTown(st, rt)) return; townFlush(); petBattleLog(); if (!isWide()) { tab = null; renderTabs(); } renderAll(); save(); toast('出城，回到「' + zoneById(st.zone).name + '」'); }
 const tnQ = []; let tnT = 0;
 function tnLine(l) { // 「（」開頭是旁白；「誰：句子」把說話者標出來
   if (l[0] === '（') return { narr: true, html: l };
@@ -11250,7 +11252,7 @@ function sceneBuild(key) {
   }
   // 起始位置、鏡頭
   SC.pl = { x: W / 2, y: H / 2 + 20, face: 1, st: 'idle', walkT: 0, atk: 0, hurt: 0, pt: null, pause: 1 };
-  if (typeof weaponPickPending === 'function' && weaponPickPending(st)) { SC.pl.x = 24; SC.pl.introWalk = [W / 2, H / 2 + 20]; SC.pl.introWalkAt = Date.now(); SC.pl.st = 'walk'; } // v1.6.3 開頭人物先從場景邊緣走進來，到了才選武器
+  // v1.7.0 城外不再走進選武器：開頭在天霖市報到，選武器在巡守司裡（見 townBuild）
   measureSafe(); { const B = safeBox(); SC.pl.x = clampIn(SC.pl.x, B.x0, B.x1); SC.pl.y = clampIn(SC.pl.y, B.y0, B.y1);
     if (SC.pl.introWalk) SC.pl.introWalk = [clampIn(SC.pl.introWalk[0], B.x0, B.x1), clampIn(SC.pl.introWalk[1], B.y0, B.y1)]; } // v1.6.9 走位目標夾進安全區，不跟介面推擠打架卡住
   { const k = SC.PX || 3, S = SC.safe; SC.cam.x = SC.pl.x - (S.l + (SC.W - S.l - S.r) / 2) / k; SC.cam.y = SC.pl.y - 12 - (S.t + (SC.H - S.t - S.b) / 2) / k; } clampCam();
@@ -11388,7 +11390,7 @@ function sceneUpdate(dt) {
     e.face = P.x > e.x ? 1 : -1;
   }
   // 閒晃的魔物
-  const want = rt.tower || mode === 'down' ? 0 : zoneById(st.zone).spawns.length ? 3 : 0;
+  const want = rt.tower || mode === 'down' || (typeof introPending === 'function' && introPending(st)) ? 0 : zoneById(st.zone).spawns.length ? 3 : 0; // v1.7.0 開頭對話／教學戰背後不放閒晃魔物，畫面只有該打的那一隻
   while (SC.wand.length < want) spawnWanderer();
   for (const w of SC.wand) {
     w.alpha = Math.min(1, w.alpha + dt * 2);
@@ -12187,6 +12189,13 @@ function townBuild(id) {
   // 主角站在廣場中間；鏡頭跟著主角
   SC.townC = [Cx, Cy + 10];
   SC.pl = { x: Cx, y: Cy + 10, face: 1, st: 'idle', walkT: 0, atk: 0, hurt: 0, pt: null, pause: 1, goal: null, path: [] };
+  // v1.7.0 開頭：人物從天霖市街口走進來，到巡守司（溫遲）前面才開始報到對話；背後是主城，沒有戰鬥畫面
+  if (id === 'tl' && typeof introPending === 'function' && introPending(st) && st.intro.step === 0 && !st.intro.reported) {
+    const q = SC.npcs.find(n => n.k === 'quest');
+    if (q) { const tx = q.x + 17, ty = q.y + 4;
+      SC.pl.x = Cx - 118; SC.pl.y = Cy + 46; SC.pl.face = 1; SC.pl.st = 'walk';
+      SC.pl.introWalk = [tx, ty]; SC.pl.introWalkAt = Date.now();
+      SC.pl.path = [[Cx, Cy + 10], [tx, ty]]; } }
   SC.townCam = null; SC.safe = townSafe(); townCamTo(1);
   initAmb();
   SC.mood = Object.assign({ key: L.mood }, MOOD[L.mood] || MOOD.day); SC.lights = [];
@@ -12212,7 +12221,7 @@ function townUpdate(dt) {
   let walking = false;
   if (P.path && P.path.length) {
     walking = moveTo(P, P.path[0][0], P.path[0][1], 72, dt);
-    if (!walking) { P.path.shift(); walking = P.path.length > 0; if (!P.path.length && P.goal) { const n = P.goal; P.goal = null; P.face = n.x > P.x ? 1 : -1; townArrive(n); } }
+    if (!walking) { P.path.shift(); walking = P.path.length > 0; if (!P.path.length) { P.introWalk = null; if (P.goal) { const n = P.goal; P.goal = null; P.face = n.x > P.x ? 1 : -1; townArrive(n); } } } // v1.7.0 走到巡守司前面，introWalk 清掉、報到對話接手
   }
   P.st = walking ? 'walk' : 'idle'; if (walking) P.walkT += dt;
   for (const n of SC.npcs || []) n.face = Math.hypot(P.x - n.x, P.y - n.y) < 60 ? (P.x > n.x ? 1 : -1) : n.face;
@@ -13392,6 +13401,11 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.7.0', d: '2026-12-29', items: [
+    '開頭流程重整：新角色先到天霖市，人物從街口走進巡守司報到，背後是主城畫面，不再一開始就是戰鬥場景',
+    '報到時序：溫遲登記時才選巡守司配發的起始武器，他把話講完、派了差，才出城；殺怪從出城那一刻才開始，御晨曦在城門外接著帶打教學精英',
+    '報到講完之前不能先出城、上塔或換地區；第一章〈報到〉對話在開頭已講完，教學後直接接差事，不重播同一段',
+  ] },
   { v: '1.6.10', d: '2026-12-29', items: [
     '開頭時序修正：選完起始武器、御晨曦還在講話時，正常魔物不再先出現開打；人物拿起武器、教學戰開始後才戰鬥，教學十連翻牌期間也不會在背後先打怪',
     '開頭離線修正：教學還沒走完就關掉遊戲或切到背景，離線結算不再先打幾百隻、升等換區；回來照樣從教學接著走，獎勵照常只領一次',
@@ -16354,6 +16368,8 @@ function renderMain() {
     if (lastMain !== k) { lastMain = k; box.className = 'maincard'; box.innerHTML = '<div class="mstrip"><span class="tag main">主線</span><b>' + mainCh(st).chapter.split('　')[0] + '　完</b><span class="mg">後面的地區還沒開放・先在萬里國巡守</span></div>'; }
     return;
   }
+  if (introPending(st) && st.intro.step === 0) { const k = 'intro-report'; // v1.7.0 報到講完前不先顯示擊倒目標
+    if (lastMain !== k) { lastMain = k; box.className = 'maincard'; box.innerHTML = '<div class="mstrip"><span class="tag main">主線</span><b>報到</b><span class="mg">先到天霖市巡守司報到</span></div>'; } return; }
   const s = mainStep(st), p = mainProgress(st), skip = !p.done && mainCanSkip(st);
   const go = s.zone && st.zone !== s.zone && !p.done;
   const left = s.zone && !p.done && !zoneUnlocked(st, s.zone) ? trailLeft(st, s.zone) : -1; // v0.28 沿路還有幾處
@@ -16488,7 +16504,7 @@ function weaponDetailHtml(w) {
 }
 function weaponPickShow(sel) {
   pickSel = sel && GAME.weapons[sel] ? sel : (pickSel || st.weapon);
-  let h = '<h2>選起始武器</h2><div class="sub">20 把武器，先挑一把陪你出發</div>' +
+  let h = '<h2>選起始武器</h2><div class="sub">巡守司配發：20 把武器，挑一把登記在你名下</div>' +
     '<ul class="txlist"><li>點任一把看詳情：基礎數值、三招式＋天御、專屬被動。</li><li>之後每打完一章主線給 1 個擇器令，自己挑下一把解鎖。</li><li>第一章主線結束前，可免費重選起始武器一次。</li><li>已解鎖的武器可隨時更換。</li></ul><div class="wgroups">';
   for (const g of GAME.groups) {
     h += '<div class="wgroup"><h4>' + g.name + '</h4><div class="wrow">';
@@ -16497,14 +16513,14 @@ function weaponPickShow(sel) {
     h += '</div></div>';
   }
   h += '</div>' + weaponDetailHtml(pickSel) +
-    '<button class="btn" data-pickconfirm="' + pickSel + '">就選' + wName(pickSel) + '出發</button>';
+    '<button class="btn" data-pickconfirm="' + pickSel + '">登記這把' + wName(pickSel) + '</button>';
   $('#modalBody').innerHTML = h; $('#modal').classList.remove('hidden');
 }
 function weaponPickConfirm(w) {
   $('#modalBody').innerHTML = '<h2>確認起始武器</h2><div class="sub">' + wName(w) + '・' + weaponTagText(w) + '</div>' +
     '<p class="note">起始武器：<b>' + wName(w) + '</b>。裝備、招式與對話都會照這把武器走。</p>' +
     '<ul class="txlist"><li>之後可隨時換已解鎖的武器。</li><li>未解鎖的 19 把，數值與招式照常能看。</li><li>每打完一章主線給 1 個擇器令，自己挑下一把解鎖；主城百草堂也可買（每週限購 1 個、' + fmt(GAME.wlock.tokenPrice) + ' 銀兩）。</li><li>第一章主線結束前，可免費重選起始武器一次（原起始改回未解鎖）。</li></ul>' +
-    '<button class="btn" data-pickgo="' + w + '">確認，用' + wName(w) + '出發</button>' +
+    '<button class="btn" data-pickgo="' + w + '">確認登記，拿' + wName(w) + '聽溫遲派差</button>' +
     '<button class="btn ghost" data-pickback="1">再看看其他武器</button>';
   $('#modal').classList.remove('hidden');
 }
@@ -16546,23 +16562,52 @@ let introSoonAt = 0;
 // v1.6.9 換存檔（測試新角色/重新開始/匯入/雲端）後若還沒選起始武器：強制重建場景讓人物走進來，再接開局流程。
 // 原本測試面板換新角色沒呼叫 introFlow，engine 又因未選武器停住戰鬥，人物走進來後一直找不到怪。
 function introFlowSoon() {
-  if (!weaponPickPending(st)) return;
+  if (!weaponPickPending(st) && !introPending(st)) return; // v1.7.0 報到中／已登記待派差換進來也要接回天霖市流程
   introSoonAt = Date.now(); // v1.6.10 場景重建完成前 tick 保險不要搶先跳選武器（人物還沒走進來）
   if (typeof SC !== 'undefined') { SC.key = ''; sceneWake(); }
   setTimeout(introFlow, 300);
 }
+// v1.7.0 開頭自洽流程：天霖市走進來 → 巡守司報到（溫遲登記）→ 配發選武器 → 溫遲派差 → 出城 → 御晨曦教學戰 → 十連名品 → 第一章〈報到〉差事。
+// 報到講完之前背景都是天霖市，沒有戰鬥畫面、沒有魔物；殺怪從出城那一刻才開始。
 function introFlow() {
-  if (weaponPickPending(st)) { const P = typeof SC !== 'undefined' && SC.on && SC.pl;
-    if (P && P.introWalk && Date.now() - (P.introWalkAt || 0) < 7000) { sceneWake(); setTimeout(introFlow, 120); return; } // v1.6.9 走位超過 7 秒（場景沒跑/被擋）就直接跳選武器，不卡死在找不到怪
-    if (P) P.introWalk = null;
-    weaponPickShow(); return; } // v1.6.3 人物走到場景中央才跳選武器 // v0.57 開局最前面先選起始武器（教學戰之前；跳過教學也先選）
+  if (talking()) return;
   if (!introPending(st)) { storyIntro(); return; }
-  if (st.intro.step >= 2) { introPullShow(); return; } // v0.34.1 中途離開，回來接著按十連
+  if (st.intro.step >= 2) { introPullShow(); return; } // 中途離開，回來接著按十連
+  if (st.intro.step === 0 && !st.intro.reported) {
+    if (st.inTown !== 'tl') { st.inTown = 'tl'; rt.mobs = []; rt.mob = null; rt.mode = 'search'; // 舊存檔／匯入若人在城外還沒報到，先回天霖市
+      if (typeof SC !== 'undefined') { SC.key = ''; sceneWake(); } renderTown(); renderAll(); }
+    const P = typeof SC !== 'undefined' && SC.on && SC.pl;
+    if (P && P.introWalk && Date.now() - (P.introWalkAt || 0) < 9000) { sceneWake(); setTimeout(introFlow, 120); return; } // 走到巡守司前面才開口；走位卡住超過 9 秒直接講，不卡死
+    if (P) { P.introWalk = null; P.path = []; }
+    talkPlay(dlgParse([
+      '（天霖市。巡守司的青旗掛在門邊，你走進去報到。）',
+      '溫遲：新來的御劍者？名冊上這一頁還是空的。',
+      weaponPickPending(st) ? '溫遲：先登記。巡守司配發的武器，挑一把你順手的，名字寫在它旁邊。' : '溫遲：武器帶著了。先登記，名字寫進名冊，這一頁就不空了。'
+    ], '〈報到〉'), '', () => { if (weaponPickPending(st)) weaponPickShow(); else introDispatch(); });
+    return;
+  }
+  if (weaponPickPending(st)) { weaponPickShow(); return; }
+  if (st.intro.step === 0 && st.inTown === 'tl') { introDispatch(); return; } // 已登記、還在城裡：溫遲派差
+  // 已出城（教學戰重傷退回、或派差後中途離開）：御晨曦在城外接著講，講完才開打
   talkPlay(dlgParse([
     '（城郊田野的風停了。田埂那頭，一隻越界的精英正往城門走。）',
     '御晨曦：新來的，站我後面。看好——〔武器〕先這樣用。',
     '御晨曦：我壓住牠，你找機會。氣集滿了，就放天御收尾。'
-  ], '開局'), '〈越界〉', introFightStart);
+  ], '〈越界〉'), '', introFightStart);
+}
+function introDispatch() { // 溫遲派差：講完才出城，殺怪從這裡開始
+  if (talking() || !introPending(st) || st.intro.step !== 0) return;
+  st.intro.reported = 1; save();
+  talkPlay(dlgParse([
+    '溫遲：名冊寫好了。城外的田最近長出會走路的苗。先去看看，順便讓我知道你的〔武器〕有多重。',
+    '溫遲：御晨曦在城門外等你。她說新人的第一場，她看著。'
+  ], '〈報到〉'), '', () => {
+    st.inTown = null; rt.mobs = []; rt.mob = null; rt.mode = 'search'; rt.wait = 2;
+    if (typeof SC !== 'undefined') { SC.key = ''; sceneWake(); }
+    renderTown(); renderAll(); save();
+    addLog('離開天霖市，往城外田野去。');
+    introFlow(); // 城外御晨曦對話，講完才生成精英開打
+  });
 }
 function introFightStart() {
   if (!introPending(st)) { storyIntro(); return; }
@@ -16630,7 +16675,7 @@ function introGearShow() {
     (it ? '<p class="note" style="margin:8px 0">' + gearDescHtml(it) + '</p>' : '') +
     '<p class="note">已經換上並上鎖。戰力 ' + fmt(e.powerBefore) + ' → <b style="color:var(--gold)">' + fmt(e.powerAfter) + '</b>。名器可以淬鍊，跟著你的等級一起長大。</p>' +
     '<p class="note">這次領到的全部獎勵：</p>' + rewardListHtml({ fate: e.fate, gear: e.gearName, gearQ: 4, bondsNew: e.bondsNew || [] }) +
-    '<button class="btn" data-intro="done">前往巡守司報到</button>';
+    '<button class="btn" data-intro="done">接下第一件差事</button>'; // v1.7.0 已報到過了，教學後接〈報到〉的差事
   $('#modal').classList.remove('hidden');
   audPlay('quest');
 }
@@ -16638,6 +16683,7 @@ $('#modal').addEventListener('click', () => { if (introReveal) introRevealAll();
 function storyIntro() { chapStartCard(mainCh(st), storyStart); }
 function storyStart() {
   const s = mainStep(st); if (!s) { showStep(); return; }
+  if ((st.main.ch || 0) === 0 && st.main.step === 0 && st.intro && st.intro.reported) { showStep('', true); return; } // v1.7.0 〈報到〉對話開頭已在巡守司講完，不重播，直接看差事
   talkPlay(stepTalk(s), '〈' + s.title + '〉', () => showStep('', true));
 }
 let storyNext = null; // 獎勵卡按「繼續」之後要接的東西
@@ -16878,6 +16924,7 @@ fitApp(); [300, 1000, 2500].forEach(ms => setTimeout(fitApp, ms));
 document.addEventListener('click', ev => {
   const t = ev.target.closest('button'); if (!t) return;
   audPlay('ui');
+  if (introPending(st) && st.intro.step === 0 && (t.dataset.matgo || t.dataset.tower || t.dataset.z || (t.dataset.main === 'go'))) { toast('還沒報到完：先聽溫遲把話講完，他派了差才能出城', 2, 3600); return; } // v1.7.0
   if (t.dataset.matinfo) { matInfo(t.dataset.matinfo); return; }
   if (t.dataset.matgo) { // v0.53 材料尋路前往：照既有換區規則，秘境中擋下、未開放擋下
     if (rt.secretRun) { toast('秘境進行中，不能換地區——打完三波或重傷就會回到原地區', 2, 3600); return; }
@@ -17281,7 +17328,7 @@ function tick() {
   if (rt.events.length) { for (const e of rt.events) handle(e); rt.events.length = 0; renderLog(); }
   // v1.6.9 保險：還沒選起始武器、選武器窗又沒開、人物也不在走進來，就接回開局流程（任何換存檔路徑漏呼叫都不會卡在找不到怪）
   // v1.6.10 開場畫面還蓋著、或 introFlowSoon 剛重建場景（人物正要走進來）時不要搶先跳選武器，走位會在開場畫面後面跑完、玩家看不到
-  if (weaponPickPending(st) && now - (tick.pickAt || 0) > 1000 && now - introSoonAt > 1000 && !bootUp() && $('#modal').classList.contains('hidden') &&
+  if (weaponPickPending(st) && now - (tick.pickAt || 0) > 1000 && now - introSoonAt > 1000 && !bootUp() && !talking() && $('#modal').classList.contains('hidden') &&
       !(typeof SC !== 'undefined' && SC.on && SC.pl && SC.pl.introWalk && now - (SC.pl.introWalkAt || 0) < 7000)) { tick.pickAt = now; introFlow(); }
   // v1.6.10 保險二：已選武器但教學未走完、又不在對話/教學戰/十連窗裡（匯入/雲端/測試複本換進來、教學戰重傷復活），接回教學流程
   if (!weaponPickPending(st) && introPending(st) && !rt.introFight && rt.mode === 'search' && now - (tick.introAt || 0) > 1000 && now - introSoonAt > 1000 && !bootUp() &&
@@ -17318,7 +17365,7 @@ async function start() {
   rt = newRuntime(st);
   const away = loaded ? (Date.now() - st.lastSave) / 1000 : 0, secs = away > 30 ? Math.min(away, GAME.rules.offlineCapSec) : 0;
   const wantBoot = st.fx.boot !== false;
-  if (!loaded) addLog(GAME.npcs.quest.name + '：首區最近不太平，城外到處都有魔物越界，麻煩你了。');
+  if (!loaded) addLog('天霖市到了。巡守司在前面，先去報到。'); // v1.7.0
   const art = bootCriticalArt();
   bootStatus('載入目前場景圖片⋯⋯', 0.3);
   await bootDecodeArt(art, (done, total) => bootStatus('載入目前場景圖片 ' + done + ' / ' + total + '⋯⋯', 0.3 + 0.34 * (total ? done / total : 1)));
@@ -17353,7 +17400,7 @@ async function start() {
 }
 function startEnter(loaded, res) {
   if (res && !weaponPickPending(st) && !introPending(st)) showReport(res.sum, res.away); // v1.6.10 開頭未走完不跳戰報（離線也沒打怪，跳了會被選武器/教學蓋掉）
-  if (weaponPickPending(st)) introFlowSoon(); // v1.6.10 開場畫面後人物可能已走完：重建場景，讓玩家看見人物走進來再選武器
+  if (weaponPickPending(st) || (introPending(st) && st.intro.step === 0)) introFlowSoon(); // v1.7.0 開場畫面後重建天霖市場景，看見人物走進巡守司報到
   else if (!loaded || introPending(st)) introFlow(); // v0.34 新遊戲先走開局教學；教學中途離開的，回來接著走
   else petGiftNotice(res ? 900 : 0); // v0.56 老存檔新手靈契玉通知明細（只跳一次）
   if (cloud.ok && cloudMeta().on) cloudBoot();

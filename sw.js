@@ -3,7 +3,7 @@
    build.py 產生、index 以 script 載入；art-*.js 列入 FILES 預快取，快取分兩份——
    CACHE（遊戲本體＋art-*.js，照版本換）、IMG_CACHE（舊 img/ 圖片快取，跨版本保留不刪）。
    art-*.js 走 stale-while-revalidate：先用快取立刻顯示，背景抓新版更新快取。 */
-const CACHE = 'yujian-v1.6.10';
+const CACHE = 'yujian-v1.7.0';
 const IMG_CACHE = 'yujian-img-v1';
 const FILES = ['./', './index.html', './art-1.js', './art-2.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png'];
 
