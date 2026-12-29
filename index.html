@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.8.0</title>
+<title>天星界・御劍者 v1.8.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.0', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.1', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -5644,21 +5644,21 @@ GAME.towerRules = {
   pots: 3, potsOrigin: 5, heartRepeat: 0.25,      // 塔裡每層最多服幾顆回復藥
   bossHp: 0.4, bossAtk: 0.7
 };
-/* 御劍者位階：30 階，每階分下、中、上三品，共 90 品（v1.8.0 美加核准；第 21~30 階名字麻糬自定、待美加確認）
+/* 御劍者位階：40 階，每階分下、中、上三品，共 120 品（v1.8.0 美加核准 30 階、v1.8.1 美加再補到 40 階；第 21~40 階名字麻糬自定、待美加確認）
    升階不再綁主線章節：功績夠＋天陰塔任一座最高層夠，兩個條件都到才升品（白銀下品另有晉階考核）。
    前 9 品功績門檻與加成照舊（老存檔照累積功績全額換算等值新位階、遷移存 rankKeep 保底，不降階不吃虧）；
-   第 10 品起功績門檻曲線遞增、每品加成 +2.0%，塔層門檻每品 +2 層（第 90 品要任一塔 174 層）。
+   第 10 品起功績門檻曲線遞增、每品加成 +2.0%，塔層門檻每品 +2 層（第 90 品要任一塔 174 層、第 120 品 234 層）。
    功績只來自「事蹟」：主線、第一次擊倒精英首領、探索完的地方、圖鑑星數、懸賞、塔首次通過樓層與守塔者。 */
 GAME.ranks = {
-  names: ['黑鐵', '白銀', '玄夜', '皇月', '星山', '雀雲', '霄蔻', '靈耀', '凡光', '鳳羽', '魂懾', '焰屹', '風玥', '烻仙', '宇冬', '星煦', '天霜', '殘龍', '靈月', '聖崶', '青冥', '紫霄', '金闕', '玉京', '天衡', '星垣', '凌霄', '太虛', '無極', '天御'],
+  names: ['黑鐵', '白銀', '玄夜', '皇月', '星山', '雀雲', '霄蔻', '靈耀', '凡光', '鳳羽', '魂懾', '焰屹', '風玥', '烻仙', '宇冬', '星煦', '天霜', '殘龍', '靈月', '聖崶', '青冥', '紫霄', '金闕', '玉京', '天衡', '星垣', '凌霄', '太虛', '無極', '天御', '天穹', '蒼霄', '玄穹', '星尊', '御天', '星御', '蒼御', '太蒼', '天尊', '御極'],
   tiers: ['下品', '中品', '上品'], start: '見習',
   needs: [0, 380, 800, 1350, 1850, 2550, 3400, 4100, 4800, 5500], // 前 9 品照舊門檻
-  need(g) { g = Math.max(0, Math.min(g, this.cap)); if (g < this.needs.length) return this.needs[g]; const x = g - 9; return 5500 + 700 * x + 35 * x * x; }, // 第 10 品起曲線：第 18 品 14,635、第 30 品 35,635、第 60 品 132,235、第 90 品 291,835
+  need(g) { g = Math.max(0, Math.min(g, this.cap)); if (g < this.needs.length) return this.needs[g]; const x = g - 9; return 5500 + 700 * x + 35 * x * x; }, // 第 10 品起曲線：第 18 品 14,635、第 30 品 35,635、第 60 品 132,235、第 90 品 291,835、第 120 品 514,435
   floorReq(g) { return g <= 3 ? 0 : (g - 3) * 2; }, // 升到第 g 品要任一座天陰塔最高層（黑鐵三品不用塔，白銀下品 2 層起，每品 +2 層）
-  cap: 90,
+  cap: 120,
   exam: { g: 4, n: 5, giver: '巡守司・御晨曦' },                     // 升白銀下品要考核：接下後擊倒 5 隻精英或首領（哪裡都可以，塔裡不算）
   bonus: 0.02,                                                        // 第 10 品起每一品：攻擊、血量、防禦各 +2.0%（前 9 品照舊每品 +3.0%，見 bonusOf）
-  bonusOf(g) { g = Math.max(0, Math.min(g, this.cap)); return g <= 9 ? 0.03 * g : 0.27 + this.bonus * (g - 9); }, // 第 9 品 +27.0%、第 30 品 +69.0%、第 90 品 +189.0%
+  bonusOf(g) { g = Math.max(0, Math.min(g, this.cap)); return g <= 9 ? 0.03 * g : 0.27 + this.bonus * (g - 9); }, // 第 9 品 +27.0%、第 30 品 +69.0%、第 90 品 +189.0%、第 120 品 +249.0%
   merit: { main: 10, elite: 15, boss: 25, place: 10, codex: 1, bounty: [0, 1, 2, 3, 5], towerBoss: 10, towerFloor(F) { return 2 + Math.floor(F / 5); } }, // v1.8.0 塔首次通過每層也給功績（守塔者再加 towerBoss）
   // 升品時當下的引路人說的話（g → 誰、說什麼；第 10 品以後沒有專屬台詞，走通用晉升提示）
   lines: {
@@ -13487,6 +13487,11 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.8.1', d: '2026-12-29', items: [
+    '御劍者位階再補 10 階、共 40 階、每階下中上三品、共 120 品：天御之後還有天穹、蒼霄、玄穹、星尊、御天、星御、蒼御、太蒼、天尊，一路到御極上品',
+    '升品規則不變：功績夠，而且任一座天陰塔最高層夠，兩個條件都到就升品；第 91 品起門檻照同一條曲線延伸（第 120 品要功績 514,435、天陰塔任一座 234 層）',
+    '原本的 90 品門檻與加成全部不變，已經升到的位階不會降；第 91 品起每品攻擊、血量、防禦一樣 +2.0%，第 120 品共 +249.0%',
+  ] },
   { v: '1.8.0', d: '2026-12-29', items: [
     '御劍者位階擴到 30 階、每階下中上三品、共 90 品：黑鐵、白銀、玄夜之後還有皇月、星山、雀雲，一路到天御上品',
     '升品不再綁主線章節：功績夠，而且任一座天陰塔最高層夠，兩個條件都到就升品（黑鐵不用塔，白銀下品起每品多 2 層；白銀考核照舊）',
@@ -15327,7 +15332,7 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
     '塔裡每層最多服 ' + GAME.towerRules.pots + ' 顆回復藥；倒下只被送出塔，不算重傷。離線時不會爬塔。',
     '完成第一章主線，或到 Lv.' + GAME.towerRules.openLv + '，傳送陣才會打開。',
     '魔物等級每層 +1（第 1 層 Lv.10、第 35 層 Lv.44），血量與攻擊照 1.05 的層數次方曲線成長，越往上越硬；第一次通過每層也給功績，守塔者再加。',
-    '御劍者位階共 30 階、每階下中上三品、共 90 品：升品要功績夠，而且任一座天陰塔最高層夠（黑鐵不用塔，白銀下品起每品 +2 層），不綁主線章節；前 9 品每品攻擊、血量、防禦 +3.0%，第 10 品起每品 +2.0%。',
+    '御劍者位階共 40 階、每階下中上三品、共 120 品：升品要功績夠，而且任一座天陰塔最高層夠（黑鐵不用塔，白銀下品起每品 +2 層），不綁主線章節；前 9 品每品攻擊、血量、防禦 +3.0%，第 10 品起每品 +2.0%。',
   ]);
   return h;
 }
@@ -16405,7 +16410,7 @@ function rankBarHtml() { // 主畫面階級條：一行，左階級名、右功�
 }
 function rankEntryHtml() { // 屬性（角色）頁頂階級卡：條列對齊，點開詳情
   const q = rankProgress(), bonus = q.g ? '攻擊、血量、防禦 +' + (q.R.bonusOf(q.g) * 100).toFixed(1) + '%' : '尚無加成';
-  const rows = q.capped ? [['功績', fmt(q.m)], ['下一品', '已達上限（第 90 品）'], ['位階加成', bonus]]
+  const rows = q.capped ? [['功績', fmt(q.m)], ['下一品', '已達上限（第 ' + q.R.cap + ' 品）'], ['位階加成', bonus]]
     : q.examGate && q.ex.on ? [['功績', fmt(q.m)], ['白銀考核', q.ex.n + '／' + q.E.n + '（升' + rankName(q.E.g) + '）'], ['位階加成', bonus]]
     : q.examGate ? [['功績', fmt(q.m)], ['下一品', rankName(q.E.g) + '（可接白銀考核）'], ['位階加成', bonus]]
     : q.towerGate ? [['功績', fmt(q.m) + '／' + fmt(q.nxt) + '（夠了）'], ['下一品', rankName(q.nextG) + '（還差天陰塔第 ' + q.floorNeed + ' 層，目前 ' + q.best + ' 層）'], ['位階加成', bonus]]
@@ -16422,13 +16427,13 @@ function rankCard() {
   const R = GAME.ranks, g = rankOf(st), m = st.merit || 0, byM = rankByMerit(st), E = R.exam, ex = st.exam || {};
   const nextG = g + 1, capped = g >= R.cap, cur = R.need(g), nxt = R.need(nextG);
   let h = '<div class="rankcard"><div class="rk"><span>御劍者位階</span><b>' + rankName(g) + '</b></div>';
-  if (capped) h += '<p class="note">已經到第 90 品上限。功績照樣累積。</p>';
+  if (capped) h += '<p class="note">已經到第 ' + R.cap + ' 品上限。功績照樣累積。</p>';
   else if (byM >= E.g && g === E.g - 1) h += ex.on ? '<div class="barrow" style="margin-top:6px"><span>考核</span><div class="bar exp"><i style="width:' + (ex.n / E.n * 100) + '%"></i></div><em>' + ex.n + ' / ' + E.n + '</em></div><p class="note">白銀晉階考核：擊倒 ' + E.n + ' 隻精英或首領（塔裡的不算）。</p>'
     : '<p class="note" style="color:#f2d58a">功績已經夠升白銀了。' + E.giver + '在等你接下晉階考核：接下後擊倒 ' + E.n + ' 隻精英或首領。</p><button class="btn" id="examStart" style="margin-top:8px">接下白銀考核</button>';
   else h += '<div class="barrow" style="margin-top:6px"><span>功績</span><div class="bar exp"><i style="width:' + Math.min(100, (m - cur) / Math.max(1, nxt - cur) * 100) + '%"></i></div><em>' + fmt(m) + ' / ' + fmt(nxt) + '</em></div>'
     + (R.floorReq(nextG) ? '<div class="barrow" style="margin-top:6px"><span>天陰塔</span><div class="bar exp"><i style="width:' + Math.min(100, towerBestAny(st) / R.floorReq(nextG) * 100) + '%"></i></div><em>任一座最高 ' + towerBestAny(st) + ' / ' + R.floorReq(nextG) + ' 層</em></div>' : '');
   h += '<div class="txsub">位階加成</div>' + (g ? fxRowsHtml([['攻擊', '+' + (R.bonusOf(g) * 100).toFixed(1) + '%'], ['血量', '+' + (R.bonusOf(g) * 100).toFixed(1) + '%'], ['防禦', '+' + (R.bonusOf(g) * 100).toFixed(1) + '%']]) : '<p class="note">尚無加成。</p>') +
-    (!capped ? '<p class="note">下一品：' + rankName(nextG) + (nextG === E.g ? '（要考核）' : '') + '・共 30 階 90 品，升品要功績與天陰塔層都夠，不綁主線章節</p>' : '') +
+    (!capped ? '<p class="note">下一品：' + rankName(nextG) + (nextG === E.g ? '（要考核）' : '') + '・共 ' + R.names.length + ' 階 ' + R.cap + ' 品，升品要功績與天陰塔層都夠，不綁主線章節</p>' : '') +
     '<div class="txsub">功績怎麼拿（懸賞與塔層可累積，其餘每件只算一次）</div>' + fxRowsHtml([['主線每段完成', '+' + R.merit.main], ['第一次擊倒某種精英', '+' + R.merit.elite], ['第一次擊倒某種首領', '+' + R.merit.boss], ['一個地方全部探索完', '+' + R.merit.place], ['圖鑑每顆星', '+' + R.merit.codex], ['懸賞一／二／三星', '+' + R.merit.bounty.slice(1, 4).join('／')], ['懸賞四星（白銀以後）', '+' + R.merit.bounty[4]], ['天陰塔首次通過每層', '+2 起，層越高越多'], ['守塔者', '+' + R.merit.towerBoss]]) +
     (g >= GAME.bounty.silverRank ? '<p class="note">白銀以上會出現四星「白銀令」懸賞：必給珍品，再送一次尋命。</p>' : '') + '</div>';
   return h;
