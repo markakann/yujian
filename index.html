@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.7.1</title>
+<title>天星界・御劍者 v1.7.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -178,6 +178,7 @@ button.mat:active{filter:brightness(1.15)}
 .savebig{background:#1d2438;border:1px solid #d8b45a;border-radius:12px;padding:14px 16px;margin:10px 0;color:#fff;font-size:17px;line-height:1.65}
 .savebig b{font-size:19px;color:#ffd873}
 .savebig .sub2{font-size:14px;color:#cfd6e4}
+.nameinput{width:100%;box-sizing:border-box;background:#0c0d0e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:18px;text-align:center;font-family:var(--serif)}
 textarea{width:100%;height:80px;background:#0c0d0e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11px;font-family:ui-monospace,monospace}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
 .modal .card{width:100%;max-width:420px;max-height:85vh;overflow:auto;padding:18px}
@@ -1149,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.2', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -3736,8 +3737,9 @@ GAME.ult = { name: '天御', lv: 6, max: 100,
   gain: { fightSec: 0.035, hurt: 1.5, kill: { normal: 0.2, elite: 10, boss: 20 } },
   maxLv: 10, perLv: 0.1, upCost(lv) { return 5 * lv; } };
 /* ---------- v0.34 開局教學（前 30 秒）：只對新遊戲觸發，老存檔不受影響 ----------
-   御晨曦帶打一隻越界的精英 → 玩家按天御收尾（借用的天御，不算學會）→ 免費尋命十連 → 第一件名品保底。
-   平衡上限：十連最高 ☆3 且只保底一張、其餘最高 ☆2（命盤照舊第二章才開，先放進命匣並預放編組）；
+   御晨曦帶打一隻越界的精英 → 玩家按天御收尾（借用的天御，不算學會）→ 第一件名品保底。
+   v1.7.2 免費尋命十連改到第二章鳳城開尋命（打開命盤）時給，開頭不抽；
+   十連最高 ☆3 且只保底一張、其餘最高 ☆2，抽完最好的兩張放進編組一立刻生效。
    名品是 Lv.3 一階名器（第一章等級），自動換上並上鎖，不會被自動分解。教學可跳過，跳過照樣領獎勵。 */
 GAME.intro = {
   mobKey: 'jiuling', mobName: '越界的精英', mobLv: 2,
@@ -4064,7 +4066,7 @@ GAME.main = {
   chapter: '第一章　越界',
   steps: [
     { title: '報到', zone: 'tl1', lv: 1, npc: '溫遲',
-      lines: ['新來的御劍者？名冊上這一頁還是空的。', '城外的田最近長出會走路的苗。先去看看，順便讓我知道你的〔武器〕有多重。'],
+      lines: ['新來的？名冊上這一頁還是空的。先報名字，我寫上去。', '城外的田最近長出會走路的苗。先去看看，順便讓我知道你的〔武器〕有多重。'],
       goal: { type: 'kill', keys: ['qingmiao'], n: 5 }, goalText: '擊倒青苗靈 5 隻',
       reward: { silver: 100, expPct: 0.3, items: { '小還丹': 5 } } },
     { title: '知己', lv: 1, npc: '溫遲',
@@ -4152,9 +4154,9 @@ GAME.main = {
    「說話者：句子」；（ ）開頭是旁白；〔武器〕照玩家目前武器種類填（扇/長劍/戟…）、〔你的武器〕填武器字、〔剋的架勢〕照剋制填 */
 GAME.main.tagline = '名冊上這一頁，還是空的。';
 [
-  { talk: ['溫遲：新來的御劍者？名冊上這一頁還是空的。', '溫遲：城外的田最近長出會走路的苗。先去看看，順便讓我知道你的能耐如何。'],
-    back: ['溫遲：五隻。比我想的快。', '（他在名冊上寫下你的名字。）', '溫遲：欸墨還沒乾，別碰。'],
-    log: '在巡守司登記成為御劍者。溫遲把我的名字寫進名冊。' },
+  { talk: ['溫遲：新來的？名冊上這一頁還是空的。先報名字，我寫上去。', '溫遲：城外的田最近長出會走路的苗。先去看看，順便讓我知道你的能耐如何。'],
+    back: ['溫遲：五隻。比我想的快。', '（溫遲在名冊上「〔名字〕」那一行旁邊，添了一筆。）', '溫遲：〔名字〕，墨還沒乾，別碰。'],
+    log: '在巡守司登記成為御劍者。名冊上寫的是我的名字：〔名字〕。' },
   { talk: ['溫遲：拿武器之前，得先知道自己的能力有多少。', '溫遲：到「屬性」把點數分下去，每一項加起來的效果不一樣。'],
     back: ['溫遲：知道自己特長在哪裡，就知道該往哪裡走。', '溫遲：今天跟你同一批登記的，還有一個叫攀星的。他已經出城了。'],
     log: '同一天登記的，還有一個叫攀星的新人。' },
@@ -4277,7 +4279,7 @@ GAME.main2 = {
     { title: '尋命', lv: 15, npc: '鳳城・尋命者',
       lines: ['你身上有一條線，從城外一路牽到這裡，還在動。', '命不是寫好的。坐下，我替你把它攤開來看。'],
       goal: { type: 'fate' }, goalText: '到「命格」打開命盤',
-      hint: '命盤打開以後，花銀兩尋命就能得到命格；同名的命格可以合成升星。這一步的獎勵是免費尋命十次。',
+      hint: '命盤打開時，尋命者先替你免費尋命十連（保底一張 ☆3），抽完說明命格怎麼裝；之後花銀兩尋命，同名的命格可以合成升星。',
       reward: { silver: 6000, expPct: 0.1, mats: { '精魄': 30 }, fate: 10 } },
     { title: '霜原', zone: 'ly2', lv: 16, npc: '冷遠道・冰窖主',
       lines: ['霜狼的腳印一路往南，又折回來，像在等誰跟上。', '在冰河上待久一點，你就會聽見冰底下有東西在敲。'],
@@ -4956,7 +4958,7 @@ GAME.main6 = {
       '溫遲：信寄出的時候，你還沒進巡守司。寫信的人是誰，卷宗裡沒記。我只知道，天霖國的事完了，事還沒完。',
       '（御星晨留下的劍還插在魔峰頂上。劍身朝西，劍旁的石頭上刻著一行字，刻得很淺。）',
       '（刻字：信在驛站，話在王城。先去天閣城。〔武器〕為誰而出，別先答——答了，就走不遠了。）',
-      '溫遲：去吧。名冊最後一頁寫了你的名字，這一頁，我替你留著。'
+      '溫遲：去吧。名冊最後一頁寫了〔名字〕，這一頁，我替你留著。'
     ]
   }
 };
@@ -5022,7 +5024,7 @@ GAME.main6 = {
     back: ['（門那邊的晏歸把劍放下了。它看著晏歸，又看著你和攀星，慢慢散了。）', '晏歸：⋯⋯我放下了。', '（溫遲走上來，在名冊上寫下最後一個隊友的名字，寫得很用力。）', '溫遲：都寫回去了。十二個，一個不少。'],
     log: '門那邊的晏歸把劍放下了。溫遲把最後一個隊友的名字寫回名冊，十二個，一個不少。' },
   { talk: ['御晨曦：門還開著一條縫。最後一陣，守住了，門就關上了。', '御晨曦：這一次，我們一起回頭，也一起把門關上。'],
-    back: ['（守門的波次退了。門縫一點一點合上，假星的光滅了，天上只剩真的星。）', '（溫遲打開名冊，最後一頁還是空的。他把筆遞給你。）', '溫遲：名冊上這一頁，還是空的。寫上你的名字吧。', '（魔峰頂上站著一個人，不知道什麼時候來的。御星晨看著關上的門，說了一句話就走了。）', '御星晨：門關上了。天霖國的事，完了。下一站，萬里國。', '（他留下一把劍，插在魔峰頂上，劍尖朝著西方——萬里國的方向。）'],
+    back: ['（守門的波次退了。門縫一點一點合上，假星的光滅了，天上只剩真的星。）', '（溫遲打開名冊，最後一頁還是空的。他把筆遞給你。）', '溫遲：名冊上這一頁，還是空的。〔名字〕，寫上你的名字吧。', '（魔峰頂上站著一個人，不知道什麼時候來的。御星晨看著關上的門，說了一句話就走了。）', '御星晨：門關上了。天霖國的事，完了。下一站，萬里國。', '（他留下一把劍，插在魔峰頂上，劍尖朝著西方——萬里國的方向。）'],
     log: '門關上了。溫遲把筆遞給我，名冊最後一頁寫上我的名字。御星晨在魔峰頂出現，說天霖國的事完了，下一站是萬里國。' }
 ].forEach((x, i) => Object.assign(GAME.main6.steps[i], x));
 
@@ -5542,9 +5544,9 @@ const SIDE_NPCS = [
 const SIDE_TALK = [
   ['我是{place}的{role}{npc}。〈{orig}〉那邊的事我聽說了，可眼下{zone}這邊，{mon}鬧得人沒法過日子。', '你那把〔武器〕看著就可靠。替我清一清，工錢照巡守司的規矩，不會虧你。'],
   ['{npc}，{place}的{role}。先別急著往〈{orig}〉去，{zone}的{mon}這幾天越來越多。', '我一個{role}拿它們沒辦法。你順手處理了，我這邊也好交代。'],
-  ['御劍者？來得正好。我是{npc}，在{place}做{role}。', '{zone}那邊{mon}堵著路，貨進不來、人出不去。幫個忙，之後〈{orig}〉的路也清靜些。'],
+  ['〔名字〕？來得正好。我是{npc}，在{place}做{role}。', '{zone}那邊{mon}堵著路，貨進不來、人出不去。幫個忙，之後〈{orig}〉的路也清靜些。'],
   ['我是{npc}。{place}的人都說，這陣子{zone}的{mon}不對勁。', '你去看看，該清的清掉。回來跟我說一聲，我才敢讓家裡人往那邊走。'],
-  ['{role}{npc}，見過御劍者。〈{orig}〉的事不急在這一時，{zone}先出事了。', '{mon}把我幹活的地方佔了。替我趕一趕，酬勞我照付。'],
+  ['{role}{npc}，見過〔名字〕。〈{orig}〉的事不急在這一時，{zone}先出事了。', '{mon}把我幹活的地方佔了。替我趕一趕，酬勞我照付。'],
   ['我叫{npc}，{place}的{role}。昨晚{zone}那邊動靜大得很，是{mon}。', '你本事大，去壓一壓。壓住了，這一帶的人今晚能睡個好覺。'],
 ];
 const SIDE_BACK = [
@@ -5657,7 +5659,7 @@ GAME.ranks = {
   merit: { main: 10, elite: 15, boss: 25, place: 10, codex: 1, bounty: [0, 1, 2, 3, 5], towerBoss: 10 },
   // 升品時當下的引路人說的話（g → 誰、說什麼）
   lines: {
-    1: ['巡守司・御晨曦', '從今天起，你是巡守司的黑鐵御劍者。名字已經寫進名冊了。'],
+    1: ['巡守司・御晨曦', '〔名字〕，從今天起，你是巡守司的黑鐵御劍者。名字已經寫進名冊了。'],
     2: [null, '黑鐵中品。巡守司那邊記得你。'],
     3: [null, '黑鐵上品了。再往上，就要考核。'],
     4: ['巡守司・御晨曦', '白銀。往後要走的路，你自己挑。'],
@@ -5848,7 +5850,8 @@ function powerOf(d, lv) {
 
 function newState() {
   return {
-    v: 28, lv: 1, exp: 0, weapon: '銀', forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
+    v: 28, lv: 1, exp: 0, pname: '', weapon: '銀', // v1.7.2 玩家名字：開頭報到時登記，溫遲寫進名冊，台詞稱呼/HUD/存檔摘要同步
+     forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
     main: { step: 0, base: 0, surv: 0, gated: true, done: false }, skillVar: {}, // v0.37 變招選擇（升 Lv.3 時二選一）
     items: { '小還丹': 10, '止血草': 15 }, herbGiven: true, potion: { auto: { '止血草': true, '小還丹': true, '中還丹': true, '大還丹': true, '凝神丹': false }, thr: 0.4 }, buffs: {}, buffAuto: {}, board: [], boardDone: 0, silver: 0, mats: {}, zone: GAME.zones[0].id, auto: true,
     hp: null, en: null,
@@ -5869,6 +5872,13 @@ function newState() {
     lastSave: Date.now()
   };
 }
+// v1.7.2 玩家名字（美加：溫遲寫下御劍者的名字用了「他」很怪，改人名）：
+// 開頭報到先取名，溫遲寫下名字用玩家名；台詞〔名字〕照此填，老存檔沒名字退回「御劍者」。
+function cleanPlayerName(name) {
+  return String(name == null ? '' : name).replace(/[\u0000-\u001f\u007f<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8);
+}
+function playerNameOf(st) { const n = cleanPlayerName(st && st.pname); return n || '御劍者'; }
+function setPlayerName(st, name) { const n = cleanPlayerName(name); if (!n) return ''; st.pname = n; return n; }
 // 新角色：巡守司配發一把尋常長劍和一件粗布衣
 function freshState() {
   const st = newState();
@@ -5885,6 +5895,7 @@ function freshState() {
 }
 // 舊存檔升級：v0.1 的息區狩獵區已移到第五章
 function migrate(st) {
+  st.pname = cleanPlayerName(st.pname || ''); // v1.7.2 老存檔沒名字留空，台詞退回御劍者，設定可補登記
   // v1.6.0 老存檔小數材料/銀兩取整（月卡/簽到精魄曾給小數）
   if (st.mats) for (const k in st.mats) if (!Number.isInteger(st.mats[k])) st.mats[k] = Math.round(st.mats[k] || 0);
   if (st.items) for (const k in st.items) if (!Number.isInteger(st.items[k])) st.items[k] = Math.round(st.items[k] || 0);
@@ -5968,7 +5979,10 @@ function migrate(st) {
     if (back.n) st.yuxinBack = back;
   }
   if (!st.forge) st.forge = {};
+  const fateHadTen = !!(st.fate && st.fate.tenPullDone);
   st.fate = Object.assign(newFate(), st.fate || {});
+  // v1.7.2 十抽搬到開尋命：舊存檔開頭已抽過（教學完成且尋命次數>=10）標已給，不重複；沒抽過的等開盤給
+  st.fate.tenPullDone = fateHadTen || (st.intro && st.intro.done && (st.fate.pulls || 0) >= 10) ? 1 : 0;
   fateOpenCheck(st);
   if ((st.v || 0) < 19) { // v0.21 招式等級改制：所有招式退回 Lv.1，升級花掉的銀兩和材料全部退還；天御改成集氣（0～100）
     const back = { silver: 0, mats: {}, n: 0 };
@@ -6078,7 +6092,7 @@ function zoneById(id) { return GAME.zones.find(z => z.id === id); }
 function saveSummaryOf(o) { // v0.41.2 存檔摘要（白話顯示用）：等級/武器/地點/強化合計/銀兩/時刻
   const z = zoneById(o.zone);
   let forgeTotal = 0; for (const k in o.forge || {}) forgeTotal += o.forge[k] || 0;
-  return { at: o.lastSave || 0, lv: o.lv, weapon: o.weapon, zone: o.zone,
+  return { at: o.lastSave || 0, lv: o.lv, pname: cleanPlayerName(o.pname || ''), weapon: o.weapon, zone: o.zone,
     zoneName: z ? z.place + '・' + z.name : o.zone, silver: o.silver || 0, forgeTotal };
 }
 function saveCodeOf(st, now) {
@@ -6818,7 +6832,7 @@ function onKillOne(st, rt, m) {
     st.silver += GAME.intro.silver;
     emit(rt, { t: 'kill', key: m.key, name: m.name, label: m.label, uid: m.uid, exp: GAME.intro.exp, silver: GAME.intro.silver, got: {}, rank: m.rank });
     gainExp(st, rt, GAME.intro.exp);
-    introAwaitPull(st, rt); // v0.34.1 打完不直接發獎：等玩家自己按「免費十連」
+    introAwaitPull(st, rt); // v0.34.1 打完不直接發獎：等玩家自己領名品（v1.7.2 開頭不抽）
     return;
   }
   const TB = tideMul() || (boostActive(st) ? GAME.daily.tideBonus : null); // v0.35 門潮／v0.43 加速券：經驗/銀兩/掉落加成（同值不疊加）
@@ -8038,7 +8052,8 @@ function washAffix(st, it, locks) {
 }
 
 /* ---------- 命格（v0.20）---------- */
-function newFate() { return { open: false, bag: [], sets: [[null, null, null, null, null], [null, null, null, null, null], [null, null, null, null, null]], cur: 0, dust: 0, pulls: 0, nid: 1, free: 0, autoMerge: true, autoDust: false }; }
+function newFate() { return { open: false, tenPullDone: 0, // v1.7.2 開尋命免費十抽是否已給（開頭不再抽）
+     bag: [], sets: [[null, null, null, null, null], [null, null, null, null, null], [null, null, null, null, null]], cur: 0, dust: 0, pulls: 0, nid: 1, free: 0, autoMerge: true, autoDust: false }; }
 function fateStepIdx() { return GAME.main2.steps.findIndex(s => s.goal.type === 'fate'); }
 // 主線已經走過鳳城〈尋命〉那一步（或整個主線做完），命盤就算打開
 function fateOpenCheck(st) {
@@ -8049,7 +8064,7 @@ function fateOpenCheck(st) {
 function fateCanOpen(st) { const s = mainStep(st); return !!(st.fate && !st.fate.open && s && s.goal.type === 'fate'); }
 function fateOpen(st) { if (!fateCanOpen(st)) return false; st.fate.open = true; return true; }
 // v1.5.1 尋命開放時機（美加：還沒到鳳城不應該開放尋命）：主線第二章走到鳳城〈尋命〉那一步（可開盤）或已開盤才算開放；
-// 在那之前入口鎖定講明、尋命不能抽（fatePull 本來就擋未開盤），新手十連/免費次數照舊先存著
+// 在那之前入口鎖定講明、尋命不能抽（fatePull 本來就擋未開盤），免費次數照舊先存著，十連開盤才給
 function fateUnlocked(st) { return !!(st && st.fate && (st.fate.open || fateCanOpen(st))); }
 // 命盤格子：打開時 2 格，第三、四、五章各 +1
 function fateSlots(st) {
@@ -9294,9 +9309,9 @@ function introStart(st, rt) {
   emit(rt, { t: 'introStart', name: m.label });
   return true;
 }
-// 免費尋命十連（體驗版）：命盤還沒開也能抽，最高 ☆3、保底一張 ☆3、其餘最高 ☆2；
-// 抽到的進命匣，同名自動合成，最好的兩張預先放進編組一（第二章命盤打開就能直接用）
-function introFatePull(st) {
+// 開尋命免費十連（v1.7.2 從開頭搬來）：打開命盤時給，最高 ☆3、保底一張 ☆3、其餘最高 ☆2；
+// 抽到的進命匣，同名自動合成，最好的兩張放進編組一立刻生效
+function fateGuaranteePull(st) {
   const G = GAME.fate, F = st.fate, got = [];
   const bondBefore = fateBondSnapshot(st); // v0.47 開局十連湊齊的羈絆也要提示
   for (let i = 0; i < GAME.intro.fatePulls; i++) {
@@ -9317,7 +9332,16 @@ function introFatePull(st) {
   got.bondsNew = fateBondDiff(bondBefore, st).ownedNew;
   return got;
 }
-// v0.34.1 教學戰打完（或跳過教學）：進到「等玩家按十連」這一步，獎勵還不發
+function introFatePull(st) { return fateGuaranteePull(st); } // 舊名相容（測試/舊呼叫）
+// v1.7.2 開尋命十抽待領：命盤已打開、還沒給過
+function fateTenPullPending(st) { return !!(st && st.fate && st.fate.open && !st.fate.tenPullDone); }
+function fateTenPull(st) {
+  if (!fateTenPullPending(st)) return null;
+  st.fate.tenPullDone = 1; // 先標記防重複點擊
+  const fate = fateGuaranteePull(st);
+  return { fate, bondsNew: fate.bondsNew || [] };
+}
+// v0.34.1 教學戰打完（或跳過教學）：進到「等玩家領名品」這一步，獎勵還不發（v1.7.2 開頭不抽十連）
 function introAwaitPull(st, rt) {
   if (!introPending(st) || st.intro.step >= 2) return null;
   st.intro = { step: 2, reported: st.intro.reported ? 1 : 0 }; // v1.7.0 保留已報到標記，教學後第一章〈報到〉對話不重播
@@ -9325,23 +9349,23 @@ function introAwaitPull(st, rt) {
   emit(rt, { t: 'introPullReady' });
   return { awaitPull: true };
 }
-// 玩家按下「免費十連」才真的抽：尋命十連＋第一件名品保底。防重複點擊——第一下就把狀態改成完成
+// 玩家按下領名品才真的發：第一件名品保底（十連改到開尋命）。防重複點擊——第一下就把狀態改成完成
 function introPull(st, rt) { return introRewards(st, rt); }
-// 教學獎勵：尋命十連＋第一件名品保底（Lv.3 一階名器，自動換上、上鎖）。只發一次，且要在按十連那一步
+// 教學獎勵：第一件名品保底（Lv.3 一階名器，自動換上、上鎖）。只發一次；尋命十連不在開頭給
 function introRewards(st, rt) {
   if (!introPending(st) || st.intro.step !== 2) return null;
   st.intro = { done: 1, reported: st.intro.reported ? 1 : 0 }; // v1.7.0 同上
   if (rt) { rt.introFight = false; rt.introUlt = false; }
-  const fate = introFatePull(st);
+  const fate = []; // v1.7.2 開頭不抽，十連等第二章鳳城開尋命
   const it = genGear(st, GAME.intro.gearLv, 4, { slot: '武器', w: st.weapon });
   it.lock = true; // 第一件名品上鎖，不會被自動分解
   const powerBefore = powerNow(st);
   receiveGear(st, rt, it, GAME.intro.mobName);
-  const r = { fate, gear: it, gearName: gearName(it), powerBefore, powerAfter: powerNow(st), bondsNew: fate.bondsNew || [] };
+  const r = { fate, gear: it, gearName: gearName(it), powerBefore, powerAfter: powerNow(st), bondsNew: [] };
   emit(rt, { t: 'introReward', fate, gearName: r.gearName, gearLv: it.lv, powerBefore: r.powerBefore, powerAfter: r.powerAfter, bondsNew: r.bondsNew });
   return r;
 }
-// 跳過教學：不打了，直接進到按十連那一步，獎勵照樣自己按、照樣領（不懲罰跳過的人）
+// 跳過教學：不打了，直接進到領名品那一步，獎勵照樣自己按、照樣領（不懲罰跳過的人）
 function introSkip(st, rt) {
   if (!introPending(st) || st.intro.step >= 2) return null;
   if (rt && rt.introFight) { rt.mobs = []; rt.mob = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; }
@@ -9851,7 +9875,7 @@ function rewardLines(got) {
 }
 function rewardTextOf(got) { return rewardLines(got).join('、'); }
 
-if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf, dailyEnsure, dailyGrant, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, cityById, cityOpen, cityNear, citySay, countryById, countryOfChapter, countryOfZone, countryOfCity, countryChapters, countryCities, countryOpen, worldCountry, worldCountryOpen, specialMapOpen, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
+if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf, dailyEnsure, dailyGrant, dailyClaim, dailyClaimBonus, dailyBonusReady, dailyTaskProgress, dailyTaskText, signClaim, signCanClaim, signNextDay, signReward, rookieProgress, rookieClaim, rookieCompClaim, rookieAge, dailyHint, tideAt, setDailyNow, dateKeyOf, totalKills, introPending, introStart, introSkip, introAwaitPull, introPull, introRewards, introFatePull, fateGuaranteePull, fateTenPullPending, fateTenPull, cityById, cityOpen, cityNear, citySay, countryById, countryOfChapter, countryOfZone, countryOfCity, countryChapters, countryCities, countryOpen, worldCountry, worldCountryOpen, specialMapOpen, enterTown, leaveTown, trailLine, trailLeft, roadEvent, roadGap,
   GAME, saveCodeOf, parseSaveCode, saveSummaryOf, setRng, posOf, counters, matchup, counterTargets, groupOf, expNeed, expRef, expCum, gOf, lvOfG, lvFromOld, pointsAt, derive, newState, migrate, zoneById, zoneUnlocked, bestZone,
   newFate, fateAuto, forgeSet, forgeAuto, fateOpenCheck, fateCanOpen, fateOpen, fateUnlocked, fateSlots, fateStar, fateSub, fateSubMax, fatePow, fateXAt, fateItem, fateSet, fateLocked, fateEquipped, fateEffects, fateText, fateBondState, fateBondsActive, fateBondFx, fateBondFxText, fateBondText, fateBondSnapshot, fateBondDiff, fatePull, fateMerge, fateMergeAll, fateDust, fateRename, fateEquip, fateUsePreset, fateAdd,
   spawn, newRuntime, step, simulate, enRegenBase, simBegin, simRun, simEnd, forgeCost, forgeLv, forgeTotal, forgeBonus, forgeMax, forgeCap, canAfford, upgradeForge, forgeOffer, forgePick, forgeOptions, resonanceFx, resonancePending, resonanceChoose, gainGem, gemTotals, exchangePage, gemSocket, gemUpgrade, gemUpgradeCost, gemUnsocket, washCost, washAffix,
@@ -9860,7 +9884,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
   zoneUnlockText, zoneLvOk, hpScaleOf, forgeRolls, forgeRoll, forgeFill, stunTime, allocOf, pointsTotal, pointsFree, addPoints, allocWeights, allocTag, autoPoints, resetCostFor, resetPoints, round3, resolveSkill, masteryOf, statIdx, skillUse, atkSub,
   useBuff, buyItem, canCraft, craftItem, genRequest, fillBoard, turnIn, rerollRequest, MAT_LV,
   mainStep, mainProgress, mainClaim, mainCanSkip, mainSkipZone, mainSkipMapOk, mainSkipInfo, mainSkipChapter, featureOpen, mainBegin, storyEpilogueVisible, fmtShort, fmtExact,
-  freshState, genGear, gearName, gearBase, gearTier, gearTierOfLv, gearTierName, inheritAffix, inheritCost, gearDropFor, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
+  freshState, cleanPlayerName, playerNameOf, setPlayerName, genGear, gearName, gearBase, gearTier, gearTierOfLv, gearTierName, inheritAffix, inheritCost, gearDropFor, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
   receiveGear, bestGear, ensureWeaponGear, reviveCost, revive, tierFx, tierLine, mainCh,
   exploreOf, explored, zoneLvOk, zoneExploreOk, placesDone, drinkItem, placeOf, placeProgress, chapterProgress, countryProgress, hiddenSpotById, hiddenRevealed, hiddenClaimed, hiddenReady, hiddenReward, hiddenClaim, newSecret, secretEnsure, secretTick, secretEnter, secretGap,
   rankOf, rankName, rankByMerit, examReady, examStart, deeds, towerOpen, towerNext, towerById, towerBest, towerUnlocked, towerStart, towerEnd, makeMob,
@@ -9874,6 +9898,8 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
 </script>
 <script src="art-1.js"></script>
 <script src="art-2.js"></script>
+<script src="art-3.js"></script>
+<script src="art-4.js"></script>
 <script>
 /* ===== 畫面 ===== */
 /* 拆檔（v1.5.0 推送修正）：github push-files 只支援 UTF-8 文字，二進位 img/ 推不了；
@@ -10340,21 +10366,47 @@ function save() {
 }
 let lastExportCode = '', pendingImportCode = '';
 function saveBigHtml(title, ex) { // v0.41.2 大字白話摘要：存檔碼是亂碼，摘要要在碼上方一眼看得到
-  return '<b>' + title + '</b><br>Lv.' + ex.lv + '・' + wName(ex.weapon) + '<br>目前地點：' + ex.zoneName +
+  return '<b>' + title + '</b><br>' + (ex.pname ? esc(ex.pname) + '・' : '') + 'Lv.' + ex.lv + '・' + wName(ex.weapon) + '<br>目前地點：' + ex.zoneName +
     '<br><span class="sub2">強化合計 +' + (ex.forgeTotal || 0) + '・銀兩 ' + fmt(ex.silver || 0) +
     (ex.at ? '・' + when(ex.at) + ' 產生' : '') + '</span>';
 }
 function saveInfoText(ex) {
-  return '這份存檔碼：' + when(ex.at) + '・Lv.' + ex.lv + '・' + wName(ex.weapon) + '・' + ex.zoneName + '。之後的進度不會自己更新進這串碼；直接複製整串會自動換成最新進度，或再按一次「匯出」。';
+  return '這份存檔碼：' + when(ex.at) + '・' + (ex.pname ? ex.pname + '・' : '') + 'Lv.' + ex.lv + '・' + wName(ex.weapon) + '・' + ex.zoneName + '。之後的進度不會自己更新進這串碼；直接複製整串會自動換成最新進度，或再按一次「匯出」。';
 }
 function showSaveSummary(title, ex) { const el = $('#saveSummary'); if (el) el.innerHTML = saveBigHtml(title, ex); }
 // v0.29 主城
 const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '招式書', tower: '上天陰塔', fate: '尋命', pet: '靈寵閣・抽靈寵在商店' };
 const TOWN_SHORT = { quest: '委託', shop: '藥鋪', mart: '雜貨', book: '書肆', tower: '天陰塔', fate: '尋命', pet: '靈寵閣' };
+// v1.7.2 未開放功能 NPC 先說話（美加：不要無反應；語氣看不起新來的小毛頭，各 NPC 不同台詞），講完才開面板
+function npcLockedLines(k) {
+  const n = cityNpc(k), who = n ? n.name : '掌櫃';
+  if (k === 'fate' && !fateUnlocked(st)) return st.inTown === 'fc' ? [
+    '尋命者：新來的小毛頭，線都還沒牽到這一步，就想讓我攤命盤？',
+    '尋命者：主線走到第二章〈尋命〉，我才替你把命盤攤開。免費十連也是那時才給，現在抽了也裝不上，回去把巡守司的事做完再來。'
+  ] : [
+    who + '：新來的小毛頭，星盤館的門都沒開，你敲什麼敲？',
+    who + '：先讓鳳城的尋命者替你攤過命盤——主線第二章進鳳城〈尋命〉那一步。開了盤，免費十連那時才給，這裡才看得。'
+  ];
+  if (k === 'shop' && !featureOpen(st, 'shop')) return [
+    who + '：新來的小毛頭，藥都還沒配好就來敲百草堂的門？',
+    who + '：完成主線第一章〈百草〉，百草堂才開門賣藥。到時回復藥、增益藥都有，錢記得帶夠，別想賒帳。'
+  ];
+  if (k === 'quest' && !featureOpen(st, 'board')) return [
+    who + '：新來的小毛頭，委託板不是給你這種剛登記的看的。',
+    who + '：完成主線第一章〈南門〉，委託板才開放。現在先看懸賞令學著點，別一上來就想接大活。'
+  ];
+  if (k === 'tower' && !towerOpen(st)) return [
+    who + '：新來的小毛頭，天陰塔是你想上就上的？',
+    who + '：完成第一章主線，或到 Lv.' + GAME.towerRules.openLv + '，傳送陣才會為你打開。現在上去不是爬塔，是送死，我可不送。'
+  ];
+  return null;
+}
 function townOpen(k) {
   if (!st.inTown) { renderTown(); toast('主城 NPC 要進主城才找得到，城外不會走過去找人', 1, 3200); return; } // v1.5.1 城郊不觸發主城 NPC 尋路/開啟
-  if (k === 'fate') { fateTab = fateUnlocked(st) ? 'pull' : 'board'; openSheet('fate'); } // v1.5.1 未到鳳城〈尋命〉：開鎖定說明，不進尋命抽卡
-  else { townTab = k; openSheet('quest'); }
+  const open = () => { if (k === 'fate') { fateTab = fateUnlocked(st) ? 'pull' : 'board'; openSheet('fate'); } else { townTab = k; openSheet('quest'); } };
+  const locked = npcLockedLines(k);
+  if (locked) { talkPlay(dlgParse(locked, '未開放'), '', open); return; } // v1.7.2 先被 NPC 念一頓、講明何時開放，再開面板
+  open();
 }
 function cityNpc(k) { const C = st.inTown && cityById(st.inTown); return C ? C.npcs.find(n => n.k === k) : null; }
 // 店裡、巡守司頁面最上面那塊：在哪座城就換成哪座城的人，底下那句照主線走到哪裡說
@@ -10373,14 +10425,14 @@ function renderTown() {
   f.classList.toggle('intown', !!id);
   if (!id) { el.classList.add('hidden'); el.innerHTML = ''; delete el.dataset.k; return; } // v1.5.1 出城清掉主城 NPC 列與快取，城郊不留可點的 NPC
   const C = cityById(id), z = zoneById(st.zone), scn = !!SC.on;
-  const k = id + ':' + (st.main.ch || 0) + ':' + fateUnlocked(st) + ':' + st.zone + ':' + scn + ':' + (introPending(st) ? st.intro.step + '/' + (st.intro.reported ? 1 : 0) : 'done'); // v1.7.0 開頭報到階段城裡提示不一樣
+  const k = id + ':' + (st.main.ch || 0) + ':' + fateUnlocked(st) + ':' + featureOpen(st, 'shop') + featureOpen(st, 'board') + towerOpen(st) + ':' + st.zone + ':' + scn + ':' + (introPending(st) ? st.intro.step + '/' + (st.intro.reported ? 1 : 0) : 'done'); // v1.7.0 開頭報到階段城裡提示不一樣
   if (el.dataset.k === k && !el.classList.contains('hidden')) return;
   el.dataset.k = k; el.classList.toggle('scn', scn);
   if (scn) // v0.30 像素主城：人站在畫面上，點人就開；底下一條按鈕列（出城、地圖、六攤的捷徑）
     el.innerHTML = '<div class="twbar"><div class="twtop"><b>' + C.name + '</b><span>' + (introPending(st) && st.intro.step === 0 ? '巡守司・先去報到，溫遲在等你' : C.sub + '・選一個人走過去') + '</span><button class="tbtn" data-leave="1">出城</button><button class="tbtn" data-t="map">地圖</button></div><div class="twchips">' +
-      C.npcs.map(n => { const lk = n.k === 'fate' && !fateUnlocked(st); return '<button data-npc="' + n.k + '"' + (lk ? ' class="locked"' : '') + '><span class="seal">' + n.seal + '</span>' + TOWN_SHORT[n.k] + (lk ? '・未開' : '') + '</button>'; }).join('') + '</div></div>';
+      C.npcs.map(n => { const lk = !!npcLockedLines(n.k); return '<button data-npc="' + n.k + '"' + (lk ? ' class="locked"' : '') + '><span class="seal">' + n.seal + '</span>' + TOWN_SHORT[n.k] + (lk ? '・未開' : '') + '</button>'; }).join('') + '</div></div>';
   else el.innerHTML = '<div class="twhd"><b>' + C.name + '</b><span>' + C.sub + '</span></div>' +
-    C.npcs.map(n => { const lk = n.k === 'fate' && !fateUnlocked(st); return '<button class="twnpc' + (lk ? ' locked' : '') + '" data-npc="' + n.k + '"><span class="seal">' + n.seal + '</span><b>' + n.name + '<small>' + n.title + '</small></b><i>' + dlgFill(citySay(st, n)) + '</i><span class="what">' + (lk ? '未開放・主線第二章到鳳城〈尋命〉開放' : TOWN_WHAT[n.k]) + '</span></button>'; }).join('') +
+    C.npcs.map(n => { const lk = !!npcLockedLines(n.k); return '<button class="twnpc' + (lk ? ' locked' : '') + '" data-npc="' + n.k + '"><span class="seal">' + n.seal + '</span><b>' + n.name + '<small>' + n.title + '</small></b><i>' + dlgFill(citySay(st, n)) + '</i><span class="what">' + (lk ? '未開放・點了聽他說何時開放' : TOWN_WHAT[n.k]) + '</span></button>'; }).join('') +
     '<div class="twact"><button class="btn" data-leave="1">出城・回到「' + z.name + '」</button><button class="btn ghost" data-t="map">打開地圖</button></div>';
   el.classList.remove('hidden'); if (!scn) el.scrollTop = 0;
 }
@@ -13401,6 +13453,15 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.7.2', d: '2026-12-29', items: [
+    '開頭報到改成先取名：走到巡守司，溫遲先問名字，你寫下名字，他提筆把你的名字寫進名冊，之後才登記武器、派差出城',
+    '名字全程同步：溫遲、御晨曦與支線人物的台詞稱呼，畫面上方與存檔摘要，都用你登記的名字，不再只叫御劍者',
+    '老存檔不用重開：設定・存檔頁可以補登記或改名（最多 8 個字），改完台詞與畫面立刻換',
+    '玩家人物 20 種武器全部改 5 頭身，與 NPC 一致：不再是 Q 版大頭，行走與攻擊 8 幀全換，人物身分、配色與武器不變',
+    '御晨曦照 5 頭身男性重做：銀髮束髮、淺藍灰長袍、佩劍，與玩家和 NPC 同比例同高',
+    '尋命免費十連改到開尋命時給：開頭教學只領名器，不抽十連；主線第二章到鳳城〈尋命〉、命盤打開時，尋命者才替你免費抽十連（保底一張 ☆3），抽完說明命格怎麼裝',
+    '未開放的功能 NPC 會先說話：星盤館、百草堂、委託板、天陰塔還沒開放時先找他們，他們會念你一句並講明何時開放，不再沒反應',
+  ] },
   { v: '1.7.1', d: '2026-12-29', items: [
     '御晨曦形象修正：他是男性，頭像與人物圖換成銀髮束髮的男性劍客，不再是女性長髮形象',
     '台詞代詞同步：劇情裡提到御晨曦的「她」全改「他」，六十多年前靈泉練劍的「御家的姑娘」改「御家的年輕人」',
@@ -14497,7 +14558,7 @@ function shake(uid) {
 function renderHero() {
   const d = rt.d, w = GAME.weapons[st.weapon];
   $('#pSeal').textContent = st.weapon; // v0.78 HUD 換回武器字印
-  $('#pName').textContent = '御劍者・' + wName(st.weapon);
+  $('#pName').textContent = playerNameOf(st) + '・' + wName(st.weapon); // v1.7.2 HUD 用登記的名字
   const lvT = 'Lv.' + st.lv; if ($('#pLv').textContent !== lvT) $('#pLv').textContent = lvT;
   const need = expNeed(st.lv);
   $('#expBar').style.width = Math.min(100, st.exp / need * 100) + '%'; $('#expTxt').textContent = '經驗 ' + Math.floor(st.exp / need * 100) + '%';
@@ -15048,7 +15109,7 @@ function renderPanel() {
     else if (setTab === 'battle') body = castCfgPanel() + '<div class="sec"><h3>戰鬥與巡守</h3>' +
       '<label class="toggle"><span>重傷時自動花銀兩恢復<br><span class="note">只在線上有效；銀兩不夠時就照常休養</span></span><input type="checkbox" id="autoRevive"' + (st.autoRevive ? ' checked' : '') + '></label>' +
       '<label class="toggle"><span>主線自動回報<br><span class="note">完成就自動領獎勵、接下一步，不跳出對話；劇情照樣記進「圖鑑」的劇情日誌，想看再點開重看</span></span><input type="checkbox" id="storyAuto"' + (st.storyAuto ? ' checked' : '') + '></label></div>';
-    else if (setTab === 'save') body = cloudPanel() +
+    else if (setTab === 'save') body = '<div class="sec"><h3>角色名字</h3><p class="note" style="margin-bottom:8px">巡守司名冊上登記的名字：<b>' + esc(playerNameOf(st)) + '</b>。台詞稱呼、畫面上方與存檔摘要都用這個名字；改名最多 8 個字。</p><input class="nameinput" id="renameBox" maxlength="8" value="' + esc(st.pname || '') + '" placeholder="寫下你的名字" aria-label="角色名字"><button class="btn ghost" data-rename="1" style="margin-top:8px">登記這個名字</button></div>' + cloudPanel() +
       '<div class="sec"><h3>存檔碼</h3><ul class="txlist"><li>進度存在這個瀏覽器裡。</li><li>沒有登入雲端的話，換手機或換瀏覽器前，先把存檔碼複製起來。</li><li>存檔碼本身是一串亂碼，看摘要就知道是哪一份。</li></ul>' +
       '<div class="savebig" id="saveSummary">' + saveBigHtml('你現在的進度', saveSummaryOf(st)) + '</div>' +
       '<textarea id="saveBox" placeholder="按「匯出」產生存檔碼，或貼上存檔碼後按「匯入」"></textarea>' +
@@ -15690,7 +15751,7 @@ function fatePanel() {
     const free = F.free || 0;
     if (F.bag.length || free) {
       h += '<div class="kv" style="margin-top:10px"><span>命匣裡已有命格</span><span>' + F.bag.length + ' 張</span><span>已存免費尋命</span><span>' + free + ' 次</span></div>' +
-        '<ul class="txlist"><li>這些都先幫你存著，不會不見、也不會過期。</li><li>新手十連的命格已在命匣，最好的兩張預先放進編組一。</li><li>月卡、簽到、成長基金給的免費尋命次數也先存著。</li><li>命盤一打開，編組裡的命格立刻生效；存的次數到「尋命」直接抽。</li><li>在那之前，命格效果還不會生效。</li></ul>';
+        '<ul class="txlist"><li>這些都先幫你存著，不會不見、也不會過期。</li><li>免費十連不在開頭抽：命盤打開時，尋命者才替你抽，保底一張 ☆3。</li><li>月卡、簽到、成長基金給的免費尋命次數也先存著。</li><li>命盤一打開，編組裡的命格立刻生效；存的次數到「尋命」直接抽。</li><li>在那之前，命格效果還不會生效。</li></ul>';
       if (F.bag.length) h += '<div class="flast" style="margin-top:8px">' + F.bag.slice().sort((a, b) => b.v - a.v).map(it => {
         const slot = F.sets[0].indexOf(it.id);
         return '<div><span class="fst" style="color:' + FSTAR_C(fateStar(it.v)) + '">☆' + fateStar(it.v) + '</span> ' + GAME.fate.list[it.k].name + (slot >= 0 && slot < 2 ? '<small>編組一・第 ' + (slot + 1) + ' 格（開盤即生效）</small>' : '<small>命匣</small>') + '</div>';
@@ -15698,7 +15759,8 @@ function fatePanel() {
     }
     return h + '</div>' + fateBondPanel(); // v0.47 命盤未開也看得到羈絆與差哪幾張
   }
-  let h = '<div class="subtabs three">' + [['board', G.board], ['pull', '尋命'], ['bag', G.bagName + '（' + F.bag.length + '）']].map(([k, n]) => '<button data-ft="' + k + '" class="' + (fateTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+  let h = (fateTenPullPending(st) ? '<div class="sec"><h3 class="serif" style="font-size:15px;margin-bottom:6px">開尋命免費十連還沒抽</h3><p class="note" style="margin-bottom:8px">命盤已打開，尋命者替你留了免費十連，保底一張 ☆3。</p><button class="btn" data-fate10="show">抽免費十連</button></div>' : '') +
+    '<div class="subtabs three">' + [['board', G.board], ['pull', '尋命'], ['bag', G.bagName + '（' + F.bag.length + '）']].map(([k, n]) => '<button data-ft="' + k + '" class="' + (fateTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
   if (fateTab === 'board') h += fateBoard();
   else if (fateTab === 'pull') h += fatePullPanel();
   else h += fateBagPanel();
@@ -16420,7 +16482,7 @@ function showStep(prefix, fresh) {
    接任務：對話一句一句點開 → 任務卡。完成後按「回報」：先領獎勵（關掉也不會少），播回報的對話 → 獎勵卡 →（換章：尾聲、標題卡）→ 下一步的對話。
    戰鬥在對話框底下照跑。設定裡打開「主線自動回報」就不跳對話，劇情照樣記進圖鑑的劇情日誌。 */
 const SPK = { '溫遲': '#2f5a4e', '宋苓': '#4c6a2e', '攀星': '#2c4a6e', '御晨曦': '#7a5a22' };
-function dlgFill(t) { const w = st.weapon; return String(t).replace(/〔武器〕/g, GAME.weapons[w].weapon).replace(/〔你的武器〕/g, w).replace(/〔剋的架勢〕/g, counterTargets(w).beats); }
+function dlgFill(t) { const w = st.weapon; return String(t).replace(/〔名字〕/g, playerNameOf(st)).replace(/〔武器〕/g, GAME.weapons[w].weapon).replace(/〔你的武器〕/g, w).replace(/〔剋的架勢〕/g, counterTargets(w).beats); }
 function dlgParse(arr, tag) {
   return (arr || []).map(l => {
     l = dlgFill(l);
@@ -16577,18 +16639,21 @@ function introFlowSoon() {
 function introFlow() {
   if (talking()) return;
   if (!introPending(st)) { storyIntro(); return; }
-  if (st.intro.step >= 2) { introPullShow(); return; } // 中途離開，回來接著按十連
+  if (st.intro.step >= 2) { introPullShow(); return; } // 中途離開，回來接著領名品（v1.7.2 開頭不抽十連）
   if (st.intro.step === 0 && !st.intro.reported) {
     if (st.inTown !== 'tl') { st.inTown = 'tl'; rt.mobs = []; rt.mob = null; rt.mode = 'search'; // 舊存檔／匯入若人在城外還沒報到，先回天霖市
       if (typeof SC !== 'undefined') { SC.key = ''; sceneWake(); } renderTown(); renderAll(); }
     const P = typeof SC !== 'undefined' && SC.on && SC.pl;
     if (P && P.introWalk && Date.now() - (P.introWalkAt || 0) < 9000) { sceneWake(); setTimeout(introFlow, 120); return; } // 走到巡守司前面才開口；走位卡住超過 9 秒直接講，不卡死
     if (P) { P.introWalk = null; P.path = []; }
-    talkPlay(dlgParse([
+    talkPlay(dlgParse(st.pname ? [
       '（天霖市。巡守司的青旗掛在門邊，你走進去報到。）',
-      '溫遲：新來的御劍者？名冊上這一頁還是空的。',
-      weaponPickPending(st) ? '溫遲：先登記。巡守司配發的武器，挑一把你順手的，名字寫在它旁邊。' : '溫遲：武器帶著了。先登記，名字寫進名冊，這一頁就不空了。'
-    ], '〈報到〉'), '', () => { if (weaponPickPending(st)) weaponPickShow(); else introDispatch(); });
+      '溫遲：〔名字〕，名冊上寫好了。接著登記武器。',
+      weaponPickPending(st) ? '溫遲：巡守司配發的武器，挑一把你順手的，登記在〔名字〕名下。' : '溫遲：武器帶著了。登記完，我就派差。'
+    ] : [
+      '（天霖市。巡守司的青旗掛在門邊，你走進去報到。）',
+      '溫遲：新來的？名冊上這一頁還是空的。先報名字，我寫上去。'
+    ], '〈報到〉'), '', () => { if (!st.pname) namePickShow(); else if (weaponPickPending(st)) weaponPickShow(); else introDispatch(); }); // v1.7.2 先取名，溫遲寫下名字才登記武器
     return;
   }
   if (weaponPickPending(st)) { weaponPickShow(); return; }
@@ -16596,15 +16661,36 @@ function introFlow() {
   // 已出城（教學戰重傷退回、或派差後中途離開）：御晨曦在城外接著講，講完才開打
   talkPlay(dlgParse([
     '（城郊田野的風停了。田埂那頭，一隻越界的精英正往城門走。）',
-    '御晨曦：新來的，站我後面。看好——〔武器〕先這樣用。',
+    '御晨曦：〔名字〕，站我後面。看好——〔武器〕先這樣用。',
     '御晨曦：我壓住牠，你找機會。氣集滿了，就放天御收尾。'
   ], '〈越界〉'), '', introFightStart);
+}
+// v1.7.2 開頭報到取名（美加）：玩家先寫名字，溫遲提筆寫進名冊，之後台詞都稱呼這個名字
+function namePickShow() {
+  $('#modalBody').innerHTML = '<h2>登記名字</h2><div class="sub">巡守司名冊・溫遲等著落筆</div>' +
+    '<p class="note" style="margin-bottom:10px">寫下你的名字，溫遲會把它寫進名冊。之後台詞稱呼、畫面上方與存檔摘要都用這個名字；最多 8 個字，之後可在設定改名。</p>' +
+    '<input class="nameinput" id="introName" maxlength="8" value="' + esc(st.pname || '') + '" placeholder="你的名字" aria-label="你的名字" autocomplete="off">' +
+    '<button class="btn" data-namego="1" style="margin-top:10px">報上名字，讓溫遲寫進名冊</button>';
+  $('#modal').classList.remove('hidden');
+  const inp = $('#introName');
+  if (inp) { inp.focus(); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); namePickConfirm(); } }); }
+}
+function namePickConfirm() {
+  const inp = $('#introName'), n = setPlayerName(st, inp ? inp.value : '');
+  if (!n) { toast('先寫名字，溫遲等著登記', 2, 3200); if (inp) inp.focus(); return; }
+  save(); renderAll();
+  $('#modal').classList.add('hidden');
+  talkPlay(dlgParse([
+    '（溫遲提筆，在名冊上寫下「〔名字〕」。）',
+    '溫遲：〔名字〕。好，寫好了。',
+    weaponPickPending(st) ? '溫遲：接著登記武器。巡守司配發的，挑一把你順手的，登記在〔名字〕名下。' : '溫遲：武器帶著了。登記完，我就派差。'
+  ], '〈報到〉'), '', () => { if (weaponPickPending(st)) weaponPickShow(); else introDispatch(); });
 }
 function introDispatch() { // 溫遲派差：講完才出城，殺怪從這裡開始
   if (talking() || !introPending(st) || st.intro.step !== 0) return;
   st.intro.reported = 1; save();
   talkPlay(dlgParse([
-    '溫遲：名冊寫好了。城外的田最近長出會走路的苗。先去看看，順便讓我知道你的〔武器〕有多重。',
+    '溫遲：〔名字〕，名冊寫好了。城外的田最近長出會走路的苗。先去看看，順便讓我知道你的〔武器〕有多重。',
     '溫遲：御晨曦在城門外等你。他說新人的第一場，他看著。'
   ], '〈報到〉'), '', () => {
     st.inTown = null; rt.mobs = []; rt.mob = null; rt.mode = 'search'; rt.wait = 2;
@@ -16624,13 +16710,11 @@ function introFightStart() {
   } else storyIntro();
 }
 let introRewardEv = null, introReveal = null;
-function introPullShow() {
+function introPullShow() { // v1.7.2 開頭不抽十連：教學戰後只領名品，十連等第二章鳳城開尋命
   introBarHide();
-  $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">御晨曦替你攤開了命盤的一角</div><h2>免費尋命十連</h2>' +
-    '<div class="ipull">' + Array.from({ length: GAME.intro.fatePulls }, () =>
-      '<div class="icard"><div class="in"><div class="bk">命</div><div class="fc"></div></div></div>').join('') + '</div>' +
-    '<p class="note">保底一張 ☆3。命格先收進命匣，最好的兩張放進編組，第二章〈尋命〉命盤打開就能生效。</p>' +
-    '<button class="btn ipullBtn" data-intro="pull">免費十連</button>';
+  $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">精英倒下的地方，留著一件舊' + GAME.weapons[st.weapon].weapon + '</div><h2>名器現世</h2>' +
+    '<p class="note">御晨曦替你把名器換上了。尋命的免費十連不在這裡抽——主線第二章到鳳城〈尋命〉、命盤打開時，尋命者才會替你抽。</p>' +
+    '<button class="btn ipullBtn" data-intro="pull">收下名器</button>';
   $('#modal').classList.remove('hidden');
   save(); renderAll();
 }
@@ -16638,10 +16722,28 @@ function introPullGo(btn) {
   if (btn.disabled) return; btn.disabled = true; // 防重複點擊（engine 那邊也只發一次）
   const r = introPull(st, rt); if (!r) { btn.disabled = false; return; }
   introRewardEv = r;
-  for (const e of rt.events.splice(0)) if (e.t !== 'introReward') handle(e); // 名品的 loot 紀錄照常，十連結果走翻牌
+  for (const e of rt.events.splice(0)) if (e.t !== 'introReward') handle(e);
+  save(); renderAll();
+  introGearShow();
+}
+// v1.7.2 開尋命免費十連：打開命盤時給，翻牌＋尋命者說明（原開頭十連搬來）
+let fateTenEv = null;
+function fateTenPullShow() {
+  $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">尋命者替你攤開命盤</div><h2>免費尋命十連</h2>' +
+    '<div class="ipull">' + Array.from({ length: GAME.intro.fatePulls }, () =>
+      '<div class="icard"><div class="in"><div class="bk">命</div><div class="fc"></div></div></div>').join('') + '</div>' +
+    '<p class="note">保底一張 ☆3。抽到的命格進命匣，最好的兩張直接放進編組一，立刻生效。</p>' +
+    '<button class="btn ipullBtn" data-fate10="pull">免費十連</button>';
+  $('#modal').classList.remove('hidden');
+  save(); renderAll();
+}
+function fateTenPullGo(btn) {
+  if (btn.disabled) return; btn.disabled = true;
+  const r = fateTenPull(st); if (!r) { btn.disabled = false; return; }
+  fateTenEv = r;
+  addLog('<span class="k-gold">開尋命免費十連，獲得：' + gotText({ fate: r.fate }) + '</span>');
   const cards = [...document.querySelectorAll('#modalBody .icard')];
   r.fate.forEach((x, i) => {
-    const it = fateItem(st, x.id);
     const tail = x.to === 'merge' ? '合成' + (x.up ? ' 升☆' + x.up : '') : '新';
     cards[i].querySelector('.fc').innerHTML = fateArt(x.k, '') + '<span class="fst" style="color:' + FSTAR_C(x.star) + '">☆' + x.star + '</span>' +
       GAME.fate.list[x.k].name + '<small>' + tail + '</small>';
@@ -16650,7 +16752,7 @@ function introPullGo(btn) {
   btn.outerHTML = '<p class="note" id="introPullHint" style="text-align:center">點畫面全部顯示</p>';
   save(); renderAll();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  introReveal = { cards, fate: r.fate, n: 0, tm: 0 };
+  introReveal = { cards, fate: r.fate, n: 0, tm: 0, fate10: true };
   const step = () => {
     if (!introReveal) return;
     if (introReveal.n >= cards.length) { introRevealDone(); return; }
@@ -16668,21 +16770,20 @@ function introRevealAll() { // 跳過翻牌動畫：全部顯示
   introRevealDone();
 }
 function introRevealDone() {
+  const fate10 = introReveal && introReveal.fate10;
   introReveal = null;
   const hint = $('#introPullHint');
-  if (hint) hint.outerHTML = '<button class="btn" data-intro="gear">收下</button>';
+  if (hint) hint.outerHTML = fate10 ? '<button class="btn" data-fate10="done">收下</button>' : '<button class="btn" data-intro="gear">收下</button>';
 }
-// v1.7.1 第一次免費尋命抽完，御晨曦說明命格是什麼、裝上命盤的效果（台詞麻糬自寫，待美加確認）
-function introFateExplain() {
+// v1.7.2 開尋命免費十抽抽完，尋命者說明命格是什麼、裝上命盤的效果（台詞麻糬自寫，待美加確認）
+function fateTenExplain() {
   talkPlay(dlgParse([
-    '御晨曦：抽完了？先別急著收。這些叫命格——命盤上的一角，每一張都是一種加成，攻擊、血量、掉落，卡面上寫什麼，就給什麼。',
-    '御晨曦：星數越高，加成越強。抽到同名的會自己合成升星，不用你動手。',
-    '御晨曦：命格要放進命盤的編組才生效，放在命匣裡只是收著。最好的兩張我已經替你放進編組一了；命盤最多五格，後面的格子照章節慢慢開。',
-    '御晨曦：有些命格彼此有羈絆，需要的幾張同時裝上，就會再多一層效果。命格頁裡看得到差哪幾張。',
-    '御晨曦：不過你的命盤還沒打開——要到第二章鳳城，尋命者才會替你攤開。在那之前這些先收在命匣，不會不見，效果也還不生效；命盤一開，編組裡的立刻生效。',
-    '御晨曦：之後尋命要花銀兩，免費次數也會先存著。命不是寫好的，抽到什麼，就先用什麼打。',
-    '御晨曦：還有，精英倒下的地方留著一件舊〔武器〕。那是名器，我替你換上了——來看。'
-  ], '〈尋命〉'), '', introGearShow);
+    '尋命者：〔名字〕，抽完了？先別急著收。這些叫命格——命盤上的一角，每一張都是一種加成，攻擊、血量、掉落，卡面上寫什麼，就給什麼。',
+    '尋命者：星數越高，加成越強。抽到同名的會自己合成升星，不用你動手。',
+    '尋命者：命格要放進命盤的編組才生效，放在命匣裡只是收著。最好的兩張我已經替你放進編組一了，現在就生效；命盤最多五格，後面的格子照章節慢慢開。',
+    '尋命者：有些命格彼此有羈絆，需要的幾張同時裝上，就會再多一層效果。命格頁裡看得到差哪幾張。',
+    '尋命者：之後尋命要花銀兩，免費次數也會先存著，在「尋命」直接抽。命不是寫好的，抽到什麼，就先用什麼打。'
+  ], '〈尋命〉'), '', () => { fateTab = 'pull'; openSheet('fate'); fateAfter('命盤打開了，免費十連抽完'); });
 }
 function introGearShow() {
   const e = introRewardEv; introRewardEv = null;
@@ -16961,10 +17062,16 @@ document.addEventListener('click', ev => {
   }
   if (t.id === 'towerLeave') { towerEnd(st, rt, 'leave'); for (const e of rt.events) handle(e); rt.events.length = 0; save(); renderAll(); return; }
   if (t.dataset.intro === 'pull') { introPullGo(t); return; }
-  if (t.dataset.intro === 'gear') { introFateExplain(); return; } // v1.7.1 抽完先聽御晨曦說明命格，再看名器
+  if (t.dataset.fate10 === 'show') { fateTenPullShow(); return; }
+  if (t.dataset.fate10 === 'pull') { fateTenPullGo(t); return; } // v1.7.2 開尋命十連
+  if (t.dataset.fate10 === 'done') { $('#modal').classList.add('hidden'); fateTenExplain(); return; } // 抽完聽尋命者說明命格怎麼裝
   if (t.dataset.intro === 'done') { $('#modal').classList.add('hidden'); storyIntro(); petGiftNotice(1200); return; }
   if (t.id === 'secretGo' || t.dataset.secret) { const r = secretEnter(st, rt); for (const e of rt.events) handle(e); rt.events.length = 0; if (r) { tab = null; renderTabs(); renderPanel(); } renderSecretBar(); save(); renderAll(); return; }
   if (t.dataset.hidden) { const r = hiddenClaim(st, rt, t.dataset.hidden); for (const e of rt.events) handle(e); rt.events.length = 0; if (r) { addLog('<span class="k-gold">隱藏地點・' + r.spot.name + '，獲得：' + gotText(r.got) + '</span>'); showReward('隱藏地點・' + r.spot.name, r.got, r.spot.line); audPlay('quest'); save(); } renderAll(); return; }
+  if (t.dataset.namego) { namePickConfirm(); return; } // v1.7.2 報到取名
+  if (t.dataset.rename) { const inp = $('#renameBox'), n = setPlayerName(st, inp ? inp.value : '');
+    if (!n) { toast('名字不能空白', 2, 3200); if (inp) inp.focus(); return; }
+    save(); renderAll(); renderPanel(); toast('名冊改好了：' + n); addLog('<span class="k-gold">巡守司名冊登記名字：' + esc(n) + '</span>'); return; }
   if (t.dataset.pickweapon) { weaponPickShow(t.dataset.pickweapon); return; }
   if (t.dataset.pickconfirm) { weaponPickConfirm(t.dataset.pickconfirm); return; }
   if (t.dataset.pickback) { weaponPickShow(pickSel); return; }
@@ -17187,7 +17294,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.ffilter !== undefined) { fateFilter = t.dataset.ffilter; renderPanel(); return; }
   if (t.dataset.fsel) { const id = +t.dataset.fsel; fateSel = fateSel === id ? 0 : id; fateDustArm = 0; renderPanel(); return; }
   if (t.dataset.fmerge) { const it = fateItem(st, fateSel), before = it ? fateStar(it.v) : 0; if (fateMerge(st, fateSel, +t.dataset.fmerge)) fateAfter(fateStar(it.v) > before ? GAME.fate.list[it.k].name + ' 升到 ☆' + fateStar(it.v) : '合成了'); return; }
-  if (t.id === 'fateOpen') { if (fateOpen(st)) { addLog('<span class="k-gold">命盤打開了。到「尋命」看看自己的命。</span>'); fateTab = 'pull'; fateAfter('命盤打開了'); } return; }
+  if (t.id === 'fateOpen') { if (fateOpen(st)) { addLog('<span class="k-gold">命盤打開了。到「尋命」看看自己的命。</span>'); save(); if (fateTenPullPending(st)) fateTenPullShow(); else { fateTab = 'pull'; fateAfter('命盤打開了'); } } return; } // v1.7.2 開盤先給免費十連
   if (t.id === 'fMergeAll') { const n = fateMergeAll(st); fateAfter(n ? '合成了 ' + n + ' 張' : '沒有可以合成的'); return; }
   if (t.id === 'fDust') { if (fateDustArm > Date.now()) { const g = fateDust(st, [fateSel]); fateSel = 0; fateDustArm = 0; fateAfter('命塵 +' + g); } else { fateDustArm = Date.now() + 4000; renderPanel(); } return; }
   if (t.id === 'fRename') { const k = $('#fRenameK') && $('#fRenameK').value, it = fateItem(st, fateSel); const bb = fateBondSnapshot(st); if (it && k && fateRename(st, it.id, k)) { addLog('<span class="k-gold">改命：' + GAME.fate.list[k].name + ' ☆5</span>'); fateAfter('改命成功'); fateBondAnnounce(fateBondDiff(bb, st), true); } return; }
