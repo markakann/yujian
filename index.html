@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.7.8</title>
+<title>天星界・御劍者 v1.8.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.8', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -5634,30 +5634,33 @@ GAME.towers = [
 ];
 GAME.towerRules = {
   openLv: 10,                 // 完成第一章，或 Lv.10 以上就能進塔
-  lv(floor) { return 1 + (18 + floor) * GAME.rules.lvK; }, // v0.23：每層 +0.45 級（成長值 +1），畫面上四捨五入
+  lv(floor) { return 9 + floor; }, // v1.8.0 曲線成長（美加核准）：魔物等級每層 +1（第 1 層 Lv.10、第 35 層 Lv.44、第 100 層 Lv.109），等級數字與強度對得上
+  growth: 0.05, mult(floor) { return Math.pow(1 + this.growth, floor); }, // v1.8.0 血量/攻擊倍率 1.05^層，取代舊線性 hpBase+hpPer*層
   lotusEvery: 50,             // 每 50 層一顆蓮子（永久 +1 屬性點；v0.23 每級只有 1 點，蓮子跟著變少）
   bossEvery: 10,
   between: 0.15,              // 層與層之間回復的血量（元蓮塔除外）
   clearSec: 3,                // 通過一層後，倒數幾秒自動往上走
-  bossSoft(F) { return Math.min(1, 0.4 + F * 0.02); }, // 前幾隻守塔者弱一點：第 10 層 60%、第 20 層 80%、第 30 層起 100%
+  bossSoft(F) { return 1; }, // v1.8.0 拿掉前 30 層守塔者軟化（美加：塔的階層有點水），守塔者照曲線全額
   pots: 3, potsOrigin: 5, heartRepeat: 0.25,      // 塔裡每層最多服幾顆回復藥
-  hpBase: 1.2, hpPer: 0.2, atkBase: 1.1, atkPer: 0.1, bossHp: 0.4, bossAtk: 0.7
+  bossHp: 0.4, bossAtk: 0.7
 };
-/* 御劍者位階：20 階，每階分下、中、上三品，共 60 品；靠功績晉升
-   v0.24 重排：一開始是見習（第 0 品），天霖國裡第一章黑鐵下品、第二章中品、第三章上品，
-   第四章晉階考核升白銀下品，第五章白銀中品，陰區白銀上品（天霖國上限，之後的品等跟著下一段旅程開）。
-   功績只來自「事蹟」，每件只給一次：主線每一步、第一次擊倒某種精英或首領、一個地方全部探索完、圖鑑每顆星、懸賞、塔的守塔者。
-   門檻放在每章功績的八成多，升品落在章節後段，不會剛解完主線就跳 */
+/* 御劍者位階：30 階，每階分下、中、上三品，共 90 品（v1.8.0 美加核准；第 21~30 階名字麻糬自定、待美加確認）
+   升階不再綁主線章節：功績夠＋天陰塔任一座最高層夠，兩個條件都到才升品（白銀下品另有晉階考核）。
+   前 9 品功績門檻與加成照舊（老存檔照累積功績全額換算等值新位階、遷移存 rankKeep 保底，不降階不吃虧）；
+   第 10 品起功績門檻曲線遞增、每品加成 +2.0%，塔層門檻每品 +2 層（第 90 品要任一塔 174 層）。
+   功績只來自「事蹟」：主線、第一次擊倒精英首領、探索完的地方、圖鑑星數、懸賞、塔首次通過樓層與守塔者。 */
 GAME.ranks = {
-  names: ['黑鐵', '白銀', '玄夜', '皇月', '星山', '雀雲', '霄蔻', '靈耀', '凡光', '鳳羽', '魂懾', '焰屹', '風玥', '烻仙', '宇冬', '星煦', '天霜', '殘龍', '靈月', '聖崶'],
+  names: ['黑鐵', '白銀', '玄夜', '皇月', '星山', '雀雲', '霄蔻', '靈耀', '凡光', '鳳羽', '魂懾', '焰屹', '風玥', '烻仙', '宇冬', '星煦', '天霜', '殘龍', '靈月', '聖崶', '青冥', '紫霄', '金闕', '玉京', '天衡', '星垣', '凌霄', '太虛', '無極', '天御'],
   tiers: ['下品', '中品', '上品'], start: '見習',
-  needs: [0, 380, 800, 1350, 1850, 2550, 3400, 4100, 4800, 5500], // v0.44 第七品 4100；v0.48 第八品 4800；v1.2.0 第九品（玄夜上品）5500，萬里大地可達                       // 到第 g 品累積要多少功績（g＝1 黑鐵下品）
-  need(g) { return this.needs[Math.max(0, Math.min(g, this.needs.length - 1))]; },
-  cap: 9, // v0.44 第七品；v0.48 第八品；v1.2.0 萬里大地開放第九品                                                             // 天霖國上限：白銀上品
+  needs: [0, 380, 800, 1350, 1850, 2550, 3400, 4100, 4800, 5500], // 前 9 品照舊門檻
+  need(g) { g = Math.max(0, Math.min(g, this.cap)); if (g < this.needs.length) return this.needs[g]; const x = g - 9; return 5500 + 700 * x + 35 * x * x; }, // 第 10 品起曲線：第 18 品 14,635、第 30 品 35,635、第 60 品 132,235、第 90 品 291,835
+  floorReq(g) { return g <= 3 ? 0 : (g - 3) * 2; }, // 升到第 g 品要任一座天陰塔最高層（黑鐵三品不用塔，白銀下品 2 層起，每品 +2 層）
+  cap: 90,
   exam: { g: 4, n: 5, giver: '巡守司・御晨曦' },                     // 升白銀下品要考核：接下後擊倒 5 隻精英或首領（哪裡都可以，塔裡不算）
-  bonus: 0.03,                                                        // 每一品：攻擊、血量、防禦各 +3%（天霖國最多 6 品；原本每品 0.5%、第五章約 30 品）
-  merit: { main: 10, elite: 15, boss: 25, place: 10, codex: 1, bounty: [0, 1, 2, 3, 5], towerBoss: 10 },
-  // 升品時當下的引路人說的話（g → 誰、說什麼）
+  bonus: 0.02,                                                        // 第 10 品起每一品：攻擊、血量、防禦各 +2.0%（前 9 品照舊每品 +3.0%，見 bonusOf）
+  bonusOf(g) { g = Math.max(0, Math.min(g, this.cap)); return g <= 9 ? 0.03 * g : 0.27 + this.bonus * (g - 9); }, // 第 9 品 +27.0%、第 30 品 +69.0%、第 90 品 +189.0%
+  merit: { main: 10, elite: 15, boss: 25, place: 10, codex: 1, bounty: [0, 1, 2, 3, 5], towerBoss: 10, towerFloor(F) { return 2 + Math.floor(F / 5); } }, // v1.8.0 塔首次通過每層也給功績（守塔者再加 towerBoss）
+  // 升品時當下的引路人說的話（g → 誰、說什麼；第 10 品以後沒有專屬台詞，走通用晉升提示）
   lines: {
     1: ['巡守司・御晨曦', '〔名字〕，從今天起，你是巡守司的黑鐵御劍者。名字已經寫進名冊了。'],
     2: [null, '黑鐵中品。巡守司那邊記得你。'],
@@ -5671,7 +5674,14 @@ GAME.ranks = {
   }
 };
 function rankByMerit(st) { const R = GAME.ranks; let g = 0; while (g < R.cap && (st.merit || 0) >= R.need(g + 1)) g++; return g; }
-function rankOf(st) { const g = rankByMerit(st), E = GAME.ranks.exam; return g >= E.g && !(st.exam && st.exam.done) ? E.g - 1 : g; }
+function towerBestAny(st) { return Math.max(0, ...GAME.towers.map(T => towerBest(st, T.id))); }
+function rankByTower(st) { const R = GAME.ranks, best = towerBestAny(st); let g = 0; while (g < R.cap && best >= R.floorReq(g + 1)) g++; return g; }
+function rankOf(st) {
+  const E = GAME.ranks.exam;
+  let g = Math.min(rankByMerit(st), rankByTower(st)); // 功績與塔層兩個條件都到才升品，不綁主線章節
+  if (g >= E.g && !(st.exam && st.exam.done)) g = E.g - 1;
+  return Math.max(g, Math.min(GAME.ranks.cap, st.rankKeep || 0)); // v1.8.0 老存檔換算保底：舊功績換到的品階不因新加塔層門檻降品
+}
 function rankName(g) { return g <= 0 ? GAME.ranks.start : GAME.ranks.names[Math.floor((g - 1) / 3)] + GAME.ranks.tiers[(g - 1) % 3]; }
 // 白銀考核：功績夠了就能接；接下後擊倒 n 隻精英或首領，通過就升品
 function examReady(st) { return rankByMerit(st) >= GAME.ranks.exam.g && !(st.exam && (st.exam.on || st.exam.done)); }
@@ -5776,7 +5786,7 @@ function derive(st) {
   // 加成池：裝備、位階、圖鑑、增益藥、命格的百分比都「加在一起」再乘一次，不再互相乘
   const fb = forgeBonus(st), rk = rankOf(st), cx = codexLevel(st), FT = fateEffects(st), f = k => fb.fx[k] || 0; // f：部位強化的詞條
   const RS = resonanceFx(st), GM = gemTotals(st); // v0.36 共鳴、部位寶石
-  const common = GAME.ranks.bonus * rk + GAME.codex.bonus * cx;
+  const common = GAME.ranks.bonusOf(rk) + GAME.codex.bonus * cx;
   const BD = FT._bond || {}; // v0.47 已啟動羈絆加總
   const COL = collectState(st), CF = COL.fx; // v0.54 圖鑑收集加成
   const PET = petStateFx(st), PF = PET.total; // v0.56 靈寵：出戰全額＋收藏小比例（封頂）
@@ -5791,7 +5801,7 @@ function derive(st) {
     critIgnore: magic ? t('mIgnore') : t('pIgnore'),
     // 另一種傷害的爆擊（混合型的閃：招式是魔法，爆擊吃智慧和魔法的門檻）
     critAlt: { crit: Math.min(F.critCap, 0.05 + P('crit', magic ? STR : INT) + (magic ? t('pcrit') : t('mcrit')) + g.crit + f('crit') + (BD.crit || 0)), critDmg: Math.min(C.cd, P('cd', magic ? STR : INT) + (magic ? t('pcd') : t('mcd')) + f('cd') + (BD.critDmg || 0)), critIgnore: magic ? t('pIgnore') : t('mIgnore') },
-    pdef: Math.round((F.def(BLK) + g.pdef) * (1 + t('pdefPct') + GAME.ranks.bonus * rk)), mdef: Math.round((F.def(GRD) + g.mdef) * (1 + t('mdefPct') + GAME.ranks.bonus * rk)),
+    pdef: Math.round((F.def(BLK) + g.pdef) * (1 + t('pdefPct') + GAME.ranks.bonusOf(rk))), mdef: Math.round((F.def(GRD) + g.mdef) * (1 + t('mdefPct') + GAME.ranks.bonusOf(rk))),
     ptough: Math.min(C.tough, P('tough', BLK)), mtough: Math.min(C.tough, P('tough', GRD)),
     block: Math.min(C.block, P('block', BLK) + t('block') + f('block')),
     maxHp: Math.round((F.hp(VIT, L) + g.hp + fb.hp) * (1 + hpPool) * hpScaleOf(L)), hpScale: hpScaleOf(L), // v0.41 血量分段縮放
@@ -5850,7 +5860,7 @@ function powerOf(d, lv) {
 
 function newState() {
   return {
-    v: 28, lv: 1, exp: 0, pname: '', weapon: '銀', // v1.7.2 玩家名字：開頭報到時登記，溫遲寫進名冊，台詞稱呼/HUD/存檔摘要同步
+    v: 29, lv: 1, exp: 0, pname: '', weapon: '銀', // v1.7.2 玩家名字：開頭報到時登記，溫遲寫進名冊，台詞稱呼/HUD/存檔摘要同步
      forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
     main: { step: 0, base: 0, surv: 0, gated: true, done: false }, skillVar: {}, // v0.37 變招選擇（升 Lv.3 時二選一）
     items: { '小還丹': 10, '止血草': 15 }, herbGiven: true, potion: { auto: { '止血草': true, '小還丹': true, '中還丹': true, '大還丹': true, '凝神丹': false }, thr: 0.4 }, buffs: {}, buffAuto: {}, board: [], boardDone: 0, silver: 0, mats: {}, zone: GAME.zones[0].id, auto: true,
@@ -5861,7 +5871,7 @@ function newState() {
     equip: { weapons: {} }, gear: [], gearSeq: 0, gearGift: {}, gearSet: gearSetDefault(),
     autoRevive: false, storyAuto: false, enKeep: 0, fx: { shake: true, buzz: false, scene: true, light: true },
     learned: {}, books: {}, pages: 0, ultKnown: {}, ultCharge: 0, skillCfg: {}, skillOrder: {},
-    towers: {}, lotus: 0, merit: 0, explore: {}, forgeFx: {}, deeds: { k: {}, pl: {} }, exam: null,
+    towers: {}, lotus: 0, merit: 0, rankKeep: 0, explore: {}, forgeFx: {}, deeds: { k: {}, pl: {} }, exam: null,
     daily: null, // v0.35 每日回流包：freshState 建立新手版，migrate 給老存檔補償版
     gems: {}, gemSlot: {}, resonance: {}, forgeOffer: null, // v0.36 寶石（庫存/鑲嵌部位）、共鳴選擇、強化三選一待選
     intro: { done: 1 }, // v0.34 開局教學：預設完成（老存檔讀進來不會觸發），新角色在 freshState 改成待進行
@@ -6084,7 +6094,13 @@ function migrate(st) {
     if (carry) st.main.carry = carry; else delete st.main.carry;
     fateOpenCheck(st); // 步號換算後重判命盤是否已打開
   }
-  st.v = 28; // v1.6.0 任務重做（原始任務＋人物支線，步號照新清單）
+  if ((st.v || 0) < 29) { // v1.8.0 位階重計：老存檔照累積功績全額換算等值新位階存 rankKeep——舊版已升到的品階不降，
+    // 超過舊上限 9 品的功績也不浪費（照新門檻曲線換到對應品階），不因新加塔層門檻吃虧；之後再升品才照功績＋塔層雙條件
+    let g = 0; while (g < GAME.ranks.cap && (st.merit || 0) >= GAME.ranks.need(g + 1)) g++;
+    if (g >= GAME.ranks.exam.g && !(st.exam && st.exam.done)) g = GAME.ranks.exam.g - 1;
+    st.rankKeep = Math.max(st.rankKeep || 0, g);
+  }
+  st.v = 29; // v1.8.0 位階 30 階 90 品＋天陰塔曲線成長
   return st;
 }
 
@@ -7223,7 +7239,7 @@ function towerGroup(st, rt) {
   const enemyOf = counterTargets(st.weapon).beatenBy;
   list.forEach((m, i) => {
     if (!m.rank && k > 1) { m.maxHp = m.hp = Math.max(1, Math.round(m.maxHp * f)); m.atk = Math.max(1, Math.round(m.atk * f)); m.exp = Math.max(1, Math.round(m.exp * f)); m.silver = Math.round(m.silver * f); m.dropMult = (m.dropMult || 1) * f; }
-    const R = GAME.towerRules; m.maxHp = m.hp = Math.round(m.maxHp * (R.hpBase + R.hpPer * F)); m.atk = Math.round(m.atk * (R.atkBase + R.atkPer * F)); // 越高層越硬
+    const R = GAME.towerRules, tm = R.mult(F); m.maxHp = m.hp = Math.round(m.maxHp * tm); m.atk = Math.round(m.atk * tm); // v1.8.0 血攻 1.05^層曲線成長
     if (T.id === 'star') { const a = ALL_ATTRS.slice().sort(() => rng() - 0.5); m.attrs = a.slice(0, 4); }
     if (T.id === 'shadow') { m.attrs = [enemyOf]; m.maxHp = m.hp = Math.round(m.maxHp * 0.6); m.atk = Math.round(m.atk * 0.55); }
     if (T.id === 'origin') { m.maxHp = m.hp = Math.round(m.maxHp * 0.85); m.atk = Math.round(m.atk * 0.8); }
@@ -7249,9 +7265,11 @@ function towerFloorDone(st, rt) {
   const first = F > towerBest(st, T.id), rew = {};
   if (first) {
     if (!st.towers) st.towers = {};
+    const rankBefore = rankOf(st);
     st.towers[T.id] = F;
+    if (rankOf(st) > rankBefore) { rt.d = derive(st); emit(rt, { t: 'rank', r: rankOf(st), name: rankName(rankOf(st)) }); } // v1.8.0 塔層到門檻、功績早已夠時，通層當下升品
     const boss = F % R.bossEvery === 0;
-    rew.merit = boss ? GAME.ranks.merit.towerBoss : 0; addMerit(st, rt, rew.merit); g.merit += rew.merit; // v0.24：功績只給守塔者那幾層
+    rew.merit = GAME.ranks.merit.towerFloor(F) + (boss ? GAME.ranks.merit.towerBoss : 0); addMerit(st, rt, rew.merit); g.merit += rew.merit; // v1.8.0 首次通過每層給功績，守塔者再加
     rew.silver = 100 * F; st.silver += rew.silver; g.silver += rew.silver;
     rew.soul = 2 + Math.floor(F / 2); st.mats['精魄'] = (st.mats['精魄'] || 0) + rew.soul; g.soul += rew.soul;
     rew.exp = Math.round(expRef(st.lv) * 0.02); gainExp(st, rt, rew.exp); g.exp = (g.exp || 0) + rew.exp;
@@ -9899,7 +9917,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
   freshState, cleanPlayerName, playerNameOf, setPlayerName, genGear, gearName, gearBase, gearTier, gearTierOfLv, gearTierName, inheritAffix, inheritCost, gearDropFor, affixVal, affixText, gearTotals, equippedList, powerWith, powerNow, gearDelta, equipGear, salvageGear,
   receiveGear, bestGear, ensureWeaponGear, reviveCost, revive, tierFx, tierLine, mainCh,
   exploreOf, explored, zoneLvOk, zoneExploreOk, placesDone, drinkItem, placeOf, placeProgress, chapterProgress, countryProgress, hiddenSpotById, hiddenRevealed, hiddenClaimed, hiddenReady, hiddenReward, hiddenClaim, newSecret, secretEnsure, secretTick, secretEnter, secretGap,
-  rankOf, rankName, rankByMerit, examReady, examStart, deeds, towerOpen, towerNext, towerById, towerBest, towerUnlocked, towerStart, towerEnd, makeMob,
+  rankOf, rankName, rankByMerit, rankByTower, towerBestAny, examReady, examStart, deeds, towerOpen, towerNext, towerById, towerBest, towerUnlocked, towerStart, towerEnd, towerGroup, towerFloorDone, makeMob,
   skillKnown, ultKnown, hasBook, bookName, bookLv, buyBook, exchangePages, gainBook, readBooks, castUlt, ultReady, castManual, skillCfg, setSkillCfg, activeOrder, moveSkill, learnBook,
   atkShare, shareWord, atkSum,
   skillUpLv, barCount, setSlots, skillSets, onList, setMembers, setToggle, setsShown, switchSet, addSet, setPrice, shopBooks, rareShopBooks, bookDrops, skillLand, ultLv, ultMult, ultUpCost, upgradeUlt, ultGain, skillT, skillDmgX,
@@ -13469,6 +13487,14 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.8.0', d: '2026-12-29', items: [
+    '御劍者位階擴到 30 階、每階下中上三品、共 90 品：黑鐵、白銀、玄夜之後還有皇月、星山、雀雲，一路到天御上品',
+    '升品不再綁主線章節：功績夠，而且任一座天陰塔最高層夠，兩個條件都到就升品（黑鐵不用塔，白銀下品起每品多 2 層；白銀考核照舊）',
+    '前 9 品門檻與加成不變；老存檔位階照累積功績全額換算等值新位階，不降階，超過舊上限的功績也不浪費；第 10 品起每品攻擊、血量、防禦 +2.0%',
+    '天陰塔改曲線成長：魔物等級每層 +1（第 1 層 Lv.10、第 35 層 Lv.44），血量與攻擊照層數曲線變硬，前幾層守塔者不再軟化',
+    '第一次通過天陰塔每一層都給功績，層越高給越多，守塔者再加一筆',
+    '位階條與階級詳情同時顯示功績和塔層兩個條件，差哪個一眼看得出來',
+  ] },
   { v: '1.7.8', d: '2026-12-29', items: [
     '各頁的長說明統一收進「設定」的「說明」分頁：技能、書肆、武器、屬性加點、裝備、強化寶石、命格、靈寵、圖鑑、地圖探索、委託懸賞、每日、商店、藥品與資源分流、天陰塔都在那裡一次看完',
     '原頁只留目前狀態、價格與操作，不再整排說明擋在前面；技能頁、裝備頁、屬性頁留一句指引到說明分頁',
@@ -14826,10 +14852,11 @@ function renderSide(force) {
   if (!force && now - sideAt < 500) return;
   sideAt = now;
   const R = GAME.ranks, g = rankOf(st), m = st.merit || 0, E = R.exam, ex = st.exam || {}, capped = g >= R.cap, cur = R.need(g), nxt = R.need(g + 1);
-  let h = '<button class="lrank" data-goquest="1"><h4>御劍者位階' + (g ? '<small>攻擊、血量、防禦 +' + (g * R.bonus * 100).toFixed(1) + '%</small>' : '') + '</h4><b>' + rankName(g) + '</b>';
+  let h = '<button class="lrank" data-goquest="1"><h4>御劍者位階' + (g ? '<small>攻擊、血量、防禦 +' + (R.bonusOf(g) * 100).toFixed(1) + '%</small>' : '') + '</h4><b>' + rankName(g) + '</b>';
   if (capped) h += '<p class="note">已經到目前開放的上限</p>';
   else if (rankByMerit(st) >= E.g && g === E.g - 1) h += ex.on ? '<div class="barrow"><span>考核</span><span class="bar exp"><i style="width:' + (ex.n / E.n * 100) + '%"></i></span><em>' + ex.n + ' / ' + E.n + '</em></div>' : '<p class="note" style="color:#f2d58a">功績夠了，到城鎮的委託接下白銀考核</p>';
-  else h += '<div class="barrow"><span>功績</span><span class="bar exp"><i style="width:' + Math.min(100, (m - cur) / Math.max(1, nxt - cur) * 100) + '%"></i></span><em>' + fmt(m) + ' / ' + fmt(nxt) + '</em></div>';
+  else h += '<div class="barrow"><span>功績</span><span class="bar exp"><i style="width:' + Math.min(100, (m - cur) / Math.max(1, nxt - cur) * 100) + '%"></i></span><em>' + fmt(m) + ' / ' + fmt(nxt) + '</em></div>'
+    + (R.floorReq(g + 1) ? '<p class="note">下一品還要任一座天陰塔到第 ' + R.floorReq(g + 1) + ' 層（目前最高 ' + towerBestAny(st) + ' 層）</p>' : '');
   h += '</button>';
   if (h !== sideRank) { $('#lsRank').innerHTML = h; sideRank = h; }
   const L = (st.bounty && st.bounty.list) || [];
@@ -15299,6 +15326,8 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
     '每層一批魔物，每 10 層一位守塔者；第一次通過一層才有獎勵，每 ' + GAME.towerRules.lotusEvery + ' 層一顆蓮子（永久 +1 屬性點），每 10 層再加天御殘頁和一件珍品。',
     '塔裡每層最多服 ' + GAME.towerRules.pots + ' 顆回復藥；倒下只被送出塔，不算重傷。離線時不會爬塔。',
     '完成第一章主線，或到 Lv.' + GAME.towerRules.openLv + '，傳送陣才會打開。',
+    '魔物等級每層 +1（第 1 層 Lv.10、第 35 層 Lv.44），血量與攻擊照 1.05 的層數次方曲線成長，越往上越硬；第一次通過每層也給功績，守塔者再加。',
+    '御劍者位階共 30 階、每階下中上三品、共 90 品：升品要功績夠，而且任一座天陰塔最高層夠（黑鐵不用塔，白銀下品起每品 +2 層），不綁主線章節；前 9 品每品攻擊、血量、防禦 +3.0%，第 10 品起每品 +2.0%。',
   ]);
   return h;
 }
@@ -16361,22 +16390,26 @@ function rankProgress() {
   const R = GAME.ranks, g = rankOf(st), m = st.merit || 0, byM = rankByMerit(st), E = R.exam, ex = st.exam || {};
   const capped = g >= R.cap, nextG = g + 1, nxt = R.need(nextG);
   const examGate = byM >= E.g && g === E.g - 1;
-  return { R, g, m, byM, E, ex, capped, nextG, nxt, diff: Math.max(0, nxt - m), examGate };
+  const best = towerBestAny(st), floorNeed = capped ? 0 : R.floorReq(nextG);
+  const towerGate = !capped && m >= nxt && best < floorNeed; // 功績夠了，只差塔層
+  return { R, g, m, byM, E, ex, capped, nextG, nxt, diff: Math.max(0, nxt - m), examGate, best, floorNeed, towerGate };
 }
 function rankBarHtml() { // 主畫面階級條：一行，左階級名、右功績/還差多少（數字走 fmt 萬/億/兆縮寫）
   const q = rankProgress();
-  const right = q.capped ? '功績 ' + fmt(q.m) + '・已達目前上限'
+  const right = q.capped ? '功績 ' + fmt(q.m) + '・已達上限'
     : q.examGate && q.ex.on ? '考核 ' + q.ex.n + '／' + q.E.n + '・升' + rankName(q.E.g)
     : q.examGate ? '功績 ' + fmt(q.m) + '・可接白銀考核'
-    : '功績 ' + fmt(q.m) + '／' + fmt(q.nxt) + '・還差 ' + fmt(q.diff);
+    : q.towerGate ? '功績夠了・還差天陰塔第 ' + q.floorNeed + ' 層（目前 ' + q.best + ' 層）'
+    : '功績 ' + fmt(q.m) + '／' + fmt(q.nxt) + '・還差 ' + fmt(q.diff) + (q.floorNeed ? '・塔 ' + q.best + '／' + q.floorNeed + ' 層' : '');
   return '<span class="rb-l">階級<b>' + rankName(q.g) + '</b></span><span class="rb-r">' + right + ' ›</span>';
 }
 function rankEntryHtml() { // 屬性（角色）頁頂階級卡：條列對齊，點開詳情
-  const q = rankProgress(), bonus = q.g ? '攻擊、血量、防禦 +' + (q.g * q.R.bonus * 100).toFixed(1) + '%' : '尚無加成';
-  const rows = q.capped ? [['功績', fmt(q.m)], ['下一品', '已達目前開放上限'], ['位階加成', bonus]]
+  const q = rankProgress(), bonus = q.g ? '攻擊、血量、防禦 +' + (q.R.bonusOf(q.g) * 100).toFixed(1) + '%' : '尚無加成';
+  const rows = q.capped ? [['功績', fmt(q.m)], ['下一品', '已達上限（第 90 品）'], ['位階加成', bonus]]
     : q.examGate && q.ex.on ? [['功績', fmt(q.m)], ['白銀考核', q.ex.n + '／' + q.E.n + '（升' + rankName(q.E.g) + '）'], ['位階加成', bonus]]
     : q.examGate ? [['功績', fmt(q.m)], ['下一品', rankName(q.E.g) + '（可接白銀考核）'], ['位階加成', bonus]]
-    : [['功績', fmt(q.m) + '／' + fmt(q.nxt)], ['下一品', rankName(q.nextG) + '（還差 ' + fmt(q.diff) + '）'], ['位階加成', bonus]];
+    : q.towerGate ? [['功績', fmt(q.m) + '／' + fmt(q.nxt) + '（夠了）'], ['下一品', rankName(q.nextG) + '（還差天陰塔第 ' + q.floorNeed + ' 層，目前 ' + q.best + ' 層）'], ['位階加成', bonus]]
+    : [['功績', fmt(q.m) + '／' + fmt(q.nxt)], ['下一品', rankName(q.nextG) + '（還差 ' + fmt(q.diff) + (q.floorNeed ? '・塔 ' + q.best + '／' + q.floorNeed + ' 層' : '') + '）'], ['位階加成', bonus]];
   return '<button class="rankentry" data-rankinfo="1" aria-label="階級詳情"><span class="rk"><span>御劍者位階（階級）</span><b>' + rankName(q.g) + '</b></span>' +
     fxRowsHtml(rows) + '<span class="rankgo">點看階級詳情 ›</span></button>';
 }
@@ -16389,13 +16422,14 @@ function rankCard() {
   const R = GAME.ranks, g = rankOf(st), m = st.merit || 0, byM = rankByMerit(st), E = R.exam, ex = st.exam || {};
   const nextG = g + 1, capped = g >= R.cap, cur = R.need(g), nxt = R.need(nextG);
   let h = '<div class="rankcard"><div class="rk"><span>御劍者位階</span><b>' + rankName(g) + '</b></div>';
-  if (capped) h += '<p class="note">已經到目前開放的上限。功績照樣累積，下一品會在後面的旅程開放。</p>';
+  if (capped) h += '<p class="note">已經到第 90 品上限。功績照樣累積。</p>';
   else if (byM >= E.g && g === E.g - 1) h += ex.on ? '<div class="barrow" style="margin-top:6px"><span>考核</span><div class="bar exp"><i style="width:' + (ex.n / E.n * 100) + '%"></i></div><em>' + ex.n + ' / ' + E.n + '</em></div><p class="note">白銀晉階考核：擊倒 ' + E.n + ' 隻精英或首領（塔裡的不算）。</p>'
     : '<p class="note" style="color:#f2d58a">功績已經夠升白銀了。' + E.giver + '在等你接下晉階考核：接下後擊倒 ' + E.n + ' 隻精英或首領。</p><button class="btn" id="examStart" style="margin-top:8px">接下白銀考核</button>';
-  else h += '<div class="barrow" style="margin-top:6px"><span>功績</span><div class="bar exp"><i style="width:' + Math.min(100, (m - cur) / Math.max(1, nxt - cur) * 100) + '%"></i></div><em>' + fmt(m) + ' / ' + fmt(nxt) + '</em></div>';
-  h += '<div class="txsub">位階加成</div>' + (g ? fxRowsHtml([['攻擊', '+' + (g * R.bonus * 100).toFixed(1) + '%'], ['血量', '+' + (g * R.bonus * 100).toFixed(1) + '%'], ['防禦', '+' + (g * R.bonus * 100).toFixed(1) + '%']]) : '<p class="note">尚無加成。</p>') +
-    (!capped ? '<p class="note">下一品：' + rankName(nextG) + (nextG === E.g ? '（要考核）' : '') + '</p>' : '') +
-    '<div class="txsub">功績怎麼拿（每件只算一次）</div>' + fxRowsHtml([['主線每段完成', '+' + R.merit.main], ['第一次擊倒某種精英', '+' + R.merit.elite], ['第一次擊倒某種首領', '+' + R.merit.boss], ['一個地方全部探索完', '+' + R.merit.place], ['圖鑑每顆星', '+' + R.merit.codex], ['懸賞一／二／三星', '+' + R.merit.bounty.slice(1, 4).join('／')], ['懸賞四星（白銀以後）', '+' + R.merit.bounty[4]], ['守塔者', '+' + R.merit.towerBoss]]) +
+  else h += '<div class="barrow" style="margin-top:6px"><span>功績</span><div class="bar exp"><i style="width:' + Math.min(100, (m - cur) / Math.max(1, nxt - cur) * 100) + '%"></i></div><em>' + fmt(m) + ' / ' + fmt(nxt) + '</em></div>'
+    + (R.floorReq(nextG) ? '<div class="barrow" style="margin-top:6px"><span>天陰塔</span><div class="bar exp"><i style="width:' + Math.min(100, towerBestAny(st) / R.floorReq(nextG) * 100) + '%"></i></div><em>任一座最高 ' + towerBestAny(st) + ' / ' + R.floorReq(nextG) + ' 層</em></div>' : '');
+  h += '<div class="txsub">位階加成</div>' + (g ? fxRowsHtml([['攻擊', '+' + (R.bonusOf(g) * 100).toFixed(1) + '%'], ['血量', '+' + (R.bonusOf(g) * 100).toFixed(1) + '%'], ['防禦', '+' + (R.bonusOf(g) * 100).toFixed(1) + '%']]) : '<p class="note">尚無加成。</p>') +
+    (!capped ? '<p class="note">下一品：' + rankName(nextG) + (nextG === E.g ? '（要考核）' : '') + '・共 30 階 90 品，升品要功績與天陰塔層都夠，不綁主線章節</p>' : '') +
+    '<div class="txsub">功績怎麼拿（懸賞與塔層可累積，其餘每件只算一次）</div>' + fxRowsHtml([['主線每段完成', '+' + R.merit.main], ['第一次擊倒某種精英', '+' + R.merit.elite], ['第一次擊倒某種首領', '+' + R.merit.boss], ['一個地方全部探索完', '+' + R.merit.place], ['圖鑑每顆星', '+' + R.merit.codex], ['懸賞一／二／三星', '+' + R.merit.bounty.slice(1, 4).join('／')], ['懸賞四星（白銀以後）', '+' + R.merit.bounty[4]], ['天陰塔首次通過每層', '+2 起，層越高越多'], ['守塔者', '+' + R.merit.towerBoss]]) +
     (g >= GAME.bounty.silverRank ? '<p class="note">白銀以上會出現四星「白銀令」懸賞：必給珍品，再送一次尋命。</p>' : '') + '</div>';
   return h;
 }
