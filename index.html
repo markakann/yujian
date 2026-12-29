@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.7.4</title>
+<title>天星界・御劍者 v1.7.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.4', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.5', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -13456,6 +13456,11 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.7.5', d: '2026-12-29', items: [
+    'NPC 畫風再統一：御晨曦、御星晨、團團與星涯獸重繪成與其他 NPC 相同的高品質像素風，不再是亮色 Q 版或過亮的藍金配色',
+    '御晨曦維持銀髮束髮男性、御星晨黑髮藍白袍持劍、團團抱著小狐狸、星涯獸藍銀鎧袍持杖，身分與道具保留',
+    '城鎮人物與劇情頭像同步換新圖',
+  ] },
   { v: '1.7.4', d: '2026-12-29', items: [
     'NPC 畫風統一：46 位 NPC 全部重繪成同一套高品質像素風，成人比例一致、臉部五官清楚，不再混著繪畫風、Q 版與不同像素密度',
     '每位 NPC 的身分、服裝配色、髮型與道具保留；御晨曦維持銀髮束髮的男性形象，團團是小孩、城鎮裡比成人矮一點',
