@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.7.6</title>
+<title>天星界・御劍者 v1.7.7</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -258,7 +258,7 @@ textarea{width:100%;height:80px;background:#0c0d0e;color:var(--text);border:1px 
 .hspot.ready{border-style:solid;border-color:var(--gold);background:#2b2413;cursor:pointer}
 .hspot.done{opacity:.55;border-color:var(--line);background:var(--panel)}
 .hspot.lock{opacity:.6;border-color:var(--line);background:var(--panel)}
-.secretbar{position:absolute;right:8px;top:118px;z-index:7;display:flex;align-items:center;gap:7px;max-width:min(62vw,230px);padding:6px 8px;border:1px solid #7a5fd0;border-radius:999px;background:#1d1830e6;color:#e6defc;font-size:12px;line-height:1.3;box-shadow:0 4px 18px #000a,0 0 14px #7a5fd055} /* v0.97 手機版縮成右上小膠囊，不擋戰鬥畫面 */
+.secretbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 198px);z-index:7;display:flex;align-items:center;gap:7px;max-width:min(62vw,230px);padding:6px 8px;border:1px solid #7a5fd0;border-radius:999px;background:#1d1830e6;color:#e6defc;font-size:12px;line-height:1.3;box-shadow:0 4px 18px #000a,0 0 14px #7a5fd055} /* v0.97 手機版縮成右上小膠囊，不擋戰鬥畫面 */
 .secretbar b{color:#c4aefc}
 .secretbar button{flex:0 0 auto;padding:5px 10px;border-radius:999px;border:0;background:#7a5fd0;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer}
 .place.locked{opacity:.5}
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.6', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.7.7', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -9854,7 +9854,7 @@ function rewardLines(got) {
   const soul = (got.soul || 0) + ((got.mats && got.mats['精魄']) || 0);
   if (soul) a.push('精魄 +' + num(soul));
   if (got.pages) a.push('天御殘頁 +' + num(got.pages) + ' 張');
-  if (got.jade) a.push('靈契玉 +' + num(got.jade) + ' 顆（到商店靈寵閣抽靈寵）');
+  if (got.jade) a.push('靈契玉 +' + num(got.jade) + ' 顆');
   if (got.token) a.push('擇器令 +' + num(got.token) + ' 個（到武器頁挑一把未解鎖武器解鎖）');
   const fateFree = (got.fateFree || 0) + (typeof got.fate === 'number' ? got.fate : 0);
   if (fateFree) a.push('免費尋命 +' + fateFree + ' 次');
@@ -13469,6 +13469,12 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.7.7', d: '2026-12-29', items: [
+    '弓的人物比例修正：原本頭偏大、身偏短，與其他武器不一致，現在重繪成相同的成人比例，綠衣、箭袋與木弓保留',
+    '行走與拉弓射箭動作同步換新圖，臉部保持清楚',
+    '進入秘境按鈕移到畫面頂端怪物血條下方，不再擠在右上角',
+    '靈契玉後面的括號說明拿掉，顯示更乾淨',
+  ] },
   { v: '1.7.6', d: '2026-12-29', items: [
     '修正開尋命免費十連待領時，先正常尋命滿 10 次再重新整理，待領十連會消失的問題；待領時命格入口也會亮紅點提醒',
     '修正晚領免費十連會覆寫已排好的編組一、甚至同一張命格占兩格的問題，現在只填空格',
@@ -14894,6 +14900,7 @@ function bookHint() {
 function gearHint() { return st.gear.some(it => it.isNew && (it.q === 4 || (gearOwner(st, it) === st.weapon && gearDelta(st, it) > 0))); }
 function renderSecretBar() { // v0.38 秘境入口橫幅（戰鬥畫面上，限時倒數）；v0.49.1 進行中常駐波次標示
   const bar = $('#secretBar'); if (!bar || !st) return;
+  const info = $('#mobinfo'); if (info && info.offsetHeight) bar.style.top = (info.offsetTop + info.offsetHeight + 6) + 'px'; // v1.7.7 進入秘境按鈕放頂端怪物血條卡正下方
   const S = st.secret, go = $('#secretGo');
   if (rt && rt.secretRun) {
     const wave = rt.secretRun.total - rt.secretRun.waves + 1;
@@ -15394,7 +15401,7 @@ function petGachaHtml() { // v0.86 商店內的靈寵閣抽卡區
   let h = '<div class="sec" style="margin-top:14px"><h3>靈寵閣（抽靈寵）</h3></div>';
   h += '<div class="npc quest">' +
     '<ul class="txlist"><li>用靈契玉抽靈寵。</li><li><b>出戰 1 隻</b>被動全額生效；其餘收藏每隻給 10%，每項封頂 +2.0%。</li><li>重複抽到轉碎片升星；餵地區材料升等級（上限照你的等級，材料照章節價值換算）。</li></ul>' +
-    '<div class="ptbar" style="margin-top:8px"><button class="jadebtn" data-jadeinfo="1">靈契玉 ×' + P.jade + '（點看來源）</button></div>' +
+    '<div class="ptbar" style="margin-top:8px"><button class="jadebtn" data-jadeinfo="1">靈契玉 ×' + P.jade + '</button></div>' +
     '<div class="txsub">機率與保底</div>' + fxRowsHtml([['☆5 傳說', '0.6%'], ['☆4 稀有', '5.4%'], ['☆3 優良', '34.0%'], ['☆2 普通', '60.0%']]) +
     '<p class="note">' + petPityText() + '</p><ul class="txlist"><li>同檔內每隻等機率；十連保底 ☆4 以上至少一隻。</li><li>免費約每週 10–15 顆玉，約 6–9 週一次硬保底。</li></ul>' +
     '<div class="fpull"><button class="btn" data-petpull="1"' + (P.jade >= 1 ? '' : ' disabled') + '>單抽<small>1 顆靈契玉' + (P.jade >= 1 ? '' : '（還差 ' + (1 - P.jade) + ' 顆）') + '</small></button>' +
@@ -15578,7 +15585,7 @@ function petRevealDone() {
 function showJadeBuyConfirm() {
   const JI = jadeBuyInfo(st);
   $('#modalBody').innerHTML = '<h2>買靈契玉 1 顆</h2><div class="sub">巡守商店・銀兩限購確認</div>' +
-    '<ul class="rewlist"><li><span>靈契玉 +1 顆（抽靈寵用）</span></li>' +
+    '<ul class="rewlist"><li><span>靈契玉 +1 顆</span></li>' +
     '<li><span>本週限購 ' + JI.weekly + ' 顆，已買 ' + JI.bought + ' 顆，買完還可買 ' + Math.max(0, JI.left - 1) + ' 顆（本地時間週一重置）</span></li></ul>' +
     '<div class="cost" style="margin-top:10px">' + costRow(itemIcon(SP_ART.silver, 'sm') + '銀兩', JI.price, JI.silver) + '</div><p class="note">' +
     (JI.left <= 0 ? '<b>本週買滿了</b>，週一重置後再來。' : JI.short > 0 ? '<b>銀兩不夠</b>。' : '買完還剩：' + fmt(JI.silver - JI.price) + ' 銀兩') + '</p>' +
@@ -16295,7 +16302,7 @@ function towerPanel() {
   let h = '';
   h += '<ul class="txlist"><li>陰區的天陰區立著五座塔，每座塔頂開著一朵主蓮。</li><li>主城接引人送你過去；從塔裡出來回到主城。</li><li>每層一批魔物，每 10 層一位守塔者。</li><li>第一次通過一層才有獎勵；每 ' + GAME.towerRules.lotusEvery + ' 層一顆蓮子（永久 +1 屬性點）；每 10 層再加天御殘頁和一件珍品。</li><li>塔裡每層最多服 ' + GAME.towerRules.pots + ' 顆回復藥；倒下只被送出塔，不算重傷。</li><li>離線時不會爬塔。</li></ul>';
   if (!towerOpen(st)) return h + '<div class="tower lock"><p>完成第一章主線，或到 Lv.' + GAME.towerRules.openLv + '，傳送陣才會為你打開。</p></div>';
-  h += '<div class="kv2"><span class="k">蓮子</span><span class="v">已得到 ' + (st.lotus || 0) + ' 顆（屬性點 +' + (st.lotus || 0) + '）</span><span class="k">守塔者首殺</span><span class="v">另外給靈契玉 1 顆（抽靈寵用）</span></div>';
+  h += '<div class="kv2"><span class="k">蓮子</span><span class="v">已得到 ' + (st.lotus || 0) + ' 顆（屬性點 +' + (st.lotus || 0) + '）</span><span class="k">守塔者首殺</span><span class="v">另外給靈契玉 1 顆</span></div>';
   for (const T of GAME.towers) {
     const best = towerBest(st, T.id), open = towerUnlocked(st, T.id), here = rt.tower && rt.tower.id === T.id, next = best + 1, L = GAME.towerRules.lv(next);
     h += '<div class="tower' + (open ? '' : ' lock') + '" style="--lc:' + LOTUS_C[T.id] + '"><div class="th"><b>' + T.name + '</b><span class="pill rule">' + T.rule + '</span><span class="best">最高 ' + best + ' 層・蓮子 ' + Math.floor(best / GAME.towerRules.lotusEvery) + '</span></div>' +
