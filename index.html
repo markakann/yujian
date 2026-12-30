@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.9.1</title>
+<title>天星界・御劍者 v1.9.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.1', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.2', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -13518,6 +13518,10 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.2', d: '2026-12-30', items: [
+    '精煉升星星值顯示修正確：花費列星值右邊改成持有總量（已累積＋行囊裡可吃裝備的星值全部），跟銀兩、材料同格式；舊版只顯示這次選的素材，每升一星數字跳來跳去，看起來像算錯',
+    '確認窗逐項講明：需要星值照星等遞增、再乘裝備階級（六階升到 1~5 星各需要 12／18／30／48／72 點），已累積＋這次素材＝多少、多出多少累積下一星、不夠還差幾點；升星成功訊息也逐項寫星值帳目',
+  ] },
   { v: '1.9.1', d: '2026-12-30', items: [
     '全部 248 種怪物逐隻檢查去背：白色、冰雪、淺色部位不再被去背吃掉，身體完整顯示',
     '原本被切邊、帶矩形底或鄰格碎片的 37 種怪物重繪，孤區的江蛟、穎譚金鯉、城心古樹等都在內',
@@ -15345,7 +15349,7 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
     '裝備照等級分階，約每 10 等一階，之後自動往上延伸；階級越高詞條越強。階級對照：' + GAME.gear.tier.area.map((a, i) => gearTierNameOf(i + 1) + '＝' + a).join('、') + '。',
     '舊裝備可以分解（階級越高精魄越多），或在行囊「傳承」最好的一條詞條到同部位新裝備。',
     '缺哪個部位可以自己做：「製作」頁選部位和階級，花該階地區材料＋銀兩，品質保底精品，武器小機率出名品；製作的裝備有「製作」標籤，不會被自動／一鍵分解；階級照已到的章節解鎖，製作等級是你的等級夾在該階範圍內。',
-    '精煉升星：每件最高 5 星，每星基礎值 +4.0%（5 星 +20.0%），只加基礎值、不加詞條；吃同部位裝備（武器要同種類）＋地區材料＋銀兩，品質、階級越高星值越多，多出的累積到下一星；星在裝備上，換裝保留。自動分解會先把素材分解掉，要留素材先在「行囊」調低或關掉自動分解。',
+    '精煉升星：每件最高 5 星，每星基礎值 +4.0%（5 星 +20.0%），只加基礎值、不加詞條；吃同部位裝備（武器要同種類）＋地區材料＋銀兩，品質、階級越高星值越多，多出的累積到下一星；需要星值照星等遞增再乘裝備階級（升到 1~5 星基礎 2／3／5／8／12 點×階級，六階就是 12／18／30／48／72 點），確認窗花費列右邊是已累積＋行囊可吃裝備的星值總量；星在裝備上，換裝保留。自動分解會先把素材分解掉，要留素材先在「行囊」調低或關掉自動分解。',
     '目標追蹤：設定想要的部位＋詞條，掉到符合的裝備會跳提示並寫進戰鬥紀錄；符合目標的裝備永遠不會被自動分解，這條不能關閉，行囊滿了也照樣保留。有些詞條只出現在特定部位，選了不會掉的組合會提醒你；最多同時追蹤 ' + GEAR_TARGET_MAX + ' 組。',
     '分解：按鈕照上面分類算，選「能穿的」只分解能穿的、選「全部」才全部一起算；得到精魄、銀兩和該裝備等級地區的材料，升星過的多給精魄和材料、明細會寫含升星返還多少。上鎖、名品、符合目標、升星過的裝備不會被一次分解，套裝照開關。行囊最多 ' + GAME.gear.bagMax + ' 件，滿了撿到的直接分解（名品、目標、升星過的例外）。',
     '洗練：點詞條鎖住想留的，其餘全部重骰；鎖越多越貴，名器的固定詞條永遠保留。',
@@ -16313,7 +16317,7 @@ function gearBasePairText(before, after) {
 function showGearStar(id, justUp) { // v0.69 升星成功留在原窗，可直接再升
   const it = findGearAnywhere(st, id); if (!it) return;
   const c = gearStarCost(st, it), name = gearName(it);
-  let h = (justUp ? '<p class="note" style="color:var(--gold)"><b>升星成功：' + justUp.from + ' 星 → ' + justUp.to + ' 星</b>（吃掉 ' + justUp.fodder.length + ' 件裝備、花費銀兩 -' + fmt(justUp.silver) + '，基礎值 ' + gearBasePairText(justUp.baseBefore, justUp.baseAfter) + '）。可以接著再升，關閉按下面「先不要／知道了」。</p>' : '') + artImg(gearArtSrc(it), 'starbig', '') + '<h2>精煉升星・' + esc(name) + '</h2><div class="sub">' + it.s + '・' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + '</div>';
+  let h = (justUp ? '<p class="note" style="color:var(--gold)"><b>升星成功：' + justUp.from + ' 星 → ' + justUp.to + ' 星</b>（星值需要 ' + justUp.needTotal + ' 點：已累積 ' + justUp.creditBefore + ' 點＋這次素材 ' + justUp.fodderVal + ' 點' + (justUp.creditAfter ? '，多出的 ' + justUp.creditAfter + ' 點累積到下一星' : justUp.wasted ? '，多出的 ' + justUp.wasted + ' 點滿星浪費' : '，剛好夠') + '；吃掉 ' + justUp.fodder.length + ' 件裝備、花費銀兩 -' + fmt(justUp.silver) + '，基礎值 ' + gearBasePairText(justUp.baseBefore, justUp.baseAfter) + '）。可以接著再升，關閉按下面「先不要／知道了」。</p>' : '') + artImg(gearArtSrc(it), 'starbig', '') + '<h2>精煉升星・' + esc(name) + '</h2><div class="sub">' + it.s + '・' + gearTierName(it) + '・Lv.' + it.lv + '・' + GAME.gear.quality[it.q].name + '</div>';
   if (c.maxed) {
     h += '<p class="note">已經精煉滿星：' + gearStarLabel(it) + '（5 星，基礎值 +' + (GAME.gear.starUp.max * GAME.gear.starUp.per * 100).toFixed(1) + '%）。<br>基礎值：' + gearBaseText(it) + '。詞條不跟著升星放大。</p>' +
       '<button class="btn" id="closeModal">知道了</button>';
@@ -16324,12 +16328,12 @@ function showGearStar(id, justUp) { // v0.69 升星成功留在原窗，可直�
       '<p class="note" style="margin-top:10px">會吃掉下面 ' + c.fodder.length + ' 件同部位裝備（先吃星值低的；目標追蹤、上鎖、穿戴中、名品、套裝和已升星的裝備不會被吃掉）：</p>' +
       (c.fodder.length ? '<ul class="rewlist">' + c.fodder.map(x => '<li><span>' + esc(gearName(x)) + '（' + x.s + (x.s === '武器' ? '・' + x.w : '') + '・' + gearTierName(x) + '・Lv.' + x.lv + '・' + GAME.gear.quality[x.q].name + '，星值 ' + starFodderVal(x) + '）</span></li>').join('') + '</ul>'
         : '<p class="note">行囊裡沒有可以吃的同部位裝備。</p>') +
-      (() => { const haveStar = c.credit + c.fodderVal, enough = !c.short.star; // v0.89.1 花費統一寫下面一區：星值/銀兩/材料各一行有/需要/夠不夠
+      (() => { const haveStar = c.credit + c.fodderHaveVal; // v1.9.2 星值列右邊＝持有總量（已累積＋行囊可吃全部），同銀兩/材料格式；舊版只顯示這次選的素材，數字跳來跳去像算錯
         return '<p class="note" style="margin-top:10px"><b>花費</b></p><div class="cost">' +
         costRow('<span class="seal sm" style="background:#8a6d1f;color:#ffe9a8">★</span>星值', c.needTotal, haveStar) +
         costRows(c) + '</div>' +
-        '<ul class="txlist"><li>星值怎麼拿：吃同部位裝備換星值。</li><li>已累積 ' + c.credit + ' 點＋這次素材 ' + c.fodderVal + ' 點。</li><li>行囊裡可吃的同部位裝備共 ' + c.fodderHave + ' 件、星值 ' + c.fodderHaveVal + ' 點。</li><li>' +
-        (c.short.star ? '<b>星值不夠</b>，先去刷同部位裝備（記得把自動分解調低或關掉，不然素材會先被分解）'
+        '<ul class="txlist"><li>星值怎麼拿：吃同部位裝備換星值。</li><li>需要星值照星等遞增、再乘裝備階級：這件' + gearTierName(it) + '，升到 1~5 星各需要 ' + GAME.gear.starUp.need.map(n => n * c.tier).join('／') + ' 點；這一星需要 ' + c.needTotal + ' 點。</li><li>已累積 ' + c.credit + ' 點＋這次素材 ' + c.fodderVal + ' 點＝' + (c.credit + c.fodderVal) + ' 點。</li><li>行囊裡可吃的同部位裝備共 ' + c.fodderHave + ' 件、星值 ' + c.fodderHaveVal + ' 點，加上已累積共持有 ' + haveStar + ' 點。</li><li>' +
+        (c.short.star ? '<b>星值還差 ' + c.short.star + ' 點</b>，先去刷同部位裝備（記得把自動分解調低或關掉，不然素材會先被分解）'
           : creditAfter > 0 ? (c.to >= GAME.gear.starUp.max ? '多出的 ' + creditAfter + ' 點星值滿星後沒地方累積，會浪費' : '多出的 ' + creditAfter + ' 點星值會累積到下一星') : '剛好夠') + '。</li></ul>'; })() +
       '<div class="ptbar"><button class="btn" data-starup="' + it.id + '"' + (c.ok ? '' : ' disabled') + '>確認升到 ' + c.to + ' 星</button>' +
       '<button class="btn ghost" id="closeModal">先不要</button></div>';
