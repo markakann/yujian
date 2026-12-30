@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.8.4</title>
+<title>天星界・御劍者 v1.8.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.4', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.5', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -5860,7 +5860,7 @@ function powerOf(d, lv) {
 
 function newState() {
   return {
-    v: 29, lv: 1, exp: 0, pname: '', weapon: '銀', // v1.7.2 玩家名字：開頭報到時登記，溫遲寫進名冊，台詞稱呼/HUD/存檔摘要同步
+    v: 30, lv: 1, exp: 0, pname: '', weapon: '銀', // v1.7.2 玩家名字：開頭報到時登記，溫遲寫進名冊，台詞稱呼/HUD/存檔摘要同步
      forge: {}, fate: newFate(), alloc: {}, resetUsed: {}, mastery: {}, ultLv: {},
     main: { step: 0, base: 0, surv: 0, gated: true, done: false }, skillVar: {}, // v0.37 變招選擇（升 Lv.3 時二選一）
     items: { '小還丹': 10, '止血草': 15 }, herbGiven: true, potion: { auto: { '止血草': true, '小還丹': true, '中還丹': true, '大還丹': true, '凝神丹': false }, thr: 0.4 }, buffs: {}, buffAuto: {}, board: [], boardDone: 0, silver: 0, mats: {}, zone: GAME.zones[0].id, auto: true,
@@ -5871,7 +5871,7 @@ function newState() {
     equip: { weapons: {} }, gear: [], gearSeq: 0, gearGift: {}, gearSet: gearSetDefault(),
     autoRevive: false, storyAuto: false, enKeep: 0, fx: { shake: true, buzz: false, scene: true, light: true },
     learned: {}, books: {}, pages: 0, ultKnown: {}, ultCharge: 0, skillCfg: {}, skillOrder: {},
-    towers: {}, lotus: 0, merit: 0, rankKeep: 0, explore: {}, forgeFx: {}, deeds: { k: {}, pl: {} }, exam: null,
+    towers: {}, towerLotus: {}, lotus: 0, merit: 0, rankKeep: 0, explore: {}, forgeFx: {}, deeds: { k: {}, pl: {} }, exam: null,
     daily: null, // v0.35 每日回流包：freshState 建立新手版，migrate 給老存檔補償版
     gems: {}, gemSlot: {}, resonance: {}, forgeOffer: null, // v0.36 寶石（庫存/鑲嵌部位）、共鳴選擇、強化三選一待選
     intro: { done: 1 }, // v0.34 開局教學：預設完成（老存檔讀進來不會觸發），新角色在 freshState 改成待進行
@@ -5955,6 +5955,7 @@ function migrate(st) {
   if (st.pages === undefined) st.pages = 0;
   if (st.ultCharge === undefined) st.ultCharge = 0;
   if (!st.towers) st.towers = {};
+  if (!st.towerLotus) st.towerLotus = {}; // v1.8.5 每座塔已領蓮子數（塔歸零重爬不重複領蓮子）
   if (st.lotus === undefined) st.lotus = 0;
   if (st.merit === undefined) st.merit = 0;
   if (!st.explore || (st.v || 0) < 13) {
@@ -6096,16 +6097,30 @@ function migrate(st) {
   }
   if ((st.v || 0) < 29) { // v1.8.0 位階重計：老存檔照累積功績全額換算等值新位階存 rankKeep——舊版已升到的品階不降，
     // 超過舊上限 9 品的功績也不浪費（照新門檻曲線換到對應品階），不因新加塔層門檻吃虧；之後再升品才照功績＋塔層雙條件
-    // v1.8.3 自查修正：過去已通的塔層在舊版沒給每層功績、又不能重打補領，遷移時照新規則一次補發（守塔者 +10 舊版已給，不重複）
+    // v1.8.5 塔全部歸零重爬（美加裁決）：過去通層的每層功績不補發，重新爬時首通再領，避免補發＋重領雙份
     let meritBack = 0;
-    for (const T of GAME.towers) for (let F = 1; F <= towerBest(st, T.id); F++) meritBack += GAME.ranks.merit.towerFloor(F);
-    if (meritBack) st.merit = (st.merit || 0) + meritBack;
     let g = 0; while (g < GAME.ranks.cap && (st.merit || 0) >= GAME.ranks.need(g + 1)) g++;
     if (g >= GAME.ranks.exam.g && !(st.exam && st.exam.done)) g = GAME.ranks.exam.g - 1;
     st.rankKeep = Math.max(st.rankKeep || 0, g);
     if (meritBack || st.rankKeep > 0) st.rankMig = { meritBack, name: rankName(rankOf(st)), bonus: GAME.ranks.bonusOf(rankOf(st)) }; // 開遊戲逐項通知，不靜默跳品
   }
-  st.v = 29; // v1.8.0 位階 30 階 90 品＋天陰塔曲線成長
+  if ((st.v || 0) < 30) { // v1.8.5 天陰塔全部歸零重爬（美加裁決補發問題：重新計算，塔全部歸零重爬）
+    // 先把目前位階快照進 rankKeep 保底：歸零後位階不降（包含 v1.8.0 後靠塔層升上去、rankKeep 還沒跟上的品階）
+    st.rankKeep = Math.max(st.rankKeep || 0, rankOf(st));
+    const oldBest = {}; let anyFloor = 0;
+    if (!st.towerLotus) st.towerLotus = {};
+    for (const T of GAME.towers) {
+      oldBest[T.id] = towerBest(st, T.id); anyFloor += oldBest[T.id];
+      // 已領蓮子保留、不回收屬性點；記下每座已領數，重爬到同一 50 層不重複領
+      st.towerLotus[T.id] = Math.max(st.towerLotus[T.id] || 0, Math.floor(oldBest[T.id] / GAME.towerRules.lotusEvery));
+    }
+    st.towers = {}; // 五座塔最高層／首通紀錄全歸零；當前層是 runtime、讀檔本來就從最高層+1 開始，歸零後從第 1 層重爬
+    if (anyFloor > 0) { // 有進度才通知，逐項講明歸零與不降階（開遊戲 log＋塔面板提示）
+      st.towerReset = { best: oldBest, name: rankName(rankOf(st)), bonus: GAME.ranks.bonusOf(rankOf(st)) };
+      st.towerResetNote = 1;
+    }
+  }
+  st.v = 30; // v1.8.5 天陰塔全部歸零重爬、位階保底不降
   return st;
 }
 
@@ -7223,6 +7238,7 @@ function towerUnlocked(st, id) {
 }
 function towerStart(st, rt, id) {
   if (!towerUnlocked(st, id) || rt.tower) return false;
+  delete st.towerResetNote; // v1.8.5 歸零提示看到並開始重爬就收起
   rt.tower = { id, floor: towerBest(st, id) + 1, from: towerBest(st, id) + 1, cleared: 0, pots: 0, got: { merit: 0, silver: 0, soul: 0, lotus: 0, pages: 0, gems: 0, jade: 0, heart: 0 } };
   rt.mob = null; rt.mobs = []; rt.mode = 'search'; rt.wait = 1.2; rt.shield = 0; rt.storm = null;
   st.hp = rt.d.maxHp; st.en = rt.d.maxEn;
@@ -7278,7 +7294,10 @@ function towerFloorDone(st, rt) {
     rew.silver = 100 * F; st.silver += rew.silver; g.silver += rew.silver;
     rew.soul = 2 + Math.floor(F / 2); st.mats['精魄'] = (st.mats['精魄'] || 0) + rew.soul; g.soul += rew.soul;
     rew.exp = Math.round(expRef(st.lv) * 0.02); gainExp(st, rt, rew.exp); g.exp = (g.exp || 0) + rew.exp;
-    if (F % R.lotusEvery === 0) { st.lotus = (st.lotus || 0) + 1; rew.lotus = 1; g.lotus++; }
+    if (F % R.lotusEvery === 0) { // v1.8.5 蓮子照每座塔已領數防重複：歸零前領過的 50 層重爬不再給，爬過新高度才給
+      if (!st.towerLotus) st.towerLotus = {};
+      if (Math.floor(F / R.lotusEvery) > (st.towerLotus[T.id] || 0)) { st.towerLotus[T.id] = Math.floor(F / R.lotusEvery); st.lotus = (st.lotus || 0) + 1; rew.lotus = 1; g.lotus++; }
+    }
     if (boss || rng() < 0.10) { const gk = gainGem(st); rew.gem = GAME.gems.types[gk].name; g.gems = (g.gems || 0) + 1; (g.gemNames = g.gemNames || []).push(rew.gem); } // v0.36 寶石：守塔者必掉、一般層首次通過 10%
     if (boss) {
       st.pages = (st.pages || 0) + 1; rew.pages = 1; g.pages += 1;
@@ -13493,6 +13512,12 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.8.5', d: '2026-12-30', items: [
+    '天陰塔全部歸零重爬：五座塔的最高層與首通紀錄都歸零，從第 1 層重新爬；重新通過每一層照首通給功績與獎勵，守塔者首殺獎勵也照首通再領',
+    '位階不降階：歸零前已經升到的位階與加成全部保留，之後升品照舊要功績與任一座天陰塔最高層都夠',
+    '已領的蓮子與屬性點保留，重爬到同一 50 層不重複給蓮子，爬到新的 50 層才再給；御蓮塔照舊要其他四座塔都到第 10 層才開放',
+    '開遊戲會逐項通知歸零前五座塔各到幾層；天陰塔面板在開始重爬前也留一行提示',
+  ] },
   { v: '1.8.4', d: '2026-12-30', items: [
     '離線期間完成白銀考核、位階晉升，離線戰報逐項寫出：考核通過、從哪一品升到哪一品、攻擊血量防禦加成前後；就算這段時間功績沒有增加也照樣列出',
     '考核通過但天陰塔還沒到第 2 層時，戰報寫明考核已通過、還差塔第幾層；離線把一個地方全部探索完也列進戰報',
@@ -15353,7 +15378,7 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
   ]);
   h += sec('天陰塔', [
     '陰區的天陰區立著五座塔，每座塔頂開著一朵主蓮；主城接引人送你過去，從塔裡出來回到主城。',
-    '每層一批魔物，每 10 層一位守塔者；第一次通過一層才有獎勵，每 ' + GAME.towerRules.lotusEvery + ' 層一顆蓮子（永久 +1 屬性點），每 10 層再加天御殘頁和一件珍品。',
+    '每層一批魔物，每 10 層一位守塔者；第一次通過一層才有獎勵，每 ' + GAME.towerRules.lotusEvery + ' 層一顆蓮子（永久 +1 屬性點，已領過的蓮子保留、重爬到同一層不重複給），每 10 層再加天御殘頁和一件珍品。',
     '塔裡每層最多服 ' + GAME.towerRules.pots + ' 顆回復藥（元蓮塔 ' + GAME.towerRules.potsOrigin + ' 顆）；倒下只被送出塔，不算重傷。離線時不會爬塔。',
     '完成第一章主線，或到 Lv.' + GAME.towerRules.openLv + '，傳送陣才會打開。',
     '魔物等級每層 +1（第 1 層 Lv.10、第 35 層 Lv.44），血量與攻擊照 1.05 的層數次方曲線成長，越往上越硬；第一次通過每層也給功績，守塔者再加。',
@@ -16468,10 +16493,11 @@ function rankCard() {
 function towerPanel() {
   let h = '';
   if (!towerOpen(st)) return h + '<div class="tower lock"><p>完成第一章主線，或到 Lv.' + GAME.towerRules.openLv + '，傳送陣才會為你打開。</p></div>';
+  if (st.towerResetNote) h += '<p class="note" style="color:#f2d58a">天陰塔已全部歸零重爬：五座塔最高層與首通紀錄都從 0 開始，重新通過每一層照首通給功績與獎勵；位階不降階，已領蓮子保留。</p>'; // v1.8.5 歸零提示（開始重爬後收起）
   h += '<div class="kv2"><span class="k">蓮子</span><span class="v">已得到 ' + (st.lotus || 0) + ' 顆（屬性點 +' + (st.lotus || 0) + '）</span><span class="k">守塔者首殺</span><span class="v">另外給靈契玉 1 顆</span></div>';
   for (const T of GAME.towers) {
     const best = towerBest(st, T.id), open = towerUnlocked(st, T.id), here = rt.tower && rt.tower.id === T.id, next = best + 1, L = GAME.towerRules.lv(next);
-    h += '<div class="tower' + (open ? '' : ' lock') + '" style="--lc:' + LOTUS_C[T.id] + '"><div class="th"><b>' + T.name + '</b><span class="pill rule">' + T.rule + '</span><span class="best">最高 ' + best + ' 層・蓮子 ' + Math.floor(best / GAME.towerRules.lotusEvery) + '</span></div>' +
+    h += '<div class="tower' + (open ? '' : ' lock') + '" style="--lc:' + LOTUS_C[T.id] + '"><div class="th"><b>' + T.name + '</b><span class="pill rule">' + T.rule + '</span><span class="best">最高 ' + best + ' 層・蓮子 ' + Math.max(Math.floor(best / GAME.towerRules.lotusEvery), (st.towerLotus && st.towerLotus[T.id]) || 0) + '</span></div>' +
       '<p>' + T.desc + '</p><div class="tf">「' + T.flavor + '」</div>' +
       (open ? (here ? '<button class="btn ghost" disabled>挑戰中：第 ' + rt.tower.floor + ' 層</button>' :
         '<button class="btn" data-tower="' + T.id + '"' + (rt.tower ? ' disabled' : '') + '>挑戰第 ' + next + ' 層（魔物 Lv.' + Math.round(L) + (next % GAME.towerRules.bossEvery === 0 ? '・守塔者' : '') + '）</button>') :
@@ -17744,6 +17770,7 @@ function startRest() {
   if (st.skillBack) { const B = st.skillBack; delete st.skillBack; addLog('<span class="k-gold">招式等級改制：所有招式退回 Lv.1（Lv.1 的數值約等於舊版 Lv.4），升級花掉的銀兩 +' + fmt(B.silver) + '、精魄 +' + fmt(B.mats['精魄'] || 0) + '，各區材料也一起退回。柳區（Lv.' + GAME.mastery.needLv[2] + '）以後能升到 Lv.2。天御也改成集氣，倍率大幅提高。</span>'); setTimeout(() => toast('招式升級的花費已全部退還'), 1600); }
   if (st.forgeNew) { delete st.forgeNew; addLog('<span class="k-gold">部位強化改版：武器每次 +22 攻擊、衣甲每次 +80 血量（護腕、佩飾原本的攻擊，頭冠、靴履、佩飾原本的血量併過去，扣掉一點換成詞條）；護腕、頭冠、靴履、佩飾改成每次隨機骰一條詞條，已經照你目前的強化次數補骰好了。</span>'); }
   if (st.rankMig) { const B = st.rankMig; delete st.rankMig; addLog('<span class="k-gold">位階改制：' + (B.meritBack ? '過去通過天陰塔樓層的功績一次補發 +' + fmt(B.meritBack) + '；' : '') + '位階照累積功績換算，目前' + B.name + (B.bonus ? '（攻擊、血量、防禦加成 +' + (B.bonus * 100).toFixed(1) + '%）' : '（尚無加成）') + '，不降階。之後升品要功績與任一座天陰塔最高層都夠。</span>'); }
+  if (st.towerReset) { const B = st.towerReset; delete st.towerReset; addLog('<span class="k-gold">天陰塔全部歸零重爬：' + GAME.towers.map(T => T.name + ' ' + (B.best[T.id] || 0) + ' 層').join('、') + '，最高層與首通紀錄都歸零，從第 1 層重新爬，首通功績與獎勵照首通再領。位階不降階，目前' + B.name + (B.bonus ? '（攻擊、血量、防禦加成 +' + (B.bonus * 100).toFixed(1) + '%）' : '（尚無加成）') + '；已領蓮子與屬性點保留，重爬到同一 50 層不重複給蓮子。之後升品照舊要功績與任一座天陰塔最高層都夠。</span>'); setTimeout(() => toast('天陰塔已歸零重爬，位階不降階'), 1200); }
   if (st.rankBack) { const B = st.rankBack; delete st.rankBack; addLog('<span class="k-gold">位階重排：功績改成只算事蹟（主線、第一次擊倒的精英首領、探索完的地方、圖鑑、懸賞、守塔者），照你的紀錄重算是 ' + fmt(B.to) + '，目前' + B.name + '。' + (B.exam ? '功績已經夠升白銀，到城鎮的「委託」接下晉階考核。' : '') + '</span>'); }
   if (st.lvBack) { const B = st.lvBack; delete st.lvBack; addLog('<span class="k-gold">等級重新換算：累積的經驗一點都沒少，Lv.' + B.from + ' 換算成 Lv.' + B.to + '（新的 1 級約等於原本的 2 級多，魔物、地圖的等級也一起換算）。' + (B.pts ? '加點已經照星數重新分配，每把武器都可以免費重新分配一次。' : '') + '</span>'); setTimeout(() => toast('等級換算：Lv.' + B.from + ' → Lv.' + B.to), 1400); }
   if (st.ptsReset) { delete st.ptsReset; addLog('<span class="k-gold">加點改成每點 +1：原本加過點的武器已照星數比例重新分配，每把武器都可以免費重新分配一次。</span>'); }
