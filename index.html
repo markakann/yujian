@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.8.6</title>
+<title>天星界・御劍者 v1.8.7</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.6', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.7', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -9957,6 +9957,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
 <script src="art-2.js"></script>
 <script src="art-3.js"></script>
 <script src="art-4.js"></script>
+<script src="art-5.js"></script>
 <script>
 /* ===== 畫面 ===== */
 /* 拆檔（v1.5.0 推送修正）：github push-files 只支援 UTF-8 文字，二進位 img/ 推不了；
@@ -13514,6 +13515,10 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.8.7', d: '2026-12-30', items: [
+    '玩家人物改 5 頭身：20 種武器的人物全部重繪，頭身比例與城鎮 NPC 一致，不再比 NPC 瘦長；皇的人物本體也放大到同比例',
+    '人物顯示高度與 NPC 相同，行走與攻擊動作照舊',
+  ] },
   { v: '1.8.6', d: '2026-12-30', items: [
     '位階也重置：御劍者位階跟天陰塔一起歸零重新計算，不再保留重置前的品階與加成；照目前功績與塔層算目前品階（塔歸零時，功績夠也先到黑鐵上品）',
     '功績保留不扣，白銀考核要重新接、重新考；天陰塔爬回來、考核通過，就照功績與任一座塔最高層重新升品',
