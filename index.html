@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.9.3</title>
+<title>天星界・御劍者 v1.9.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.3', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.4', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -6788,7 +6788,7 @@ function castActive(st, rt, r) {
   if (r.varDef && r.varDef.castShield) { rt.shield = Math.max(rt.shield, shieldOf(d, r.varDef.castShield)); fx.push('變招・' + r.varDef.name + ' 護盾 ' + Math.round(rt.shield)); } // v0.46 守式施放護盾（進戰鬥紀錄看得到）
   if (r.varDef && r.varDef.castHeal) { const b4 = st.hp; healHp(st, rt, d.maxHp * r.varDef.castHeal * (1 + d.heal)); const got = Math.round(st.hp - b4); if (got > 0) fx.push('變招・' + r.varDef.name + ' 回復 ' + got); } // v0.46 守式施放回復
   if (s.brew) { const br = d.triggers.find(x => x.s.on === 'brew'); if (br) { rt.pills = Math.min(br.s.max, (rt.pills || 0) + s.brew); fx.push('煉成一顆丹'); } } // 爐火純青
-  emit(rt, { t: 'cast', name: s.name, total, hits: hitCount, crits, kind, fx, dmg: !!r.dmg, aoe: !!(s.aoe || s.split || s.chain) && targets.length > 1, fxKind: s.fxKind, fxColor: s.fxColor, sfx: s.sfx, heal: !!r.heal, shield: !!r.shield, slow: !!r.slow, vuln: !!r.vuln, dot: !!r.dot }); // v0.96.1 特效類型/流派色；v1.6.5 每招專屬音效參數
+  emit(rt, { t: 'cast', name: s.name, total, hits: hitCount, crits, kind, fx, dmg: !!r.dmg, aoe: !!(s.aoe || s.split || s.chain) && targets.length > 1, fxKind: s.fxKind, fxColor: s.fxColor, fxTier: s.tier, sfx: s.sfx, heal: !!r.heal, shield: !!r.shield, slow: !!r.slow, vuln: !!r.vuln, dot: !!r.dot }); // v0.96.1 特效類型/流派色；v1.6.5 每招專屬音效參數
   gainMastery(st, rt, r.i);
 }
 
@@ -11815,15 +11815,69 @@ function mobShatter(e) {
 }
 
 /* ----- 特效 ----- */
-function fxAdd(f) { f.t = 0; SC.fx.push(f); if (SC.fx.length > 420) SC.fx.splice(0, SC.fx.length - 420); }
-function burst(x0, y0, c, n = 8, sp = 30, life = .45, up = 0) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (.4 + Math.random() * .8); fxAdd({ k: 'p', x: x0, y: y0, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - up, c, life: life * (.6 + Math.random() * .6), g: up ? -10 : 30 }); } }
+function fxAdd(f) { if (f.t == null) f.t = 0; SC.fx.push(f); if (SC.fx.length > 420) SC.fx.splice(0, SC.fx.length - 420); } // t 給負值＝延遲登場（華麗特效的第二波）
+function burst(x0, y0, c, n = 8, sp = 30, life = .45, up = 0, sz = 1) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (.4 + Math.random() * .8); fxAdd({ k: 'p', x: x0, y: y0, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - up, c, life: life * (.6 + Math.random() * .6), g: up ? -10 : 30, sz: Math.random() < .35 ? sz : 1 }); } }
+/* v1.9.4 新增技能（流派/秘傳）華麗特效（美加要求）：腳下旋轉法陣＋環繞光點＋放射光線＋延遲第二波，
+   類型定形狀、流派定顏色（鋒紅守藍疾綠、秘傳紫＋金），秘傳比流派再大一圈。粒子總量有上限（SC.fx 420），
+   法陣/光線都是單一 fx 逐點畫、不新增粒子物件，避免卡頓。 */
+function castGrand(P, fc, fk, tier) {
+  const sec = tier >= 2, c2 = sec ? '#f2d58a' : tint(fc, 1.45), S = sec ? 1.3 : 1;
+  const glyph = (r, life) => fxAdd({ k: 'glyph', x: P.x, y: P.y - 1, r: r * S, c: fc, c2, life, spin: sec ? 2.6 : 1.9 });
+  const spiral = (r, life, up) => fxAdd({ k: 'spiral', x: P.x, y: P.y - 4, r: r * S, c: fc, c2, n: sec ? 18 : 13, life, up });
+  const streak = (x0, y0, r, life) => fxAdd({ k: 'streak', x: x0, y: y0, r: r * S, c: fc, c2, n: sec ? 16 : 12, life });
+  const ring2 = (r1, life, delay, c) => fxAdd({ k: 'ring', x: P.x, y: P.y - 4, r0: 3, r1: r1 * S, c: c || fc, life, t: -delay });
+  if (fk === 'aoe') {
+    glyph(34, .85); spiral(30, .8, 10); streak(P.x, P.y - 10, 46, .5);
+    ring2(64, .6, .08); ring2(48, .55, .18, c2); if (sec) ring2(80, .7, .3);
+    burst(P.x, P.y - 8, fc, sec ? 34 : 24, 56, .6, 0, 2); burst(P.x, P.y - 8, c2, sec ? 18 : 12, 40, .7, 14, 2);
+  } else if (fk === 'shield') {
+    glyph(24, 1); spiral(17, 1, 16);
+    fxAdd({ k: 'ring', x: P.x, y: P.y - 12, r0: 19 * S, r1: 23 * S, c: c2, life: .9, t: -.15 });
+    burst(P.x, P.y - 12, fc, sec ? 22 : 15, 20, .9, 26, 2); burst(P.x, P.y - 6, c2, 10, 14, 1, 30, 2);
+  } else if (fk === 'slow') {
+    glyph(32, .95); spiral(28, .95, -6); ring2(56, .7, .12); ring2(42, .65, .26, c2);
+    for (let i = 0; i < (sec ? 26 : 18); i++) fxAdd({ k: 'p', x: P.x + (Math.random() - .5) * 86 * S, y: P.y - 34 + Math.random() * 12, vx: (Math.random() - .5) * 6, vy: 9 + Math.random() * 8, c: i % 3 ? fc : c2, life: .9, g: 2, sz: 2, t: -Math.random() * .25 });
+  } else if (fk === 'crit') {
+    const cx = P.x + P.face * 17, cy = P.y - 14;
+    glyph(20, .6); streak(cx, cy, 30, .42);
+    for (let i = 0; i < 3; i++) fxAdd({ k: 'slash', x: cx, y: cy + (i - 1) * 5, a: P.face > 0 ? 0 : Math.PI, r: (15 + i * 3) * S, c: i === 1 ? c2 : fc, life: .34, w: 2, t: -i * .07 });
+    burst(cx, cy, fc, sec ? 26 : 18, 62, .5, 0, 2); burst(cx, cy, '#ffd86a', 12, 46, .55, 0, 2);
+  } else {
+    const cx = P.x + P.face * 16, cy = P.y - 13;
+    glyph(19, .65); spiral(15, .65, 12); streak(cx, cy, 24, .4);
+    fxAdd({ k: 'slash', x: cx, y: cy, a: P.face > 0 ? 0 : Math.PI, r: 14 * S, c: fc, life: .3, w: 2 });
+    fxAdd({ k: 'slash', x: cx, y: cy, a: P.face > 0 ? 0 : Math.PI, r: 18 * S, c: c2, life: .36, w: 2, t: -.09 });
+    burst(cx, cy, fc, sec ? 24 : 16, 44, .5, 0, 2); burst(cx, cy, c2, 10, 32, .6, 10, 2);
+  }
+  if (sec) { fxAdd({ k: 'beam', x: P.x, y: P.y, c: fc, life: .7 }); lightAdd(P.x, P.y - 14, 96, fc, .6); }
+}
 function drawFx(x, cam, t) {
   for (const f of SC.fx) {
+    if (f.t < 0) continue; // 延遲登場
     const k = f.t / f.life;
     if (f.k === 'cf') { const px = f.x + f.vx * f.t, py = f.y + f.vy * f.t + 70 * f.t * f.t * .5; x.globalAlpha = k > .75 ? (1 - k) * 4 : 1; const flip = ((f.t * 12 + f.ph) | 0) & 1; R(x, Math.round(px - cam.x), Math.round(py - cam.y), flip ? 2 : 1, flip ? 1 : 2, f.c); }
     else if (f.k === 'bit') { const px = f.x + f.vx * f.t, py = f.y + f.vy * f.t + 12 * f.t * f.t; x.globalAlpha = k < .6 ? 1 : (1 - k) / .4; R(x, snapQ(px - cam.x), snapQ(py - cam.y), f.sz, f.sz, f.c); }
-    else if (f.k === 'p') { const px = f.x + f.vx * f.t, py = f.y + f.vy * f.t + f.g * f.t * f.t * .5; x.globalAlpha = 1 - k * .7; R(x, Math.round(px - cam.x), Math.round(py - cam.y), 1, 1, f.c); }
-    else if (f.k === 'slash') { const n = 9, r0 = f.r; x.globalAlpha = 1 - k; for (let i = 0; i < n; i++) { const a = f.a - .9 + i / (n - 1) * 1.8 * Math.min(1, k * 3); const px = Math.round(f.x + Math.cos(a) * r0 - cam.x), py = Math.round(f.y + Math.sin(a) * r0 * .8 - cam.y); R(x, px, py, 2, 1, i > n - 3 ? '#ffffff' : f.c); } }
+    else if (f.k === 'p') { const px = f.x + f.vx * f.t, py = f.y + f.vy * f.t + f.g * f.t * f.t * .5; x.globalAlpha = 1 - k * .7; const sz = f.sz || 1; R(x, Math.round(px - cam.x), Math.round(py - cam.y), sz, sz, f.c); if (sz > 1) R(x, Math.round(px - cam.x), Math.round(py - cam.y), 1, 1, '#ffffff'); }
+    else if (f.k === 'slash') { const n = f.w ? 13 : 9, r0 = f.r; x.globalAlpha = 1 - k; for (let i = 0; i < n; i++) { const a = f.a - .9 + i / (n - 1) * 1.8 * Math.min(1, k * 3); const px = Math.round(f.x + Math.cos(a) * r0 - cam.x), py = Math.round(f.y + Math.sin(a) * r0 * .8 - cam.y); R(x, px, py, 2, f.w || 1, i > n - 3 ? '#ffffff' : f.c); if (f.w) R(x, Math.round(f.x + Math.cos(a) * (r0 - 3) - cam.x), Math.round(f.y + Math.sin(a) * (r0 - 3) * .8 - cam.y), 1, 1, '#ffffff'); } }
+    else if (f.k === 'glyph') { // 腳下旋轉法陣：外圈刻度＋內圈反轉＋中心菱形
+      const X = Math.round(f.x - cam.x), Y = Math.round(f.y - cam.y), rr = f.r * (.55 + .45 * Math.min(1, k * 2.2)), a0 = f.t * f.spin;
+      x.globalAlpha = (1 - k) * .95;
+      const n = Math.max(28, Math.round(rr * 1.4));
+      for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283; R(x, Math.round(X + Math.cos(a) * rr), Math.round(Y + Math.sin(a) * rr * .42), 1, 1, i % 4 ? f.c : f.c2); }
+      for (let i = 0; i < 12; i++) { const a = a0 + i / 12 * 6.283; for (let j = 0; j < 3; j++) R(x, Math.round(X + Math.cos(a) * (rr + 2 + j * 2)), Math.round(Y + Math.sin(a) * (rr + 2 + j * 2) * .42), 1, 1, f.c2); }
+      const ri = rr * .62;
+      for (let i = 0; i < n; i++) { const a = -a0 * 1.4 + i / n * 6.283; if (i % 2) continue; R(x, Math.round(X + Math.cos(a) * ri), Math.round(Y + Math.sin(a) * ri * .42), 1, 1, f.c2); }
+      const d = 3 + Math.sin(f.t * 10) * 1;
+      R(x, X - 1, Math.round(Y - d), 2, 2, '#ffffff'); R(x, X - Math.round(d), Y, 2, 1, f.c2); R(x, X + Math.round(d) - 1, Y, 2, 1, f.c2);
+    }
+    else if (f.k === 'spiral') { // 環繞上升光點
+      x.globalAlpha = 1 - k * .8;
+      for (let i = 0; i < f.n; i++) { const a = i / f.n * 6.283 + f.t * 5.2, rr = f.r * (1 - k * .35) * (0.75 + .25 * Math.sin(i * 2.7)); const px = Math.round(f.x + Math.cos(a) * rr - cam.x), py = Math.round(f.y + Math.sin(a) * rr * .42 - f.up * f.t - Math.sin(k * 3.14) * 8 - cam.y); R(x, px, py, 2, 2, i % 3 ? f.c : f.c2); R(x, px, py, 1, 1, '#ffffff'); }
+    }
+    else if (f.k === 'streak') { // 放射光線
+      x.globalAlpha = (1 - k) * .9;
+      for (let i = 0; i < f.n; i++) { const a = i / f.n * 6.283 + .4, r0 = f.r * (.25 + k * .55); for (let j = 0; j < 4; j++) { const rr = r0 + j * 3 * (1 - k * .5); R(x, Math.round(f.x + Math.cos(a) * rr - cam.x), Math.round(f.y + Math.sin(a) * rr * .62 - cam.y), j === 3 ? 2 : 1, 1, j > 1 ? f.c2 : f.c); } }
+    }
     else if (f.k === 'ring') { x.globalAlpha = 1 - k; ring(x, Math.round(f.x - cam.x), Math.round(f.y - cam.y), Math.round(f.r0 + (f.r1 - f.r0) * k), Math.round((f.r0 + (f.r1 - f.r0) * k) * .45), f.c); }
     else if (f.k === 'shot') {
       const kk = f.boom ? (k < .5 ? k * 2 : (1 - k) * 2) : k; // 寶輪：飛出去再飛回來
@@ -11896,6 +11950,7 @@ function lightList(cam, t) {
     else if (e.rank && !e.die) add(e.x, e.y - e.size * .4, e.rank === 'boss' ? 34 : 28, .55 * a, e.rank === 'boss' ? '#f2d58a' : '#ff8a7a', .14);
   }
   for (const f of SC.fx) {
+    if (f.t < 0) continue;
     const k = f.t / f.life;
     if (f.k === 'shot' && f.lx != null && GLOW_SHOT.has(f.s)) add(f.lx, f.ly, 16, .8, f.c || '#ffffff', .35);
     else if (f.k === 'pillar') add(f.x, f.y - 24, 60, 1 - k, f.c, .3);
@@ -12087,11 +12142,14 @@ function sceneEvent(e) {
       break;
     case 'miss': if (e.who === 'p') { if (ent) say(ent.x, ent.y - ent.size, '落空', '#a8a8b0', 11); } else say(P.x, P.y - 24, '落空', '#a8a8b0', 11); break;
     case 'dodge': say(P.x, P.y - 24, '閃避', '#9fd8ff', 12); if (ent) ent.lunge = .22; break;
-    case 'cast': { // v0.96.1 技能特效：類型定形狀、流派定顏色（鋒紅守藍疾綠、秘傳紫金、基礎金）
+    case 'cast': { // v0.96.1 技能特效：類型定形狀、流派定顏色（鋒紅守藍疾綠、秘傳紫金、基礎金）；v1.9.4 流派/秘傳華麗版
       const fc = e.fxColor || acc, fk = e.fxKind || (e.aoe ? 'aoe' : 'single');
-      say(P.x, P.y - 30, e.name, fc, 13, { life: 1.1, dx: 0, rise: 16, w: 700 });
-      P.atk = .25; lightAdd(P.x, P.y - 12, e.aoe ? 62 : 40, fc, .45);
-      if (fk === 'aoe') { fxAdd({ k: 'ring', x: P.x, y: P.y - 4, r0: 4, r1: 52, c: fc, life: .5 }); fxAdd({ k: 'ring', x: P.x, y: P.y - 4, r0: 2, r1: 36, c: '#ffffff', life: .38 }); burst(P.x, P.y - 8, fc, 12, 44, .45); }
+      const tier = e.fxTier === '秘傳' ? 2 : e.fxTier === '流派' ? 1 : 0;
+      say(P.x, P.y - 30, e.name, fc, tier === 2 ? 15 : tier === 1 ? 14 : 13, { life: 1.1, dx: 0, rise: 16, w: 700 });
+      P.atk = .25; lightAdd(P.x, P.y - 12, (e.aoe ? 62 : 40) * (tier === 2 ? 1.5 : tier === 1 ? 1.25 : 1), fc, .45);
+      if (tier) castGrand(P, fc, fk, tier);
+      if (tier) { /* 華麗版 castGrand 已畫 */ }
+      else if (fk === 'aoe') { fxAdd({ k: 'ring', x: P.x, y: P.y - 4, r0: 4, r1: 52, c: fc, life: .5 }); fxAdd({ k: 'ring', x: P.x, y: P.y - 4, r0: 2, r1: 36, c: '#ffffff', life: .38 }); burst(P.x, P.y - 8, fc, 12, 44, .45); }
       else if (fk === 'shield') { fxAdd({ k: 'ring', x: P.x, y: P.y - 12, r0: 16, r1: 19, c: fc, life: .8 }); fxAdd({ k: 'ring', x: P.x, y: P.y - 12, r0: 12, r1: 15, c: '#ffffff', life: .65 }); burst(P.x, P.y - 12, fc, 8, 16, .7, 18); }
       else if (fk === 'slow') { fxAdd({ k: 'ring', x: P.x, y: P.y - 4, r0: 6, r1: 46, c: fc, life: .65 }); for (let i = 0; i < 10; i++) fxAdd({ k: 'p', x: P.x + (Math.random() - .5) * 70, y: P.y - 26 + Math.random() * 10, vx: 0, vy: 7, c: fc, life: .8, g: 2 }); }
       else if (fk === 'crit') { burst(P.x + P.face * 14, P.y - 14, fc, 14, 52, .4); burst(P.x + P.face * 14, P.y - 14, '#ffd86a', 8, 38, .45); fxAdd({ k: 'slash', x: P.x + P.face * 16, y: P.y - 14, a: P.face > 0 ? 0 : Math.PI, r: 13, c: fc, life: .28 }); }
@@ -13518,6 +13576,10 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.4', d: '2026-12-30', items: [
+    '流派與秘傳技能特效華麗化：施放時腳下旋轉法陣、環繞光點、放射光線，招式打完還有一波餘光；顏色照流派分（鋒紅、守藍、疾綠），秘傳是紫金色、範圍更大',
+    '基礎招特效照舊；特效粒子有上限，連放不會卡頓',
+  ] },
   { v: '1.9.3', d: '2026-12-30', items: [
     '行囊「能穿的」講明：非武器部位所有武器都能穿，所以都在能穿的裡面；武器只列目前武器的',
     '一鍵分解不含的裝備逐件寫明原因（套裝保留、品質高於所選、上鎖等），一鍵分解按鈕上方也逐項列不含幾件；單件按「分解」照樣可以分解，珍品以上要再按一次確定',
