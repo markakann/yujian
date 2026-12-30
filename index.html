@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.8.7</title>
+<title>天星界・御劍者 v1.8.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.7', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.8', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -10692,6 +10692,7 @@ function applyCloud(c) {
   setCloudMeta({ seen: c.t, play: playOf(st) });
   $('#modal').classList.add('hidden');
   addLog('<span class="k-good">讀取雲端存檔：Lv.' + st.lv + '・' + wName(st.weapon) + '</span>');
+  migrationNotices(); // v1.8.8 雲端舊存檔觸發的重置通知當下就顯示（後面 save 會把消耗後的狀態存回去）
   const away = (Date.now() - st.lastSave) / 1000;
   if (away > 30) { const secs = Math.min(away, GAME.rules.offlineCapSec); st.stats.offlineSec += secs; const { sum } = simulate(st, secs, rt); for (const e of rt.events) handle(e); rt.events.length = 0; if (!weaponPickPending(st) && !introPending(st)) showReport(sum, away); } // v1.6.10 開頭未走完離線不打怪，戰報不跳（跳了也會被選武器/教學對話蓋掉）
   save(); renderAll(); toast('已讀取雲端存檔'); introFlowSoon();
@@ -12473,6 +12474,7 @@ function devSwap(o, msg) {
   st = o; st.lastSave = Date.now();
   viewChap = curChap(); cxChap = viewChap;
   rt = newRuntime(st); logs = []; resetArena(); pend = [0, 0, 0, 0, 0, 0, 0, 0]; selWeapon = null;
+  if (typeof migrationNotices === 'function') migrationNotices(); // v1.8.8 測試存檔觸發的重置通知當下顯示，不留到下次開遊戲
   if (typeof SC !== 'undefined') SC.key = ''; // v1.6.9 換存檔強制重建場景：新角色人物從邊緣走進來（同區也不沿用舊場景）
   devHudReset(); save(); devChrome(); renderAll(); if (typeof sceneWake === 'function') sceneWake();
   if (msg) { addLog('<span class="k-lv">' + msg + '</span>'); renderLog(); }
@@ -12490,6 +12492,7 @@ function devExit() {
   st = real || freshState();
   viewChap = curChap(); cxChap = viewChap;
   rt = newRuntime(st); logs = []; resetArena(); pend = [0, 0, 0, 0, 0, 0, 0, 0]; selWeapon = null; devHudReset();
+  if (typeof migrationNotices === 'function') migrationNotices(); // v1.8.8 回正式存檔若剛遷移重置，通知當下顯示
   if (typeof SC !== 'undefined') SC.key = ''; // v1.6.9 回正式存檔同樣重建場景
   $('#modal').classList.add('hidden');
   const away = real ? (Date.now() - st.lastSave) / 1000 : 0;
@@ -13515,6 +13518,10 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.8.8', d: '2026-12-30', items: [
+    '自查修正：天陰塔與位階重置的通知，改成真的進遊戲後才顯示；在開場畫面還沒點進去就關掉，通知不會被吃掉，下次開遊戲照樣逐項講明',
+    '匯入舊存檔碼、讀取雲端舊存檔觸發塔與位階重置時，通知當下就顯示，不再等到下次開遊戲才跳',
+  ] },
   { v: '1.8.7', d: '2026-12-30', items: [
     '玩家人物改 5 頭身：20 種武器的人物全部重繪，頭身比例與城鎮 NPC 一致，不再比 NPC 瘦長；皇的人物本體也放大到同比例',
     '人物顯示高度與 NPC 相同，行走與攻擊動作照舊',
@@ -17654,7 +17661,7 @@ document.addEventListener('click', ev => {
       swapCleanup(); // v1.6.10
       st = parseSave(o);
       setViewChap(curChap()); lastExportCode = '';
-      st.lastSave = Date.now(); rt = newRuntime(st); resetArena(); save();
+      st.lastSave = Date.now(); rt = newRuntime(st); resetArena(); migrationNotices(); save(); // v1.8.8 匯入舊存檔觸發的重置通知當下就顯示，不等下次開遊戲
       introFlowSoon(); toast('匯入完成：Lv.' + st.lv + '・' + wName(st.weapon) + '・' + zoneById(st.zone).place + '・' + zoneById(st.zone).name, 1, 3200);
     } catch (e) { toast('存檔碼無法讀取'); } break;
     case 'doReset':
@@ -17772,13 +17779,17 @@ async function start() {
   setTimeout(run, 60); // 先讓開場畫面畫出來
 }
 function startEnter(loaded, res) {
+  migrationNotices(); save(); // v1.8.8 改版通知等玩家真的進遊戲才顯示並消耗；在開場畫面關掉分頁不會把通知吃掉（startRest 的 save 會把待顯示通知留著）
   if (res && !weaponPickPending(st) && !introPending(st)) showReport(res.sum, res.away); // v1.6.10 開頭未走完不跳戰報（離線也沒打怪，跳了會被選武器/教學蓋掉）
   if (weaponPickPending(st) || (introPending(st) && st.intro.step === 0)) introFlowSoon(); // v1.7.0 開場畫面後重建天霖市場景，看見人物走進巡守司報到
   else if (!loaded || introPending(st)) introFlow(); // v0.34 新遊戲先走開局教學；教學中途離開的，回來接著走
   else petGiftNotice(res ? 900 : 0); // v0.56 老存檔新手靈契玉通知明細（只跳一次）
   if (cloud.ok && cloudMeta().on) cloudBoot();
 }
-function startRest() {
+/* v1.8.8 改版遷移通知（天陰塔/位階重置等）：顯示當下才從存檔消耗。
+   開機路徑在 startEnter（點進遊戲後）呼叫；匯入存檔碼、讀雲端、測試模式換存檔也立刻呼叫，
+   不再等到下次開遊戲才跳、或在開場畫面還沒進去就被 save 吃掉。 */
+function migrationNotices() {
   if (st.yuxinBack) { const B = st.yuxinBack; delete st.yuxinBack; addLog('<span class="k-gold">御心改成「部位強化」和「命格」：練過的御心全部退還，銀兩 +' + fmt(B.silver) + '、精魄 +' + fmt(B.mats['精魄'] || 0) + '，突破材料也一起退回。到「裝備」→「強化」重新分配。</span>'); setTimeout(() => toast('御心的花費已全部退還'), 1200); }
   if (st.skillBack) { const B = st.skillBack; delete st.skillBack; addLog('<span class="k-gold">招式等級改制：所有招式退回 Lv.1（Lv.1 的數值約等於舊版 Lv.4），升級花掉的銀兩 +' + fmt(B.silver) + '、精魄 +' + fmt(B.mats['精魄'] || 0) + '，各區材料也一起退回。柳區（Lv.' + GAME.mastery.needLv[2] + '）以後能升到 Lv.2。天御也改成集氣，倍率大幅提高。</span>'); setTimeout(() => toast('招式升級的花費已全部退還'), 1600); }
   if (st.forgeNew) { delete st.forgeNew; addLog('<span class="k-gold">部位強化改版：武器每次 +22 攻擊、衣甲每次 +80 血量（護腕、佩飾原本的攻擊，頭冠、靴履、佩飾原本的血量併過去，扣掉一點換成詞條）；護腕、頭冠、靴履、佩飾改成每次隨機骰一條詞條，已經照你目前的強化次數補骰好了。</span>'); }
@@ -17787,6 +17798,8 @@ function startRest() {
   if (st.rankBack) { const B = st.rankBack; delete st.rankBack; addLog('<span class="k-gold">位階重排：功績改成只算事蹟（主線、第一次擊倒的精英首領、探索完的地方、圖鑑、懸賞、守塔者），照你的紀錄重算是 ' + fmt(B.to) + '，目前' + B.name + '。' + (B.exam ? '功績已經夠升白銀，到城鎮的「委託」接下晉階考核。' : '') + '</span>'); }
   if (st.lvBack) { const B = st.lvBack; delete st.lvBack; addLog('<span class="k-gold">等級重新換算：累積的經驗一點都沒少，Lv.' + B.from + ' 換算成 Lv.' + B.to + '（新的 1 級約等於原本的 2 級多，魔物、地圖的等級也一起換算）。' + (B.pts ? '加點已經照星數重新分配，每把武器都可以免費重新分配一次。' : '') + '</span>'); setTimeout(() => toast('等級換算：Lv.' + B.from + ' → Lv.' + B.to), 1400); }
   if (st.ptsReset) { delete st.ptsReset; addLog('<span class="k-gold">加點改成每點 +1：原本加過點的武器已照星數比例重新分配，每把武器都可以免費重新分配一次。</span>'); }
+}
+function startRest() {
   devHudReset(); devChrome(); changelogBadge();
   if (DEV.on) addLog('<span class="k-lv">測試模式中：這份存檔不會同步雲端</span>');
   save(); sceneApply(); renderAll();
