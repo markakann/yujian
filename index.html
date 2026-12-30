@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.8.9</title>
+<title>天星界・御劍者 v1.9.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.9', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.0', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -13518,6 +13518,10 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.0', d: '2026-12-30', items: [
+    '玩家人物比例統一：20 種武器的人物逐隻量測頭身比，全部重繪成恰好 5 頭身，與城鎮 NPC 同比例；原本太 Q 的（慧、玉、星、仙、聖等）頭縮小、身腿拉長，原本太修長的也拉回 5 頭身',
+    '臉部保持明亮清楚，行走與攻擊動作、顯示高度照舊',
+  ] },
   { v: '1.8.9', d: '2026-12-30', items: [
     '玩家人物臉部修復：20 種武器的人物臉不再黑掉，臉部膚色與五官清楚可見，與城鎮 NPC 同樣明亮；5 頭身比例、行走與攻擊動作照舊',
   ] },
