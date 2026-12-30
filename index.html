@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.9.4</title>
+<title>天星界・御劍者 v1.9.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.4', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.5', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -2660,7 +2660,7 @@ GAME.rareBooks = { perDay: 3, sundayExtra: 1, prices: [600000, 900000, 1300000, 
       s.sfx = { id: idx, kind: s.fxKind, tier: s.tier, weapon: GAME.weapons[w].item, // v1.6.7 流派/秘傳照對應武器模擬音色（琴弦/扇風/劍鳴…）
         school: s.rare != null ? ['鋒', '守', '疾', '全'][s.rare] : s.school ? ['鋒', '守', '疾'][schools.indexOf(s.school) % 3] : '基礎',
         pitch, wave: ['sine', 'triangle', 'square', 'sawtooth'][wave], rhythm,
-        base: Math.round(196 * Math.pow(2, pitch / 24) * 100) / 100,
+        base: Math.round(196 * Math.pow(2, s.tier === '基礎' ? pitch / 24 : Math.round(pitch / 2) / 12) * 100) / 100, // v1.9.5 流派／秘傳主音改十二平均律（24 等分有一半落在四分之一音，跟鈴聲疊在一起走音）；基礎招不動
         notes, gap: [0.045, 0.07, 0.095][rhythm], filter: 900 + (h % 2400), sweep: [-0.5, 0, 0.5][Math.floor(h / 4096) % 3] };
       s.sfx.sig = [pitch, wave, rhythm, notes.join('.'), s.sfx.gap, s.sfx.filter, s.sfx.sweep].join('|'); });
   });
@@ -2722,6 +2722,47 @@ GAME.lateSkillDmg = { 18: 1.5, 46: 2.4, 76: 2.1, 100: 2.2, 112: 3.2, 124: 2.6, 1
     const m = GAME.lateSkillDmg[s.lv]; if (!m) continue;
     s.lateMul = m;
     for (const key of ['dmg', 'dot']) if (Array.isArray(s[key])) s[key] = s[key].map(v => +(v * m).toFixed(3));
+  }
+})();
+
+/* v1.9.5 第一招與後面招式的傷害移轉（阿布：慧的第一招才兩等，傷害已經遠高後面才學會的招；選「甲：第一招變弱，總傷害不變」）
+   實測（只裝那一招、不爆擊、必中、氣力無限，打 3 隻與 1 隻各 80 秒，每秒傷害取兩者平均）：第一招每秒傷害是後面多數招的 1.3～5 倍。
+   做法：第一招（含 Lv.1）傷害係數乘 first；後面的傷害主動招拉到「第一招新值 ×（1＋0.3×學習等級÷136）」以上
+   （帶護盾、緩速、減傷、回復、易傷、破防的招目標打八折），只往上拉、不往下壓，單招最多 ×3；要特定條件才放的招（例如低血、目標中毒）不動。
+   first 照「裝滿 5 招的招式欄（Lv.76 以前的招／含秘傳）總傷害（含普攻）不變」反推，再照同一角色換招前後實測校正一輪。
+   結果（19 把平均，聖的第一招不打傷害不動）：裝滿 5 招總傷害約 ±0（各把 -8%～+7%）；第一章只有第一招時約 -16%（慧 -31%）；只裝 3 招基礎招時約 -6%（慧 -18%）。
+   Lv.46 以後的純傷害招都比第一招強；Lv.12～21 的招約第一招的八成以上；帶護盾、緩速等輔助的招約七到八成。
+   數值寫在下表（招式名 → 傷害係數倍率），dmg／strike／counter／dot／carryPoison／bite 一起乘，效果值、冷卻、耗氣不動。 */
+GAME.skillRebal = {
+  '萬': { first: 0.7, '裂甲穿心': 1.12, '立戟分風': 1.49, '破陣一戟': 1.16, '橫戟鎮岳': 1.55, '岳鎮淵渟': 1.14 },
+  '天': { first: 0.63, '周天': 1.9, '牽星落斗': 1.19, '星幕垂天': 1.51, '天隕星沉': 1.19, '星河倒瀉': 1.33, '日月同輝': 1.19, '虛空裂星': 1.19 },
+  '皇': { first: 0.76, '挑影浮空': 1.6, '回馬一槍': 1.51, '盤龍守勢': 1.56 },
+  '必': { first: 0.71, '盾後藏鋒': 1.34, '鐵壁橫陳': 1.1 },
+  '暗': { first: 0.71, '封印': 1.18, '無火焚頁': 1.61, '焚頁成灰': 1.13, '封印結界': 1.93, '幻頁千影': 1.13, '封天印地': 1.11 },
+  '武': { first: 0.71 },
+  '術': { first: 0.54, '春雷驚蟄': 1.34, '春霖普降': 1.32, '春風化雨': 1.03 },
+  '神': { first: 0.91, '氣沉丹田': 1.27, '金鐘罩體': 1.57, '裂天崩拳': 1.08, '金剛不壞': 1.1, '追風連拳': 1.08, '無極拳意': 1.08 },
+  '霸': { first: 0.67, '橫江斷浪': 1.47, '千鈞壓頂': 1.75, '擎天一柱': 1.48, '橫天一棍': 1.03, '柱天一棍': 1.03, '借力千斤': 1.03, '無敵棍法': 1.03 },
+  '銀': { first: 0.74, '斷天一劍': 1.06, '明鏡劍圍': 1.06, '御劍飛仙': 1.06, '無鋒重劍': 1.06 },
+  '弓': { first: 0.62, '一箭雙鵰': 1.35, '伏地狙擊': 1.34, '射落九日': 1.06, '驚弦裂空': 1.06, '連珠九箭': 1.06, '無影絕箭': 1.06 },
+  '玉': { first: 0.67, '珠聯璧合': 1.05, '金聲玉振': 1.41, '溫玉護身': 1.04, '碎星玉爆': 1.01, '溫潤如玉': 1.01, '珠簾捲雨': 1.01, '無瑕白璧': 1.01 },
+  '慧': { first: 0.51, '羽扇綸巾': 1.77, '狂風捲地': 1.66, '迷陣重重': 2.08, '借勢打勢': 1.37, '力挽狂瀾': 1.38, '清風徐來': 1.39, '迷魂扇影': 1.38, '借天一扇': 1.38 },
+  '降': { first: 0.5, '金蟬脫殼': 1.17, '奪命一刺': 1.1, '夜行無蹤': 1.1, '千刃連環': 1.1, '無痕絕刺': 1.1 },
+  '閃': { first: 0.46, '蠱王附體': 1.46 },
+  '星': { first: 0.61, '飛輪追月': 1.41, '星羅棋布': 3.0, '星環護體': 1.48, '流星趕月訣': 1.08, '星旋九轉': 1.08, '破空飛輪': 1.08, '星雨紛飛': 1.08, '回天之輪': 1.08 },
+  '誅': { first: 0.62, '風捲殘雲': 1.59, '斬草除根': 1.36, '雙劍守勢': 1.11 },
+  '闇': { first: 0.4, '爐火純青': 2.05, '烈火焚天': 1.18, '金丹護體': 1.63, '焚丹烈焰': 1.02, '九轉金丹': 1.13, '煙霞滿爐': 1.02, '太極丹爐': 1.02 },
+  '仙': { first: 0.7, '斷弦': 1.36, '餘音繞樑': 1.52, '斷絃絕響': 1.1, '清心普善': 1.89, '餘音繞樑訣': 1.22, '天外絕絃': 1.38, '清徽泛音': 1.36 }
+};
+(function () {
+  const KEYS = ['dmg', 'strike', 'counter', 'dot', 'carryPoison', 'bite'];
+  for (const w in GAME.skillRebal) {
+    const T = GAME.skillRebal[w], L = GAME.skills[w] || [], first = L.find(s => s.type === 'active');
+    for (const s of L) {
+      const m = s === first ? T.first : T[s.name]; if (!m || m === 1) continue;
+      s.rebalMul = m;
+      for (const k of KEYS) if (Array.isArray(s[k])) s[k] = s[k].map(v => +(v * m).toFixed(3)); else if (typeof s[k] === 'number') s[k] = +(s[k] * m).toFixed(3);
+    }
   }
 })();
 
@@ -3705,7 +3746,19 @@ GAME.variantFx = {
   ]
 };
 // 某把武器的專屬變招定義（idx 0 鋒式／1 守式）；沒有定義時回通用名（不應發生，20 把齊全）
-function variantOf(w, idx) { const v = GAME.variantFx[w]; return (v && v[idx]) || { name: idx === 1 ? '守式' : '鋒式', desc: '', dmgX: 1, fxX: 1 }; }
+function variantOf(w, idx, s) {
+  const v = GAME.variantFx[w], base = (v && v[idx]) || { name: idx === 1 ? '守式' : '鋒式', desc: '', dmgX: 1, fxX: 1 };
+  // v1.9.5 不打傷害的主動招：鋒式的傷害係數、條件加成都用不到（原本比守式全面吃虧），改成效果照鋒式倍率＋冷卻 -10%；被動／觸發招只有守式（varShouOnly）
+  if (idx === 0 && s && s.type === 'active' && varNoDmg(w, s)) return { name: base.name, desc: '這招不打傷害，鋒式改成效果 ×' + (base.fxX || 1) + '、冷卻 -10%', dmgX: 1, fxX: base.fxX || 1, cdX: 0.9, noDmg: true };
+  return base;
+}
+// v1.9.5 不打傷害、鋒式專項係數（keyX）也碰不到的招（清單同 COEF_KEYS；這裡寫死避免載入順序問題）
+function varNoDmg(w, s) {
+  if (!s || ['dmg', 'strike', 'counter', 'dot', 'carryPoison', 'bite'].some(k => s[k])) return false;
+  const v = GAME.variantFx[w], kx = v && v[0] && v[0].keyX;
+  return !(kx && Object.keys(kx).some(k => s[k] != null));
+}
+function varShouOnly(w, s) { return !!s && s.type !== 'active' && varNoDmg(w, s); }
 
 /* ---------- 招式書：第一招入門就會，其他招式都要讀招式書；天御要讀天御書（v0.92 學招的書改叫招式書，跟升級用的技能書分開） ----------
    v0.21：每個國家的書肆賣的書不一樣（招式的 land，沒寫就是天霖國）；價錢照學會等級 */
@@ -6045,6 +6098,7 @@ function migrate(st) {
   }
   if (!st.gems) st.gems = {}; if (!st.gemSlot) st.gemSlot = {}; if (!st.resonance) st.resonance = {}; // v0.36 老存檔補欄位（已有強化詞條原樣保留）
   if (!st.skillVar) st.skillVar = {}; // v0.37 變招欄位（冪等補齊）
+  for (const w in st.skillVar) (st.skillVar[w] || []).forEach((v, i) => { if (v === 0 && varShouOnly(w, (GAME.skills[w] || [])[i])) st.skillVar[w][i] = 1; }); // v1.9.5 不打傷害的被動／觸發招只有守式，選過鋒式的改成守式
   if (!st.hiddenClaimed) st.hiddenClaimed = {}; // v0.38 隱藏地點：老存檔依既有探索度直接現形可領，不重刷
   if (!st.secret) st.secret = newSecret(false);
   // v0.40 裝備階級：老裝備照等級給等值階級（不貶值），身上與行囊都補
@@ -6261,9 +6315,11 @@ function resolveSkill(d, sw, s, i, ml, varIdx) {
   if (s.dotType) r.dotAtk = s.dotType === '魔' ? d.matk : d.patk; // 放蠱：一針物理，之後的毒是魔法
   const kx = s.type ? (d.skX || 1) : 1;
   // v0.46 專屬變招：照這把武器的鋒式／守式定義放大（d.w 是目前武器；舊存檔的鋒／守直接對應）
-  const vd = ml >= 3 && (varIdx === 0 || varIdx === 1) ? variantOf(d.w, varIdx) : null;
+  if (varIdx === 0 && varShouOnly(d.w, s)) varIdx = 1; // v1.9.5 不打傷害的被動／觸發招只有守式（舊存檔選過鋒式也照守式算）
+  const vd = ml >= 3 && (varIdx === 0 || varIdx === 1) ? variantOf(d.w, varIdx, s) : null;
   const vx = vd ? (vd.dmgX || 1) : 1, fx = vd ? (vd.fxX || 1) : 1;
   r.varIdx = ml >= 3 ? varIdx : null; r.varDef = vd; r.varName = vd ? vd.name : null;
+  if (vd && vd.cdX) r.cdX = vd.cdX; // v1.9.5 不打傷害主動招的鋒式：冷卻 -10%（連攜冷卻在 derive 再乘）
   for (const k of COEF_KEYS) if (s[k]) r[k] = lerp(s[k], GAME.mastery.base) * dx * kx * vx;
   for (const k of SCALE_KEYS) if (s[k]) r[k] = lerp(s[k], t) * sf * fx;
   for (const k of PLAIN_KEYS) if (s[k]) r[k] = lerp(s[k], t);
@@ -6411,6 +6467,7 @@ function upgradeSkill(st, rt, w, i, choice) {
   if (!s || !skillKnown(st, w, i) || st.lv < skillUpLv(st, w, i)) return false; // v0.94.2 已學會可照常升級
   if ((st.main && st.main.ch || 0) < skillUpCh(st, w, i)) return false; // v0.37 Lv.3 要進第六章（陰區）
   const ml = masteryOf(st, w, i)[0];
+  if (ml + 1 === 3 && varShouOnly(w, s)) choice = 1; // v1.9.5 不打傷害的被動／觸發招只有守式
   if (ml + 1 === 3 && choice !== 0 && choice !== 1) return false; // 升 Lv.3 必須選變招（0 鋒／1 守）
   const c = skillUpCost(st, w, i); if (!c || !canAfford(st, c)) return false;
   st.silver -= c.silver; for (const k in c.mats) st.mats[k] -= c.mats[k];
@@ -6594,7 +6651,7 @@ function switchSet(st, rt, w, k) {
   if (!st.skillCfg[w]) st.skillCfg[w] = {};
   (GAME.skills[w] || []).forEach((s, i) => { if (s.type === 'active') st.skillCfg[w][i] = Object.assign({}, skillCfg(st, w, i), { on: next.includes(i) }); });
   S.cur = k;
-  if (rt && rt.d && w === st.weapon) for (const r of rt.d.actives) if (next.includes(r.i) && !prev.includes(r.i)) rt.cds[r.i] = Math.max(rt.cds[r.i] || 0, r.s.cd * (1 - (rt.d.cdr || 0)));
+  if (rt && rt.d && w === st.weapon) for (const r of rt.d.actives) if (next.includes(r.i) && !prev.includes(r.i)) rt.cds[r.i] = Math.max(rt.cds[r.i] || 0, r.s.cd * (1 - (rt.d.cdr || 0)) * (r.cdX || 1));
   return true;
 }
 function addSet(st, w) {
@@ -13007,7 +13064,9 @@ function weaponSkillMotif(c, o, t, e, v) {
   const gap = p.gap * schoolGap, n = p.kind === 'passive' ? 3 : 4;
   for (let i = 0; i < n; i++) {
     const f = p.base * Math.pow(2, p.notes[i] / 12);
-    weaponGesture(c, o, t + i * gap, fam, f, p, i, v * (1 - i * 0.13));
+    weaponGesture(c, o, t + i * gap, fam, f, p, i, v * (1 - i * 0.13) * 0.6);
+    // v1.9.5 新招聽起來幾乎只剩「沙沙」聲：每個音補一個柔和的三角波主音，旋律聽得出來（武器音色收到六成）
+    sTone(c, o, t + i * gap, { type: 'triangle', f, a: 0.004, d: 0.14 + i * 0.03, v: 0.32 * v * (1 - i * 0.13) });
   }
 }
 function skillMotifBasic(c, o, t, e, v) {
@@ -13031,23 +13090,25 @@ function skillMotif(c, o, t, e, v) {
 function skillTypeLayer(c, o, t, e, v) {
   const kind = (e.sfx && e.sfx.kind) || e.fxKind || (e.aoe ? 'aoe' : 'single');
   if (kind === 'aoe' || e.aoe) { sTone(c, o, t, { f: 88, f2: 40, d: 0.34, v: 0.5 * v }); sNz(c, o, t + 0.02, { ft: 'lowpass', f: 280, f2: 1900, a: 0.04, d: 0.32, v: 0.3 * v }); }
-  else if (kind === 'shield' || e.shield) { sBell(c, o, t, PN.G5, 0.7, 0.14 * v); sTone(c, o, t, { f: 220, f2: 440, a: 0.04, d: 0.3, v: 0.12 * v }); }
+  else if (kind === 'shield' || e.shield) { sBell(c, o, t, sfxRootOr(e, 3, PN.G5), 0.7, 0.14 * v); sTone(c, o, t, { f: 220, f2: 440, a: 0.04, d: 0.3, v: 0.12 * v }); }
   else if (kind === 'slow' || e.slow) { sTone(c, o, t, { type: 'triangle', f: 880, f2: 330, a: 0.01, d: 0.34, v: 0.14 * v }); sNz(c, o, t, { ft: 'bandpass', f: 2600, f2: 700, q: 3, a: 0.01, d: 0.3, v: 0.16 * v }); }
   else if (kind === 'crit') { sNz(c, o, t, { ft: 'highpass', f: 4200, d: 0.04, v: 0.2 * v }); sTone(c, o, t, { type: 'square', f: 1500, f2: 620, d: 0.09, v: 0.045 * v }); sTone(c, o, t, { f: 115, f2: 46, d: 0.24, v: 0.3 * v }); }
-  else if (kind === 'passive') { sBell(c, o, t, PN.C6, 0.5, 0.07 * v); }
+  else if (kind === 'passive') { sBell(c, o, t, sfxRootOr(e, 2, PN.C6), 0.5, 0.07 * v); }
   else { sNz(c, o, t, { ft: 'bandpass', f: 1800, f2: 5200, q: 1.4, d: 0.09, v: 0.22 * v }); sTone(c, o, t + 0.02, { f: 300, f2: 140, d: 0.1, v: 0.16 * v }); }
   if (e.crits > 0 && kind !== 'crit') { sNz(c, o, t + 0.02, { ft: 'highpass', f: 4600, d: 0.035, v: 0.16 * v }); sTone(c, o, t + 0.02, { f: 105, f2: 42, d: 0.2, v: 0.24 * v }); }
-  if (e.heal || !e.dmg) sArp(c, o, t + 0.03, [PN.E6, PN.G6, PN.C7], 0.055, (c2, o2, t2, f) => sBell(c2, o2, t2, f, 0.45, 0.09 * v));
+  if (e.heal || !e.dmg) sArp(c, o, t + 0.03, sfxRootOr(e, 1, 0) ? [4, 4 * Math.pow(2, 4 / 12), 4 * Math.pow(2, 7 / 12)].map(k => sfxRootOr(e, k, 0)) : [PN.E6, PN.G6, PN.C7], 0.055, (c2, o2, t2, f) => sBell(c2, o2, t2, f, 0.45, 0.09 * v));
   if (e.vuln) sTone(c, o, t + 0.05, { type: 'sawtooth', f: 240, f2: 480, d: 0.18, v: 0.05 * v });
   if (e.dot) sNz(c, o, t + 0.04, { ft: 'bandpass', f: 800, q: 4, d: 0.16, v: 0.12 * v });
 }
+// v1.9.5 流派／秘傳的鈴聲照招式主音的倍數走（原本固定 C5／G4／G5／C6／C7，跟主音不同調）；基礎招回傳原本的固定音
+function sfxRootOr(e, k, fixed) { const p = e && e.sfx; return p && p.tier && p.tier !== '基礎' && p.base ? p.base * k : fixed; }
 function skillSchoolLayer(c, o, t, e, v) {
   const sc = e.sfx && e.sfx.school;
-  if (sc === '鋒') sNz(c, o, t, { ft: 'highpass', f: 5200, d: 0.03, v: 0.13 * v });
-  else if (sc === '守') { sTone(c, o, t, { f: 130, f2: 82, a: 0.02, d: 0.34, v: 0.28 * v }); sBell(c, o, t + 0.02, PN.C5, 0.8, 0.08 * v); }
-  else if (sc === '疾') sNz(c, o, t, { ft: 'bandpass', f: 900, f2: 4200, q: 1.6, a: 0.015, d: 0.13, v: 0.2 * v });
-  else if (sc === '全') { sTone(c, o, t, { f: 98, f2: 49, d: 0.4, v: 0.42 * v }); sBell(c, o, t + 0.04, PN.G4, 1.1, 0.1 * v); }
-  if (e.sfx && e.sfx.tier === '秘傳') sBell(c, o, t + 0.06, PN.C7, 1.1, 0.05 * v);
+  if (sc === '鋒') sNz(c, o, t, { ft: 'highpass', f: 5200, d: 0.03, v: 0.08 * v });
+  else if (sc === '守') { sTone(c, o, t, { f: 130, f2: 82, a: 0.02, d: 0.34, v: 0.28 * v }); sBell(c, o, t + 0.02, sfxRootOr(e, 2, PN.C5), 0.8, 0.08 * v); }
+  else if (sc === '疾') sNz(c, o, t, { ft: 'bandpass', f: 900, f2: 4200, q: 1.6, a: 0.015, d: 0.13, v: 0.12 * v });
+  else if (sc === '全') { sTone(c, o, t, { f: 98, f2: 49, d: 0.4, v: 0.42 * v }); sBell(c, o, t + 0.04, sfxRootOr(e, 1.5, PN.G4), 1.1, 0.1 * v); }
+  if (e.sfx && e.sfx.tier === '秘傳') sBell(c, o, t + 0.06, sfxRootOr(e, 4, PN.C7), 1.1, 0.05 * v);
 }
 function castLayer(c, o, t, e, v) {
   if (QIN.cast && QIN_CAST[e.name] && audFam(e) === 'string') QIN_CAST[e.name](c, o, t, FAM_GAIN.string * QIN_CAST_GAIN[e.name] * v);
@@ -13576,6 +13637,14 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.5', d: '2026-12-30', items: [
+    '第一招與後面招式的傷害重新分配：第一招每秒傷害原本是後面多數招的 1.3～5 倍，現在第一招（含 Lv.1）傷害調低，後面的傷害招調高；Lv.46 以後的純傷害招都比第一招強，Lv.12～21 的招約第一招的八成以上，帶護盾、緩速等輔助效果的招約七到八成',
+    '總傷害不膨脹：裝滿 5 招的招式欄（含普攻）總傷害跟原本差不多（各把 -8%～+7%）；只有第一招可用的前期打怪會慢一些（平均約 -16%，慧約 -31%），只裝 3 招基礎招時約 -6%；聖的第一招不打傷害，不動',
+    '變招修正：不打傷害的招，原本選鋒式只多效果 ×1.08，比守式全面吃虧；現在不打傷害的主動招（迷霧、回春、鐵甲、一盾當關、固本培元），鋒式改成「效果 ×1.08＋冷卻 -10%」',
+    '不打傷害的被動／觸發招（共 161 招，例如借勢）升 Lv.3 不用二選一，直接是守式；已經選了鋒式的自動改成守式',
+    '流派與秘傳招式音效：主音對準半音（原本一半的招落在兩個半音中間，跟鈴聲疊在一起走音）、鈴聲改成跟主音同調、每個音補上主旋律、沙沙聲收小；基礎招音效不動',
+    '招式欄冷卻條與換組時的冷卻，也算進招式自己的冷卻縮短（連攜、鋒式）'
+  ] },
   { v: '1.9.4', d: '2026-12-30', items: [
     '流派與秘傳技能特效華麗化：施放時腳下旋轉法陣、環繞光點、放射光線，招式打完還有一波餘光；顏色照流派分（鋒紅、守藍、疾綠），秘傳是紫金色、範圍更大',
     '基礎招特效照舊；特效粒子有上限，連放不會卡頓',
@@ -14937,7 +15006,7 @@ function renderBars() {
     if (dd.dataset.k !== dk) { dd.dataset.k = dk; dd.classList.toggle('hidden', shown.length < 2); dd.innerHTML = shown.map(k => '<i class="' + (k === S.cur ? 'on' : '') + '"></i>').join(''); } }
   for (const r of acts) {
     const el = sk.querySelector('[data-sk="' + r.i + '"]'); if (!el) continue;
-    const on = skillCfg(st, w, r.i).on, cd = Math.max(0, rt.cds[r.i] || 0), max = Math.max(.1, r.s.cd * (1 - (d.cdr || 0))), noEn = st.en < r.s.cost;
+    const on = skillCfg(st, w, r.i).on, cd = Math.max(0, rt.cds[r.i] || 0), max = Math.max(.1, r.s.cd * (1 - (d.cdr || 0)) * (r.cdX || 1)), noEn = st.en < r.s.cost;
     const cls = 'sk' + (on ? ' auto' : '') + (!on ? ' off' : cd > 0 ? ' cd' : noEn ? ' noen' : ' ok'); // v0.72 自動施放外框動畫
     if (el.className !== cls) el.className = cls;
     const t = cd > 0 ? (cd >= 10 ? String(Math.ceil(cd)) : cd.toFixed(1)) : '', b = el.querySelector('b');
@@ -15319,7 +15388,7 @@ function renderPanel() {
     { const v0 = variantOf(selWeapon, 0), v1 = variantOf(selWeapon, 1); // v0.46 專屬變招兩式與目前已選
       const picked = (GAME.skills[selWeapon] || []).map((s2, i2) => { const vi = skillVarOf(st, selWeapon, i2);
         return masteryOf(st, selWeapon, i2)[0] >= 3 && vi !== null ? s2.name + '・' + (vi === 0 ? '鋒式' : '守式') + '「' + variantOf(selWeapon, vi).name + '」' : null; }).filter(Boolean);
-      h += '<div class="txsub">專屬變招（招式 Lv.3 二選一，選了不能改）</div><ul class="txlist"><li>鋒式・<b style="color:var(--gold)">' + v0.name + '</b>：' + v0.desc + '</li><li>守式・<b style="color:var(--gold)">' + v1.name + '</b>：' + v1.desc + '</li><li>目前已選：' + (picked.length ? picked.join('、') : '還沒有招式升到 Lv.3') + '</li></ul>'; }
+      h += '<div class="txsub">專屬變招（招式 Lv.3 二選一，選了不能改）</div><ul class="txlist"><li>鋒式・<b style="color:var(--gold)">' + v0.name + '</b>：' + v0.desc + '</li><li>守式・<b style="color:var(--gold)">' + v1.name + '</b>：' + v1.desc + '</li><li>不打傷害的招：主動招的鋒式改成效果 ×' + (v0.fxX || 1) + '、冷卻 -10%；被動／觸發招只有守式</li><li>目前已選：' + (picked.length ? picked.join('、') : '還沒有招式升到 Lv.3') + '</li></ul>'; }
     { const sk = payEnsure(st).skins.weapon[selWeapon], so = GAME.pay.skins.find(x => x.id === sk); if (so) h += '<p class="note" style="margin-top:6px">外觀皮膚・<b style="color:' + so.color + '">' + so.name + '</b>：' + so.desc + '（商店頁可換）</p>'; }
     if (w.heal) h += '<p class="note" style="margin-top:6px">' + (w.role === '防' ? '防禦型治療：靠煉丹回血、減少受到的魔法傷害，打得慢但倒得少。' : '輸出型治療：琴音打出去的傷害會轉成血量，越能打越能回。') + '</p>';
     h += '</div>'; // v1.7.8 武器說明/名器方向移至設定「說明」
@@ -16538,10 +16607,10 @@ function skillDiffLines(diff) {
 }
 function skillDiffHtml(d, s, i, ml, varIdx, nextVar, head) {
   const lines = skillDiffLines(skillUpDiff(d, s, i, ml, varIdx, nextVar));
-  const vd = nextVar === 0 || nextVar === 1 ? variantOf(d.w, nextVar) : null; // v0.46 選擇畫面逐項對照裡寫專屬變招名與效果
+  const vd = nextVar === 0 || nextVar === 1 ? variantOf(d.w, nextVar, s) : null; // v0.46 選擇畫面逐項對照裡寫專屬變招名與效果
   return '<div class="skdiff"><span class="hd">' + head + '</span><br>' + lines.join('<br>') +
     (vd ? '<br>變招・' + (nextVar === 0 ? '鋒式' : '守式') + '「<b>' + vd.name + '</b>」：' + vd.desc : '') +
-    '<br><span class="same">冷卻、耗氣不變</span></div>';
+    '<br><span class="same">' + (vd && vd.cdX ? '冷卻 -10%、耗氣不變' : '冷卻、耗氣不變') + '</span></div>';
 }
 /* ---------- 天陰五大塔、位階 ---------- */
 const LOTUS_C = { star: '#8fa8ff', moon: '#e8e4c8', shadow: '#9a7ac8', origin: '#e8b04a', sword: '#cfe0f0' };
@@ -16710,17 +16779,21 @@ function skillPanel(w, d, mine) {
     const maxed = ml >= GAME.mastery.max, up = learned && !maxed ? skillUpCost(st, w, i) : null, needLv = learned && !maxed ? skillUpLv(st, w, i) : 0;
     ch += '<div class="skill' + (learned ? '' : ' lock') + '"><div class="sh">' + (s.art ? artImg(s.art, 'skic', s.name) : '') + '<b>' + s.name + '</b><span class="pill' + (s.rare != null ? ' ultp' : '') + '">' + (s.tier || '基礎') + '</span>' + (s.school ? '<span class="pill">' + s.school + '</span>' : '') + '<span class="pill ' + ty[1] + '">' + ty[0] + '</span><span class="lvreq">' + (learned ? '招式 Lv.' + ml + (maxed ? '（目前最高）' : '') : known ? 'Lv.' + s.lv + ' 學會' : 'Lv.' + s.lv + ' 可研讀') + '</span></div>' +
       '<div class="sm">' + skillSm(w, s, d) + '</div><div class="sd">' + skillDesc(s, cur, max) + '</div>' + (learned ? skillValsHtml(d, s, i, ml, varIdx) : '') +
-      (ml >= 3 && varIdx !== null ? '<div class="skup"><div class="cost">變招・' + (varIdx === 0 ? '鋒式' : '守式') + '「<b style="color:var(--gold)">' + variantOf(w, varIdx).name + '</b>」：' + variantOf(w, varIdx).desc + '</div></div>' : '') +
-      (up ? (ml + 1 === 3 ?
+      (ml >= 3 && varIdx !== null ? '<div class="skup"><div class="cost">變招・' + (varIdx === 0 ? '鋒式' : '守式') + '「<b style="color:var(--gold)">' + variantOf(w, varIdx, s).name + '</b>」：' + variantOf(w, varIdx, s).desc + '</div></div>' : '') +
+      (up ? (ml + 1 === 3 ? (varShouOnly(w, s) ? // v1.9.5 不打傷害的被動／觸發招只有守式，不用二選一
+        '<div class="skvar"><div>' + skillDiffHtml(d, s, i, ml, varIdx, 1, '升 Lv.3・守式「' + variantOf(w, 1, s).name + '」（這招不打傷害，只有守式）') + '</div></div>' +
+        (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.3：角色 Lv.' + needLv + ' 以後開放</div></div>' :
+        (st.main.ch || 0) < skillUpCh(st, w, i) ? '<div class="skup"><div class="cost">升到 Lv.3：第三章開放（這招只有守式）</div></div>' :
+        '<div class="skup"><div class="cost">升到 Lv.3（守式）：' + costRows(up) + '</div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="1"' + (canAfford(st, up) ? '' : ' disabled') + '>升級</button></div>') :
         '<div class="skvar">' +
-          '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 0, '選鋒式「' + variantOf(w, 0).name + '」升 Lv.3') + '</div>' +
+          '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 0, '選鋒式「' + variantOf(w, 0, s).name + '」升 Lv.3') + '</div>' +
           '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 1, '選守式「' + variantOf(w, 1).name + '」升 Lv.3') + '</div>' +
         '</div>' +
         (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.3：角色 Lv.' + needLv + ' 以後開放</div></div>' :
         (st.main.ch || 0) < skillUpCh(st, w, i) ? '<div class="skup"><div class="cost">升到 Lv.3：第三章開放（變招二選一，選了不能改）</div></div>' :
         '<div class="skup"><div class="cost">升到 Lv.3 並選變招（選了不能改）：' + costRows(up) + '</div></div>' +
         '<div class="skvar"><div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="0"' + (canAfford(st, up) ? '' : ' disabled') + '>選鋒式「' + variantOf(w, 0).name + '」</button></div>' +
-        '<div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="1"' + (canAfford(st, up) ? '' : ' disabled') + '>選守式「' + variantOf(w, 1).name + '」</button></div></div>') :
+        '<div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="1"' + (canAfford(st, up) ? '' : ' disabled') + '>選守式「' + variantOf(w, 1).name + '」</button></div></div>')) :
         skillDiffHtml(d, s, i, ml, varIdx, undefined, '升到 Lv.' + (ml + 1) + ' 後') +
         (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：角色 Lv.' + needLv + ' 以後開放</div></div>' :
         '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：' + costRows(up) + '</div><button class="btn" data-skup="' + i + '" data-skw="' + w + '"' + (canAfford(st, up) ? '' : ' disabled') + '>升級</button></div>')) : '') +
@@ -17579,7 +17652,7 @@ document.addEventListener('click', ev => {
     const dw = derive(w === st.weapon ? st : Object.assign({}, st, { weapon: w }));
     const diff = s ? skillUpDiff(dw, s, i, ml, skillVarOf(st, w, i), choice) : [];
     const diffLines = skillDiffLines(diff);
-    if (choice === 0 || choice === 1) diffLines.push('變招・' + (choice === 0 ? '鋒式' : '守式') + '「<b>' + variantOf(w, choice).name + '</b>」：' + variantOf(w, choice).desc); // v0.46 升級明細寫專屬變招
+    if (choice === 0 || choice === 1) diffLines.push('變招・' + (choice === 0 ? '鋒式' : '守式') + '「<b>' + variantOf(w, choice, s).name + '</b>」：' + variantOf(w, choice, s).desc); // v0.46 升級明細寫專屬變招
     if (upgradeSkill(st, rt, w, i, choice)) {
       for (const e of rt.events) handle(e); rt.events.length = 0;
       toast(s.name + ' 升到 Lv.' + (ml + 1)); // v1.6.0 升級不跳窗：明細進紀錄，卡片直接更新
