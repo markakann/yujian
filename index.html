@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.9.5</title>
+<title>天星界・御劍者 v1.9.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.5', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.6', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -10014,7 +10014,6 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
 <script src="art-2.js"></script>
 <script src="art-3.js"></script>
 <script src="art-4.js"></script>
-<script src="art-5.js"></script>
 <script>
 /* ===== 畫面 ===== */
 /* 拆檔（v1.5.0 推送修正）：github push-files 只支援 UTF-8 文字，二進位 img/ 推不了；
@@ -13637,6 +13636,12 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.6', d: '2026-12-31', items: [
+    '怪物去背第二輪修正：79 種怪物被身體圍住的背景（兩腿之間、手臂和身體之間、輪子中間等）原本留成白塊，現在清掉；怪物本身就是白色的地方（雪、冰、白毛、幽靈、太極、臉譜、符紙、無面面具等）照舊保留',
+    '全部 284 種怪物外圍那圈淡淡的白邊清掉，在深色場景上邊緣更乾淨',
+    '8 種怪物腳下的淺灰影子改成半透明的黑影：赤狐、赤甲、荒坡狼、稻草劍偶、田甲蟲、星斑獸、野犬、夜鴉',
+    '材琅木靈、祈燈奴圖上多出來的鄰格碎片拿掉'
+  ] },
   { v: '1.9.5', d: '2026-12-30', items: [
     '第一招與後面招式的傷害重新分配：第一招每秒傷害原本是後面多數招的 1.3～5 倍，現在第一招（含 Lv.1）傷害調低，後面的傷害招調高；Lv.46 以後的純傷害招都比第一招強，Lv.12～21 的招約第一招的八成以上，帶護盾、緩速等輔助效果的招約七到八成',
     '總傷害不膨脹：裝滿 5 招的招式欄（含普攻）總傷害跟原本差不多（各把 -8%～+7%）；只有第一招可用的前期打怪會慢一些（平均約 -16%，慧約 -31%），只裝 3 招基礎招時約 -6%；聖的第一招不打傷害，不動',
