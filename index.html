@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.9.2</title>
+<title>天星界・御劍者 v1.9.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -354,7 +354,7 @@ textarea{width:100%;height:80px;background:#0c0d0e;color:var(--text);border:1px 
 .subtabs.s3{grid-template-columns:1fr 1fr 1fr}
 .subtabs button{padding:8px;border-radius:8px;border:1px solid var(--line);font-family:var(--serif);font-size:14px;color:var(--muted)}
 .subtabs button.on{border-color:var(--gold);color:var(--text);background:var(--panel2)}
-.itemrow{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.itemrow{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
 .itemrow:last-child{border-bottom:none}
 .itemrow .seal{width:34px;height:34px;font-size:18px;background:#4a2a26;color:#f7d0c6}
 .itemrow .seal.bf{background:#3a3220;color:#f2d58a}
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.2', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.3', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -13518,6 +13518,11 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.3', d: '2026-12-30', items: [
+    '行囊「能穿的」講明：非武器部位所有武器都能穿，所以都在能穿的裡面；武器只列目前武器的',
+    '一鍵分解不含的裝備逐件寫明原因（套裝保留、品質高於所選、上鎖等），一鍵分解按鈕上方也逐項列不含幾件；單件按「分解」照樣可以分解，珍品以上要再按一次確定',
+    '裝備圖示不再壓到套裝文字',
+  ] },
   { v: '1.9.2', d: '2026-12-30', items: [
     '精煉升星星值顯示修正確：花費列星值右邊改成持有總量（已累積＋行囊裡可吃裝備的星值全部），跟銀兩、材料同格式；舊版只顯示這次選的素材，每升一星數字跳來跳去，看起來像算錯',
     '確認窗逐項講明：需要星值照星等遞增、再乘裝備階級（六階升到 1~5 星各需要 12／18／30／48／72 點），已累積＋這次素材＝多少、多出多少累積下一星、不夠還差幾點；升星成功訊息也逐項寫星值帳目',
@@ -16264,19 +16269,24 @@ function gearBag() {
     '<label class="toggle"><span>保留上鎖的裝備<br><span class="note">開著時上鎖的裝備不會被自動分解；關掉就照上面條件分解（手動分解照舊要先解鎖）</span></span><input type="checkbox" id="gKeepLock"' + (S.keepLock ? ' checked' : '') + '></label>' +
     '<p class="note" style="padding:6px 0">★ 符合目標的裝備永遠保留，不受上面任何設定影響。自動換上、傳承、洗練照舊不變。</p></div>';
   h += '<div class="subtabs"><button data-gf="mine" class="' + (bagFilter === 'mine' ? 'on' : '') + '">' + st.weapon + '能穿的（' + mine.length + '）</button><button data-gf="all" class="' + (bagFilter === 'all' ? 'on' : '') + '">全部（' + st.gear.length + ' / ' + GAME.gear.bagMax + '）</button></div>';
+  if (bagFilter === 'mine') h += '<p class="note" style="padding:4px 0">非武器部位（頭、身、手、腳、飾品）所有武器都能穿，所以都在這裡；武器只列' + wName(st.weapon) + '的。一鍵分解不含的裝備會在該件下面寫明原因，單件按「分解」照樣可以分解。</p>';
+  const bulkWhy = it => it.lock ? '已上鎖' : it.q >= bulkQ ? '品質高於一鍵分解所選（' + GAME.gear.quality[it.q].name + '）' : it.crafted ? '製作裝備保留' : gearStar(it) > 0 ? '升星過的保留' : gearTargetMatch(st, it) ? '符合目標保留' : it.q >= 4 && S.keepNamed ? '名品保留（上方開關）' : it.set && S.keepSet ? '套裝保留（上方「保留套裝裝備」開著）' : ''; // v1.9.3 一鍵分解排除原因逐件講明
   const list = (bagFilter === 'mine' ? mine : st.gear).slice().sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || b.q - a.q || b.lv - a.lv || GAME.gear.slots.indexOf(a.s) - GAME.gear.slots.indexOf(b.s));
   if (!list.length) h += '<p class="note" style="padding:8px 0">' + (st.gear.length ? '沒有' + wName(st.weapon) + '能穿的裝備。' : '行囊是空的。打倒魔物有機會掉落裝備，精英和首領掉得比較多。') + '</p>';
   for (const it of list) {
     const armed = salvArm.id === it.id && salvArm.t > Date.now();
     const tag = (gearTargetMatch(st, it) ? '<span class="newtag">★目標</span>' : '') + (it.isNew ? '<span class="newtag">新</span>' : '') + (it.s === '武器' && it.w !== st.weapon ? '<span class="wtag">' + it.w + '・' + GAME.weapons[it.w].weapon + '</span>' : '');
-    h += '<div class="itemrow">' + gearSealHtml(it) + '<div>' + gearNameHtml(it, tag) + '<small>' + gearDescHtml(it) + '</small>' + deltaHtml(it) + '</div>' +
+    const why = bulkWhy(it);
+    h += '<div class="itemrow">' + gearSealHtml(it) + '<div>' + gearNameHtml(it, tag) + '<small>' + gearDescHtml(it) + '</small>' + deltaHtml(it) + (why ? '<small>一鍵分解不含：' + why + '</small>' : '') + '</div>' +
       '<div class="ctl"><button data-eq="' + it.id + '">換上</button><button data-star="' + it.id + '">' + (gearStar(it) >= GAME.gear.starUp.max ? '精煉滿星' : '精煉升星') + '</button><button data-lock="' + it.id + '">' + (it.lock ? '解鎖' : '上鎖') + '</button>' +
       (it.a.some(a => !a[2]) ? '<button data-wash="' + it.id + '">洗練</button>' : '') +
       (inheritSrc && inheritSrc !== it.id ? (() => { const src = findGearAnywhere(st, inheritSrc), ic = src ? inheritCost(src).soul : 0, have = st.mats['精魄'] || 0; return '<button data-inheritto="' + it.id + '">傳承到這件（精魄 <span style="color:' + (have >= ic ? 'var(--gold)' : 'var(--faint)') + '">' + fmt(ic) + ' / ' + fmt(have) + '</span>）</button>'; })() : it.a.length && !it.lock ? '<button data-inherit="' + it.id + '">' + (inheritSrc === it.id ? '取消傳承' : '傳承') + '</button>' : '') +
-      '<button data-salv="' + it.id + '"' + (it.lock ? ' disabled' : '') + '>' + (armed ? '確定？' : '分解') + '</button></div></div>' + washPanel(it);
+      '<button data-salv="' + it.id + '"' + (it.lock ? ' disabled' : '') + '>' + (armed ? '再按確定分解' : '分解') + '</button></div></div>' + washPanel(it);
   }
   const bulkScope = bagFilter === 'mine' ? mine : st.gear; // v0.96.2 分解綁定上面分類：選能穿的只算能穿的，選全部才算全部
   const bulk = bulkScope.filter(it => !it.lock && it.q < bulkQ && !gearAutoProtected(st, it)), soul = bulk.reduce((a, it) => a + salvageValue(it).soul, 0), bulkSilver = bulk.reduce((a, it) => a + salvageValue(it).silver, 0), bulkMats = Object.entries(bulk.reduce((a, it) => { const v = salvageValue(it); for (const k in v.mats) a[k] = (a[k] || 0) + v.mats[k]; return a; }, {})).map(([k, n]) => k + ' +' + n).join('、');
+  const excl = {}; for (const it of bulkScope) { const w = bulkWhy(it); if (w) excl[w] = (excl[w] || 0) + 1; }
+  if (Object.keys(excl).length) h += '<p class="note" style="padding:4px 0">一鍵分解不含 ' + Object.values(excl).reduce((a, b) => a + b, 0) + ' 件：' + Object.entries(excl).map(([w, n]) => w + ' ' + n + ' 件').join('、') + '。要分解這些，單件按「分解」，或先改上方品質／保留開關。</p>';
   h += '<div class="bulk"><select id="bulkQ">' + ['凡品', '良品以下', '精品以下', '珍品以下'].map((t, i) => '<option value="' + (i + 1) + '"' + (bulkQ === i + 1 ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
     '<button class="btn warn" id="doBulk"' + (bulk.length ? '' : ' disabled') + '>' + (bulkArm > Date.now() ? '再按一次確定' : '分解' + (bagFilter === 'mine' ? st.weapon + '能穿的 ' : '全部 ') + bulk.length + ' 件（精魄 +' + fmt(soul) + '、銀兩 +' + fmt(bulkSilver) + (bulkMats ? '、' + bulkMats : '') + '）') + '</button></div>' +
     '';
