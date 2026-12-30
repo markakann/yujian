@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.8.2</title>
+<title>天星界・御劍者 v1.8.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.2', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.8.3', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -4972,7 +4972,7 @@ GAME.main6 = {
   { talk: ['鐵匠：小淩村的霜只結在北邊，劍侍也是從北邊來的。', '鐵匠：它們的劍還沒出鞘，霜先結滿了刃，像在等誰先動手。'],
     back: ['鐵匠：淩霜我收下了。', '鐵匠：村口石劍上刻的第一式，你看過了？起手那一筆最深，是刻的人停了很久。', '攀星：起手要慢。晏歸本子上也是這樣寫的。'],
     log: '小淩村口石劍上刻著巡守司第一式，起手那一筆最深。' },
-  { talk: ['晏歸：江水霞臺的星是假的。每一顆，都是門在天上的投影。', '晏歸：假星照過的東西，架勢會換。看準了再出劍。'],
+  { talk: ['晏歸：江水霞臺的星是假的。每一顆，都是門在天上的投影。', '晏歸：假星照過的東西，架勢會換。看準了再出招。'],
     back: ['晏歸：看見了？架勢換的那一下，影子先動。', '攀星：宿月區的第二個月亮，也是這樣來的？', '晏歸：是。門漏出來的光，照到哪裡，哪裡就多一個假的。'],
     log: '假星是門在天上的投影。宿月區的第二個月亮，是它漏出來的光。' },
   { talk: ['晏歸：假星臺上那一隻，是假星養出來的。', '晏歸：它的架勢跟著假星變。星滅的那一下，就是它停的那一下。'],
@@ -5644,7 +5644,7 @@ GAME.towerRules = {
   pots: 3, potsOrigin: 5, heartRepeat: 0.25,      // 塔裡每層最多服幾顆回復藥
   bossHp: 0.4, bossAtk: 0.7
 };
-/* 御劍者位階：40 階，每階分下、中、上三品，共 120 品（v1.8.0 美加核准 30 階、v1.8.1 美加再補到 40 階、v1.8.2 換掉御天/星御/蒼御/御極與後面星天開頭的天衡/星垣/天御/天穹/星尊/天尊，改有意象的曜淵/璇璣/鴻蒙/混元/滄瀾/孤峰/歸墟/燭龍/扶桑/崑崙；第 21~40 階名字麻糬自定、待美加確認）
+/* 御劍者位階：40 階，每階分下、中、上三品，共 120 品（v1.8.0 美加核准 30 階、v1.8.1 美加再補到 40 階、v1.8.3 換掉御天/星御/蒼御/御極與後面星天開頭的天衡/星垣/天御/天穹/星尊/天尊，改有意象的曜淵/璇璣/鴻蒙/混元/滄瀾/孤峰/歸墟/燭龍/扶桑/崑崙；第 21~40 階名字麻糬自定、待美加確認）
    升階不再綁主線章節：功績夠＋天陰塔任一座最高層夠，兩個條件都到才升品（白銀下品另有晉階考核）。
    前 9 品功績門檻與加成照舊（老存檔照累積功績全額換算等值新位階、遷移存 rankKeep 保底，不降階不吃虧）；
    第 10 品起功績門檻曲線遞增、每品加成 +2.0%，塔層門檻每品 +2 層（第 90 品要任一塔 174 層、第 120 品 234 層）。
@@ -6096,9 +6096,14 @@ function migrate(st) {
   }
   if ((st.v || 0) < 29) { // v1.8.0 位階重計：老存檔照累積功績全額換算等值新位階存 rankKeep——舊版已升到的品階不降，
     // 超過舊上限 9 品的功績也不浪費（照新門檻曲線換到對應品階），不因新加塔層門檻吃虧；之後再升品才照功績＋塔層雙條件
+    // v1.8.3 自查修正：過去已通的塔層在舊版沒給每層功績、又不能重打補領，遷移時照新規則一次補發（守塔者 +10 舊版已給，不重複）
+    let meritBack = 0;
+    for (const T of GAME.towers) for (let F = 1; F <= towerBest(st, T.id); F++) meritBack += GAME.ranks.merit.towerFloor(F);
+    if (meritBack) st.merit = (st.merit || 0) + meritBack;
     let g = 0; while (g < GAME.ranks.cap && (st.merit || 0) >= GAME.ranks.need(g + 1)) g++;
     if (g >= GAME.ranks.exam.g && !(st.exam && st.exam.done)) g = GAME.ranks.exam.g - 1;
     st.rankKeep = Math.max(st.rankKeep || 0, g);
+    if (meritBack || st.rankKeep > 0) st.rankMig = { meritBack, name: rankName(rankOf(st)), bonus: GAME.ranks.bonusOf(rankOf(st)) }; // 開遊戲逐項通知，不靜默跳品
   }
   st.v = 29; // v1.8.0 位階 30 階 90 品＋天陰塔曲線成長
   return st;
@@ -6876,7 +6881,7 @@ function onKillOne(st, rt, m) {
     if (!deeds(st).k[m.key]) { st.deeds.k[m.key] = 1; addMerit(st, rt, GAME.ranks.merit[m.rank]); } // 第一次擊倒這種精英、首領
     if (st.exam && st.exam.on && !st.exam.done && ++st.exam.n >= GAME.ranks.exam.n) { // 白銀考核
       const before = rankOf(st); st.exam.on = false; st.exam.done = true; const after = rankOf(st);
-      emit(rt, { t: 'exam', name: rankName(after) }); if (after > before) { rt.d = derive(st); emit(rt, { t: 'rank', r: after, name: rankName(after) }); }
+      emit(rt, { t: 'exam', name: rankName(after), promoted: after > before }); if (after > before) { rt.d = derive(st); emit(rt, { t: 'rank', r: after, from: before, name: rankName(after) }); }
     }
   }
   if (!rt.tower && st.explore) {
@@ -7204,7 +7209,7 @@ function addMerit(st, rt, n) {
   const before = rankOf(st);
   st.merit = (st.merit || 0) + n;
   const after = rankOf(st);
-  if (after > before) { if (rt) rt.d = derive(st); emit(rt, { t: 'rank', r: after, name: rankName(after) }); }
+  if (after > before) { if (rt) rt.d = derive(st); emit(rt, { t: 'rank', r: after, from: before, name: rankName(after) }); }
 }
 
 /* ---------- 天陰五大塔 ---------- */
@@ -7218,7 +7223,7 @@ function towerUnlocked(st, id) {
 }
 function towerStart(st, rt, id) {
   if (!towerUnlocked(st, id) || rt.tower) return false;
-  rt.tower = { id, floor: towerBest(st, id) + 1, from: towerBest(st, id) + 1, cleared: 0, pots: 0, got: { merit: 0, silver: 0, soul: 0, lotus: 0, pages: 0, gems: 0, jade: 0 } };
+  rt.tower = { id, floor: towerBest(st, id) + 1, from: towerBest(st, id) + 1, cleared: 0, pots: 0, got: { merit: 0, silver: 0, soul: 0, lotus: 0, pages: 0, gems: 0, jade: 0, heart: 0 } };
   rt.mob = null; rt.mobs = []; rt.mode = 'search'; rt.wait = 1.2; rt.shield = 0; rt.storm = null;
   st.hp = rt.d.maxHp; st.en = rt.d.maxEn;
   emit(rt, { t: 'towerStart', id, floor: rt.tower.floor });
@@ -7267,7 +7272,7 @@ function towerFloorDone(st, rt) {
     if (!st.towers) st.towers = {};
     const rankBefore = rankOf(st);
     st.towers[T.id] = F;
-    if (rankOf(st) > rankBefore) { rt.d = derive(st); emit(rt, { t: 'rank', r: rankOf(st), name: rankName(rankOf(st)) }); } // v1.8.0 塔層到門檻、功績早已夠時，通層當下升品
+    if (rankOf(st) > rankBefore) { rt.d = derive(st); emit(rt, { t: 'rank', r: rankOf(st), from: rankBefore, name: rankName(rankOf(st)) }); } // v1.8.0 塔層到門檻、功績早已夠時，通層當下升品
     const boss = F % R.bossEvery === 0;
     rew.merit = GAME.ranks.merit.towerFloor(F) + (boss ? GAME.ranks.merit.towerBoss : 0); addMerit(st, rt, rew.merit); g.merit += rew.merit; // v1.8.0 首次通過每層給功績，守塔者再加
     rew.silver = 100 * F; st.silver += rew.silver; g.silver += rew.silver;
@@ -7281,7 +7286,7 @@ function towerFloorDone(st, rt) {
       if (st.equip) { const ge = receiveGear(st, rt, genGear(st, R.lv(F), 3), T.name); rew.gear = ge.name; rew.gearQ = ge.q; (g.gearNames = g.gearNames || []).push(ge.name); }
     }
   }
-  if (F % R.bossEvery === 0 && (first || rng() < R.heartRepeat)) { st.mats['天陰蓮心'] = (st.mats['天陰蓮心'] || 0) + 1; rew.heart = 1; } // 天陰蓮心：守塔者第一次必掉，之後 25%
+  if (F % R.bossEvery === 0 && (first || rng() < R.heartRepeat)) { st.mats['天陰蓮心'] = (st.mats['天陰蓮心'] || 0) + 1; rew.heart = 1; g.heart = (g.heart || 0) + 1; } // v1.8.3 離塔結算也要列蓮心 // 天陰蓮心：守塔者第一次必掉，之後 25%
   if (T.id !== 'origin') healHp(st, rt, rt.d.maxHp * R.between);
   rt.tower.clear = { floor: F, first, rew, boss: F % R.bossEvery === 0 };
   rt.mob = null; rt.mode = 'clear'; rt.wait = R.clearSec;   // 勝利畫面，倒數後往上一層
@@ -7466,14 +7471,14 @@ function revive(st, rt) {
 /* v0.32 離線結算拆成三段：simBegin 準備、simRun 每次跑一小段（開場畫面邊跑邊更新進度條）、simEnd 收尾。
    simulate 照舊一次跑完；分段跑的結果跟一次跑完完全一樣（同一個 t 累加、同樣的步數） */
 function simBegin(st, seconds, rt) {
-  const sum = { seconds, lvFrom: st.lv, lvTo: st.lv, zoneFrom: st.zone, zoneTo: st.zone, exp: 0, silver: 0, kills: {}, mats: {}, deaths: 0, bounty: 0, codex: 0, rareKills: 0, mastery: {}, learned: [], used: {}, gear: [0, 0, 0, 0, 0], salv: 0, soul: 0, equipped: [], named: [], targets: [], bag: 0, books: [], pages: 0, ultFrom: st.ultCharge || 0, explored: [] };
+  const sum = { seconds, lvFrom: st.lv, lvTo: st.lv, merit: 0, rankFrom: rankName(rankOf(st)), rankTo: rankName(rankOf(st)), zoneFrom: st.zone, zoneTo: st.zone, exp: 0, silver: 0, kills: {}, mats: {}, deaths: 0, bounty: 0, codex: 0, rareKills: 0, mastery: {}, learned: [], used: {}, gear: [0, 0, 0, 0, 0], salv: 0, soul: 0, equipped: [], named: [], targets: [], bag: 0, books: [], pages: 0, ultFrom: st.ultCharge || 0, explored: [] };
   rt = rt || newRuntime(st);
   if (rt.tower) towerEnd(st, rt, 'away');
   const saveEvents = rt.events; rt.events = [];
   if (st.inTown && !(introPending(st) && st.intro.step === 0)) { st.inTown = null; rt.mode = 'search'; rt.wait = GAME.rules.searchSec; } // v0.29 離線回巡守；v1.7.0 開頭報到未完留在天霖市，不被離線結算丟到城外
   const wasOffline = rt.offline; rt.offline = true;
   if (rt.mode === 'down') rt.wait = Math.min(rt.wait, GAME.rules.downSec); // 離線時照原本的速度休養
-  return { st, rt, seconds, t: 0, sum, saveEvents, wasOffline, silver0: st.silver, deaths0: st.stats.deaths, totalExp0: st.stats.totalExp };
+  return { st, rt, seconds, t: 0, sum, saveEvents, wasOffline, silver0: st.silver, merit0: st.merit || 0, deaths0: st.stats.deaths, totalExp0: st.stats.totalExp };
 }
 // 最多再跑 maxSec 秒（遊戲時間）；跑完全部回傳 true
 function simRun(c, maxSec) {
@@ -7503,7 +7508,7 @@ function simEnd(c) {
   const { st, rt, sum } = c;
   rt.events = c.saveEvents; rt.offline = c.wasOffline;
   sum.lvTo = st.lv; sum.zoneTo = st.zone; sum.silver = st.silver - c.silver0; sum.deaths = st.stats.deaths - c.deaths0;
-  sum.exp = st.stats.totalExp - c.totalExp0; sum.bounty = st.bounty ? st.bounty.list.filter(b => bountyProgress(st, b).done).length : 0;
+  sum.exp = st.stats.totalExp - c.totalExp0; sum.merit = (st.merit || 0) - (c.merit0 || 0); sum.rankTo = rankName(rankOf(st)); sum.bounty = st.bounty ? st.bounty.list.filter(b => bountyProgress(st, b).done).length : 0;
   return { sum, rt };
 }
 function simulate(st, seconds, rt) { const c = simBegin(st, seconds, rt); simRun(c, Infinity); return simEnd(c); }
@@ -9097,7 +9102,7 @@ function tokenBuy(st) {
 
 /* ---------- 巡守司懸賞：同時三張，種類、星數隨機；完成一張就換一張新的 ----------
    討伐：擊倒指定魔物　清剿：在指定小地區擊倒魔物　破勢：剋制時擊倒　懸首：擊倒精英或首領
-   巡守：在指定小地區待滿時間（重傷就重來，離開只是暫停）　登塔：在天陰塔通過幾層（重複挑戰也算） */
+   巡守：在指定小地區待滿時間（重傷就重來，離開只是暫停）　登塔：在天陰塔通過幾層（通過新樓層才算，v1.8.3 文案照實際） */
 GAME.bounty = {
   slots: 3,
   types: { hunt: '討伐', clear: '清剿', counter: '破勢', elite: '懸首', patrol: '巡守', tower: '登塔' },
@@ -9203,7 +9208,7 @@ function bountyText(b) {
     counter: ['只會硬碰硬的人活不久。', '在魔物的架勢被你剋制時擊倒 ' + b.n + ' 隻'],
     elite: ['懸賞：' + mob + '。出沒在' + (z ? z.place + '・' + z.name : '') + '。', '擊倒' + (GAME.monsters[b.key] && GAME.monsters[b.key].rank === 'boss' ? '首領' : '精英') + '「' + mob + '」' + b.n + ' 次'],
     patrol: [at + '夜裡常有動靜，需要人守著。', '在' + at + '巡守 ' + Math.round(b.n / 60) + ' 分鐘（重傷就重來）'],
-    tower: ['塔裡的東西，也得有人去數一數。', '在天陰塔通過 ' + b.n + ' 層（任一座塔，重複挑戰也算）']
+    tower: ['塔裡的東西，也得有人去數一數。', '在天陰塔通過 ' + b.n + ' 層（任一座塔，通過新樓層才算）']
   }[b.type];
   return { tag: GAME.bounty.types[b.type], text: T[0], goal: T[1] };
 }
@@ -9360,6 +9365,7 @@ function fateGuaranteePull(st) {
     seen[it.k] = 1; set0[slot] = it.id; placed++;
   }
   got.bondsNew = fateBondDiff(bondBefore, st).ownedNew;
+  got.placed = placed; // v1.8.3 實際放進編組一幾張，台詞照實說（晚領編組已滿可能 0 張）
   return got;
 }
 function introFatePull(st) { return fateGuaranteePull(st); } // 舊名相容（測試/舊呼叫）
@@ -9369,7 +9375,7 @@ function fateTenPull(st) {
   if (!fateTenPullPending(st)) return null;
   st.fate.tenPullDone = 1; // 先標記防重複點擊
   const fate = fateGuaranteePull(st);
-  return { fate, bondsNew: fate.bondsNew || [] };
+  return { fate, bondsNew: fate.bondsNew || [], placed: fate.placed || 0 };
 }
 // v0.34.1 教學戰打完（或跳過教學）：進到「等玩家領名品」這一步，獎勵還不發（v1.7.2 開頭不抽十連）
 function introAwaitPull(st, rt) {
@@ -10354,7 +10360,7 @@ window.addEventListener('appinstalled', () => { installPrompt = null; toast('已
 try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 const $ = s => document.querySelector(s);
 const fmt = fmtShort; // v1.1.0 大數字萬/億/兆縮寫（engine fmtShort）；差額等精確對帳處用 fmtExact
-const pct = x => (x * 100).toFixed(1) + '%'; // v0.90 百分比統一一位小數
+const pct = x => { const v = (x || 0) * 100; if (!v) return '0%'; const a = Math.abs(v); return (a >= 0.05 ? v.toFixed(1) : a >= 0.005 ? v.toFixed(2) : v.toFixed(3)) + '%'; }; // v0.90 一位小數；v1.8.3 小值加位數不顯示 0.0%
 function dur(sec) {
   sec = Math.floor(sec);
   const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
@@ -13487,6 +13493,14 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.8.3', d: '2026-12-30', items: [
+    '自查修正：白銀考核通過、但天陰塔還沒到第 2 層時，位階條／階級詳情不再誤報「可接白銀考核」（按鈕按了沒反應），改明講還差塔第幾層；考核進行中也同時顯示塔層條件',
+    '升品提示逐項寫出加成變化（攻擊、血量、防禦加成從幾 % 升到幾 %）；離線戰報補列功績與位階變化',
+    '老存檔位階換算時，過去通過天陰塔樓層的功績一次補發並逐項通知，不靜默跳品',
+    '離塔結算補列天陰蓮心；登塔懸賞文案改照實際（通過新樓層才算，沒有重複挑戰）',
+    '屬性頁小百分比不再顯示 +0.0%／0.0%；說明修正：書肆、元蓮塔回復藥 5 顆、白銀考核、主線功績只給原始任務',
+    '命盤可以打開時，命格頁不再寫「尋命還沒開放」；免費十連晚領編組已滿時，尋命者台詞照實說不動編組',
+  ] },
   { v: '1.8.2', d: '2026-12-29', items: [
     '位階名字太像、星天開頭排列組合的換掉十個，改有意象的名字：天衡改滄瀾、星垣改孤峰、天御改歸墟、天穹改燭龍、星尊改扶桑、御天改曜淵、星御改璇璣、蒼御改鴻蒙、天尊改崑崙、御極改混元；40 階順序、120 品門檻與加成全部不變，已經升到的位階不會降',
   ] },
@@ -14534,8 +14548,8 @@ function handle(e) {
       break;
     case 'miss': addLog(e.who === 'p' ? '你的攻擊落空' : e.name + '的攻擊落空'); break;
     case 'dodge': addLog('<span class="k-good">你閃過了' + e.name + '的攻擊</span>'); break;
-    case 'rank': { const L = GAME.ranks.lines[e.r], s0 = mainStep(st), who = (L && L[0]) || (s0 && s0.npc) || GAME.npcs.quest.name; addLog('<span class="k-lv">位階晉升：' + e.name + '</span>'); if (L) addLog('<span class="k-gold">' + who + '：「' + dlgFill(L[1]) + '」</span>'); toast('位階晉升：' + e.name, 2); pulse($('.hud .hero'), 'lvup'); panelDirty = true; lastChips = ''; break; }
-    case 'exam': addLog('<span class="k-gold">白銀晉階考核通過。</span>'); panelDirty = true; lastChips = ''; break;
+    case 'rank': { const L = GAME.ranks.lines[e.r], s0 = mainStep(st), who = (L && L[0]) || (s0 && s0.npc) || GAME.npcs.quest.name; addLog('<span class="k-lv">位階晉升：' + e.name + '（攻擊、血量、防禦加成 +' + (GAME.ranks.bonusOf(e.from || 0) * 100).toFixed(1) + '% → +' + (GAME.ranks.bonusOf(e.r) * 100).toFixed(1) + '%）</span>'); if (L) addLog('<span class="k-gold">' + who + '：「' + dlgFill(L[1]) + '」</span>'); toast('位階晉升：' + e.name, 2); pulse($('.hud .hero'), 'lvup'); panelDirty = true; lastChips = ''; break; }
+    case 'exam': addLog('<span class="k-gold">白銀晉階考核通過。' + (e.promoted ? '' : '還差天陰塔任一座到第 ' + GAME.ranks.floorReq(GAME.ranks.exam.g) + ' 層（目前最高 ' + towerBestAny(st) + ' 層），到了就升白銀下品。') + '</span>'); panelDirty = true; lastChips = ''; lastRankBar = ''; break;
     case 'towerStart': addLog('<span class="k-gold">踏進' + towerById(e.id).name + '，從第 ' + e.floor + ' 層開始</span>'); renderLoc(); resetArena(); break;
     case 'towerFloor': {
       const r = e.rew, a = rewardLines(r);
@@ -14862,7 +14876,7 @@ function renderSide(force) {
   const R = GAME.ranks, g = rankOf(st), m = st.merit || 0, E = R.exam, ex = st.exam || {}, capped = g >= R.cap, cur = R.need(g), nxt = R.need(g + 1);
   let h = '<button class="lrank" data-goquest="1"><h4>御劍者位階' + (g ? '<small>攻擊、血量、防禦 +' + (R.bonusOf(g) * 100).toFixed(1) + '%</small>' : '') + '</h4><b>' + rankName(g) + '</b>';
   if (capped) h += '<p class="note">已經到目前開放的上限</p>';
-  else if (rankByMerit(st) >= E.g && g === E.g - 1) h += ex.on ? '<div class="barrow"><span>考核</span><span class="bar exp"><i style="width:' + (ex.n / E.n * 100) + '%"></i></span><em>' + ex.n + ' / ' + E.n + '</em></div>' : '<p class="note" style="color:#f2d58a">功績夠了，到城鎮的委託接下白銀考核</p>';
+  else if (rankByMerit(st) >= E.g && g === E.g - 1 && !ex.done) h += ex.on ? '<div class="barrow"><span>考核</span><span class="bar exp"><i style="width:' + (ex.n / E.n * 100) + '%"></i></span><em>' + ex.n + ' / ' + E.n + '</em></div>' + (towerBestAny(st) < R.floorReq(E.g) ? '<p class="note">升白銀還要任一座天陰塔到第 ' + R.floorReq(E.g) + ' 層（目前最高 ' + towerBestAny(st) + ' 層）</p>' : '') : '<p class="note" style="color:#f2d58a">功績夠了，到城鎮的委託接下白銀考核' + (towerBestAny(st) < R.floorReq(E.g) ? '；升白銀還要任一座天陰塔到第 ' + R.floorReq(E.g) + ' 層（目前最高 ' + towerBestAny(st) + ' 層）' : '') + '</p>';
   else h += '<div class="barrow"><span>功績</span><span class="bar exp"><i style="width:' + Math.min(100, (m - cur) / Math.max(1, nxt - cur) * 100) + '%"></i></span><em>' + fmt(m) + ' / ' + fmt(nxt) + '</em></div>'
     + (R.floorReq(g + 1) ? '<p class="note">下一品還要任一座天陰塔到第 ' + R.floorReq(g + 1) + ' 層（目前最高 ' + towerBestAny(st) + ' 層）</p>' : '');
   h += '</button>';
@@ -15243,7 +15257,7 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
   h += sec('書肆', [
     '每把武器 3 個流派共 6 招流派技能都在常駐書單，自由挑著學、自由搭配；另外 4 個秘傳流派共 8 招只在秘傳書架不定期上架（每日輪替 ' + GAME.rareBooks.perDay + ' 本、週日 ' + (GAME.rareBooks.perDay + GAME.rareBooks.sundayExtra) + ' 本，每把武器 8 本秘傳三天一輪完）。',
     '買到的書等級夠馬上研讀，不夠先收著，升級時自動研讀。',
-    '魔物偶爾掉招式書（只掉等級快到的書）。每個國家的書肆賣的書不一樣。',
+    '魔物偶爾掉招式書（只掉等級快到的書）。',
     '天御書只有精英和首領會掉；打倒精英或首領也有機會撿到天御殘頁，集滿 ' + GAME.books.pages + ' 張換任一把武器的天御書。',
   ]);
   h += sec('武器與擇器令', [
@@ -15332,10 +15346,10 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
   h += sec('天陰塔', [
     '陰區的天陰區立著五座塔，每座塔頂開著一朵主蓮；主城接引人送你過去，從塔裡出來回到主城。',
     '每層一批魔物，每 10 層一位守塔者；第一次通過一層才有獎勵，每 ' + GAME.towerRules.lotusEvery + ' 層一顆蓮子（永久 +1 屬性點），每 10 層再加天御殘頁和一件珍品。',
-    '塔裡每層最多服 ' + GAME.towerRules.pots + ' 顆回復藥；倒下只被送出塔，不算重傷。離線時不會爬塔。',
+    '塔裡每層最多服 ' + GAME.towerRules.pots + ' 顆回復藥（元蓮塔 ' + GAME.towerRules.potsOrigin + ' 顆）；倒下只被送出塔，不算重傷。離線時不會爬塔。',
     '完成第一章主線，或到 Lv.' + GAME.towerRules.openLv + '，傳送陣才會打開。',
     '魔物等級每層 +1（第 1 層 Lv.10、第 35 層 Lv.44），血量與攻擊照 1.05 的層數次方曲線成長，越往上越硬；第一次通過每層也給功績，守塔者再加。',
-    '御劍者位階共 40 階、每階下中上三品、共 120 品：升品要功績夠，而且任一座天陰塔最高層夠（黑鐵不用塔，白銀下品起每品 +2 層），不綁主線章節；前 9 品每品攻擊、血量、防禦 +3.0%，第 10 品起每品 +2.0%。',
+    '御劍者位階共 40 階、每階下中上三品、共 120 品：升品要功績夠，而且任一座天陰塔最高層夠（黑鐵不用塔，白銀下品起每品 +2 層），不綁主線章節；升白銀下品另外要通過晉階考核（接下後擊倒 5 隻精英或首領，塔裡的不算）；前 9 品每品攻擊、血量、防禦 +3.0%，第 10 品起每品 +2.0%。',
   ]);
   return h;
 }
@@ -15536,7 +15550,7 @@ function petFxRows(fx) { // 靈寵加成逐項（名稱左、百分比右），+
 }
 function petFxDeltaHtml(label, before, after) { // 升星/餵食前後對照逐項：名稱左、舊→新右
   const rows = Object.keys(GAME.pet.fxName).filter(k => fxPct1(before && before[k]) || fxPct1(after && after[k]))
-    .map(k => [GAME.pet.fxName[k], (fxPct1(before && before[k]) || '+0.0%') + ' → ' + (fxPct1(after && after[k]) || '+0.0%')]);
+    .map(k => [GAME.pet.fxName[k], (fxPct1(before && before[k]) || '—') + ' → ' + (fxPct1(after && after[k]) || '—')]);
   return rows.length ? '<div class="txsub">' + label + '</div>' + fxRowsHtml(rows) : '';
 }
 function renderPetChip() {
@@ -15947,8 +15961,9 @@ function fateHint() { return !!(st.fate && (fateTenPullPending(st) || fateCanOpe
 function fatePanel() {
   const F = st.fate, G = GAME.fate;
   if (!F.open) {
-    let h = '<div class="epi">命不是寫好的。坐下，我替你把它攤開來看。<cite>── 鳳城・尋命者</cite></div><div class="sec"><h3 class="serif" style="font-size:15px;margin-bottom:6px">尋命還沒開放</h3><p style="font-size:14px;line-height:1.7">還沒到鳳城，尋命不開放：天霖市城南星盤館的門也關著。主線走到第二章、進鳳城〈尋命〉那一步，鳳城的尋命者才會替你攤開命盤，到時就能在這裡打開、開始尋命。</p>';
-    h += fateCanOpen(st) ? '<button class="btn" id="fateOpen">打開命盤</button>' : '<p class="note">命盤打開以後，花銀兩尋命就能得到命格；同名的命格可以合成升星，一張命盤最多放五個。</p>';
+    const canOpen = fateCanOpen(st);
+    let h = '<div class="epi">命不是寫好的。坐下，我替你把它攤開來看。<cite>── 鳳城・尋命者</cite></div><div class="sec"><h3 class="serif" style="font-size:15px;margin-bottom:6px">' + (canOpen ? '命盤可以打開了' : '尋命還沒開放') + '</h3><p style="font-size:14px;line-height:1.7">' + (canOpen ? '你已經走到鳳城〈尋命〉這一步，尋命者替你把命盤攤開了。打開命盤就能開始尋命，還有一份免費十連等著你。' : '還沒到鳳城，尋命不開放：天霖市城南星盤館的門也關著。主線走到第二章、進鳳城〈尋命〉那一步，鳳城的尋命者才會替你攤開命盤，到時就能在這裡打開、開始尋命。') + '</p>';
+    h += canOpen ? '<button class="btn" id="fateOpen">打開命盤</button>' : '<p class="note">命盤打開以後，花銀兩尋命就能得到命格；同名的命格可以合成升星，一張命盤最多放五個。</p>';
     const free = F.free || 0;
     if (F.bag.length || free) {
       h += '<div class="kv" style="margin-top:10px"><span>命匣裡已有命格</span><span>' + F.bag.length + ' 張</span><span>已存免費尋命</span><span>' + free + ' 次</span></div>' +
@@ -16268,7 +16283,7 @@ function statDetail(pv, i, w) {
     (pv.bonus[i] ? '＋加點 ' + pv.bonus[i] : '') + (pv.gearStats[i] ? '＋裝備 ' + pv.gearStats[i] : '') + '</div>';
   h += '<h4>細項</h4><div class="sub">';
   const subs = atkSub(st.weapon, n).concat(GAME.sub[n]);
-  if (!subs.length) h += '<span style="color:var(--faint)">' + n + '不算進' + (w.magic ? '魔法' : '物理') + '攻擊</span><span style="color:var(--faint)"><small>只影響下面的招式效果</small></span>';
+  if (!subs.length) h += '<span style="color:var(--faint)">' + n + '不算進' + (w.magic ? '魔法' : '物理') + '攻擊</span><span style="color:var(--muted)"><small>只影響下面的招式效果</small></span>';
   for (const x of subs) {
     const off = (x.k === 'pen' && pv.magic) || (x.k === 'men' && !pv.magic) || (['patk', 'pcrit', 'pcd'].includes(x.k) && pv.magic) || (['matk', 'mcrit', 'mcd'].includes(x.k) && !pv.magic);
     h += '<span' + (off ? ' style="color:var(--faint)"' : '') + '>' + x.name + (x.note ? '<small>（' + x.note + '）</small>' : '') + (off ? '<small>（這把武器用不到）</small>' : '') + '</span>' +
@@ -16295,7 +16310,7 @@ function statDetail(pv, i, w) {
   h += '<h4>流派里程碑<span class="note" style="font-weight:400">　加到 16／22 點解鎖行為型效果，重新分配可以改流派</span></h4>';
   GAME.milestones.at.forEach((at, j) => {
     const on = pv.bonus[i] >= at, need = at - pv.bonus[i], F = GAME.milestones.fx[n][j];
-    h += '<div class="tier' + (on ? ' on' : '') + '"><b>' + at + '</b><span><b style="color:var(--gold)">' + F.name + '</b>　' + F.desc + '</span><em>' + (on ? '已解鎖' : '還差 ' + need + ' 點') + '</em></div>';
+    h += '<div class="tier' + (on ? ' on' : '') + '"><b>' + at + '</b><span><b' + (on ? ' style="color:var(--gold)"' : '') + '>' + F.name + '</b>　' + F.desc + '</span><em>' + (on ? '已解鎖' : '還差 ' + need + ' 點') + '</em></div>';
   });
   return h + '</div>';
 }
@@ -16397,7 +16412,7 @@ const LOTUS_C = { star: '#8fa8ff', moon: '#e8e4c8', shadow: '#9a7ac8', origin: '
 function rankProgress() {
   const R = GAME.ranks, g = rankOf(st), m = st.merit || 0, byM = rankByMerit(st), E = R.exam, ex = st.exam || {};
   const capped = g >= R.cap, nextG = g + 1, nxt = R.need(nextG);
-  const examGate = byM >= E.g && g === E.g - 1;
+  const examGate = byM >= E.g && g === E.g - 1 && !ex.done; // v1.8.3 考核已過只差塔層時走 towerGate，不再叫玩家接考核
   const best = towerBestAny(st), floorNeed = capped ? 0 : R.floorReq(nextG);
   const towerGate = !capped && m >= nxt && best < floorNeed; // 功績夠了，只差塔層
   return { R, g, m, byM, E, ex, capped, nextG, nxt, diff: Math.max(0, nxt - m), examGate, best, floorNeed, towerGate };
@@ -16405,7 +16420,7 @@ function rankProgress() {
 function rankBarHtml() { // 主畫面階級條：一行，左階級名、右功績/還差多少（數字走 fmt 萬/億/兆縮寫）
   const q = rankProgress();
   const right = q.capped ? '功績 ' + fmt(q.m) + '・已達上限'
-    : q.examGate && q.ex.on ? '考核 ' + q.ex.n + '／' + q.E.n + '・升' + rankName(q.E.g)
+    : q.examGate && q.ex.on ? '考核 ' + q.ex.n + '／' + q.E.n + '・升' + rankName(q.E.g) + (q.best < q.R.floorReq(q.E.g) ? '・還要塔第 ' + q.R.floorReq(q.E.g) + ' 層' : '')
     : q.examGate ? '功績 ' + fmt(q.m) + '・可接白銀考核'
     : q.towerGate ? '功績夠了・還差天陰塔第 ' + q.floorNeed + ' 層（目前 ' + q.best + ' 層）'
     : '功績 ' + fmt(q.m) + '／' + fmt(q.nxt) + '・還差 ' + fmt(q.diff) + (q.floorNeed ? '・塔 ' + q.best + '／' + q.floorNeed + ' 層' : '');
@@ -16414,7 +16429,7 @@ function rankBarHtml() { // 主畫面階級條：一行，左階級名、右功�
 function rankEntryHtml() { // 屬性（角色）頁頂階級卡：條列對齊，點開詳情
   const q = rankProgress(), bonus = q.g ? '攻擊、血量、防禦 +' + (q.R.bonusOf(q.g) * 100).toFixed(1) + '%' : '尚無加成';
   const rows = q.capped ? [['功績', fmt(q.m)], ['下一品', '已達上限（第 ' + q.R.cap + ' 品）'], ['位階加成', bonus]]
-    : q.examGate && q.ex.on ? [['功績', fmt(q.m)], ['白銀考核', q.ex.n + '／' + q.E.n + '（升' + rankName(q.E.g) + '）'], ['位階加成', bonus]]
+    : q.examGate && q.ex.on ? [['功績', fmt(q.m)], ['白銀考核', q.ex.n + '／' + q.E.n + '（升' + rankName(q.E.g) + (q.best < q.R.floorReq(q.E.g) ? '，還要天陰塔第 ' + q.R.floorReq(q.E.g) + ' 層，目前 ' + q.best + ' 層' : '') + '）'], ['位階加成', bonus]]
     : q.examGate ? [['功績', fmt(q.m)], ['下一品', rankName(q.E.g) + '（可接白銀考核）'], ['位階加成', bonus]]
     : q.towerGate ? [['功績', fmt(q.m) + '／' + fmt(q.nxt) + '（夠了）'], ['下一品', rankName(q.nextG) + '（還差天陰塔第 ' + q.floorNeed + ' 層，目前 ' + q.best + ' 層）'], ['位階加成', bonus]]
     : [['功績', fmt(q.m) + '／' + fmt(q.nxt)], ['下一品', rankName(q.nextG) + '（還差 ' + fmt(q.diff) + (q.floorNeed ? '・塔 ' + q.best + '／' + q.floorNeed + ' 層' : '') + '）'], ['位階加成', bonus]];
@@ -16431,13 +16446,13 @@ function rankCard() {
   const nextG = g + 1, capped = g >= R.cap, cur = R.need(g), nxt = R.need(nextG);
   let h = '<div class="rankcard"><div class="rk"><span>御劍者位階</span><b>' + rankName(g) + '</b></div>';
   if (capped) h += '<p class="note">已經到第 ' + R.cap + ' 品上限。功績照樣累積。</p>';
-  else if (byM >= E.g && g === E.g - 1) h += ex.on ? '<div class="barrow" style="margin-top:6px"><span>考核</span><div class="bar exp"><i style="width:' + (ex.n / E.n * 100) + '%"></i></div><em>' + ex.n + ' / ' + E.n + '</em></div><p class="note">白銀晉階考核：擊倒 ' + E.n + ' 隻精英或首領（塔裡的不算）。</p>'
+  else if (byM >= E.g && g === E.g - 1 && !ex.done) h += ex.on ? '<div class="barrow" style="margin-top:6px"><span>考核</span><div class="bar exp"><i style="width:' + (ex.n / E.n * 100) + '%"></i></div><em>' + ex.n + ' / ' + E.n + '</em></div><p class="note">白銀晉階考核：擊倒 ' + E.n + ' 隻精英或首領（塔裡的不算）。' + (towerBestAny(st) < R.floorReq(E.g) ? '升白銀還要任一座天陰塔到第 ' + R.floorReq(E.g) + ' 層（目前最高 ' + towerBestAny(st) + ' 層），兩個都到才升品。' : '') + '</p>'
     : '<p class="note" style="color:#f2d58a">功績已經夠升白銀了。' + E.giver + '在等你接下晉階考核：接下後擊倒 ' + E.n + ' 隻精英或首領。</p><button class="btn" id="examStart" style="margin-top:8px">接下白銀考核</button>';
   else h += '<div class="barrow" style="margin-top:6px"><span>功績</span><div class="bar exp"><i style="width:' + Math.min(100, (m - cur) / Math.max(1, nxt - cur) * 100) + '%"></i></div><em>' + fmt(m) + ' / ' + fmt(nxt) + '</em></div>'
     + (R.floorReq(nextG) ? '<div class="barrow" style="margin-top:6px"><span>天陰塔</span><div class="bar exp"><i style="width:' + Math.min(100, towerBestAny(st) / R.floorReq(nextG) * 100) + '%"></i></div><em>任一座最高 ' + towerBestAny(st) + ' / ' + R.floorReq(nextG) + ' 層</em></div>' : '');
   h += '<div class="txsub">位階加成</div>' + (g ? fxRowsHtml([['攻擊', '+' + (R.bonusOf(g) * 100).toFixed(1) + '%'], ['血量', '+' + (R.bonusOf(g) * 100).toFixed(1) + '%'], ['防禦', '+' + (R.bonusOf(g) * 100).toFixed(1) + '%']]) : '<p class="note">尚無加成。</p>') +
     (!capped ? '<p class="note">下一品：' + rankName(nextG) + (nextG === E.g ? '（要考核）' : '') + '・共 ' + R.names.length + ' 階 ' + R.cap + ' 品，升品要功績與天陰塔層都夠，不綁主線章節</p>' : '') +
-    '<div class="txsub">功績怎麼拿（懸賞與塔層可累積，其餘每件只算一次）</div>' + fxRowsHtml([['主線每段完成', '+' + R.merit.main], ['第一次擊倒某種精英', '+' + R.merit.elite], ['第一次擊倒某種首領', '+' + R.merit.boss], ['一個地方全部探索完', '+' + R.merit.place], ['圖鑑每顆星', '+' + R.merit.codex], ['懸賞一／二／三星', '+' + R.merit.bounty.slice(1, 4).join('／')], ['懸賞四星（白銀以後）', '+' + R.merit.bounty[4]], ['天陰塔首次通過每層', '+2 起，層越高越多'], ['守塔者', '+' + R.merit.towerBoss]]) +
+    '<div class="txsub">功績怎麼拿（懸賞與塔層可累積，其餘每件只算一次）</div>' + fxRowsHtml([['主線原始任務每段完成（支線不給）', '+' + R.merit.main], ['第一次擊倒某種精英', '+' + R.merit.elite], ['第一次擊倒某種首領', '+' + R.merit.boss], ['一個地方全部探索完', '+' + R.merit.place], ['圖鑑每顆星', '+' + R.merit.codex], ['懸賞一／二／三星', '+' + R.merit.bounty.slice(1, 4).join('／')], ['懸賞四星（白銀以後）', '+' + R.merit.bounty[4]], ['天陰塔首次通過每層', '+2 起，層越高越多'], ['守塔者', '+' + R.merit.towerBoss]]) +
     (g >= GAME.bounty.silverRank ? '<p class="note">白銀以上會出現四星「白銀令」懸賞：必給珍品，再送一次尋命。</p>' : '') + '</div>';
   return h;
 }
@@ -16916,7 +16931,7 @@ function fateTenPullShow() {
   $('#modalBody').innerHTML = '<div class="sub" style="margin-bottom:4px">尋命者替你攤開命盤</div><h2>免費尋命十連</h2>' +
     '<div class="ipull">' + Array.from({ length: GAME.intro.fatePulls }, () =>
       '<div class="icard"><div class="in"><div class="bk">命</div><div class="fc"></div></div></div>').join('') + '</div>' +
-    '<p class="note">保底一張 ☆3。抽到的命格進命匣，最好的兩張直接放進編組一，立刻生效。</p>' +
+    '<p class="note">保底一張 ☆3。抽到的命格進命匣，最好的兩張會放進編組一的空格，立刻生效（編組已排滿就不動你的編組）。</p>' +
     '<button class="btn ipullBtn" data-fate10="pull">免費十連</button>';
   $('#modal').classList.remove('hidden');
   save(); renderAll();
@@ -16964,7 +16979,7 @@ function fateTenExplain() {
   talkPlay(dlgParse([
     '尋命者：〔名字〕，抽完了？先別急著收。這些叫命格——命盤上的一角，每一張都是一種加成，攻擊、血量、掉落，卡面上寫什麼，就給什麼。',
     '尋命者：星數越高，加成越強。抽到同名的會自己合成升星，不用你動手。',
-    '尋命者：命格要放進命盤的編組才生效，放在命匣裡只是收著。最好的兩張我已經替你放進編組一了，現在就生效；命盤最多五格，後面的格子照章節慢慢開。',
+    (fateTenEv && fateTenEv.placed ? '尋命者：命格要放進命盤的編組才生效，放在命匣裡只是收著。最好的 ' + fateTenEv.placed + ' 張我已經替你放進編組一了，現在就生效；命盤最多五格，後面的格子照章節慢慢開。' : '尋命者：命格要放進命盤的編組才生效，放在命匣裡只是收著。你的編組一已經排好了，我就不動它，抽到的先收進命匣，你自己挑著換；命盤最多五格，後面的格子照章節慢慢開。'),
     '尋命者：有些命格彼此有羈絆，需要的幾張同時裝上，就會再多一層效果。命格頁裡看得到差哪幾張。',
     '尋命者：之後尋命要花銀兩，免費次數也會先存著，在「尋命」直接抽。命不是寫好的，抽到什麼，就先用什麼打。'
   ], '〈尋命〉'), '', () => { fateTab = 'pull'; openSheet('fate'); fateAfter('命盤打開了，免費十連抽完'); });
@@ -17106,7 +17121,7 @@ function showReport(sum, awaySec) {
   $('#modalBody').innerHTML = '<h2>你不在的時候</h2><div class="sub">離開了 ' + dur(awaySec) + (capped ? '，結算上限 ' + (GAME.rules.offlineCapSec / 3600) + ' 小時' : '') + '。' + (sum.zoneTo !== sum.zoneFrom ? '你從' + zoneById(sum.zoneFrom).place + '・' + zoneById(sum.zoneFrom).name + '一路巡守到' + zoneById(sum.zoneTo).place + '・' + zoneById(sum.zoneTo).name + '。' : '你一直在' + zoneById(st.zone).place + '・' + zoneById(st.zone).name + '巡守。') + '</div>' +
     (sum.lvTo > sum.lvFrom ? '<div class="big">Lv.' + sum.lvFrom + ' → Lv.' + sum.lvTo + '</div>' : '') +
     '<div class="kv">' + kills + '<span>經驗</span><span>+' + fmt(sum.exp) + '</span><span>銀兩</span><span>+' + fmt(sum.silver) + '</span>' +
-    (sum.rareKills ? '<span>擊倒精英／首領</span><span>' + sum.rareKills + '</span>' : '') + (sum.explored && sum.explored.length ? '<span>探索完成</span><span>' + sum.explored.length + ' 區</span>' : '') + (sum.codexNew ? '<span>圖鑑新登錄</span><span>' + sum.codexNew + ' 種</span>' : '') + (sum.codex ? '<span>圖鑑加星</span><span>+' + sum.codex + '</span>' : '') + (sum.bounty ? '<span>懸賞可回報</span><span>' + sum.bounty + ' 張</span>' : '') + '<span>重傷</span><span>' + sum.deaths + ' 次</span></div>' +
+    (sum.merit ? '<span>功績</span><span>+' + fmt(sum.merit) + (sum.rankTo && sum.rankFrom && sum.rankTo !== sum.rankFrom ? '（位階 ' + sum.rankFrom + ' → ' + sum.rankTo + '）' : '') + '</span>' : '') + (sum.rareKills ? '<span>擊倒精英／首領</span><span>' + sum.rareKills + '</span>' : '') + (sum.explored && sum.explored.length ? '<span>探索完成</span><span>' + sum.explored.length + ' 區</span>' : '') + (sum.codexNew ? '<span>圖鑑新登錄</span><span>' + sum.codexNew + ' 種</span>' : '') + (sum.codex ? '<span>圖鑑加星</span><span>+' + sum.codex + '</span>' : '') + (sum.bounty ? '<span>懸賞可回報</span><span>' + sum.bounty + ' 張</span>' : '') + '<span>重傷</span><span>' + sum.deaths + ' 次</span></div>' +
     '<div class="txsub">獲得材料</div>' + mats +
     (Object.keys(sum.used).length ? '<div class="txsub">使用藥品</div><ul class="rewlist">' + Object.entries(sum.used).map(([k, v]) => { const ic = POT_ART[k] || PIXITEM[k]; return '<li' + (ic ? ' class="hasicon"' : '') + '>' + (ic ? itemIcon(ic) : '') + '<span>' + esc(k) + '</span><span class="qty">×' + v + '</span></li>'; }).join('') + '</ul>' : '') +
     (sum.gear.some(x => x) ? '<div class="txsub">獲得裝備 ' + sum.gear.reduce((a, b) => a + b, 0) + ' 件</div><ul class="txlist">' +
@@ -17327,7 +17342,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.revive) { revive(st, rt); for (const e of rt.events) handle(e); rt.events.length = 0; save(); renderAll(); return; }
   if (t.dataset.t) { openSheet(t.dataset.t); return; }
   if (t.id === 'sheetClose') { closeSheet(); return; }
-  if (t.id === 'examStart') { if (examStart(st)) { addLog('<span class="k-gold">' + GAME.ranks.exam.giver + '：「去吧。擊倒 ' + GAME.ranks.exam.n + ' 隻精英或首領，回來就是白銀。」</span>'); toast('接下白銀晉階考核'); save(); lastChips = ''; lastRankBar = ''; if (!$('#modal').classList.contains('hidden')) showRankInfo(); } renderAll(); return; }
+  if (t.id === 'examStart') { if (examStart(st)) { addLog('<span class="k-gold">' + GAME.ranks.exam.giver + '：「去吧。擊倒 ' + GAME.ranks.exam.n + ' 隻精英或首領' + (towerBestAny(st) < GAME.ranks.floorReq(GAME.ranks.exam.g) ? '，再把任一座天陰塔爬到第 ' + GAME.ranks.floorReq(GAME.ranks.exam.g) + ' 層，就是白銀' : '，回來就是白銀') + '。」</span>'); toast('接下白銀晉階考核'); save(); lastChips = ''; lastRankBar = ''; if (!$('#modal').classList.contains('hidden')) showRankInfo(); } renderAll(); return; }
   if (t.dataset.mapview) { mapView = t.dataset.mapview; if (mapView === 'here') setViewChap(curChap()); renderPanel(); $('#panel').scrollTop = 0; animPanel(); return; } // v1.4.0 世界地圖／回到所在地區
   if (t.dataset.worldlock) { toast(t.dataset.worldlock + '還未開放', 1); return; } // v1.4.0 未開放國家點了只顯示未開放，不進去
   if (t.dataset.speciallock) { toast(t.dataset.speciallock + '（特殊地圖）還未開放，未來再規劃', 1); return; }
@@ -17719,6 +17734,7 @@ function startRest() {
   if (st.yuxinBack) { const B = st.yuxinBack; delete st.yuxinBack; addLog('<span class="k-gold">御心改成「部位強化」和「命格」：練過的御心全部退還，銀兩 +' + fmt(B.silver) + '、精魄 +' + fmt(B.mats['精魄'] || 0) + '，突破材料也一起退回。到「裝備」→「強化」重新分配。</span>'); setTimeout(() => toast('御心的花費已全部退還'), 1200); }
   if (st.skillBack) { const B = st.skillBack; delete st.skillBack; addLog('<span class="k-gold">招式等級改制：所有招式退回 Lv.1（Lv.1 的數值約等於舊版 Lv.4），升級花掉的銀兩 +' + fmt(B.silver) + '、精魄 +' + fmt(B.mats['精魄'] || 0) + '，各區材料也一起退回。柳區（Lv.' + GAME.mastery.needLv[2] + '）以後能升到 Lv.2。天御也改成集氣，倍率大幅提高。</span>'); setTimeout(() => toast('招式升級的花費已全部退還'), 1600); }
   if (st.forgeNew) { delete st.forgeNew; addLog('<span class="k-gold">部位強化改版：武器每次 +22 攻擊、衣甲每次 +80 血量（護腕、佩飾原本的攻擊，頭冠、靴履、佩飾原本的血量併過去，扣掉一點換成詞條）；護腕、頭冠、靴履、佩飾改成每次隨機骰一條詞條，已經照你目前的強化次數補骰好了。</span>'); }
+  if (st.rankMig) { const B = st.rankMig; delete st.rankMig; addLog('<span class="k-gold">位階改制：' + (B.meritBack ? '過去通過天陰塔樓層的功績一次補發 +' + fmt(B.meritBack) + '；' : '') + '位階照累積功績換算，目前' + B.name + '（攻擊、血量、防禦加成 +' + (B.bonus * 100).toFixed(1) + '%），不降階。之後升品要功績與任一座天陰塔最高層都夠。</span>'); }
   if (st.rankBack) { const B = st.rankBack; delete st.rankBack; addLog('<span class="k-gold">位階重排：功績改成只算事蹟（主線、第一次擊倒的精英首領、探索完的地方、圖鑑、懸賞、守塔者），照你的紀錄重算是 ' + fmt(B.to) + '，目前' + B.name + '。' + (B.exam ? '功績已經夠升白銀，到城鎮的「委託」接下晉階考核。' : '') + '</span>'); }
   if (st.lvBack) { const B = st.lvBack; delete st.lvBack; addLog('<span class="k-gold">等級重新換算：累積的經驗一點都沒少，Lv.' + B.from + ' 換算成 Lv.' + B.to + '（新的 1 級約等於原本的 2 級多，魔物、地圖的等級也一起換算）。' + (B.pts ? '加點已經照星數重新分配，每把武器都可以免費重新分配一次。' : '') + '</span>'); setTimeout(() => toast('等級換算：Lv.' + B.from + ' → Lv.' + B.to), 1400); }
   if (st.ptsReset) { delete st.ptsReset; addLog('<span class="k-gold">加點改成每點 +1：原本加過點的武器已照星數比例重新分配，每把武器都可以免費重新分配一次。</span>'); }
