@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.9.6</title>
+<title>天星界・御劍者 v1.9.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1150,7 +1150,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.6', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.8', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -1825,6 +1825,8 @@ const GAME = {
   //   天霖國每個部位上限 +10，合計 +60＝原本御心練滿：攻擊 +240、血量 +900（跟御心 +60 的固定值一樣）
   forge: {
     name: '部位強化', cap: 10,
+    noCap: true, // v1.9.8 美加：強化等級不設上限（關掉這個開關就回到下面照章節走的上限）
+    noCap: true, // v1.9.8 美加：強化等級不設上限（關掉這個開關就回到下面照章節走的上限）
     // v0.36 上限跟章節走：天霖國五章照舊 +10，第六章（陰區）開到 +12（設定位先留，突破材料屆時換陰區材料）
     capByChapter: [30, 30, 30, 30, 30, 30, 30, 30, 35], capPerChapterAfter: 5, // v0.97.1 美加核准：每部位 +30、合計 180；之後每開一章每部位 +5、合計 +30（v1.2.0 第九章每部位 +35、合計 210），500 等時代約 600
     // v0.36 共鳴里程碑：六部位合計每 +10 解鎖一階，二選一（老玩家已達成的可以補選）；總量壓在幾個百分點內
@@ -3486,7 +3488,8 @@ GAME.formula = {
   S550: 416, pow: 1.37, hitBase: 0.96,
   curve(S) { return Math.min(1, Math.pow(Math.max(0, S) / this.S550, this.pow)); },
   pct(k, S) { return this.C[k] * this.curve(S); },
-  critCap: 0.5, critCapBuff: 0.55
+  critCap: 0.5, critCapBuff: 0.55,
+  enRegenCap: 1.0 // v1.9.8 強化不設上限後補上：氣力／靈氣回復速度最多 +100%（跟攻擊速度的天花板一樣）
 };
 /* ---------- v0.19.9 每把武器寫明攻擊吃哪一項、物理或魔法 ----------
    原本是「智慧比力量高就算魔法」，現在直接寫在表上（結果跟原本一樣：物理武器吃力量、魔法武器吃智慧）。
@@ -5164,12 +5167,12 @@ GAME.main7 = {
       back: ["坊主：丹衣收齊了。", "坊主：九轉舊爐的爐門上刻著天霖國的字。刻字的人說，丹是給走路的人吃的。", "坊主：這顆丹給你。吃了，〔武器〕會比你先知道路。"],
       log: "凡丹州的方子來自天霖國。坊主給了我一顆丹。" },
     { title: "強化", zone: "tg6", lv: 63, npc: "天閣城・洛青衣",
-      lines: ["萬里國的魔物，架勢像軍陣，整齊、準時、不留情。", "你的部位強化，在天霖國練到頂了。在這裡，還能再往上。"],
-      goal: {"type": "forge", "n": 76}, goalText: "部位強化合計達到 +76（萬里國每部位開放 +24）",
+      lines: ["萬里國的魔物，架勢像軍陣，整齊、準時、不留情。", "你的部位強化，在天霖國夠用了。到了這裡，得再往上練。"],
+      goal: {"type": "forge", "n": 76}, goalText: "部位強化合計達到 +76",
       reward: {"silver": 500000, "expPct": 0.15, "mats": {"精魄": 500}},
-      talk: ["洛青衣：萬里國的魔物，架勢像軍陣，整齊、準時、不留情。", "洛青衣：你的部位強化，在天霖國練到頂了。在這裡，還能再往上。"],
+      talk: ["洛青衣：萬里國的魔物，架勢像軍陣，整齊、準時、不留情。", "洛青衣：你的部位強化，在天霖國夠用了。到了這裡，得再往上練。"],
       back: ["洛青衣：強化跟上了。", "洛青衣：王城那邊問過你的名字兩次了。我回：〔武器〕在人手，人在路上。他們還在等你自己答。"],
-      log: "部位強化突破天霖國的上限。王城問過我的名字兩次，洛青衣替我擋著。" },
+      log: "部位強化比在天霖國時又往上練了一截。王城問過我的名字兩次，洛青衣替我擋著。" },
     { title: "霧劫", zone: "wu2", lv: 63, npc: "霧劫閣・倖存者",
       lines: ["霧劫閣的霧會學號令的聲音，專喊人的名字。聽慣了聽令的人，一聽就走進霧裡。", "我就是走進去又走出來的。名字差一點，留在霧裡。"],
       goal: {"type": "kill", "keys": ["wujie", "wulang"], "n": 70}, goalText: "擊倒霧劫影或霧狼 70 隻",
@@ -5358,11 +5361,11 @@ GAME.main8 = {
       back: ["守關人：關前清靜了。", "守關人：我們也等過令。等到烽火臺的柴堆了幾十年，沒點過一次——點了，也沒人來。", "守關人：後來就不等了。關自己守，牆自己補。武魁說，他自己就是援軍。"],
       log: "狹武州等援令等到不等了，關自己守、牆自己補。" },
     { title: "強化", zone: "xia4", lv: 76, npc: "狹武州・守關人",
-      lines: ["號令到不了的地方，魔物各隨各地的活法，架勢比萬里國前段更雜。", "你的部位強化，在萬里國前段練到頂了。在這裡，還能再往上。"],
-      goal: {"type": "forge", "n": 90}, goalText: "部位強化合計達到 +90（萬里深處每部位開放 +30）",
+      lines: ["號令到不了的地方，魔物各隨各地的活法，架勢比萬里國前段更雜。", "你的部位強化，在萬里國前段夠用了。到了這裡，得再往上練。"],
+      goal: {"type": "forge", "n": 90}, goalText: "部位強化合計達到 +90",
       reward: {"silver": 980000, "expPct": 0.15, "mats": {"精魄": 800}},
       back: ["守關人：強化跟上了。", "守關人：你的〔武器〕，這一路上沒人問你為誰而出。問的都是：沒有號令，你怎麼決定？", "守關人：往西是仙萬州。那邊的人，等的不是號令，是飛升的路。"],
-      log: "部位強化突破萬里國前段的上限。仙萬州的人等的不是號令，是飛升的路。" },
+      log: "部位強化比在萬里國前段時又往上練了一截。仙萬州的人等的不是號令，是飛升的路。" },
     { title: "狹道武魁", zone: "xia6", lv: 76, npc: "狹武州・守關人",
       lines: ["狹道武魁守關多年，等援令等到自己成了援軍。", "他想看看，沒有號令的人，站不站得住這道關。"],
       goal: {"type": "kill", "keys": ["xiadaowukui"], "n": 1}, goalText: "擊倒精英「狹道武魁」",
@@ -5515,11 +5518,11 @@ GAME.main9 = {
       back: ["守桐老人：大道清靜了，花還在落。", "守桐老人：大地不聽號令，也不等號令。桐花開不開，不看王城的令，看季節，看樹自己。", "守桐老人：你的〔武器〕走到這裡，也沒等誰的令。這一點，你跟大地一樣。"],
       log: "桐仙州的桐花不看號令開。守桐老人說，我的〔武器〕走到這裡，也沒等誰的令。" },
     { title: "強化", zone: "tx2", lv: 86, npc: "桐仙州・守桐老人",
-      lines: ["大地裡的魔物，架勢比萬里深處更雜，實物痕跡也越來越近。", "你的部位強化，在萬里深處練到頂了。在大地，還能再往上——每部位開放 +35。"],
-      goal: {"type": "forge", "n": 110}, goalText: "部位強化合計達到 +110（大地每部位開放 +35）",
+      lines: ["大地裡的魔物，架勢比萬里深處更雜，實物痕跡也越來越近。", "你的部位強化，在萬里深處夠用了。到了大地，得再往上練。"],
+      goal: {"type": "forge", "n": 110}, goalText: "部位強化合計達到 +110",
       reward: {"silver": 1230000, "expPct": 0.15, "mats": {"精魄": 1000}},
       back: ["守桐老人：強化跟上了。", "守桐老人：往西是星涯州。星蓮墜落萬里那年的舊坑還在，坑底有新痕跡。", "守桐老人：魔界回來跟星蓮有沒有關係，我不知道。坑在那裡，你自己去看。"],
-      log: "部位強化突破萬里深處的上限。星涯州的舊坑還在，坑底有新痕跡。" },
+      log: "部位強化比在萬里深處時又往上練了一截。星涯州的舊坑還在，坑底有新痕跡。" },
     { title: "桐仙影", zone: "tx6", lv: 86, npc: "桐仙州・守桐老人",
       lines: ["桐仙影守著桐仙州心，桐花落盡之前，誰也別想過去。", "它守的是仙走之後，桐仙州自己定的規矩。今晚，要有個了斷。"],
       goal: {"type": "kill", "keys": ["tongxianying"], "n": 1}, goalText: "擊倒精英「桐仙影」",
@@ -5897,6 +5900,7 @@ function derive(st) {
   if (BD.dr) d.drs.push({ v: BD.dr, when: 'always', bond: true }); // v0.47 羈絆減傷
   d.rank = rk; d.codex = cx;
   d.aspd = Math.min(GAME.formula.C.aspd, d.aspd);
+  d.enRegen = Math.min(GAME.formula.enRegenCap, d.enRegen || 0); // v1.9.8
   d.interval = GAME.rules.baseInterval / (1 + d.aspd);
   d.power = powerOf(d, st.lv);
   return d;
@@ -7986,7 +7990,7 @@ function forgeBonus(st) {
   return { atk, hp, fx };
 }
 // v0.36 強化上限跟章節走（第六章開 +12）；老存檔章節照舊讀
-function forgeCap(st) { const ch = (st.main && st.main.ch) || 0, caps = GAME.forge.capByChapter; return ch < caps.length ? caps[ch] : caps[caps.length - 1] + (ch - caps.length + 1) * (GAME.forge.capPerChapterAfter || 5); }
+function forgeCap(st) { if (GAME.forge.noCap) return Infinity; const ch = (st.main && st.main.ch) || 0, caps = GAME.forge.capByChapter; return ch < caps.length ? caps[ch] : caps[caps.length - 1] + (ch - caps.length + 1) * (GAME.forge.capPerChapterAfter || 5); }
 // v0.97.1 共鳴延伸到合計 600（每 +10 一階，照既有量級輪替，不膨脹）
 (function () { const R = GAME.forge.resonance, cyc = R.slice(9, 17); for (let at = 190; at <= 600; at += 10) { const base = cyc[(at / 10) % cyc.length]; R.push({ at, opts: base.opts.map(o => ({ k: o.k, v: o.v, name: o.name, desc: o.desc })) }); } })();
 // v0.36 共鳴：合計達門檻解鎖、二選一；已選的加總（沒選的不生效，老玩家可補選）
@@ -10014,6 +10018,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
 <script src="art-2.js"></script>
 <script src="art-3.js"></script>
 <script src="art-4.js"></script>
+<script src="art-5.js"></script>
 <script>
 /* ===== 畫面 ===== */
 /* 拆檔（v1.5.0 推送修正）：github push-files 只支援 UTF-8 文字，二進位 img/ 推不了；
@@ -12700,7 +12705,7 @@ function devPanel() {
     row('等級', num('dvLv', st.lv, 1, 999) + btn('lv', '套用')) +
     row('武器', sel('dvW', playableWeapons().map(w => [w, wName(w)]), W) + btn('weapon', '換上')) +
     row('加點', btn('ptsAuto', '自動分配') + btn('ptsClear', '清空')) +
-    row(GAME.forge.name, num('dvForge', forgeTotal(st), 0, forgeMax(st)) + btn('forge', '套用')) +
+    row(GAME.forge.name, num('dvForge', forgeTotal(st), 0, Math.min(forgeMax(st), 1200)) + btn('forge', '套用')) +
     row('功績', num('dvMerit', st.merit || 0, 0, 999999) + btn('merit', '套用')) +
     row('銀兩', num('dvSilver', Math.floor(st.silver), 0, 999999999) + btn('silver', '套用')) +
     row('靈契玉', num('dvJade', petEnsure(st).jade, 0, 999999) + btn('jade', '套用') + btn('jadeAdd', '+100')) +
@@ -12780,7 +12785,7 @@ function devAct(a) {
     }
     case 'ptsAuto': autoPoints(st, st.weapon); msg = '屬性點自動分配完成'; break;
     case 'ptsClear': st.alloc[st.weapon] = [0, 0, 0, 0, 0, 0, 0, 0]; msg = '屬性點已清空'; break;
-    case 'forge': { const n = devNum('dvForge', 0, forgeMax(st)); if (n == null) return; forgeSet(st, n); msg = GAME.forge.name + '合計設為 +' + n + '（平均分到六個部位）'; break; }
+    case 'forge': { const n = devNum('dvForge', 0, Math.min(forgeMax(st), 1200)); if (n == null) return; forgeSet(st, n); msg = GAME.forge.name + '合計設為 +' + n + '（平均分到六個部位）'; break; }
     // v0.20 命格
     case 'fateOpen': st.fate.open = true; msg = '命盤打開了（目前 ' + fateSlots(st) + ' 格）'; break;
     case 'fateGive': { const k = devVal('dvFK'), s = devNum('dvFS', 1, 5); if (!GAME.fate.list[k] || s == null) return; st.fate.open = true; fateAdd(st, k, GAME.fate.value[s]); msg = '給了 ☆' + s + ' ' + GAME.fate.list[k].name; keep = true; break; }
@@ -13636,6 +13641,19 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.8', d: '2026-12-31', items: [
+    '部位強化不再設等級上限：每個部位都可以一直往上強化，花費照六個部位合計次數繼續變貴（每 5 次照舊是突破）',
+    '強化畫面拿掉「/ 上限」和「已到上限」；主線「部位強化合計達到 +N」的目標拿掉已經不準的「每部位開放」括號',
+    '共鳴照舊每 +10 解鎖一階，寫到合計 +600',
+    '主線三段「強化」劇情台詞跟著改：不再說強化「練到頂了」「每部位開放 +35」，日誌也不再寫「突破上限」',
+    '氣力／靈氣回復速度補上全遊戲上限 +100%（跟攻擊速度一樣；目前的角色都還遠遠碰不到）'
+  ] },
+  { v: '1.9.7', d: '2026-12-31', items: [
+    '技能圖示全部重畫：374 招（基礎招 94、流派 120、秘傳 160）統一成「扇風」那種畫風——深色星空底，武器和招式效果用發光的筆觸畫出來',
+    '每把武器有自己的底色和主體（戟、法球、長槍、劍盾、法典、槌、杖、拳、機關獸、棍、長劍、弓箭、玉珠、扇、匕首、毒蠱、寶輪、雙劍、丹爐、琴）；招式效果一眼看得出來：爆擊有紅色星芒、護盾有藍色光罩、緩速有漩渦和霧、易傷有碎片和天光、吸血有血滴、補血有光環和葉子',
+    '外框顏色代表招式類別：基礎主動金框、基礎被動銀框、鋒紅、守藍、疾綠、秘傳紫',
+    '流派、秘傳招圖示改成和基礎招一樣的 32 格像素'
+  ] },
   { v: '1.9.6', d: '2026-12-31', items: [
     '怪物去背第二輪修正：79 種怪物被身體圍住的背景（兩腿之間、手臂和身體之間、輪子中間等）原本留成白塊，現在清掉；怪物本身就是白色的地方（雪、冰、白毛、幽靈、太極、臉譜、符紙、無面面具等）照舊保留',
     '全部 284 種怪物外圍那圈淡淡的白邊清掉，在深色場景上邊緣更乾淨',
@@ -15499,7 +15517,8 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
   h += sec('強化與寶石', [
     '點一個部位，出三個選項自己選一個；還沒選不扣費。武器、衣甲也三選一：拿固定攻擊／血量，或少拿一點換一條詞條。',
     '強化只吃精魄（強化素材）＋銀兩；花費照六個部位合計是第幾次算，第 5、10、15…次是突破，額外精魄、詞條數值加倍。地區材料是裝備素材，強化不吃。',
-    '強化綁在部位上，換裝備、換武器不用重練。目前每部位最多 +' + forgeCap(st) + '，六部位合計 +' + forgeMax(st) + '；第一到第八章合計上限固定 +180，第九章起每開一章合計上限 +30（第九章 +210）。',
+    isFinite(forgeCap(st)) ? '強化綁在部位上，換裝備、換武器不用重練。目前每部位最多 +' + forgeCap(st) + '，六部位合計 +' + forgeMax(st) + '；第一到第八章合計上限固定 +180，第九章起每開一章合計上限 +30（第九章 +210）。'
+      : '強化綁在部位上，換裝備、換武器不用重練。強化等級沒有上限，越往上花費越高。',
     '共鳴：六個部位合計每 +10 解鎖一階，二選一，選了不能改。',
     '花費只寫兩個數：左邊是要花的量、右邊是你有的量；金色夠、灰色不夠。',
     '部位寶石鑲在部位上，換裝備不會掉；每個部位一顆，最高 Lv.' + GAME.gems.maxLv + '，升級要同種寶石，拆下全額返還。來源：天陰塔守塔者必掉、一般層首次通過 10.0%、懸賞完成 15.0%。',
@@ -16093,7 +16112,7 @@ function forgePanel() {
   const pc2 = x => (Math.round(x * 10) / 10).toFixed(1); // v0.90 百分比統一一位小數
   const n = forgeTotal(st), b = forgeBonus(st), max = n >= forgeMax(st), c = max ? null : forgeCost(n), ok = c && canAfford(st, c);
   let h = '<div class="epi">' + GAME.weapons[st.weapon].weapon + '不會自己變強。人放進去多少，它就還你多少。<cite>── 巡守司・溫遲</cite></div>' +
-    '<div class="sec" style="display:flex;justify-content:space-between;align-items:center"><div><div class="note">' + GAME.forge.name + '合計</div><div class="swordlv">+' + n + '<span class="note"> / ' + forgeMax(st) + '</span></div></div>' +
+    '<div class="sec" style="display:flex;justify-content:space-between;align-items:center"><div><div class="note">' + GAME.forge.name + '合計</div><div class="swordlv">+' + n + (isFinite(forgeMax(st)) ? '<span class="note"> / ' + forgeMax(st) + '</span>' : '') + '</div></div>' +
     '<div class="kv" style="min-width:150px"><span>攻擊</span><span>+' + fmt(b.atk) + '</span><span>血量</span><span>+' + fmt(b.hp) + '</span>' +
     Object.keys(GAME.forge.fx).filter(k => b.fx[k]).map(k => '<span>' + GAME.forge.fxName[k] + '</span><span>+' + pc2(b.fx[k] * 100) + '%</span>').join('') + '</div></div>';
   if (max) h += '<div class="note">六個部位都到了目前的上限 +' + forgeCap(st) + '。</div>';
@@ -16110,7 +16129,7 @@ function forgePanel() {
     if (P.hp && lv) haveLines.push('血量 +' + fmt(P.hp * lv + (got.hp || 0)));
     for (const k of Object.keys(GAME.forge.fxName)) if (got[k]) haveLines.push(GAME.forge.fxName[k] + ' +' + pc2(got[k] * 100) + '%');
     const have = haveLines.length ? '<em class="fgx">' + haveLines.join('<br>') + '</em>' : '';
-    return '<button data-forge="' + s + '"' + (full || !ok ? ' disabled' : '') + '><b>' + s + '</b><span class="fgl">+' + lv + '<small> / ' + forgeCap(st) + '</small></span><small>' + (full ? '已到上限' : gives) + '</small>' + have + '</button>';
+    return '<button data-forge="' + s + '"' + (full || !ok ? ' disabled' : '') + '><b>' + s + '</b><span class="fgl">+' + lv + (isFinite(forgeCap(st)) ? '<small> / ' + forgeCap(st) + '</small>' : '') + '</span><small>' + (full ? '已到上限' : gives) + '</small>' + have + '</button>';
   }).join('') + '</div>';
   const L = st.forgeLast; if (L && L.roll) h += '<p class="note" style="color:var(--gold)">上一次：' + L.slot + ' 選了「' + GAME.forge.fxName[L.roll[0]] + ' +' + pc2(L.roll[1] * 100) + '%' + (L.roll[2] ? '（突破，加倍）' : '') + '」</p>';
   // v0.36 三選一待選
