@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.9.9</title>
+<title>天星界・御劍者 v1.9.10</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1160,7 +1160,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.9', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.10', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -8972,12 +8972,19 @@ function fmtN(v) { return String(Math.round(v || 0)); }
 /* v1.9.9 靈寵閣・派遣探索（美加選）：沒出戰的靈寵派出去走一趟，回來帶精魄、這一章的地區材料、靈契玉碎片（10 片自動合 1 顆）。
    最多 3 隻同時在外；2／4／8 小時，照真實時間算（離線也會走）；出戰中的不能派、派出去的不能換上出戰。
    獎勵吃稀有度與寵物等級（f＝(0.6+0.2×(☆−2))×(0.6+0.4×等級倍率)，☆5 Lv.60 f＝1.2）。
-   滿用（3 隻 ☆5 Lv.60、每天各 3 趟 8 小時）約每天：精魄 346、地區材料 130 份、靈契玉碎片 3.6 片（≈0.36 顆）。 */
-GAME.pet.dispatch = { slots: 3, hours: [2, 4, 8], soulPerH: 4, matPerH: 1.5, shardPer8h: { 2: 0.16, 3: 0.24, 4: 0.32, 5: 0.4 }, shardsPerJade: 10 };
+   v1.9.10 美加：精魄不用給，改給靈寵碎片（帶回牠自己的碎片，進階用）；各稀有度統一：每 8 小時先抽 0.4～1.3 片，
+   0.4 機率最高、1.3 最低、中間依序（權重 10:9:…:1，平均 0.7），2／4 小時照比例；小數照機率多 1 片。
+   一趟 8 小時實得：0 片 31.8%、1 片 66.4%、2 片 1.8%。已經進階 5 的不帶。
+   每天派 3 趟，進階 1→5：☆2 約 18 天、☆3 約 28 天、☆4 約 46 天、☆5 約 69 天。
+   滿用（3 隻 ☆5 Lv.60、每天各 3 趟 8 小時）約每天：地區材料 130 份、靈契玉碎片 3.6 片（≈0.36 顆）。 */
+GAME.pet.dispatch = { slots: 3, hours: [2, 4, 8], matPerH: 1.5, petShard8h: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3], petShardW: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], shardPer8h: { 2: 0.16, 3: 0.24, 4: 0.32, 5: 0.4 }, shardsPerJade: 10 };
+function petShardAvg8h() { const D = GAME.pet.dispatch; let a = 0, w = 0; D.petShard8h.forEach((v, i) => { a += v * D.petShardW[i]; w += D.petShardW[i]; }); return a / w; }
+function petShardRoll8h() { const D = GAME.pet.dispatch, tot = D.petShardW.reduce((a, b) => a + b, 0); let r = rng() * tot; for (let i = 0; i < D.petShard8h.length; i++) { r -= D.petShardW[i]; if (r < 0) return D.petShard8h[i]; } return D.petShard8h[D.petShard8h.length - 1]; }
 function petDispList(st) { const P = petEnsure(st); return P.disp; }
 function petIsAway(st, id) { return petDispList(st).some(x => x.id === id); }
 function petDispFactor(def, o) { return (0.6 + 0.2 * (def.rarity - 2)) * (0.6 + 0.4 * petLvMult(o.lv)); }
-function petDispPreview(st, id, h) { const def = petById(id), o = petEnsure(st).owned[id]; if (!def || !o) return null; const f = petDispFactor(def, o), D = GAME.pet.dispatch; return { soul: Math.round(h * D.soulPerH * f), mats: Math.round(h * D.matPerH * f), shard: (D.shardPer8h[def.rarity] || 0) * h / 8 }; }
+function petDispPreview(st, id, h) { const def = petById(id), o = petEnsure(st).owned[id]; if (!def || !o) return null; const f = petDispFactor(def, o), D = GAME.pet.dispatch;
+  const k = h / 8; return { mats: Math.round(h * D.matPerH * f), shard: (D.shardPer8h[def.rarity] || 0) * k, maxed: o.star >= 5, pshard: o.star >= 5 ? 0 : petShardAvg8h() * k, pmin: D.petShard8h[0] * k, pmax: D.petShard8h[D.petShard8h.length - 1] * k }; }
 function petDispLeft(x, now) { return Math.max(0, x.t0 + x.h * 3600000 - (now == null ? Date.now() : now)); }
 function petDispPool(st) {
   const z = zoneById(st.zone), ch = z && z.chapterId, pool = [];
@@ -8991,8 +8998,8 @@ function petDispatch(st, id, h, now) {
 }
 function petDispClaim(st, idx, now) {
   const P = petEnsure(st), L = P.disp, x = L[idx]; if (!x || petDispLeft(x, now) > 0) return null;
-  const pv = petDispPreview(st, x.id, x.h), D = GAME.pet.dispatch, got = { id: x.id, h: x.h, soul: pv.soul, mats: {}, shard: 0, jade: 0 };
-  st.mats['精魄'] = (st.mats['精魄'] || 0) + pv.soul;
+  const pv = petDispPreview(st, x.id, x.h), D = GAME.pet.dispatch, got = { id: x.id, h: x.h, pshard: 0, mats: {}, shard: 0, jade: 0 };
+  if (!pv.maxed) { const a = petShardRoll8h() * x.h / 8; got.pshard = Math.floor(a + 1e-9) + (rng() < (a + 1e-9) % 1 ? 1 : 0); P.owned[x.id].shards += got.pshard; } // v1.9.10 牠自己的碎片（進階用）
   const pool = petDispPool(st);
   for (let k = 0; k < pv.mats && pool.length; k++) { const m = pool[Math.floor(rng() * pool.length)]; got.mats[m] = (got.mats[m] || 0) + 1; st.mats[m] = (st.mats[m] || 0) + 1; }
   got.shard = Math.floor(pv.shard) + (rng() < pv.shard % 1 ? 1 : 0); P.jadeShard += got.shard;
@@ -10099,7 +10106,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
   atkShare, shareWord, atkSum,
   skillUpLv, barCount, setSlots, skillSets, onList, setMembers, setToggle, setsShown, switchSet, addSet, setPrice, shopBooks, rareShopBooks, bookDrops, skillLand, ultLv, ultMult, ultUpCost, upgradeUlt, ultGain, skillT, skillDmgX,
   payEnsure, payProduct, payPurchase, monthActive, monthDaysLeft, monthCanClaim, monthClaim, fundChapterDone, fundProgress, fundClaim, skinEquip, skinUnequip, skinOf, boostUse, boostActive, payHint,
-  castActive, hitMob, dmgCalc, behOf, milestoneFx, pickActive, skillValue, skillValues, skillUpDiff, equipCount, rollIdx, playableWeapons, autoSalvageable, gearOwner, salvageValue, namedDir, gearSetDefault, gearSetEnsure, gearAffixKeys, gearTargetHits, gearTargetMatch, gearTargetText, gearAutoProtected, affixLabel, GEAR_TARGET_MAX, gearTierNameOf, gearTierBaseMult, gearTierAffixMult, salvageMatPool, salvageText, matCategory, matSources, matGoCheck, collectEnsure, collectState, collectPending, collectClaim, collectFxText, fxPct1, newPetState, petEnsure, petById, petFxOf, petStateFx, petLvMult, petSkillOf, petSkillDesc, petCast, petDispList, petIsAway, petDispPreview, petDispLeft, petDispPool, petDispatch, petDispClaim, petFxText, petRate5, petProbs, petPull, petSetActive, petStarCost, petStarUp, petFeedCost, petFeed, petFeedChapter, petFeedChapterValue, petFeedValue, petFeedLvChapter, petFeedNeed, petFeedMats, petFeedPlan, jadeBuyInfo, jadeBuy, petWeekKeyOf, newWeaponLock, openWeaponLock, weaponLockEnsure, weaponUnlocked, weaponPickPending, weaponPickStarter, weaponFreeReselectReady, weaponFreeReselect, weaponUnlockWithToken, tokenBuyInfo, tokenBuy, gearStar, gearStarMult, gearBaseAt, starFodderVal, starNeedTotal, findGearAnywhere, starFodderEligible, gearStarCost, gearStarUp, gearStarLabel, craftMaxTier, craftTierLvRange, craftCost, craftGear
+  castActive, hitMob, dmgCalc, behOf, milestoneFx, pickActive, skillValue, skillValues, skillUpDiff, equipCount, rollIdx, playableWeapons, autoSalvageable, gearOwner, salvageValue, namedDir, gearSetDefault, gearSetEnsure, gearAffixKeys, gearTargetHits, gearTargetMatch, gearTargetText, gearAutoProtected, affixLabel, GEAR_TARGET_MAX, gearTierNameOf, gearTierBaseMult, gearTierAffixMult, salvageMatPool, salvageText, matCategory, matSources, matGoCheck, collectEnsure, collectState, collectPending, collectClaim, collectFxText, fxPct1, newPetState, petEnsure, petById, petFxOf, petStateFx, petLvMult, petSkillOf, petSkillDesc, petCast, petDispList, petIsAway, petShardAvg8h, petShardRoll8h, petShardAvg8h, petShardRoll8h, petDispPreview, petDispLeft, petDispPool, petDispatch, petDispClaim, petFxText, petRate5, petProbs, petPull, petSetActive, petStarCost, petStarUp, petFeedCost, petFeed, petFeedChapter, petFeedChapterValue, petFeedValue, petFeedLvChapter, petFeedNeed, petFeedMats, petFeedPlan, jadeBuyInfo, jadeBuy, petWeekKeyOf, newWeaponLock, openWeaponLock, weaponLockEnsure, weaponUnlocked, weaponPickPending, weaponPickStarter, weaponFreeReselectReady, weaponFreeReselect, weaponUnlockWithToken, tokenBuyInfo, tokenBuy, gearStar, gearStarMult, gearBaseAt, starFodderVal, starNeedTotal, findGearAnywhere, starFodderEligible, gearStarCost, gearStarUp, gearStarLabel, craftMaxTier, craftTierLvRange, craftCost, craftGear
 };
 
 </script>
@@ -13741,6 +13748,10 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.10', d: '2026-12-31', items: [
+    '靈寵閣派遣不再帶回精魄，改成帶回那隻靈寵自己的碎片：每種稀有度都一樣，8 小時抽 0.4～1.3 片（0.4 最常見、1.3 最少見，平均 0.7，小數照機率多 1 片），2／4 小時照比例；已經進階 5 的不帶。地區材料、靈契玉碎片照舊',
+    '靈寵的「升星」改名「進階」（進階 1～5），跟稀有度的 ☆ 分開，不容易搞混；人物卡上的靈寵小頭像改顯示「階 n」。裝備的精煉升星、命格星數不變'
+  ] },
   { v: '1.9.9', d: '2026-12-31', items: [
     '三座主城（天霖市、鳳城、天閣城）全部重畫成寫實水墨：屋頂有飛簷、筒瓦、瓦當，牆面有水漬和墨暈，石板路有淡墨暈染；人物和城鎮同一種細緻程度',
     '天陰塔接引的傳送門改成一座深紅大門',
@@ -15638,13 +15649,13 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
     GAME.fate.pool.length + ' 種命格，抽到的機率一樣；同名合成：☆2＝2 張 ☆1、☆3＝4 張 ☆2、☆4＝8 張 ☆3、☆5＝12 張 ☆4。',
   ]);
   h += sec('靈寵', [
-    '用靈契玉抽靈寵：出戰 1 隻被動全額生效，其餘收藏每隻給 10%、每項封頂 +2.0%；重複抽到轉碎片升星，餵地區材料升等級（上限照你的等級）。',
-    '主城靈寵閣可以派遣沒出戰的靈寵去探索（最多 3 隻、2／4／8 小時，離線也算），回來帶精魄、這一章的地區材料和靈契玉碎片（10 片合 1 顆）。',
-    '☆4、☆5 靈寵另有一招主動技能：出戰時在戰鬥中自己放（每隻自己的冷卻），不佔招式欄、不耗氣；升星、升等級會一起變強。',
+    '用靈契玉抽靈寵：出戰 1 隻被動全額生效，其餘收藏每隻給 10%、每項封頂 +2.0%；重複抽到轉碎片進階，餵地區材料升等級（上限照你的等級）。',
+    '主城靈寵閣可以派遣沒出戰的靈寵去探索（最多 3 隻、2／4／8 小時，離線也算），回來帶這一章的地區材料、牠自己的碎片（進階用；8 小時抽 0.4～1.3 片，越多越少見，平均 0.7）和靈契玉碎片（10 片合 1 顆）。',
+    '☆4、☆5 靈寵另有一招主動技能：出戰時在戰鬥中自己放（每隻自己的冷卻），不佔招式欄、不耗氣；進階、升等級會一起變強。',
     '機率：☆5 0.6%、☆4 5.4%、☆3 34.0%、☆2 60.0%；同檔內每隻等機率，十連保底 ☆4 以上至少一隻；90 抽硬保底、第 75 抽起軟保底。免費約每週 10–15 顆玉，約 6–9 週一次硬保底。',
     '靈契玉是抽靈寵專用的稀有貨幣：單抽 1 顆、十連 10 顆，主要靠免費來源拿；商店每週限購，本地時間週一重置。',
     '餵食：低章材料也能餵後期靈寵，數量照價值換算，第一到九章材料每份價值 1／2／3／5／8／13／21／34／55（例：鷲羽每份 3，1000 個 ≈ 第九章材料 54.5 份）；等級越高升一等要的價值越多，多餵的價值累積成下一級進度。技能書、精魄和天陰蓮心不能餵。',
-    '未擁有的靈寵在圖鑑顯示統一剪影與取得方式，獲得後才顯示樣式；出戰、升星、餵食在主畫面「靈寵」，加成合計在圖鑑的靈寵圖鑑上方。',
+    '未擁有的靈寵在圖鑑顯示統一剪影與取得方式，獲得後才顯示樣式；出戰、進階、餵食在主畫面「靈寵」，加成合計在圖鑑的靈寵圖鑑上方。',
   ]);
   h += sec('圖鑑', [
     '收集加成：收集越多永久加成越多，25%／50%／75%／100% 各一階、達成自動生效；總量封頂攻擊 +2.0%、血量 +2.0%、經驗 +2.0%、掉落 +2.0%。',
@@ -15896,7 +15907,7 @@ function renderPetChip() {
   const el = $('#petChip'); if (!el || !st) return;
   const P = petEnsure(st), def = P.active && petById(P.active), o = def && P.owned[P.active];
   if (!def || !o || st.inTown) { el.classList.add('hidden'); return; }
-  const html = petArt(def.id, '') + '<span class="pst">★' + o.star + '</span>'; el.setAttribute('aria-label', '出戰靈寵：' + def.name + ' ★' + o.star + ' Lv.' + o.lv + '，點開靈寵');
+  const html = petArt(def.id, '') + '<span class="pst">階' + o.star + '</span>'; el.setAttribute('aria-label', '出戰靈寵：' + def.name + ' 進階 ' + o.star + ' Lv.' + o.lv + '，點開靈寵');
   if (el.innerHTML !== html) el.innerHTML = html;
   el.classList.remove('hidden');
 }
@@ -15925,7 +15936,7 @@ function petPanel() { // 主城靈寵閣：改跳商店抽卡
   const PN = cityNpc('pet');
   let h = PN ? cityHdr('pet', PN, '#3a2f14', '#f2d58a', '') : '';
   const P = petEnsure(st), D = GAME.pet.dispatch, L = petDispList(st); // v1.9.9 靈寵閣改成派遣探索（抽靈寵在商店）
-  h += '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">派遣探索</h3><p>沒出戰的靈寵可以派出去走一趟，回來帶精魄、這一章的地區材料和靈契玉碎片（' + D.shardsPerJade + ' 片自動合成 1 顆靈契玉）。最多 ' + D.slots + ' 隻同時在外，照真實時間算，離線也會走；出戰中的不能派。</p><p class="note">靈契玉碎片 ' + P.jadeShard + '／' + D.shardsPerJade + '</p></div>';
+  h += '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">派遣探索</h3><p>沒出戰的靈寵可以派出去走一趟，回來帶這一章的地區材料、牠自己的碎片（進階用，已經進階 5 的不帶）和靈契玉碎片（' + D.shardsPerJade + ' 片自動合成 1 顆靈契玉）。最多 ' + D.slots + ' 隻同時在外，照真實時間算，離線也會走；出戰中的不能派。</p><p class="note">靈契玉碎片 ' + P.jadeShard + '／' + D.shardsPerJade + '</p></div>';
   h += petDispHtml(true);
   h += '<div class="ptbar one"><button class="btn ghost" data-t="pay">去商店抽靈寵</button></div>';
   return h;
@@ -15942,8 +15953,8 @@ function petDispHtml(full) { // v1.9.9 派遣：在外的靈寵（回來了就�
   if (!full) return h;
   const cand = Object.keys(P.owned).filter(id => id !== P.active && !petIsAway(st, id)).sort((a, b) => petById(b).rarity - petById(a).rarity || P.owned[b].lv - P.owned[a].lv);
   if (L.length >= D.slots) return h + '<p class="note">三個位置都滿了，等牠們回來。</p>';
-  h += '<div class="sec"><h3>派誰出去</h3><p class="note">下面寫的是 8 小時的量，2、4 小時照比例少；碎片是平均值。</p>' + (cand.length ? cand.map(id => { const def = petById(id), o = P.owned[id], pv = petDispPreview(st, id, 8);
-    return '<div class="pdrow">' + petArt(id, 'artimg petthumb r' + def.rarity) + '<div class="pdinfo">' + nm(def) + '・Lv.' + o.lv + '<div class="note">精魄 ' + pv.soul + '・材料 ' + pv.mats + ' 份・碎片 ' + pv.shard.toFixed(2) + '</div></div></div>' +
+  h += '<div class="sec"><h3>派誰出去</h3><p class="note">下面寫的是 8 小時的量，2、4 小時照比例少；自己的碎片 0.4 最常見、1.3 最少見，小數照機率多 1 片；靈契玉碎片是平均值。</p>' + (cand.length ? cand.map(id => { const def = petById(id), o = P.owned[id], pv = petDispPreview(st, id, 8);
+    return '<div class="pdrow">' + petArt(id, 'artimg petthumb r' + def.rarity) + '<div class="pdinfo">' + nm(def) + '・Lv.' + o.lv + '<div class="note">材料 ' + pv.mats + ' 份・' + (pv.maxed ? '已進階 5 不帶碎片' : '自己的碎片 ' + pv.pmin.toFixed(1) + '～' + pv.pmax.toFixed(1) + '（平均 ' + pv.pshard.toFixed(1) + '）') + '・靈契玉碎片 ' + pv.shard.toFixed(2) + '</div></div></div>' +
       '<div class="pdhours">' + D.hours.map(hh => '<button class="btn ghost" data-pdisp="' + id + '" data-ph="' + hh + '">' + hh + ' 小時</button>').join('') + '</div>'; }).join('') : '<p class="note">沒有可以派的靈寵（出戰中的不能派）。</p>') + '</div>';
   return h;
 }
@@ -15990,16 +16001,16 @@ function petCards(mode) { // v0.87 home=只顯示已擁有（含出戰/升星/�
   return '<div class="petgrid">' + list.map(def => {
     const o = P.owned[def.id], isActive = P.active === def.id;
     let x = '<div class="petcard' + (isActive ? ' active' : o ? '' : ' locked') + '"><div class="ph2">' + (o ? petArt(def.id, 'artimg petthumb r' + def.rarity) : artImg('pixpet-sil', 'artimg petthumb sil', '')) +
-      '<div><b>' + def.name + '</b> <span style="color:' + PET_C[def.rarity] + '">☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '</span><br><span class="note">' + def.role + (o ? '・升星 ★' + o.star + '／5・Lv.' + o.lv + '／' + Math.max(1, st.lv) + '・碎片 ' + o.shards : '・未擁有') + (isActive ? '・<b>出戰中</b>' : '') + '</span></div></div>' +
-      (o ? '<p class="txdesc" style="margin:6px 0">' + def.desc + '</p><div class="txsub">被動（目前）</div>' + fxRowsHtml(petFxRows(petFxOf(def, o.star, o.lv))) : '<ul class="txlist"><li>尚未擁有。</li><li>取得方式：到「商店」用靈契玉抽靈寵（☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '檔）。</li></ul><div class="txsub">被動（滿星滿等）</div>' + fxRowsHtml(petFxRows(petFxOf(def, 5, 60))));
-    { const sk = GAME.pet.skills[def.id]; if (sk) { const m = o ? GAME.pet.starMult[Math.max(1, Math.min(5, o.star)) - 1] * petLvMult(o.lv) : 1; x += '<div class="txsub">主動技能・<b style="color:var(--gold)">' + sk.name + '</b>（' + (o ? '目前' : '滿星滿等') + '）</div><p class="note" style="margin:2px 0 4px">' + petSkillDesc(sk, m) + '。出戰時自己放，不佔招式欄、不耗氣。</p>'; } } // v1.9.9 4☆、5☆ 主動技能
+      '<div><b>' + def.name + '</b> <span style="color:' + PET_C[def.rarity] + '">☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '</span><br><span class="note">' + def.role + (o ? '・進階 ' + o.star + '／5・Lv.' + o.lv + '／' + Math.max(1, st.lv) + '・碎片 ' + o.shards : '・未擁有') + (isActive ? '・<b>出戰中</b>' : '') + '</span></div></div>' +
+      (o ? '<p class="txdesc" style="margin:6px 0">' + def.desc + '</p><div class="txsub">被動（目前）</div>' + fxRowsHtml(petFxRows(petFxOf(def, o.star, o.lv))) : '<ul class="txlist"><li>尚未擁有。</li><li>取得方式：到「商店」用靈契玉抽靈寵（☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '檔）。</li></ul><div class="txsub">被動（進階 5・滿等）</div>' + fxRowsHtml(petFxRows(petFxOf(def, 5, 60))));
+    { const sk = GAME.pet.skills[def.id]; if (sk) { const m = o ? GAME.pet.starMult[Math.max(1, Math.min(5, o.star)) - 1] * petLvMult(o.lv) : 1; x += '<div class="txsub">主動技能・<b style="color:var(--gold)">' + sk.name + '</b>（' + (o ? '目前' : '進階 5・滿等') + '）</div><p class="note" style="margin:2px 0 4px">' + petSkillDesc(sk, m) + '。出戰時自己放，不佔招式欄、不耗氣。</p>'; } } // v1.9.9 4☆、5☆ 主動技能
     if (o && mode === 'home') {
       const sc = petStarCost(st, def.id), fc = petFeedCost(st, def.id);
       const away = petIsAway(st, def.id); // v1.9.9 派遣中不能出戰
       x += '<div class="ptbar"><button class="btn' + (isActive ? ' ghost' : '') + '" data-petactive="' + def.id + '"' + (isActive || away ? ' disabled' : '') + '>' + (isActive ? '出戰中' : away ? '派遣中' : '換牠出戰') + '</button>' +
         '<button class="btn petact" data-petstar="' + def.id + '"' + (sc.maxed || !sc.ok ? ' disabled' : '') + '>' +
-        (sc.maxed ? '已滿星 ★5' : '升星 ★' + sc.star + '→★' + sc.toStar + '（碎片 <span style="color:' + (sc.short ? 'var(--faint)' : 'var(--gold)') + '">' + sc.need + ' / ' + sc.have + '</span>' + '）') + '</button></div>';
-      if (!sc.maxed) x += petFxDeltaHtml('升星後被動（目前 → 升星後）', sc.fxBefore, sc.fxAfter);
+        (sc.maxed ? '已進階到頂（5／5）' : '進階 ' + sc.star + '→' + sc.toStar + '（碎片 <span style="color:' + (sc.short ? 'var(--faint)' : 'var(--gold)') + '">' + sc.need + ' / ' + sc.have + '</span>' + '）') + '</button></div>';
+      if (!sc.maxed) x += petFxDeltaHtml('進階後被動（目前 → 進階後）', sc.fxBefore, sc.fxAfter);
       if (fc.maxed) x += '<p class="note">等級已達上限 Lv.' + fc.cap + '（照你的等級，你升級後上限跟著漲）。</p>';
       else {
         // v1.3.0 餵食區：進度/還差價值逐項列、持有材料全列（圖示+名稱+持有+每份價值）、選數量或一鍵餵到升等、預覽升幾等
@@ -16033,7 +16044,7 @@ function petHomePanel() {
     '<ul class="txlist">' +
     '<li><b>出戰 1 隻</b>：被動全額生效。</li>' +
     '<li><b>其餘收藏</b>：每隻給 10% 收藏加成，每項封頂 +2.0%。</li>' +
-    '<li><b>重複抽到</b>：轉成碎片，用來升星。</li>' +
+    '<li><b>重複抽到</b>：轉成碎片，用來進階（進階 1～5，跟稀有度 ☆ 是兩回事）。</li>' +
     '<li><b>餵地區材料</b>：升等級，上限照你的等級；材料照章節價值換算（第一到九章每份 1／2／3／5／8／13／21／34／55），低章材料數量夠多也能餵後期靈寵，等級越高升一等要的價值越多。</li>' +
     '<li>「氣力／靈氣回復速度」：物理武器回復氣力、魔法武器回復靈氣的速度。</li></ul>' +
     '<div class="kv2"><span class="k">已收集</span><span class="v"><b>' + PF.ownedCount + '／' + total + ' 隻</b></span>' +
@@ -16104,7 +16115,7 @@ function petRevealDone() {
   const hint = $('#petPullHint');
   const detail = '<p class="note" style="margin-top:10px">這次抽到（逐隻明細）：</p><ul class="rewlist">' + r.results.map(x =>
     '<li><span>☆' + x.rarity + ' ' + PET_TIER[x.rarity] + '「' + x.name + '」（' + x.role + '）' +
-    (x.isNew ? '・新靈寵，★1 Lv.1' : '・重複，轉碎片 +' + x.shards + '（共 ' + x.shardsTotal + '，升星用）') +
+    (x.isNew ? '・新靈寵，進階 1 Lv.1' : '・重複，轉碎片 +' + x.shards + '（共 ' + x.shardsTotal + '，進階用）') +
     (x.viaHard ? '・90 抽硬保底' : x.viaSoft ? '・軟保底（這一抽 ☆5 機率 ' + (Math.round(x.rate5 * 1000) / 10) + '%）' : '') +
     (x.viaTen ? '・十連保底' : '') + '<br><span class="petfx"><span class="fxlab">被動</span>：' + petFxHtml(petFxOf(petById(x.id), (petEnsure(st).owned[x.id]||{}).star||1, (petEnsure(st).owned[x.id]||{}).lv||1)) + '</span></span></li>').join('') + '</ul>' +
     '<p class="costline">花費靈契玉 ' + r.cost + ' 顆，剩 ' + r.jadeLeft + ' 顆。' + petPityText() + '</p>' +
@@ -17615,7 +17626,7 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest('button'); if (!t) return;
   if (t.id === 'moreBtn') { moreToggle(); return; }
   if (t.dataset.pdisp) { const id = t.dataset.pdisp, hh = +t.dataset.ph; if (petDispatch(st, id, hh)) { toast(petById(id).name + ' 出發了（' + hh + ' 小時）'); addLog('<span class="k-gold">靈寵閣：' + petById(id).name + ' 出發探索 ' + hh + ' 小時</span>'); save(); } else toast('派不出去：位置滿了，或牠正在出戰、已經在外'); renderAll(); return; } // v1.9.9 派遣
-  if (t.dataset.pclaim !== undefined) { const g = petDispClaim(st, +t.dataset.pclaim); if (g) { const parts = ['精魄 +' + g.soul]; for (const k in g.mats) parts.push(k + ' +' + g.mats[k]); if (g.shard) parts.push('靈契玉碎片 +' + g.shard); if (g.jade) parts.push('靈契玉 +' + g.jade + '（碎片合成）'); addLog('<span class="k-gold">靈寵閣：' + petById(g.id).name + ' 回來了，帶回 ' + parts.join('、') + '</span>'); toast(petById(g.id).name + ' 帶回 ' + parts.slice(0, 3).join('、')); save(); } renderAll(); return; }
+  if (t.dataset.pclaim !== undefined) { const g = petDispClaim(st, +t.dataset.pclaim); if (g) { const parts = []; if (g.pshard) parts.push('自己的碎片 +' + g.pshard); for (const k in g.mats) parts.push(k + ' +' + g.mats[k]); if (g.shard) parts.push('靈契玉碎片 +' + g.shard); if (g.jade) parts.push('靈契玉 +' + g.jade + '（碎片合成）'); addLog('<span class="k-gold">靈寵閣：' + petById(g.id).name + ' 回來了，帶回 ' + parts.join('、') + '</span>'); toast(petById(g.id).name + ' 帶回 ' + (parts.slice(0, 3).join('、') || '一些見聞')); save(); } renderAll(); return; }
   if (t.closest('#moreGrid')) moreClose();
   audPlay('ui');
   if (introPending(st) && st.intro.step === 0 && (t.dataset.matgo || t.dataset.tower || t.dataset.z || (t.dataset.main === 'go'))) { toast('還沒報到完：先聽溫遲把話講完，他派了差才能出城', 2, 3600); return; } // v1.7.0
@@ -17762,9 +17773,9 @@ document.addEventListener('click', ev => {
   if (t.id === 'petChip') { openSheet('pet'); return; } // v0.85 點出戰靈寵開靈寵介面
   if (t.dataset.petactive) { if (petSetActive(st, t.dataset.petactive)) { rt.d = derive(st); petBattleLog(); toast('換 ' + petById(t.dataset.petactive).name + ' 出戰'); save(); } renderAll(); return; }
   if (t.dataset.petstar) { const r = petStarUp(st, t.dataset.petstar);
-    if (r) { rt.d = derive(st); addLog('<span class="k-gold">靈寵升星「' + r.name + '」★' + r.from + ' → ★' + r.to + '：碎片 -' + r.cost + '（剩 ' + r.shardsLeft + '）；被動 ' + petFxText(r.fxBefore) + ' → ' + petFxText(r.fxAfter) + '</span>');
-      toast('靈寵升星「' + r.name + '」★' + r.from + ' → ★' + r.to + '（碎片 -' + r.cost + '，剩 ' + r.shardsLeft + '）', 1, 3600); save(); } // v1.1.0 升星同餵食：不跳完成視窗，欄位即時更新＋toast
-    else { const c = petStarCost(st, t.dataset.petstar); toast(c && c.maxed ? '已經滿星 ★5' : '碎片不夠，還差 ' + (c ? c.short : '?') + ' 個（重複抽到同隻轉碎片）', 2, 3600); }
+    if (r) { rt.d = derive(st); addLog('<span class="k-gold">靈寵進階「' + r.name + '」' + r.from + ' → ' + r.to + '：碎片 -' + r.cost + '（剩 ' + r.shardsLeft + '）；被動 ' + petFxText(r.fxBefore) + ' → ' + petFxText(r.fxAfter) + '</span>');
+      toast('靈寵進階「' + r.name + '」' + r.from + ' → ' + r.to + '（碎片 -' + r.cost + '，剩 ' + r.shardsLeft + '）', 1, 3600); save(); } // v1.1.0 升星同餵食：不跳完成視窗，欄位即時更新＋toast
+    else { const c = petStarCost(st, t.dataset.petstar); toast(c && c.maxed ? '已經進階到頂（5／5）' : '碎片不夠，還差 ' + (c ? c.short : '?') + ' 個（重複抽到同隻轉碎片）', 2, 3600); }
     renderAll(); return; }
   if (t.dataset.petfeedmat) { const [pid, pmat] = t.dataset.petfeedmat.split('|'), sel = document.getElementById('petFeedMat-' + pid);
     if (sel) { sel.value = pmat; petFeedRefresh(pid, true); } return; } // v1.3.0 點材料清單選材料
