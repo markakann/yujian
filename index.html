@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.9.8</title>
+<title>天星界・御劍者 v1.9.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -49,7 +49,8 @@ header h1 small{font-family:var(--sans);font-size:11px;color:var(--muted);letter
 .hero .name span{font-size:12px;color:var(--muted);white-space:nowrap}
 .bar{height:8px;background:#0c0d0e;border-radius:4px;overflow:hidden;margin-top:6px;position:relative}
 .bar i{display:block;height:100%;border-radius:4px;transition:width .15s linear}
-.bar.hp i{background:var(--ver)} .bar.en i{background:var(--gold)} .bar.exp i{background:var(--jade)}
+.bar.hp i{background:var(--ver)} .bar.en i{background:#e0b83a} .bar.en.mag i{background:#4f8fe0} .bar.exp i{background:var(--jade)}
+.hud .bar.exp i{background:#5cb85a} /* v1.9.9 美加：靈力藍、氣力黃、經驗綠 */
 .bar.flash{animation:flash .25s}
 @keyframes flash{0%{box-shadow:0 0 0 2px var(--bad)}100%{box-shadow:0 0 0 0 transparent}}
 .barrow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
@@ -565,10 +566,11 @@ button:active:not(:disabled){transform:scale(.95)}
 /* v0.58 美術大改：生成立繪（img/*.webp，載不到就隱藏、不擋遊戲） */
 .artimg{object-fit:cover;border-radius:10px;border:1px solid #6e5a2f;background:#141a2e}
 .petthumb{width:64px;height:64px;flex-shrink:0;object-fit:contain;background:transparent;border-color:transparent;image-rendering:pixelated} /* v0.85 靈寵像素圖 */
+.pdrow{display:flex;align-items:center;gap:10px;padding:8px 0 4px;border-top:1px solid var(--line)} .pdrow .petthumb{width:44px;height:44px} .pdrow .pdinfo{flex:1;min-width:0;font-size:14px} .pdrow .pdinfo .note{margin:2px 0 0} .pdrow .btn{width:auto;padding:8px 16px;font-size:14px;letter-spacing:.1em} .pdhours{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:4px 0 8px} .pdhours .btn{padding:8px 4px;font-size:13px} /* v1.9.9 靈寵閣派遣 */
 .petthumb.sil{opacity:.9} /* v0.88.2 未擁有統一剪影圖 pixpet-sil，不露物種 */
 .petchip img{image-rendering:pixelated}
 .petthumb.r5{filter:drop-shadow(0 0 7px #f4b93fcc)}.petthumb.r4{filter:drop-shadow(0 0 6px #b47ef0aa)}
-.petchip img{width:30px;height:30px;object-fit:contain}
+.petchip img{width:22px;height:22px;object-fit:contain}
 .icard .fc img{width:100%;height:58%;object-fit:cover;border-radius:6px;display:block;margin-bottom:3px}
 .fthumb{width:34px;height:52px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:7px;border:1px solid #6e5a2f}
 .gicon{position:relative;width:46px;height:46px;flex-shrink:0}
@@ -608,8 +610,10 @@ button:active:not(:disabled){transform:scale(.95)}
 .feedbtns .btn{font-size:13px;padding:10px 4px}
 .feedprev{font-size:13px;line-height:1.6;color:var(--gold);margin:6px 0}
 .jadebtn{border:1px solid #6e5a2f;border-radius:9px;padding:7px 12px;color:#f2d58a;background:#2b2110;font-family:var(--serif)}
-.petchip{position:absolute;left:10px;bottom:96px;z-index:5;display:flex;gap:6px;align-items:center;padding:5px 10px 5px 5px;border-radius:999px;border:1px solid #6e5a2fb8;background:#1b1d20cc;color:#f2e7cf;font-size:12px}
-.petchip .seal{width:26px;height:26px;font-size:14px;border-radius:50%}
+.petchip{position:absolute;left:30px;top:30px;z-index:2;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #c9a45cc0;background:#1b1d20;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #000a} /* v1.9.9 移進人物資訊卡：頭像徽章，不再壓到左排按鈕 */
+.petchip.hidden{display:none}
+.petchip .pst{position:absolute;right:-7px;bottom:-5px;font-size:9px;line-height:1;color:#f2d58a;text-shadow:0 0 2px #000,0 0 2px #000}
+.petchip .seal{width:22px;height:22px;font-size:12px;border-radius:50%}
 .field.intown .petchip{display:none}
 .ipull.one{grid-template-columns:repeat(1,96px);justify-content:center}
 .subtabs.five button{font-size:12.5px;padding:8px 1px}
@@ -832,6 +836,11 @@ body{min-height:0;padding:0}
 .field .mobinfo .match.good{background:none;color:#8fe0c4}.field .mobinfo .match.bad{background:none;color:#ffb199}
 .side{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 128px);display:flex;flex-direction:column;gap:6px}
 .side.left{left:6px}.side.right{right:6px}
+.moregrid{position:absolute;z-index:8;left:64px;display:grid;grid-template-columns:repeat(2,58px);gap:8px 4px;padding:10px 6px 8px;border-radius:14px;background:#121315f0;border:1px solid #c9a45c66;box-shadow:0 8px 22px #000a}
+.moregrid.hidden{display:none}
+.moregrid .fn .fnl{font-size:10.5px}
+#moreBtn svg circle{fill:var(--text);stroke:none}
+#moreBtn.on .fi{border-color:var(--gold)}
 .fn{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;width:58px}
 .fn .fi{width:44px;height:44px;border-radius:22px;background:#121315bf;border:1px solid #c9a45c59;display:flex;align-items:center;justify-content:center}
 .fn.on .fi{border-color:var(--gold);background:#2a2416e6}
@@ -852,23 +861,23 @@ body{min-height:0;padding:0}
 .field .ultbtn.ready .uin small{color:#f2d58a}
 .field .scov{top:44%;bottom:auto;z-index:3}
 .field .devhud{position:absolute;left:72px;right:72px;bottom:96px;z-index:5;margin:0;background:#121315d9}
-.hud{flex-shrink:0;display:flex;flex-direction:column;gap:10px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:var(--bg)}
-.hudrow{display:flex;gap:8px;align-items:stretch}
-.hud .hero{flex:1;min-width:0;display:flex;gap:9px;align-items:center;padding:8px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-align:left}
-.hud .hero .seal.big{width:46px;height:46px;font-size:26px}
-.hud .hero .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.hud{flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);background:var(--bg)}
+.hudrow{position:relative;display:flex;gap:8px;align-items:stretch}
+.hud .hero{flex:1;min-width:0;display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--line);text-align:left}
+.hud .hero .seal.big{width:38px;height:38px;font-size:21px}
+.hud .hero .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .hud .hero .name{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.hud .hero .name b{font-family:var(--serif);font-size:14px;font-weight:600;flex-shrink:0}
+.hud .hero .name b{font-family:var(--serif);font-size:13px;font-weight:600;flex-shrink:0}
 .hud .hero #pChips{font-size:10.5px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hud .hero #pChips .buff{color:#f2d58a}
-.hud .barrow{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
-.hud .barrow .bar{flex:1;margin:0;height:6px;background:#ffffff14}
+.hud .barrow{display:flex;align-items:center;gap:6px;font-size:9.5px;line-height:1.15;color:var(--muted)}
+.hud .barrow .bar{flex:1;margin:0;height:5px;background:#ffffff14}
 .hud .barrow.en .bar{height:4px}.hud .barrow.exp .bar{height:3px}
 .hud .barrow em{font-style:normal;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
-.potwrap{width:118px;flex-shrink:0;display:flex;gap:4px}
-.hud .potbar{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:40px;gap:5px;height:85px;margin:0;padding:0;border:0;border-radius:0;background:none;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.potwrap{width:110px;flex-shrink:0;display:flex;gap:4px}
+.hud .potbar{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:34px;gap:4px;height:72px;margin:0;padding:0;border:0;border-radius:0;background:none;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
 .hud .potbar::-webkit-scrollbar{display:none}
-.hud .potbar .pt{width:auto;height:40px;font-size:16px;border-radius:8px}
+.hud .potbar .pt{width:auto;height:34px;font-size:14px;border-radius:8px}
 .hud .potbar .pt:nth-child(6n+1){scroll-snap-align:start}
 .hud .potbar .pt .n{font-size:9.5px;right:3px;top:1px}
 .hud .potbar .pt .a{font-size:8.5px;left:3px;bottom:1px}
@@ -1082,11 +1091,11 @@ body{min-height:0;padding:0}
     <section class="maincard" id="mainCard"></section>
     <div class="mobinfo" id="mobinfo"></div>
     <div class="town hidden" id="town"></div>
-    <nav class="side left"><button class="fn" data-t="weapon" aria-label="武器"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 10 14M20 4h-4M20 4v4M7 13l4 4M5 19l3.5-3.5"/></svg></span><span class="fnl">武器</span></button><button class="fn" data-t="map" aria-label="地圖"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="fnl">地圖</span></button><button class="fn" data-t="codex" aria-label="圖鑑"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></svg></span><span class="fnl">圖鑑</span></button><button class="fn" data-t="daily" aria-label="每日"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 15h3"/></svg></span><span class="fnl">每日</span></button><button class="fn" data-t="pay" aria-label="商店"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.5 4h-13z"/><path d="M5.5 11v9h13v-9M9.5 20v-5h5v5"/></svg></span><span class="fnl">商店</span></button><button class="fn" data-t="pet" aria-label="靈寵"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="2.2"/><circle cx="12" cy="5.5" r="2.2"/><circle cx="17" cy="8" r="2.2"/><path d="M12 11c3.6 0 6.5 2.7 6.5 5.6 0 2-1.6 3.4-3.8 3.4-1 0-1.7-.4-2.7-.4s-1.7.4-2.7.4c-2.2 0-3.8-1.4-3.8-3.4C5.5 13.7 8.4 11 12 11z"/></svg></span><span class="fnl">靈寵</span></button></nav>
-    <nav class="side right"><button class="fn" data-t="gear" aria-label="背包・裝備"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6.5a4 4 0 0 1 8 0V8"/><path d="M4.5 8h15l-1 12.5h-13L4.5 8z"/><path d="M9.5 12.5h5"/></svg></span><span class="fnl">背包・裝備</span></button><button class="fn" data-t="stats" aria-label="屬性"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg></span><span class="fnl">屬性</span></button><button class="fn" data-t="skill" aria-label="技能"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg></span><span class="fnl">技能</span></button><button class="fn" data-t="sword" aria-label="強化"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h10M6 20l1.5-4h5L14 20"/><path d="M13.5 3.5l6 6-2.5 2.5-6-6z"/><path d="M12.2 8.8 7 14"/></svg></span><span class="fnl">強化</span></button><button class="fn" data-t="fate" aria-label="命格"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7L12 3.5z"/></svg></span><span class="fnl">命格</span></button></nav>
+    <nav class="side left"><button class="fn" data-t="map" aria-label="地圖"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="fnl">地圖</span></button><button class="fn" data-t="daily" aria-label="每日"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 15h3"/></svg></span><span class="fnl">每日</span></button><button class="fn" data-t="pay" aria-label="商店"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.5 4h-13z"/><path d="M5.5 11v9h13v-9M9.5 20v-5h5v5"/></svg></span><span class="fnl">商店</span></button><button class="fn" id="moreBtn" aria-label="更多功能" aria-expanded="false"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></span><span class="fnl">更多</span></button></nav>
+    <nav class="side right"><button class="fn" data-t="gear" aria-label="背包・裝備"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6.5a4 4 0 0 1 8 0V8"/><path d="M4.5 8h15l-1 12.5h-13L4.5 8z"/><path d="M9.5 12.5h5"/></svg></span><span class="fnl">背包・裝備</span></button><button class="fn" data-t="stats" aria-label="屬性"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg></span><span class="fnl">屬性</span></button><button class="fn" data-t="skill" aria-label="技能"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg></span><span class="fnl">技能</span></button><button class="fn" data-t="sword" aria-label="強化"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h10M6 20l1.5-4h5L14 20"/><path d="M13.5 3.5l6 6-2.5 2.5-6-6z"/><path d="M12.2 8.8 7 14"/></svg></span><span class="fnl">強化</span></button></nav>
+    <div class="moregrid hidden" id="moreGrid" role="menu" aria-label="更多功能"><button class="fn" data-t="weapon" aria-label="武器"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 10 14M20 4h-4M20 4v4M7 13l4 4M5 19l3.5-3.5"/></svg></span><span class="fnl">武器</span></button><button class="fn" data-t="codex" aria-label="圖鑑"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></svg></span><span class="fnl">圖鑑</span></button><button class="fn" data-t="pet" aria-label="靈寵"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="2.2"/><circle cx="12" cy="5.5" r="2.2"/><circle cx="17" cy="8" r="2.2"/><path d="M12 11c3.6 0 6.5 2.7 6.5 5.6 0 2-1.6 3.4-3.8 3.4-1 0-1.7-.4-2.7-.4s-1.7.4-2.7.4c-2.2 0-3.8-1.4-3.8-3.4C5.5 13.7 8.4 11 12 11z"/></svg></span><span class="fnl">靈寵</span></button><button class="fn" data-t="fate" aria-label="命格"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7L12 3.5z"/></svg></span><span class="fnl">命格</span></button></div>
     <button class="logtk" id="log" data-t="log" aria-label="展開戰鬥紀錄"></button>
     <button class="ultbtn hidden" id="ultBtn"></button>
-    <button class="petchip hidden" id="petChip" aria-label="出戰靈寵"></button>
     <div class="introbar hidden" id="introBar" role="status"><b>御晨曦</b><span id="introTx"></span><button id="introSkip">跳過教學</button></div>
     <div class="secretbar hidden" id="secretBar" role="status"><span id="secretTx"></span><button id="secretGo">進入秘境</button></div>
     <div class="devhud hidden" id="devHud"></div>
@@ -1105,6 +1114,7 @@ body{min-height:0;padding:0}
           <span class="hidden" id="pName"></span>
         </span>
       </button>
+      <button class="petchip hidden" id="petChip" aria-label="出戰靈寵，點開靈寵"></button>
       <div class="potwrap"><div class="potbar" id="potBar"></div><div class="potdots" id="potDots"></div></div>
     </div>
     <button class="rankbar" id="rankBar" data-rankinfo="1" aria-label="階級，點看階級詳情"><span class="rb-l">階級<b>見習</b></span><span class="rb-r">功績 0／380・還差 380 ›</span></button>
@@ -1150,7 +1160,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.8', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.9', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -3380,7 +3390,7 @@ GAME.cities = [
       { k: 'book', name: '書肆老闆', title: '書肆', seal: '書', say: [[0, '老闆：劍譜放在最裡面那一櫃。翻舊了的，通常是好用的。']] },
       { k: 'tower', name: '接引人', title: '天陰塔接引', seal: '塔', say: [[0, '接引人：要上塔，我送你到塔門。下來的時候，記得回這裡報個平安。']] },
       { k: 'fate', name: '星盤館館主', title: '城南星盤館', seal: '命', say: [[0, '（星盤館的門關著。門上貼著：「先讓鳳城的尋命者替你攤過命盤，再來。」）'], [1, '館主：鳳城那位替你攤過了？坐，這裡也看得。']] },
-      { k: 'pet', name: '團團', title: '靈寵閣', seal: '寵', say: [[0, '團團：抽靈寵搬到商店裡了，靈契玉在那邊用，一玉一抽。玉不好拿，抽之前先看保底計數，別衝動。']] }
+      { k: 'pet', name: '團團', title: '靈寵閣', seal: '寵', say: [[0, '團團：閒著的靈寵別一直關在閣裡，派牠們出去走走，回來會帶東西。出戰的那隻不能派，牠得跟著你。抽靈寵在商店，玉不好拿，別衝動。']] }
     ] },
   { id: 'fc', name: '鳳城', sub: '巡守司鳳城分部', anchor: '鳳城郊外',
     npcs: [
@@ -3390,7 +3400,7 @@ GAME.cities = [
       { k: 'book', name: '書攤老人', title: '城門書攤', seal: '書', say: [[1, '老人：天霖書肆有的，我這裡大多也有，只是書皮舊一點。']] },
       { k: 'tower', name: '接引人', title: '天陰塔接引', seal: '塔', say: [[1, '接引人：從鳳城上塔，路近一些。']] },
       { k: 'fate', name: '尋命者', title: '鳳城・星盤', seal: '命', say: [[1, '（尋命者閉著眼。旁邊的人說，巡守司的事走到那一步，才會替你攤命盤。）'], [1, '尋命者：命不是寫好的。坐下，我替你把它攤開來看。']] },
-      { k: 'pet', name: '阿狸', title: '靈寵閣分閣', seal: '寵', say: [[1, '阿狸：抽靈寵在商店裡，鳳城這邊也一樣。十連保底 ☆4 以上，計數跟天霖市共用。']] }
+      { k: 'pet', name: '阿狸', title: '靈寵閣分閣', seal: '寵', say: [[1, '阿狸：鳳城這邊也能派遣，三個位置跟天霖市共用，滿了就等牠們回來。抽靈寵還是在商店，十連保底 ☆4 以上。']] }
     ] },
   { id: 'tg', name: '天閣城', sub: '萬里國主城', anchor: '天閣城',
     npcs: [
@@ -3400,7 +3410,7 @@ GAME.cities = [
       { k: 'book', name: '書閣管理人', title: '天閣書閣', seal: '書', say: [[6, '管理人：劍譜要登記借閱。外來的人借書，王城要先點頭——你先等等。']] },
       { k: 'tower', name: '接引人', title: '天陰塔接引', seal: '塔', say: [[6, '接引人：天陰塔在天霖國那邊，我送你過去。']] },
       { k: 'fate', name: '星盤師', title: '天閣星盤館', seal: '命', say: [[6, '星盤師：萬里國的星盤，跟天霖國看的是同一片天。坐。']] },
-      { k: 'pet', name: '守閣人', title: '靈寵閣', seal: '寵', say: [[6, '守閣人：抽靈寵搬到商店了，靈契玉在那邊用。王城的號令管不到牠們，牠們只認玉。']] }
+      { k: 'pet', name: '守閣人', title: '靈寵閣', seal: '寵', say: [[6, '守閣人：王城的號令管不到牠們，派牠們出門倒是肯去。走得越久，帶回來的越多。抽靈寵在商店。']] }
     ] }
 ];
 function cityById(id) { return GAME.cities.find(c => c.id === id); }
@@ -3752,7 +3762,7 @@ GAME.variantFx = {
 function variantOf(w, idx, s) {
   const v = GAME.variantFx[w], base = (v && v[idx]) || { name: idx === 1 ? '守式' : '鋒式', desc: '', dmgX: 1, fxX: 1 };
   // v1.9.5 不打傷害的主動招：鋒式的傷害係數、條件加成都用不到（原本比守式全面吃虧），改成效果照鋒式倍率＋冷卻 -10%；被動／觸發招只有守式（varShouOnly）
-  if (idx === 0 && s && s.type === 'active' && varNoDmg(w, s)) return { name: base.name, desc: '這招不打傷害，鋒式改成效果 ×' + (base.fxX || 1) + '、冷卻 -10%', dmgX: 1, fxX: base.fxX || 1, cdX: 0.9, noDmg: true };
+  if (idx === 0 && s && s.type === 'active' && varNoDmg(w, s)) return { name: base.name, desc: '這招不打傷害：效果 ×' + (base.fxX || 1) + '、冷卻 -10%', dmgX: 1, fxX: base.fxX || 1, cdX: 0.9, noDmg: true };
   return base;
 }
 // v1.9.5 不打傷害、鋒式專項係數（keyX）也碰不到的招（清單同 COEF_KEYS；這裡寫死避免載入順序問題）
@@ -4946,10 +4956,10 @@ GAME.main6 = {
       goal: { type: 'kill', keys: ['huamingzhe'], n: 1 }, goalText: '擊倒精英「劃名者」',
       hint: '劃名者會放天御。',
       reward: { silver: 340000, expPct: 0.3, mats: { '天陰蓮心': 1 } } },
-    { title: '變招', lv: 51, npc: '御羽煉',
-      lines: ['招式練到第三層，路就分岔了。', '鋒是往前遞，守是站穩了再遞。選一個，別回頭改。'],
-      goal: { type: 'mastery', n: 3 }, goalText: '任一招式升到 Lv.3（變招二選一）',
-      hint: '到「技能」頁升級：Lv.3 要角色 Lv.30、主線進第三章，花銀兩和技能書，並選這把武器專屬的鋒式或守式。',
+    { title: '第三層', lv: 51, npc: '御羽煉',
+      lines: ['招式練到第三層，才算真正遞得出去。', '第一層學形，第二層學勁，第三層學怎麼一路遞到底。'],
+      goal: { type: 'mastery', n: 3 }, goalText: '任一招式升到 Lv.3',
+      hint: '到「技能」頁升級：Lv.3 要角色 Lv.30、主線進第三章，花銀兩和技能書。',
       reward: { silver: 250000, expPct: 0.15, mats: { '精魄': 300 } } },
     { title: '凜道', zone: 'xd3', lv: 52, npc: '攀星',
       lines: ['蕭獨凜道，名字裡有個「獨」字。', '這一次，我們一起走。'],
@@ -5046,9 +5056,9 @@ GAME.main6 = {
   { talk: ['溫遲：我來了。十八年沒出過天霖市，路比我想的長。', '溫遲：那一頁是我劃的，我要親手寫回去。可是劃名者在這裡，它不讓人寫。'],
     back: ['（劃名者倒下，劃名臺上的刮痕一道一道淡了下去。）', '（溫遲打開名冊，一筆一筆，把十一個名字寫回去。最後寫上晏歸。）', '溫遲：寫回去了。十八年，總算寫回去了。', '晏歸：⋯⋯謝謝。'],
     log: '溫遲離開天霖市來到幽蘊鎮，親手把名冊那一頁寫了回去，包括晏歸的名字。' },
-  { talk: ['御羽煉：招式練到第三層，路就分岔了。鋒是往前遞，守是站穩了再遞。', '御羽煉：變招選了就不能改。想清楚，你的〔武器〕是往前走的，還是站著守的。'],
-    back: ['御羽煉：選好了？好。', '御羽煉：招式分岔，人不分岔。往前也好，站穩也好，都是往門那邊走。'],
-    log: '御羽煉教了變招：招式 Lv.3 二選一，鋒或守，選了不能改。' },
+  { talk: ['御羽煉：招式練到第三層，才算真正遞得出去。', '御羽煉：第一層學形，第二層學勁，第三層學怎麼一路遞到底。你的〔武器〕，夠你遞到哪裡？'],
+    back: ['御羽煉：練上去了？好。', '御羽煉：招式往前遞，人也往前走。都是往門那邊走。'],
+    log: '御羽煉教了招式第三層：練到 Lv.3，一路遞到底。' },
   { talk: ['攀星：蕭獨凜道，名字裡有個「獨」字。', '攀星：以前走這條路的人，都是一個人走的。這一次，我們一起。'],
     back: ['（凜道盡頭的人影退到了凍原邊上，就不退了。）', '攀星：它在等我們。等了六十多年，也沒等到人回頭。', '晏歸：這一次，有人回頭了。'],
     log: '蕭獨凜道盡頭的人影在等。晏歸說，這一次有人回頭了。' },
@@ -5962,6 +5972,7 @@ function freshState() {
 }
 // 舊存檔升級：v0.1 的息區狩獵區已移到第五章
 function migrate(st) {
+  if (st && st.skillVar && st.mastery) for (const w in st.skillVar) { const L = st.skillVar[w] || []; for (let i = 0; i < L.length; i++) { const s = GAME.skills[w] && GAME.skills[w][i]; if (s && L[i] != null) L[i] = varShouOnly(w, s) ? 1 : 0; } } // v1.9.9 刪掉變招：選過的照新規則直接變
   st.pname = cleanPlayerName(st.pname || ''); // v1.7.2 老存檔沒名字留空，台詞退回御劍者，設定可補登記
   // v1.6.0 老存檔小數材料/銀兩取整（月卡/簽到精魄曾給小數）
   if (st.mats) for (const k in st.mats) if (!Number.isInteger(st.mats[k])) st.mats[k] = Math.round(st.mats[k] || 0);
@@ -6319,7 +6330,7 @@ function resolveSkill(d, sw, s, i, ml, varIdx) {
   if (s.dotType) r.dotAtk = s.dotType === '魔' ? d.matk : d.patk; // 放蠱：一針物理，之後的毒是魔法
   const kx = s.type ? (d.skX || 1) : 1;
   // v0.46 專屬變招：照這把武器的鋒式／守式定義放大（d.w 是目前武器；舊存檔的鋒／守直接對應）
-  if (varIdx === 0 && varShouOnly(d.w, s)) varIdx = 1; // v1.9.5 不打傷害的被動／觸發招只有守式（舊存檔選過鋒式也照守式算）
+  if (ml >= 3) varIdx = varShouOnly(d.w, s) ? 1 : 0; // v1.9.9 美加：刪掉變招，Lv.3 不用選——主動招一律照原本鋒式的加成，只有守式的被動／觸發招照守式（舊存檔選過的照新規則直接變）
   const vd = ml >= 3 && (varIdx === 0 || varIdx === 1) ? variantOf(d.w, varIdx, s) : null;
   const vx = vd ? (vd.dmgX || 1) : 1, fx = vd ? (vd.fxX || 1) : 1;
   r.varIdx = ml >= 3 ? varIdx : null; r.varDef = vd; r.varName = vd ? vd.name : null;
@@ -6471,8 +6482,7 @@ function upgradeSkill(st, rt, w, i, choice) {
   if (!s || !skillKnown(st, w, i) || st.lv < skillUpLv(st, w, i)) return false; // v0.94.2 已學會可照常升級
   if ((st.main && st.main.ch || 0) < skillUpCh(st, w, i)) return false; // v0.37 Lv.3 要進第六章（陰區）
   const ml = masteryOf(st, w, i)[0];
-  if (ml + 1 === 3 && varShouOnly(w, s)) choice = 1; // v1.9.5 不打傷害的被動／觸發招只有守式
-  if (ml + 1 === 3 && choice !== 0 && choice !== 1) return false; // 升 Lv.3 必須選變招（0 鋒／1 守）
+  choice = varShouOnly(w, s) ? 1 : 0; // v1.9.9 刪掉變招：升 Lv.3 不用選（傳進來的 choice 不再使用）
   const c = skillUpCost(st, w, i); if (!c || !canAfford(st, c)) return false;
   st.silver -= c.silver; for (const k in c.mats) st.mats[k] -= c.mats[k];
   if (!st.mastery[w]) st.mastery[w] = [];
@@ -6539,7 +6549,7 @@ function hitMob(st, rt, atk, magic, coef, o, target) {
         : c.kind === 'multi3' ? alive(rt).length >= 3 : false;
       if (ok) { mult *= 1 + c.x;
         if (!rt.varProcCd) rt.varProcCd = {};
-        if (!(rt.varProcCd[VD.name] > 0)) { rt.varProcCd[VD.name] = 10; emit(rt, { t: 'proc', name: VD.name, text: '變招觸發，對' + m.label + '傷害 +' + (c.x * 100).toFixed(1) + '%' }); }
+        if (!(rt.varProcCd[VD.name] > 0)) { rt.varProcCd[VD.name] = 10; emit(rt, { t: 'proc', name: VD.name, text: '對' + m.label + '傷害 +' + (c.x * 100).toFixed(1) + '%' }); }
       }
     }
   }
@@ -6550,7 +6560,7 @@ function hitMob(st, rt, atk, magic, coef, o, target) {
   m.hp -= dmg;
   if (d.ms && d.ms.pierce) m.msPierce = Math.min(5, (m.msPierce || 0) + 1);
   if (d.wfx && d.wfx.execute && !m.rank && m.hp > 0 && m.hp < m.maxHp * d.wfx.execute) { m.hp = 0; emit(rt, { t: 'proc', name: d.wfx.name, text: '斬殺' + m.label }); }
-  if (o.varDef && o.varDef.execute && !m.rank && m.hp > 0 && m.hp < m.maxHp * o.varDef.execute) { m.hp = 0; emit(rt, { t: 'proc', name: o.varDef.name, text: '變招觸發，斬殺' + m.label }); } // v0.46 降・封喉絕刺
+  if (o.varDef && o.varDef.execute && !m.rank && m.hp > 0 && m.hp < m.maxHp * o.varDef.execute) { m.hp = 0; emit(rt, { t: 'proc', name: o.varDef.name, text: '斬殺' + m.label }); } // v0.46 降・封喉絕刺
   if (crit && d.wfx && d.wfx.critChain && !o.proc) rt.nextBonus = Math.max(rt.nextBonus || 0, d.wfx.critChain);
   rt.firstHit = false;
   // 命格・秋風掃葉：一般魔物血量掉到門檻以下直接倒下
@@ -6786,7 +6796,7 @@ function castManual(st, rt, i) {
   if (r.s.needDot && !alive(rt).some(x => x.dot && x.dot.t > 0)) return { ok: false, why: 'dot' };
   if (!rt.mob || rt.mob.dead || rt.mob.hp <= 0) rt.mob = alive(rt)[0];
   castActive(st, rt, r);
-  rt.pTimer = Math.max(rt.pTimer, rt.d.interval / (1 + (rt.haste.n ? rt.haste.n * rt.haste.v : 0)));
+  rt.pTimer = Math.max(rt.pTimer, rt.d.interval / (1 + (rt.haste.n ? rt.haste.n * rt.haste.v : 0) + (rt.petHaste && rt.petHaste.t > 0 ? rt.petHaste.v : 0)));
   reap(st, rt);
   return { ok: true };
 }
@@ -6846,8 +6856,8 @@ function castActive(st, rt, r) {
   if (r.heal) fx.push('回復 ' + skillHeal(st, rt, r.heal));
   if (r.shield) { rt.shield = Math.max(rt.shield, shieldOf(d, r.shield)); fx.push('護盾 ' + Math.round(rt.shield)); }
   if (r.selfDr) { rt.drBuff = { v: Math.min(0.5, r.selfDr), t: s.dur || 5 }; fx.push('減傷'); }
-  if (r.varDef && r.varDef.castShield) { rt.shield = Math.max(rt.shield, shieldOf(d, r.varDef.castShield)); fx.push('變招・' + r.varDef.name + ' 護盾 ' + Math.round(rt.shield)); } // v0.46 守式施放護盾（進戰鬥紀錄看得到）
-  if (r.varDef && r.varDef.castHeal) { const b4 = st.hp; healHp(st, rt, d.maxHp * r.varDef.castHeal * (1 + d.heal)); const got = Math.round(st.hp - b4); if (got > 0) fx.push('變招・' + r.varDef.name + ' 回復 ' + got); } // v0.46 守式施放回復
+  if (r.varDef && r.varDef.castShield) { rt.shield = Math.max(rt.shield, shieldOf(d, r.varDef.castShield)); fx.push(r.varDef.name + ' 護盾 ' + Math.round(rt.shield)); } // v0.46 守式施放護盾（進戰鬥紀錄看得到）
+  if (r.varDef && r.varDef.castHeal) { const b4 = st.hp; healHp(st, rt, d.maxHp * r.varDef.castHeal * (1 + d.heal)); const got = Math.round(st.hp - b4); if (got > 0) fx.push(r.varDef.name + ' 回復 ' + got); } // v0.46 守式施放回復
   if (s.brew) { const br = d.triggers.find(x => x.s.on === 'brew'); if (br) { rt.pills = Math.min(br.s.max, (rt.pills || 0) + s.brew); fx.push('煉成一顆丹'); } } // 爐火純青
   emit(rt, { t: 'cast', name: s.name, total, hits: hitCount, crits, kind, fx, dmg: !!r.dmg, aoe: !!(s.aoe || s.split || s.chain) && targets.length > 1, fxKind: s.fxKind, fxColor: s.fxColor, fxTier: s.tier, sfx: s.sfx, heal: !!r.heal, shield: !!r.shield, slow: !!r.slow, vuln: !!r.vuln, dot: !!r.dot }); // v0.96.1 特效類型/流派色；v1.6.5 每招專屬音效參數
   gainMastery(st, rt, r.i);
@@ -6951,7 +6961,8 @@ function onKillOne(st, rt, m) {
   const got = {};
   if (yinCounter && rng() < GAME.yin.counterSoul) { st.mats['精魄'] = (st.mats['精魄'] || 0) + 1; got['精魄'] = (got['精魄'] || 0) + 1; }
   const cxDrop = 1 + GAME.codex.drop[m.cs || 0];
-  for (const [mat, p] of m.drops) if (rng() < p * (1 + rt.d.dropBuff) * (m.dropMult || 1) * cxDrop * (1 + (TB ? TB.drop : 0))) {
+  const pmk = m.petMark && m.petMark.t > 0 ? m.petMark.v : 1; // v1.9.9 靈寵・梅花印
+  for (const [mat, p] of m.drops) if (rng() < p * (1 + rt.d.dropBuff) * (m.dropMult || 1) * cxDrop * (1 + (TB ? TB.drop : 0)) * pmk) {
     const q = mat === '精魄' && m.soul > 1 ? Math.floor(m.soul) + (rng() < m.soul % 1 ? 1 : 0) : 1; // 高等魔物的精魄比較多
     st.mats[mat] = (st.mats[mat] || 0) + q; got[mat] = (got[mat] || 0) + q;
   }
@@ -7116,6 +7127,8 @@ function step(st, rt, dt) {
   if (rt.varProcCd) for (const k in rt.varProcCd) rt.varProcCd[k] -= dt; // v0.46 變招觸發紀錄節流
   for (const k in rt.icd) rt.icd[k] -= dt;
   if (rt.haste.t > 0 && (rt.haste.t -= dt) <= 0) rt.haste.n = 0;
+  if (rt.petHaste && rt.petHaste.t > 0) rt.petHaste.t -= dt; // v1.9.9 靈寵・星鬃疾風
+  if (rt.mode === 'fight' && st.hp > 0 && !st.inTown) { const PS = petSkillOf(st); if (PS) { if (rt.petT == null) rt.petT = Math.min(4, PS.sk.every); if ((rt.petT -= dt) <= 0 && petCast(st, rt, PS)) rt.petT = PS.sk.every; else if (rt.petT < 0) rt.petT = 0.5; } } // v1.9.9 4☆、5☆ 靈寵主動技能
   rt.potCd -= dt; rt.enCd -= dt;
   if (rt.mode === 'fight') ultGain(st, rt, GAME.ult.gain.fightSec * dt); // v0.21 天御集氣：戰鬥中才集（找怪、休息不算），離線也照樣集
   // 命格的計時
@@ -7175,6 +7188,7 @@ function step(st, rt, dt) {
     if (m.slow && m.slow.t > 0) m.slow.t -= dt;
     if (m.defDown && m.defDown.t > 0) m.defDown.t -= dt;
     if (m.vuln && m.vuln.t > 0) m.vuln.t -= dt;
+    if (m.petMark && m.petMark.t > 0) m.petMark.t -= dt; // v1.9.9 靈寵・梅花印
   }
   if (reap(st, rt)) return;
   // 機關獸這類定時觸發
@@ -7255,7 +7269,7 @@ function step(st, rt, dt) {
       const act = pickActive(st, rt);
       if (act) castActive(st, rt, act); else normalAttack(st, rt);
       const pian = rt.pianT > 0 && FT.pianxian ? Math.min(FT.pianxian, Math.max(0, GAME.gear.caps.aspd - ((d.gear && d.gear.aspd) || 0))) : 0; // 命格・翩躚紅舞（跟裝備攻速共用上限）
-      rt.pTimer += rt.d.interval / (1 + (rt.haste.n ? rt.haste.n * rt.haste.v : 0)) / (1 + pian);
+      rt.pTimer += rt.d.interval / (1 + (rt.haste.n ? rt.haste.n * rt.haste.v : 0) + (rt.petHaste && rt.petHaste.t > 0 ? rt.petHaste.v : 0)) / (1 + pian); // v1.9.9 靈寵・星鬃疾風
       if (reap(st, rt)) return;
     }
   }
@@ -8851,7 +8865,7 @@ GAME.pet = {
     { id: 'xinglu', name: '星砂鹿', rarity: 3, role: '破勢', seal: '鹿', color: '#b48ce0', fx: { ctr: 0.04, atkPct: 0.015 }, desc: '角上沾著星砂，專挑魔物架勢最弱的地方頂。' },
     { id: 'chaoxi', name: '潮汐獺', rarity: 3, role: '續戰', seal: '獺', color: '#6fa8c9', fx: { hpPct: 0.025, enRegen: 0.04, potion: 0.04 }, desc: '在水邊長大，呼吸的節奏跟潮汐一樣穩。' },
     { id: 'shuangying', name: '霜羽鷹', rarity: 4, role: '疾攻', seal: '鷹', color: '#cfe4f2', fx: { aspd: 0.035, atkPct: 0.025 }, desc: '羽尖結著霜，俯衝的時候連風都慢半拍。' },
-    { id: 'moji', name: '墨跡貓', rarity: 4, role: '尋寶', seal: '貓', color: '#8b8fa3', fx: { exp: 0.05, drop: 0.05 }, desc: '爪子沾墨，走過的地方留下小小的梅花印，好東西總在印子旁邊。' },
+    { id: 'moji', name: '墨跡貓', rarity: 4, role: '尋寶', seal: '貓', color: '#8b8fa3', fx: { exp: 0.075, drop: 0.075 }, desc: '爪子沾墨，走過的地方留下小小的梅花印，好東西總在印子旁邊。' },
     { id: 'xingqiong', name: '星穹蒼龍', rarity: 5, role: '全能輸出', seal: '龍', color: '#f4b93f', fx: { atkPct: 0.055, hpPct: 0.045, aspd: 0.02 }, desc: '幼龍，鱗片像夜空。還不會飛，但已經很能打。' },
     { id: 'wangyue', name: '望月玉兔', rarity: 5, role: '破勢尋寶', seal: '兔', color: '#e8d6f5', fx: { atkPct: 0.04, hpPct: 0.04, ctr: 0.08, exp: 0.04, drop: 0.04 }, desc: '耳朵長得能聽見月亮升起來的聲音，也聽得見魔物的破綻。' },
     { id: 'baihuamao', name: '白花貓', rarity: 2, role: '尋寶', seal: '貓', color: '#f2e8dc', fx: { exp: 0.02, drop: 0.015 }, desc: '頭上戴著小白花，走過的地方總能撿到別人漏掉的東西。' },
@@ -8862,9 +8876,9 @@ GAME.pet = {
     { id: 'manhuashe', name: '蔓花蛇', rarity: 3, role: '藥效', seal: '蛇', color: '#7ab86a', fx: { potion: 0.07, hpPct: 0.015 }, desc: '身上纏著花蔓，吐信的時候有淡淡藥香。' },
     { id: 'anxianma', name: '闇仙馬', rarity: 3, role: '疾風', seal: '馬', color: '#6a5a9e', fx: { aspd: 0.03, enRegen: 0.04 }, desc: '紫黑小馬生著薄翼，蹄聲輕得像夜風。' },
     { id: 'liyingfeng', name: '厲影蜂', rarity: 3, role: '破勢', seal: '蜂', color: '#8a6ac9', fx: { ctr: 0.05, atkPct: 0.01 }, desc: '影子比身體先到，螫的永遠是架勢最弱的那一點。' },
-    { id: 'banbanniu', name: '斑斑牛', rarity: 4, role: '守護', seal: '牛', color: '#d8d2c8', fx: { hpPct: 0.04, potion: 0.05 }, desc: '黑白斑紋的小牛，站著不動的時候像一塊暖石頭。' },
+    { id: 'banbanniu', name: '斑斑牛', rarity: 4, role: '守護', seal: '牛', color: '#d8d2c8', fx: { hpPct: 0.075, potion: 0.08 }, desc: '黑白斑紋的小牛，站著不動的時候像一塊暖石頭。' },
     { id: 'yaoguangju', name: '瑤光駒', rarity: 4, role: '疾攻', seal: '駒', color: '#4fd4b0', fx: { aspd: 0.04, atkPct: 0.02, enRegen: 0.03 }, desc: '碧玉色的駒，鬃毛裡有星光，跑起來帶風。' },
-    { id: 'fuxingzhu', name: '伏星豬', rarity: 4, role: '尋寶', seal: '豬', color: '#f2a8c0', fx: { exp: 0.06, drop: 0.04, hpPct: 0.02 }, desc: '粉紅小豬身上綴著星星，拱土的本事一流。' },
+    { id: 'fuxingzhu', name: '伏星豬', rarity: 4, role: '尋寶', seal: '豬', color: '#f2a8c0', fx: { exp: 0.075, drop: 0.065, hpPct: 0.03 }, desc: '粉紅小豬身上綴著星星，拱土的本事一流。' },
     { id: 'liexingyunbao', name: '獵星雲豹', rarity: 5, role: '全能輸出', seal: '豹', color: '#b8c8f0', fx: { atkPct: 0.06, aspd: 0.03, ctr: 0.06 }, desc: '雲紋星斑的豹，尾巴捲著雲，撲出去的時候連星光都跟不上。' }
   ]
 };
@@ -8889,6 +8903,10 @@ function petEnsure(st) {
   P.since5 = Math.max(0, Math.min(GAME.pet.hard - 1, Math.floor(P.since5) || 0));
   P.weekBought = Math.max(0, Math.floor(P.weekBought) || 0);
   if (typeof P.weekKey !== 'string') P.weekKey = '';
+  if (!Array.isArray(P.disp)) P.disp = []; // v1.9.9 派遣：原地整理（別的函式手上拿著同一個陣列）
+  for (let i = P.disp.length - 1; i >= 0; i--) { const x = P.disp[i]; if (!(x && P.owned[x.id] && x.id !== P.active && GAME.pet.dispatch.hours.includes(x.h) && isFinite(x.t0))) P.disp.splice(i, 1); }
+  if (P.disp.length > GAME.pet.dispatch.slots) P.disp.length = GAME.pet.dispatch.slots;
+  P.jadeShard = Math.max(0, Math.floor(P.jadeShard) || 0);
   return P;
 }
 function petLvMult(lv) { return 0.35 + 0.65 * Math.min(1, Math.max(1, lv) / 60); } // Lv.60 起滿倍率（等級上限照玩家等級）
@@ -8909,6 +8927,77 @@ function petStateFx(st) {
   for (const k in collRaw) collection[k] = Math.min(GAME.pet.collCap, collRaw[k]); // 收藏每項封頂 +2%
   for (const k of new Set([...Object.keys(active), ...Object.keys(collection)])) total[k] = (active[k] || 0) + (collection[k] || 0);
   return { activeId: P.active, activeName: activeDef ? activeDef.name : null, active, collection, total, ownedCount: Object.keys(P.owned).length };
+}
+/* v1.9.9 美加：4☆、5☆ 靈寵多一招主動技能（偏功能、少量傷害，☆5 約再 +2～3% 戰力）。
+   出戰那隻在戰鬥中自己放（每隻自己的冷卻），不佔招式欄、不耗氣；數值 × 升星倍率 × 等級倍率（同被動的 m）。 */
+GAME.pet.skills = {
+  shuangying: { name: '霜羽俯衝', every: 12, kind: 'strike', coef: 0.22, slow: 0.2, dur: 4, desc: '每 {cd} 秒俯衝目標，造成 {coef}% 傷害並遲緩 20%（4 秒）' },
+  moji: { name: '梅花印', every: 15, kind: 'mark', vuln: 0.06, drop: 0.5, dur: 6, desc: '每 {cd} 秒在目標身上留梅花印 6 秒：受到的傷害 +{vuln}%，這段時間擊倒牠材料掉落率 ×{drop}' },
+  banbanniu: { name: '暖石', every: 18, kind: 'shield', shield: 0.05, desc: '每 {cd} 秒給你一層護盾，最大血量 {shield}%' },
+  yaoguangju: { name: '星鬃疾風', every: 15, kind: 'haste', aspd: 0.06, dur: 5, desc: '每 {cd} 秒讓你攻擊速度 +{aspd}%（5 秒）' },
+  fuxingzhu: { name: '拱星', every: 20, kind: 'heal', heal: 0.04, desc: '每 {cd} 秒幫你回復最大血量 {heal}%' },
+  xingqiong: { name: '蒼龍吐息', every: 14, kind: 'breath', coef: 0.22, slow: 0.15, dur: 3, desc: '每 {cd} 秒對所有魔物造成 {coef}% 傷害並遲緩 15%（3 秒）' },
+  wangyue: { name: '月照破綻', every: 16, kind: 'moon', vuln: 0.08, dur: 6, desc: '每 {cd} 秒照出所有魔物的破綻：受到的傷害 +{vuln}%（6 秒）' },
+  liexingyunbao: { name: '星撲', every: 12, kind: 'pounce', coef: 0.22, desc: '每 {cd} 秒撲向目標，造成 {coef}% 傷害（必定爆擊）' }
+};
+// 出戰靈寵的主動技能（沒有就 null）；m＝升星倍率×等級倍率
+function petSkillOf(st) {
+  const P = st && st.pet; if (!P || !P.active || !P.owned || !P.owned[P.active]) return null;
+  const def = petById(P.active), sk = def && GAME.pet.skills[def.id]; if (!sk || def.rarity < 4) return null;
+  const o = P.owned[P.active], m = GAME.pet.starMult[Math.max(1, Math.min(5, o.star)) - 1] * petLvMult(o.lv);
+  return { def, sk, m };
+}
+function petSkillDesc(sk, m) {
+  const pc = v => (Math.round(v * 1000) / 10).toString();
+  return sk.desc.replace('{cd}', sk.every).replace('{coef}', pc((sk.coef || 0) * m)).replace('{vuln}', pc((sk.vuln || 0) * m)).replace('{drop}', (1 + (sk.drop || 0) * m).toFixed(2))
+    .replace('{shield}', pc((sk.shield || 0) * m)).replace('{aspd}', pc((sk.aspd || 0) * m)).replace('{heal}', pc((sk.heal || 0) * m));
+}
+function petCast(st, rt, P) {
+  const d = rt.d, sk = P.sk, m = P.m, main = rt.mob && rt.mob.hp > 0 ? rt.mob : null, all = alive(rt), nm = '靈寵・' + sk.name;
+  const o = { skill: nm, quiet: true, sure: true, pet: true };
+  let text = '';
+  if (sk.kind === 'strike' && main) { const v = hitMob(st, rt, d.atk, d.magic, sk.coef * m, o, main); if (main.hp > 0) main.slow = { v: Math.max(main.slow && main.slow.t > 0 ? main.slow.v : 0, sk.slow), t: sk.dur }; text = '俯衝 ' + fmtN(v); }
+  else if (sk.kind === 'mark' && main) { main.vuln = { v: Math.max(main.vuln && main.vuln.t > 0 ? main.vuln.v : 0, sk.vuln * m), t: sk.dur }; main.petMark = { v: 1 + sk.drop * m, t: sk.dur }; text = '在' + main.label + '身上留下梅花印'; }
+  else if (sk.kind === 'shield') { rt.shield = Math.max(rt.shield, shieldOf(d, sk.shield * m)); text = '護盾 ' + Math.round(rt.shield); }
+  else if (sk.kind === 'haste') { rt.petHaste = { v: sk.aspd * m, t: sk.dur }; text = '攻擊速度 +' + Math.round(sk.aspd * m * 100) + '%'; }
+  else if (sk.kind === 'heal') { const b4 = st.hp; healHp(st, rt, d.maxHp * sk.heal * m * (1 + (d.heal || 0))); text = '回復 ' + Math.round(st.hp - b4); }
+  else if (sk.kind === 'breath' && all.length) { let tot = 0; for (const t of all) { tot += hitMob(st, rt, d.atk, d.magic, sk.coef * m, o, t); if (t.hp > 0) t.slow = { v: Math.max(t.slow && t.slow.t > 0 ? t.slow.v : 0, sk.slow), t: sk.dur }; } text = all.length + ' 隻共 ' + fmtN(tot); }
+  else if (sk.kind === 'moon' && all.length) { for (const t of all) t.vuln = { v: Math.max(t.vuln && t.vuln.t > 0 ? t.vuln.v : 0, sk.vuln * m), t: sk.dur }; text = all.length + ' 隻易傷'; }
+  else if (sk.kind === 'pounce' && main) { const v = hitMob(st, rt, d.atk, d.magic, sk.coef * m, Object.assign({}, o, { forceCrit: true }), main); text = '撲擊 ' + fmtN(v); }
+  else return false;
+  emit(rt, { t: 'proc', name: nm, text, pet: true });
+  return true;
+}
+function fmtN(v) { return String(Math.round(v || 0)); }
+/* v1.9.9 靈寵閣・派遣探索（美加選）：沒出戰的靈寵派出去走一趟，回來帶精魄、這一章的地區材料、靈契玉碎片（10 片自動合 1 顆）。
+   最多 3 隻同時在外；2／4／8 小時，照真實時間算（離線也會走）；出戰中的不能派、派出去的不能換上出戰。
+   獎勵吃稀有度與寵物等級（f＝(0.6+0.2×(☆−2))×(0.6+0.4×等級倍率)，☆5 Lv.60 f＝1.2）。
+   滿用（3 隻 ☆5 Lv.60、每天各 3 趟 8 小時）約每天：精魄 346、地區材料 130 份、靈契玉碎片 3.6 片（≈0.36 顆）。 */
+GAME.pet.dispatch = { slots: 3, hours: [2, 4, 8], soulPerH: 4, matPerH: 1.5, shardPer8h: { 2: 0.16, 3: 0.24, 4: 0.32, 5: 0.4 }, shardsPerJade: 10 };
+function petDispList(st) { const P = petEnsure(st); return P.disp; }
+function petIsAway(st, id) { return petDispList(st).some(x => x.id === id); }
+function petDispFactor(def, o) { return (0.6 + 0.2 * (def.rarity - 2)) * (0.6 + 0.4 * petLvMult(o.lv)); }
+function petDispPreview(st, id, h) { const def = petById(id), o = petEnsure(st).owned[id]; if (!def || !o) return null; const f = petDispFactor(def, o), D = GAME.pet.dispatch; return { soul: Math.round(h * D.soulPerH * f), mats: Math.round(h * D.matPerH * f), shard: (D.shardPer8h[def.rarity] || 0) * h / 8 }; }
+function petDispLeft(x, now) { return Math.max(0, x.t0 + x.h * 3600000 - (now == null ? Date.now() : now)); }
+function petDispPool(st) {
+  const z = zoneById(st.zone), ch = z && z.chapterId, pool = [];
+  for (const zz of GAME.zones) if (zz.chapterId === ch) for (const [k] of zz.spawns) for (const [m] of (GAME.monsters[k].drops || [])) if (m !== '精魄' && m !== '天陰蓮心' && GAME.materials[m] && !pool.includes(m)) pool.push(m);
+  return pool;
+}
+function petDispatch(st, id, h, now) {
+  const P = petEnsure(st), D = GAME.pet.dispatch, L = P.disp;
+  if (!P.owned[id] || P.active === id || petIsAway(st, id) || L.length >= D.slots || !D.hours.includes(h)) return false;
+  L.push({ id, h, t0: now == null ? Date.now() : now }); return true;
+}
+function petDispClaim(st, idx, now) {
+  const P = petEnsure(st), L = P.disp, x = L[idx]; if (!x || petDispLeft(x, now) > 0) return null;
+  const pv = petDispPreview(st, x.id, x.h), D = GAME.pet.dispatch, got = { id: x.id, h: x.h, soul: pv.soul, mats: {}, shard: 0, jade: 0 };
+  st.mats['精魄'] = (st.mats['精魄'] || 0) + pv.soul;
+  const pool = petDispPool(st);
+  for (let k = 0; k < pv.mats && pool.length; k++) { const m = pool[Math.floor(rng() * pool.length)]; got.mats[m] = (got.mats[m] || 0) + 1; st.mats[m] = (st.mats[m] || 0) + 1; }
+  got.shard = Math.floor(pv.shard) + (rng() < pv.shard % 1 ? 1 : 0); P.jadeShard += got.shard;
+  while (P.jadeShard >= D.shardsPerJade) { P.jadeShard -= D.shardsPerJade; P.jade++; got.jade++; }
+  L.splice(idx, 1); return got;
 }
 function petFxText(fx) {
   const a = [];
@@ -8960,7 +9049,7 @@ function petPull(st, n) {
 }
 function petSetActive(st, id) {
   const P = petEnsure(st);
-  if (!P.owned[id]) return false;
+  if (!P.owned[id] || petIsAway(st, id)) return false; // v1.9.9 派遣中不能出戰
   P.active = id; return true;
 }
 function petStarCost(st, id) {
@@ -10010,7 +10099,7 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
   atkShare, shareWord, atkSum,
   skillUpLv, barCount, setSlots, skillSets, onList, setMembers, setToggle, setsShown, switchSet, addSet, setPrice, shopBooks, rareShopBooks, bookDrops, skillLand, ultLv, ultMult, ultUpCost, upgradeUlt, ultGain, skillT, skillDmgX,
   payEnsure, payProduct, payPurchase, monthActive, monthDaysLeft, monthCanClaim, monthClaim, fundChapterDone, fundProgress, fundClaim, skinEquip, skinUnequip, skinOf, boostUse, boostActive, payHint,
-  castActive, hitMob, dmgCalc, behOf, milestoneFx, pickActive, skillValue, skillValues, skillUpDiff, equipCount, rollIdx, playableWeapons, autoSalvageable, gearOwner, salvageValue, namedDir, gearSetDefault, gearSetEnsure, gearAffixKeys, gearTargetHits, gearTargetMatch, gearTargetText, gearAutoProtected, affixLabel, GEAR_TARGET_MAX, gearTierNameOf, gearTierBaseMult, gearTierAffixMult, salvageMatPool, salvageText, matCategory, matSources, matGoCheck, collectEnsure, collectState, collectPending, collectClaim, collectFxText, fxPct1, newPetState, petEnsure, petById, petFxOf, petStateFx, petFxText, petRate5, petProbs, petPull, petSetActive, petStarCost, petStarUp, petFeedCost, petFeed, petFeedChapter, petFeedChapterValue, petFeedValue, petFeedLvChapter, petFeedNeed, petFeedMats, petFeedPlan, jadeBuyInfo, jadeBuy, petWeekKeyOf, newWeaponLock, openWeaponLock, weaponLockEnsure, weaponUnlocked, weaponPickPending, weaponPickStarter, weaponFreeReselectReady, weaponFreeReselect, weaponUnlockWithToken, tokenBuyInfo, tokenBuy, gearStar, gearStarMult, gearBaseAt, starFodderVal, starNeedTotal, findGearAnywhere, starFodderEligible, gearStarCost, gearStarUp, gearStarLabel, craftMaxTier, craftTierLvRange, craftCost, craftGear
+  castActive, hitMob, dmgCalc, behOf, milestoneFx, pickActive, skillValue, skillValues, skillUpDiff, equipCount, rollIdx, playableWeapons, autoSalvageable, gearOwner, salvageValue, namedDir, gearSetDefault, gearSetEnsure, gearAffixKeys, gearTargetHits, gearTargetMatch, gearTargetText, gearAutoProtected, affixLabel, GEAR_TARGET_MAX, gearTierNameOf, gearTierBaseMult, gearTierAffixMult, salvageMatPool, salvageText, matCategory, matSources, matGoCheck, collectEnsure, collectState, collectPending, collectClaim, collectFxText, fxPct1, newPetState, petEnsure, petById, petFxOf, petStateFx, petLvMult, petSkillOf, petSkillDesc, petCast, petDispList, petIsAway, petDispPreview, petDispLeft, petDispPool, petDispatch, petDispClaim, petFxText, petRate5, petProbs, petPull, petSetActive, petStarCost, petStarUp, petFeedCost, petFeed, petFeedChapter, petFeedChapterValue, petFeedValue, petFeedLvChapter, petFeedNeed, petFeedMats, petFeedPlan, jadeBuyInfo, jadeBuy, petWeekKeyOf, newWeaponLock, openWeaponLock, weaponLockEnsure, weaponUnlocked, weaponPickPending, weaponPickStarter, weaponFreeReselectReady, weaponFreeReselect, weaponUnlockWithToken, tokenBuyInfo, tokenBuy, gearStar, gearStarMult, gearBaseAt, starFodderVal, starNeedTotal, findGearAnywhere, starFodderEligible, gearStarCost, gearStarUp, gearStarLabel, craftMaxTier, craftTierLvRange, craftCost, craftGear
 };
 
 </script>
@@ -10019,13 +10108,14 @@ if (typeof module !== 'undefined') module.exports = { rewardLines, rewardTextOf,
 <script src="art-3.js"></script>
 <script src="art-4.js"></script>
 <script src="art-5.js"></script>
+<script src="art-6.js"></script>
 <script>
 /* ===== 畫面 ===== */
 /* 拆檔（v1.5.0 推送修正）：github push-files 只支援 UTF-8 文字，二進位 img/ 推不了；
    圖片 base64 拆成多個 art-*.js 文字檔（每檔 <3MB，build.py 產生、index 以 script 載入、
    sw 快取），塞進 window.ART_DATA。ART_FILES 仍是名稱→檔名對照表（存在檢查用）；
    artSrc 優先回 data URI，沒有才退回 img/ 路徑（本機開發用）。 */
-const ART_FILES = {"bg-ch1":"bg-ch1.webp","bg-ch2":"bg-ch2.webp","bg-ch3":"bg-ch3.webp","bg-ch4":"bg-ch4.webp","bg-ch5":"bg-ch5.webp","bg-ch6":"bg-ch6.webp","bg-ch7":"bg-ch7.webp","bg-ch8":"bg-ch8.webp","bg-ch9":"bg-ch9.webp","fate-baicao":"fate-baicao.webp","fate-baichuan":"fate-baichuan.webp","fate-bangshang":"fate-bangshang.webp","fate-chengshi":"fate-chengshi.webp","fate-fengguo":"fate-fengguo.webp","fate-fuxiu":"fate-fuxiu.webp","fate-guru":"fate-guru.webp","fate-jinfeng":"fate-jinfeng.webp","fate-jiutian":"fate-jiutian.webp","fate-kumu":"fate-kumu.webp","fate-kunshang":"fate-kunshang.webp","fate-liuying":"fate-liuying.webp","fate-mingjian":"fate-mingjian.webp","fate-nangzhong":"fate-nangzhong.webp","fate-ningxi":"fate-ningxi.webp","fate-pianxian":"fate-pianxian.webp","fate-pojun":"fate-pojun.webp","fate-qiufeng":"fate-qiufeng.webp","fate-shangji":"fate-shangji.webp","fate-shangyu":"fate-shangyu.webp","fate-shanye":"fate-shanye.webp","fate-shifeng":"fate-shifeng.webp","fate-xuanyin":"fate-xuanyin.webp","fate-yingfeng":"fate-yingfeng.webp","fate-yixi":"fate-yixi.webp","fate-youhui":"fate-youhui.webp","fate-yujin":"fate-yujin.webp","fate-yunyi":"fate-yunyi.webp","fate-yuyun":"fate-yuyun.webp","fate-zhong":"fate-zhong.webp","gear-slot-acc":"gear-slot-acc.webp","gear-slot-body":"gear-slot-body.webp","gear-slot-feet":"gear-slot-feet.webp","gear-slot-head":"gear-slot-head.webp","gear-slot-wrist":"gear-slot-wrist.webp","gear-weapon-bow":"gear-weapon-bow.webp","gear-weapon-cudgel":"gear-weapon-cudgel.webp","gear-weapon-dagger":"gear-weapon-dagger.webp","gear-weapon-fan":"gear-weapon-fan.webp","gear-weapon-furnace":"gear-weapon-furnace.webp","gear-weapon-gauntlet":"gear-weapon-gauntlet.webp","gear-weapon-grimoire":"gear-weapon-grimoire.webp","gear-weapon-gu":"gear-weapon-gu.webp","gear-weapon-halberd":"gear-weapon-halberd.webp","gear-weapon-hammer":"gear-weapon-hammer.webp","gear-weapon-jadebead":"gear-weapon-jadebead.webp","gear-weapon-longsword":"gear-weapon-longsword.webp","gear-weapon-mechbeast":"gear-weapon-mechbeast.webp","gear-weapon-orb":"gear-weapon-orb.webp","gear-weapon-qin":"gear-weapon-qin.webp","gear-weapon-shield":"gear-weapon-shield.webp","gear-weapon-spear":"gear-weapon-spear.webp","gear-weapon-staff":"gear-weapon-staff.webp","gear-weapon-sword":"gear-weapon-sword.webp","gear-weapon-twinswords":"gear-weapon-twinswords.webp","gear-weapon-wheel":"gear-weapon-wheel.webp","hero-pixel-an":"hero-pixel-an.png","hero-pixel-an2":"hero-pixel-an2.png","hero-pixel-ba":"hero-pixel-ba.png","hero-pixel-bi":"hero-pixel-bi.png","hero-pixel-gong":"hero-pixel-gong.png","hero-pixel-huang":"hero-pixel-huang.png","hero-pixel-hui":"hero-pixel-hui.png","hero-pixel-jiang":"hero-pixel-jiang.png","hero-pixel-shan":"hero-pixel-shan.png","hero-pixel-shen":"hero-pixel-shen.png","hero-pixel-sheng":"hero-pixel-sheng.png","hero-pixel-shu":"hero-pixel-shu.png","hero-pixel-tian":"hero-pixel-tian.png","hero-pixel-wan":"hero-pixel-wan.png","hero-pixel-wu":"hero-pixel-wu.png","hero-pixel-xian":"hero-pixel-xian.png","hero-pixel-xing":"hero-pixel-xing.png","hero-pixel-yin":"hero-pixel-yin.png","hero-pixel-yu":"hero-pixel-yu.png","hero-pixel-zhu":"hero-pixel-zhu.png","item-exp":"item-exp.webp","item-gem-ctr":"item-gem-ctr.png","item-gem-drop":"item-gem-drop.png","item-gem-enRegen":"item-gem-enRegen.png","item-gem-exp":"item-gem-exp.png","login-poster":"login-poster.webp","pixitem-0":"pixitem-0.webp","pixitem-1":"pixitem-1.webp","pixitem-10":"pixitem-10.webp","pixitem-100":"pixitem-100.webp","pixitem-11":"pixitem-11.webp","pixitem-12":"pixitem-12.webp","pixitem-13":"pixitem-13.webp","pixitem-14":"pixitem-14.webp","pixitem-15":"pixitem-15.webp","pixitem-16":"pixitem-16.webp","pixitem-17":"pixitem-17.webp","pixitem-18":"pixitem-18.webp","pixitem-19":"pixitem-19.webp","pixitem-2":"pixitem-2.webp","pixitem-20":"pixitem-20.webp","pixitem-21":"pixitem-21.webp","pixitem-22":"pixitem-22.webp","pixitem-23":"pixitem-23.webp","pixitem-24":"pixitem-24.webp","pixitem-25":"pixitem-25.webp","pixitem-26":"pixitem-26.webp","pixitem-27":"pixitem-27.webp","pixitem-28":"pixitem-28.webp","pixitem-29":"pixitem-29.webp","pixitem-3":"pixitem-3.webp","pixitem-30":"pixitem-30.webp","pixitem-31":"pixitem-31.webp","pixitem-32":"pixitem-32.webp","pixitem-33":"pixitem-33.webp","pixitem-34":"pixitem-34.webp","pixitem-35":"pixitem-35.webp","pixitem-36":"pixitem-36.webp","pixitem-37":"pixitem-37.webp","pixitem-38":"pixitem-38.webp","pixitem-39":"pixitem-39.webp","pixitem-4":"pixitem-4.webp","pixitem-40":"pixitem-40.webp","pixitem-41":"pixitem-41.webp","pixitem-42":"pixitem-42.webp","pixitem-43":"pixitem-43.webp","pixitem-44":"pixitem-44.webp","pixitem-45":"pixitem-45.webp","pixitem-46":"pixitem-46.webp","pixitem-47":"pixitem-47.webp","pixitem-48":"pixitem-48.webp","pixitem-49":"pixitem-49.webp","pixitem-5":"pixitem-5.webp","pixitem-50":"pixitem-50.webp","pixitem-51":"pixitem-51.webp","pixitem-52":"pixitem-52.webp","pixitem-53":"pixitem-53.webp","pixitem-54":"pixitem-54.webp","pixitem-55":"pixitem-55.webp","pixitem-56":"pixitem-56.webp","pixitem-57":"pixitem-57.webp","pixitem-58":"pixitem-58.webp","pixitem-59":"pixitem-59.webp","pixitem-6":"pixitem-6.webp","pixitem-60":"pixitem-60.webp","pixitem-61":"pixitem-61.webp","pixitem-62":"pixitem-62.webp","pixitem-63":"pixitem-63.webp","pixitem-64":"pixitem-64.webp","pixitem-65":"pixitem-65.webp","pixitem-66":"pixitem-66.webp","pixitem-67":"pixitem-67.webp","pixitem-68":"pixitem-68.webp","pixitem-69":"pixitem-69.webp","pixitem-7":"pixitem-7.webp","pixitem-70":"pixitem-70.webp","pixitem-71":"pixitem-71.webp","pixitem-72":"pixitem-72.webp","pixitem-73":"pixitem-73.webp","pixitem-74":"pixitem-74.webp","pixitem-75":"pixitem-75.webp","pixitem-76":"pixitem-76.webp","pixitem-77":"pixitem-77.webp","pixitem-78":"pixitem-78.webp","pixitem-79":"pixitem-79.webp","pixitem-8":"pixitem-8.webp","pixitem-80":"pixitem-80.webp","pixitem-81":"pixitem-81.webp","pixitem-82":"pixitem-82.webp","pixitem-83":"pixitem-83.webp","pixitem-84":"pixitem-84.webp","pixitem-85":"pixitem-85.webp","pixitem-86":"pixitem-86.webp","pixitem-87":"pixitem-87.webp","pixitem-88":"pixitem-88.webp","pixitem-89":"pixitem-89.webp","pixitem-9":"pixitem-9.webp","pixitem-90":"pixitem-90.webp","pixitem-91":"pixitem-91.webp","pixitem-92":"pixitem-92.webp","pixitem-93":"pixitem-93.webp","pixitem-94":"pixitem-94.webp","pixitem-95":"pixitem-95.webp","pixitem-96":"pixitem-96.webp","pixitem-97":"pixitem-97.webp","pixitem-98":"pixitem-98.webp","pixitem-99":"pixitem-99.webp","pixmob-bingjia":"pixmob-bingjia.png","pixmob-bingyushou":"pixmob-bingyushou.png","pixmob-cailangmu":"pixmob-cailangmu.png","pixmob-canbing":"pixmob-canbing.png","pixmob-cangxialing":"pixmob-cangxialing.png","pixmob-cangxiazhe":"pixmob-cangxiazhe.png","pixmob-canjiang":"pixmob-canjiang.png","pixmob-canyang":"pixmob-canyang.png","pixmob-canying":"pixmob-canying.png","pixmob-chanxin":"pixmob-chanxin.png","pixmob-chaoyu":"pixmob-chaoyu.png","pixmob-chaozhu":"pixmob-chaozhu.png","pixmob-chihou":"pixmob-chihou.png","pixmob-chihu":"pixmob-chihu.png","pixmob-chijia":"pixmob-chijia.png","pixmob-chijiao":"pixmob-chijiao.png","pixmob-chiyu":"pixmob-chiyu.png","pixmob-chushi":"pixmob-chushi.png","pixmob-cideng":"pixmob-cideng.png","pixmob-danling":"pixmob-danling.png","pixmob-danlu":"pixmob-danlu.png","pixmob-danshi":"pixmob-danshi.png","pixmob-daocao":"pixmob-daocao.png","pixmob-daoliuyu":"pixmob-daoliuyu.png","pixmob-denghun":"pixmob-denghun.png","pixmob-dengnu":"pixmob-dengnu.png","pixmob-dielang":"pixmob-dielang.png","pixmob-dongyuanjianshou":"pixmob-dongyuanjianshou.png","pixmob-duanjian":"pixmob-duanjian.png","pixmob-duanluhe":"pixmob-duanluhe.png","pixmob-duanlushou":"pixmob-duanlushou.png","pixmob-fandan":"pixmob-fandan.png","pixmob-fengdie":"pixmob-fengdie.png","pixmob-fengfu":"pixmob-fengfu.png","pixmob-fenggeque":"pixmob-fenggeque.png","pixmob-fenggewei":"pixmob-fenggewei.png","pixmob-fengheshou":"pixmob-fengheshou.png","pixmob-fenghun":"pixmob-fenghun.png","pixmob-fengma":"pixmob-fengma.png","pixmob-fengya":"pixmob-fengya.png","pixmob-fengyan":"pixmob-fengyan.png","pixmob-fengyao":"pixmob-fengyao.png","pixmob-fengye":"pixmob-fengye.png","pixmob-gedingying":"pixmob-gedingying.png","pixmob-gemeng":"pixmob-gemeng.png","pixmob-gewei":"pixmob-gewei.png","pixmob-geying":"pixmob-geying.png","pixmob-gezhong":"pixmob-gezhong.png","pixmob-gezhongkui":"pixmob-gezhongkui.png","pixmob-guanqiankui":"pixmob-guanqiankui.png","pixmob-gudixie":"pixmob-gudixie.png","pixmob-gujiang":"pixmob-gujiang.png","pixmob-gujing":"pixmob-gujing.png","pixmob-guya":"pixmob-guya.png","pixmob-guzhaoying":"pixmob-guzhaoying.png","pixmob-hanhu":"pixmob-hanhu.png","pixmob-hanya":"pixmob-hanya.png","pixmob-hedingyu":"pixmob-hedingyu.png","pixmob-heizong":"pixmob-heizong.png","pixmob-huadie":"pixmob-huadie.png","pixmob-huahun":"pixmob-huahun.png","pixmob-huamingzhe":"pixmob-huamingzhe.png","pixmob-huangcaolang":"pixmob-huangcaolang.png","pixmob-huangpo":"pixmob-huangpo.png","pixmob-huanqiying":"pixmob-huanqiying.png","pixmob-huayao":"pixmob-huayao.png","pixmob-huazhu":"pixmob-huazhu.png","pixmob-hunjiang":"pixmob-hunjiang.png","pixmob-huoxi":"pixmob-huoxi.png","pixmob-jiahu":"pixmob-jiahu.png","pixmob-jianchan":"pixmob-jianchan.png","pixmob-jiangjiao":"pixmob-jiangjiao.png","pixmob-jiangling":"pixmob-jiangling.png","pixmob-jiangshuiling":"pixmob-jiangshuiling.png","pixmob-jianou":"pixmob-jianou.png","pixmob-jianying":"pixmob-jianying.png","pixmob-jiaxingshou":"pixmob-jiaxingshou.png","pixmob-jiaxingying":"pixmob-jiaxingying.png","pixmob-jieying":"pixmob-jieying.png","pixmob-jingdi":"pixmob-jingdi.png","pixmob-jingzhu":"pixmob-jingzhu.png","pixmob-jiuling":"pixmob-jiuling.png","pixmob-jiumeng":"pixmob-jiumeng.png","pixmob-jiuwang":"pixmob-jiuwang.png","pixmob-jiuying":"pixmob-jiuying.png","pixmob-juelying":"pixmob-juelying.png","pixmob-kengdiling":"pixmob-kengdiling.png","pixmob-kuangkeng":"pixmob-kuangkeng.png","pixmob-kuteng":"pixmob-kuteng.png","pixmob-langtaishou":"pixmob-langtaishou.png","pixmob-langwang":"pixmob-langwang.png","pixmob-lanhua":"pixmob-lanhua.png","pixmob-leiying":"pixmob-leiying.png","pixmob-lengying":"pixmob-lengying.png","pixmob-lianbanshou":"pixmob-lianbanshou.png","pixmob-liangtiankui":"pixmob-liangtiankui.png","pixmob-lianyao":"pixmob-lianyao.png","pixmob-lianyu":"pixmob-lianyu.png","pixmob-liaohuo":"pixmob-liaohuo.png","pixmob-liaoshanjianke":"pixmob-liaoshanjianke.png","pixmob-liaoyue":"pixmob-liaoyue.png","pixmob-liaoyuezhu":"pixmob-liaoyuezhu.png","pixmob-licheng":"pixmob-licheng.png","pixmob-liegujushou":"pixmob-liegujushou.png","pixmob-lieguying":"pixmob-lieguying.png","pixmob-lindaojianlang":"pixmob-lindaojianlang.png","pixmob-linghu":"pixmob-linghu.png","pixmob-lingshuangshi":"pixmob-lingshuangshi.png","pixmob-lingying":"pixmob-lingying.png","pixmob-liufengying":"pixmob-liufengying.png","pixmob-liugui":"pixmob-liugui.png","pixmob-liuren":"pixmob-liuren.png","pixmob-liuxu":"pixmob-liuxu.png","pixmob-liuya":"pixmob-liuya.png","pixmob-liuyao":"pixmob-liuyao.png","pixmob-liuying":"pixmob-liuying.png","pixmob-liying":"pixmob-liying.png","pixmob-longjia":"pixmob-longjia.png","pixmob-longxi":"pixmob-longxi.png","pixmob-lubiaokui":"pixmob-lubiaokui.png","pixmob-lufeng":"pixmob-lufeng.png","pixmob-luhua":"pixmob-luhua.png","pixmob-luhuo":"pixmob-luhuo.png","pixmob-lunjia":"pixmob-lunjia.png","pixmob-luoxingque":"pixmob-luoxingque.png","pixmob-luying":"pixmob-luying.png","pixmob-lvtanke":"pixmob-lvtanke.png","pixmob-lvwenying":"pixmob-lvwenying.png","pixmob-maisui":"pixmob-maisui.png","pixmob-mengdie":"pixmob-mengdie.png","pixmob-menghua":"pixmob-menghua.png","pixmob-menqianjian":"pixmob-menqianjian.png","pixmob-mofengjianmo":"pixmob-mofengjianmo.png","pixmob-mofengkui":"pixmob-mofengkui.png","pixmob-molie":"pixmob-molie.png","pixmob-moyi":"pixmob-moyi.png","pixmob-muyuan":"pixmob-muyuan.png","pixmob-qianxilu":"pixmob-qianxilu.png","pixmob-qianxishouwang":"pixmob-qianxishouwang.png","pixmob-qidengnu":"pixmob-qidengnu.png","pixmob-qilingying":"pixmob-qilingying.png","pixmob-qingli":"pixmob-qingli.png","pixmob-qinglian":"pixmob-qinglian.png","pixmob-qingmiao":"pixmob-qingmiao.png","pixmob-qingquan":"pixmob-qingquan.png","pixmob-qingshe":"pixmob-qingshe.png","pixmob-qingsichan":"pixmob-qingsichan.png","pixmob-qingtaishou":"pixmob-qingtaishou.png","pixmob-qingying":"pixmob-qingying.png","pixmob-qinxueying":"pixmob-qinxueying.png","pixmob-qiuyan":"pixmob-qiuyan.png","pixmob-quanling":"pixmob-quanling.png","pixmob-quling":"pixmob-quling.png","pixmob-ranling":"pixmob-ranling.png","pixmob-shafeng":"pixmob-shafeng.png","pixmob-shanfu":"pixmob-shanfu.png","pixmob-shangbingying":"pixmob-shangbingying.png","pixmob-shanggu":"pixmob-shanggu.png","pixmob-shangjiang":"pixmob-shangjiang.png","pixmob-shangluying":"pixmob-shangluying.png","pixmob-shanlan":"pixmob-shanlan.png","pixmob-shanliaoying":"pixmob-shanliaoying.png","pixmob-shengluzhi":"pixmob-shengluzhi.png","pixmob-shengluzhizhe":"pixmob-shengluzhizhe.png","pixmob-shenwa":"pixmob-shenwa.png","pixmob-shigu":"pixmob-shigu.png","pixmob-shijie":"pixmob-shijie.png","pixmob-shijing":"pixmob-shijing.png","pixmob-shimu":"pixmob-shimu.png","pixmob-shishi":"pixmob-shishi.png","pixmob-shiwei":"pixmob-shiwei.png","pixmob-shiyong":"pixmob-shiyong.png","pixmob-shoulukui":"pixmob-shoulukui.png","pixmob-shoumenyin":"pixmob-shoumenyin.png","pixmob-shouzhong":"pixmob-shouzhong.png","pixmob-shuanglang":"pixmob-shuanglang.png","pixmob-shuangpo":"pixmob-shuangpo.png","pixmob-shuangren":"pixmob-shuangren.png","pixmob-shuiche":"pixmob-shuiche.png","pixmob-shuigui":"pixmob-shuigui.png","pixmob-shuijiangwa":"pixmob-shuijiangwa.png","pixmob-shuimu":"pixmob-shuimu.png","pixmob-shuyao":"pixmob-shuyao.png","pixmob-sitaiwei":"pixmob-sitaiwei.png","pixmob-suijiachong":"pixmob-suijiachong.png","pixmob-suishi":"pixmob-suishi.png","pixmob-suiyanshou":"pixmob-suiyanshou.png","pixmob-taifeng":"pixmob-taifeng.png","pixmob-tangezhuying":"pixmob-tangezhuying.png","pixmob-tanlinyuan":"pixmob-tanlinyuan.png","pixmob-tanweng":"pixmob-tanweng.png","pixmob-tanxiangling":"pixmob-tanxiangling.png","pixmob-tanyu":"pixmob-tanyu.png","pixmob-tengzhu":"pixmob-tengzhu.png","pixmob-tianjia":"pixmob-tianjia.png","pixmob-tianyinlianshi":"pixmob-tianyinlianshi.png","pixmob-tonghualing":"pixmob-tonghualing.png","pixmob-tonglinying":"pixmob-tonglinying.png","pixmob-tongxianying":"pixmob-tongxianying.png","pixmob-tw_moon":"pixmob-tw_moon.png","pixmob-tw_origin":"pixmob-tw_origin.png","pixmob-tw_shadow":"pixmob-tw_shadow.png","pixmob-tw_star":"pixmob-tw_star.png","pixmob-tw_sword":"pixmob-tw_sword.png","pixmob-wanjialaozu":"pixmob-wanjialaozu.png","pixmob-wujie":"pixmob-wujie.png","pixmob-wujiegezhu":"pixmob-wujiegezhu.png","pixmob-wulang":"pixmob-wulang.png","pixmob-wumian":"pixmob-wumian.png","pixmob-wuxingying":"pixmob-wuxingying.png","pixmob-xiadaolang":"pixmob-xiadaolang.png","pixmob-xiadaowukui":"pixmob-xiadaowukui.png","pixmob-xianfeng":"pixmob-xianfeng.png","pixmob-xiange":"pixmob-xiange.png","pixmob-xiantonghe":"pixmob-xiantonghe.png","pixmob-xianwanying":"pixmob-xianwanying.png","pixmob-xianzhu":"pixmob-xianzhu.png","pixmob-xiaofeng":"pixmob-xiaofeng.png","pixmob-xiaojianke":"pixmob-xiaojianke.png","pixmob-xiaolinghu":"pixmob-xiaolinghu.png","pixmob-xiayun":"pixmob-xiayun.png","pixmob-xiayunleijiang":"pixmob-xiayunleijiang.png","pixmob-xieying":"pixmob-xieying.png","pixmob-xingshou":"pixmob-xingshou.png","pixmob-xingyashou":"pixmob-xingyashou.png","pixmob-xingyayng":"pixmob-xingyayng.png","pixmob-xishe":"pixmob-xishe.png","pixmob-xiwu":"pixmob-xiwu.png","pixmob-xuedie":"pixmob-xuedie.png","pixmob-xuepo":"pixmob-xuepo.png","pixmob-xueshe":"pixmob-xueshe.png","pixmob-xueteng":"pixmob-xueteng.png","pixmob-xuexianchan":"pixmob-xuexianchan.png","pixmob-xuexianqinshi":"pixmob-xuexianqinshi.png","pixmob-xueyuhu":"pixmob-xueyuhu.png","pixmob-xueyuqie":"pixmob-xueyuqie.png","pixmob-xunwei":"pixmob-xunwei.png","pixmob-yanguimen":"pixmob-yanguimen.png","pixmob-yanji":"pixmob-yanji.png","pixmob-yanyingque":"pixmob-yanyingque.png","pixmob-yaoling":"pixmob-yaoling.png","pixmob-yaolinggezhu":"pixmob-yaolinggezhu.png","pixmob-yaoren":"pixmob-yaoren.png","pixmob-yaotong":"pixmob-yaotong.png","pixmob-yaoying":"pixmob-yaoying.png","pixmob-yefu":"pixmob-yefu.png","pixmob-yeling":"pixmob-yeling.png","pixmob-yequan":"pixmob-yequan.png","pixmob-yewei":"pixmob-yewei.png","pixmob-yexun":"pixmob-yexun.png","pixmob-yeya":"pixmob-yeya.png","pixmob-yeyunying":"pixmob-yeyunying.png","pixmob-yidaoying":"pixmob-yidaoying.png","pixmob-yingli":"pixmob-yingli.png","pixmob-yingque":"pixmob-yingque.png","pixmob-yingren":"pixmob-yingren.png","pixmob-yingzhu":"pixmob-yingzhu.png","pixmob-yinhu":"pixmob-yinhu.png","pixmob-yinteng":"pixmob-yinteng.png","pixmob-yiting":"pixmob-yiting.png","pixmob-yiyufengying":"pixmob-yiyufengying.png","pixmob-yiyuling":"pixmob-yiyuling.png","pixmob-youhuo":"pixmob-youhuo.png","pixmob-youjian":"pixmob-youjian.png","pixmob-youyunxiang":"pixmob-youyunxiang.png","pixmob-yuanshou":"pixmob-yuanshou.png","pixmob-yuehun":"pixmob-yuehun.png","pixmob-yueke":"pixmob-yueke.png","pixmob-yuetanli":"pixmob-yuetanli.png","pixmob-yueying":"pixmob-yueying.png","pixmob-yuheling":"pixmob-yuheling.png","pixmob-yunhu":"pixmob-yunhu.png","pixmob-yuque":"pixmob-yuque.png","pixmob-yuyi":"pixmob-yuyi.png","pixmob-yuying":"pixmob-yuying.png","pixmob-zhangwu":"pixmob-zhangwu.png","pixmob-zhaodenge":"pixmob-zhaodenge.png","pixmob-zhaohun":"pixmob-zhaohun.png","pixmob-zhongjianying":"pixmob-zhongjianying.png","pixmob-zhongsi":"pixmob-zhongsi.png","pixmob-zhuangmengshou":"pixmob-zhuangmengshou.png","pixmob-zhuangwei":"pixmob-zhuangwei.png","pixmob-zhulan":"pixmob-zhulan.png","pixmob-zhuling":"pixmob-zhuling.png","pixnpc-alchemist":"pixnpc-alchemist.png","pixnpc-ali":"pixnpc-ali.png","pixnpc-beggar":"pixnpc-beggar.png","pixnpc-duanshuang":"pixnpc-duanshuang.png","pixnpc-ferryman":"pixnpc-ferryman.png","pixnpc-gudi-herbalist":"pixnpc-gudi-herbalist.png","pixnpc-guheng":"pixnpc-guheng.png","pixnpc-herb-staff":"pixnpc-herb-staff.png","pixnpc-jiangning":"pixnpc-jiangning.png","pixnpc-jianyao":"pixnpc-jianyao.png","pixnpc-lamplighter":"pixnpc-lamplighter.png","pixnpc-luoqingyi":"pixnpc-luoqingyi.png","pixnpc-merchant-woman":"pixnpc-merchant-woman.png","pixnpc-merchant":"pixnpc-merchant.png","pixnpc-mofeng-smith":"pixnpc-mofeng-smith.png","pixnpc-monk-lantern":"pixnpc-monk-lantern.png","pixnpc-monk":"pixnpc-monk.png","pixnpc-night-watch":"pixnpc-night-watch.png","pixnpc-panxing":"pixnpc-panxing.png","pixnpc-scholar-woman":"pixnpc-scholar-woman.png","pixnpc-scholar":"pixnpc-scholar.png","pixnpc-shiyu":"pixnpc-shiyu.png","pixnpc-shoubei":"pixnpc-shoubei.png","pixnpc-shouhe":"pixnpc-shouhe.png","pixnpc-shoukeng":"pixnpc-shoukeng.png","pixnpc-shoulin-hunter":"pixnpc-shoulin-hunter.png","pixnpc-shoutong-elder":"pixnpc-shoutong-elder.png","pixnpc-shouyi-elder":"pixnpc-shouyi-elder.png","pixnpc-shrine-keeper":"pixnpc-shrine-keeper.png","pixnpc-singer-granny":"pixnpc-singer-granny.png","pixnpc-smith":"pixnpc-smith.png","pixnpc-songling":"pixnpc-songling.png","pixnpc-star-granny":"pixnpc-star-granny.png","pixnpc-star-master":"pixnpc-star-master.png","pixnpc-taoist":"pixnpc-taoist.png","pixnpc-tomb-keeper":"pixnpc-tomb-keeper.png","pixnpc-tuantuan":"pixnpc-tuantuan.png","pixnpc-turtle-elder":"pixnpc-turtle-elder.png","pixnpc-wanli-merchant":"pixnpc-wanli-merchant.png","pixnpc-wenchi":"pixnpc-wenchi.png","pixnpc-xingyashou":"pixnpc-xingyashou.png","pixnpc-xunmingzhe":"pixnpc-xunmingzhe.png","pixnpc-yangui":"pixnpc-yangui.png","pixnpc-yeshuo":"pixnpc-yeshuo.png","pixnpc-yuchenxi":"pixnpc-yuchenxi.png","pixnpc-yuxingchen":"pixnpc-yuxingchen.png","pixpet-anxianma":"pixpet-anxianma.png","pixpet-baihuamao":"pixpet-baihuamao.png","pixpet-banbanniu":"pixpet-banbanniu.png","pixpet-bingshuangli":"pixpet-bingshuangli.png","pixpet-chaoxi":"pixpet-chaoxi.png","pixpet-dengxin":"pixpet-dengxin.png","pixpet-fengling":"pixpet-fengling.png","pixpet-fuxingzhu":"pixpet-fuxingzhu.png","pixpet-huangmaogou":"pixpet-huangmaogou.png","pixpet-huoyanshu":"pixpet-huoyanshu.png","pixpet-liexingyunbao":"pixpet-liexingyunbao.png","pixpet-liyingfeng":"pixpet-liyingfeng.png","pixpet-maisui":"pixpet-maisui.png","pixpet-manhuashe":"pixpet-manhuashe.png","pixpet-moji":"pixpet-moji.png","pixpet-qingci":"pixpet-qingci.png","pixpet-shitai":"pixpet-shitai.png","pixpet-shuangying":"pixpet-shuangying.png","pixpet-sil":"pixpet-sil.png","pixpet-wangyue":"pixpet-wangyue.png","pixpet-wutuan":"pixpet-wutuan.png","pixpet-xinglu":"pixpet-xinglu.png","pixpet-xingqiong":"pixpet-xingqiong.png","pixpet-yaoguangju":"pixpet-yaoguangju.png","pixpet-yaojinyang":"pixpet-yaojinyang.png","sk93-0-0":"sk93-0-0.webp","sk93-0-1":"sk93-0-1.webp","sk93-0-2":"sk93-0-2.webp","sk93-0-3":"sk93-0-3.webp","sk93-0-4":"sk93-0-4.webp","sk93-0-5":"sk93-0-5.webp","sk93-1-0":"sk93-1-0.webp","sk93-1-1":"sk93-1-1.webp","sk93-1-2":"sk93-1-2.webp","sk93-1-3":"sk93-1-3.webp","sk93-1-4":"sk93-1-4.webp","sk93-1-5":"sk93-1-5.webp","sk93-10-0":"sk93-10-0.webp","sk93-10-1":"sk93-10-1.webp","sk93-10-2":"sk93-10-2.webp","sk93-10-3":"sk93-10-3.webp","sk93-10-4":"sk93-10-4.webp","sk93-10-5":"sk93-10-5.webp","sk93-11-0":"sk93-11-0.webp","sk93-11-1":"sk93-11-1.webp","sk93-11-2":"sk93-11-2.webp","sk93-11-3":"sk93-11-3.webp","sk93-11-4":"sk93-11-4.webp","sk93-11-5":"sk93-11-5.webp","sk93-12-0":"sk93-12-0.webp","sk93-12-1":"sk93-12-1.webp","sk93-12-2":"sk93-12-2.webp","sk93-12-3":"sk93-12-3.webp","sk93-12-4":"sk93-12-4.webp","sk93-12-5":"sk93-12-5.webp","sk93-13-0":"sk93-13-0.webp","sk93-13-1":"sk93-13-1.webp","sk93-13-2":"sk93-13-2.webp","sk93-13-3":"sk93-13-3.webp","sk93-13-4":"sk93-13-4.webp","sk93-13-5":"sk93-13-5.webp","sk93-14-0":"sk93-14-0.webp","sk93-14-1":"sk93-14-1.webp","sk93-14-2":"sk93-14-2.webp","sk93-14-3":"sk93-14-3.webp","sk93-14-4":"sk93-14-4.webp","sk93-14-5":"sk93-14-5.webp","sk93-15-0":"sk93-15-0.webp","sk93-15-1":"sk93-15-1.webp","sk93-15-2":"sk93-15-2.webp","sk93-15-3":"sk93-15-3.webp","sk93-15-4":"sk93-15-4.webp","sk93-15-5":"sk93-15-5.webp","sk93-16-0":"sk93-16-0.webp","sk93-16-1":"sk93-16-1.webp","sk93-16-2":"sk93-16-2.webp","sk93-16-3":"sk93-16-3.webp","sk93-16-4":"sk93-16-4.webp","sk93-16-5":"sk93-16-5.webp","sk93-17-0":"sk93-17-0.webp","sk93-17-1":"sk93-17-1.webp","sk93-17-2":"sk93-17-2.webp","sk93-17-3":"sk93-17-3.webp","sk93-17-4":"sk93-17-4.webp","sk93-17-5":"sk93-17-5.webp","sk93-18-0":"sk93-18-0.webp","sk93-18-1":"sk93-18-1.webp","sk93-18-2":"sk93-18-2.webp","sk93-18-3":"sk93-18-3.webp","sk93-18-4":"sk93-18-4.webp","sk93-18-5":"sk93-18-5.webp","sk93-19-0":"sk93-19-0.webp","sk93-19-1":"sk93-19-1.webp","sk93-19-2":"sk93-19-2.webp","sk93-19-3":"sk93-19-3.webp","sk93-19-4":"sk93-19-4.webp","sk93-19-5":"sk93-19-5.webp","sk93-2-0":"sk93-2-0.webp","sk93-2-1":"sk93-2-1.webp","sk93-2-2":"sk93-2-2.webp","sk93-2-3":"sk93-2-3.webp","sk93-2-4":"sk93-2-4.webp","sk93-2-5":"sk93-2-5.webp","sk93-3-0":"sk93-3-0.webp","sk93-3-1":"sk93-3-1.webp","sk93-3-2":"sk93-3-2.webp","sk93-3-3":"sk93-3-3.webp","sk93-3-4":"sk93-3-4.webp","sk93-3-5":"sk93-3-5.webp","sk93-4-0":"sk93-4-0.webp","sk93-4-1":"sk93-4-1.webp","sk93-4-2":"sk93-4-2.webp","sk93-4-3":"sk93-4-3.webp","sk93-4-4":"sk93-4-4.webp","sk93-4-5":"sk93-4-5.webp","sk93-5-0":"sk93-5-0.webp","sk93-5-1":"sk93-5-1.webp","sk93-5-2":"sk93-5-2.webp","sk93-5-3":"sk93-5-3.webp","sk93-5-4":"sk93-5-4.webp","sk93-5-5":"sk93-5-5.webp","sk93-6-0":"sk93-6-0.webp","sk93-6-1":"sk93-6-1.webp","sk93-6-2":"sk93-6-2.webp","sk93-6-3":"sk93-6-3.webp","sk93-6-4":"sk93-6-4.webp","sk93-6-5":"sk93-6-5.webp","sk93-7-0":"sk93-7-0.webp","sk93-7-1":"sk93-7-1.webp","sk93-7-2":"sk93-7-2.webp","sk93-7-3":"sk93-7-3.webp","sk93-7-4":"sk93-7-4.webp","sk93-7-5":"sk93-7-5.webp","sk93-8-0":"sk93-8-0.webp","sk93-8-1":"sk93-8-1.webp","sk93-8-2":"sk93-8-2.webp","sk93-8-3":"sk93-8-3.webp","sk93-8-4":"sk93-8-4.webp","sk93-8-5":"sk93-8-5.webp","sk93-9-0":"sk93-9-0.webp","sk93-9-1":"sk93-9-1.webp","sk93-9-2":"sk93-9-2.webp","sk93-9-3":"sk93-9-3.webp","sk93-9-4":"sk93-9-4.webp","sk93-9-5":"sk93-9-5.webp","sk94-0-0":"sk94-0-0.webp","sk94-0-1":"sk94-0-1.webp","sk94-0-2":"sk94-0-2.webp","sk94-0-3":"sk94-0-3.webp","sk94-0-4":"sk94-0-4.webp","sk94-0-5":"sk94-0-5.webp","sk94-0-6":"sk94-0-6.webp","sk94-0-7":"sk94-0-7.webp","sk94-1-0":"sk94-1-0.webp","sk94-1-1":"sk94-1-1.webp","sk94-1-2":"sk94-1-2.webp","sk94-1-3":"sk94-1-3.webp","sk94-1-4":"sk94-1-4.webp","sk94-1-5":"sk94-1-5.webp","sk94-1-6":"sk94-1-6.webp","sk94-1-7":"sk94-1-7.webp","sk94-10-0":"sk94-10-0.webp","sk94-10-1":"sk94-10-1.webp","sk94-10-2":"sk94-10-2.webp","sk94-10-3":"sk94-10-3.webp","sk94-10-4":"sk94-10-4.webp","sk94-10-5":"sk94-10-5.webp","sk94-10-6":"sk94-10-6.webp","sk94-10-7":"sk94-10-7.webp","sk94-11-0":"sk94-11-0.webp","sk94-11-1":"sk94-11-1.webp","sk94-11-2":"sk94-11-2.webp","sk94-11-3":"sk94-11-3.webp","sk94-11-4":"sk94-11-4.webp","sk94-11-5":"sk94-11-5.webp","sk94-11-6":"sk94-11-6.webp","sk94-11-7":"sk94-11-7.webp","sk94-12-0":"sk94-12-0.webp","sk94-12-1":"sk94-12-1.webp","sk94-12-2":"sk94-12-2.webp","sk94-12-3":"sk94-12-3.webp","sk94-12-4":"sk94-12-4.webp","sk94-12-5":"sk94-12-5.webp","sk94-12-6":"sk94-12-6.webp","sk94-12-7":"sk94-12-7.webp","sk94-13-0":"sk94-13-0.webp","sk94-13-1":"sk94-13-1.webp","sk94-13-2":"sk94-13-2.webp","sk94-13-3":"sk94-13-3.webp","sk94-13-4":"sk94-13-4.webp","sk94-13-5":"sk94-13-5.webp","sk94-13-6":"sk94-13-6.webp","sk94-13-7":"sk94-13-7.webp","sk94-14-0":"sk94-14-0.webp","sk94-14-1":"sk94-14-1.webp","sk94-14-2":"sk94-14-2.webp","sk94-14-3":"sk94-14-3.webp","sk94-14-4":"sk94-14-4.webp","sk94-14-5":"sk94-14-5.webp","sk94-14-6":"sk94-14-6.webp","sk94-14-7":"sk94-14-7.webp","sk94-15-0":"sk94-15-0.webp","sk94-15-1":"sk94-15-1.webp","sk94-15-2":"sk94-15-2.webp","sk94-15-3":"sk94-15-3.webp","sk94-15-4":"sk94-15-4.webp","sk94-15-5":"sk94-15-5.webp","sk94-15-6":"sk94-15-6.webp","sk94-15-7":"sk94-15-7.webp","sk94-16-0":"sk94-16-0.webp","sk94-16-1":"sk94-16-1.webp","sk94-16-2":"sk94-16-2.webp","sk94-16-3":"sk94-16-3.webp","sk94-16-4":"sk94-16-4.webp","sk94-16-5":"sk94-16-5.webp","sk94-16-6":"sk94-16-6.webp","sk94-16-7":"sk94-16-7.webp","sk94-17-0":"sk94-17-0.webp","sk94-17-1":"sk94-17-1.webp","sk94-17-2":"sk94-17-2.webp","sk94-17-3":"sk94-17-3.webp","sk94-17-4":"sk94-17-4.webp","sk94-17-5":"sk94-17-5.webp","sk94-17-6":"sk94-17-6.webp","sk94-17-7":"sk94-17-7.webp","sk94-18-0":"sk94-18-0.webp","sk94-18-1":"sk94-18-1.webp","sk94-18-2":"sk94-18-2.webp","sk94-18-3":"sk94-18-3.webp","sk94-18-4":"sk94-18-4.webp","sk94-18-5":"sk94-18-5.webp","sk94-18-6":"sk94-18-6.webp","sk94-18-7":"sk94-18-7.webp","sk94-19-0":"sk94-19-0.webp","sk94-19-1":"sk94-19-1.webp","sk94-19-2":"sk94-19-2.webp","sk94-19-3":"sk94-19-3.webp","sk94-19-4":"sk94-19-4.webp","sk94-19-5":"sk94-19-5.webp","sk94-19-6":"sk94-19-6.webp","sk94-19-7":"sk94-19-7.webp","sk94-2-0":"sk94-2-0.webp","sk94-2-1":"sk94-2-1.webp","sk94-2-2":"sk94-2-2.webp","sk94-2-3":"sk94-2-3.webp","sk94-2-4":"sk94-2-4.webp","sk94-2-5":"sk94-2-5.webp","sk94-2-6":"sk94-2-6.webp","sk94-2-7":"sk94-2-7.webp","sk94-3-0":"sk94-3-0.webp","sk94-3-1":"sk94-3-1.webp","sk94-3-2":"sk94-3-2.webp","sk94-3-3":"sk94-3-3.webp","sk94-3-4":"sk94-3-4.webp","sk94-3-5":"sk94-3-5.webp","sk94-3-6":"sk94-3-6.webp","sk94-3-7":"sk94-3-7.webp","sk94-4-0":"sk94-4-0.webp","sk94-4-1":"sk94-4-1.webp","sk94-4-2":"sk94-4-2.webp","sk94-4-3":"sk94-4-3.webp","sk94-4-4":"sk94-4-4.webp","sk94-4-5":"sk94-4-5.webp","sk94-4-6":"sk94-4-6.webp","sk94-4-7":"sk94-4-7.webp","sk94-5-0":"sk94-5-0.webp","sk94-5-1":"sk94-5-1.webp","sk94-5-2":"sk94-5-2.webp","sk94-5-3":"sk94-5-3.webp","sk94-5-4":"sk94-5-4.webp","sk94-5-5":"sk94-5-5.webp","sk94-5-6":"sk94-5-6.webp","sk94-5-7":"sk94-5-7.webp","sk94-6-0":"sk94-6-0.webp","sk94-6-1":"sk94-6-1.webp","sk94-6-2":"sk94-6-2.webp","sk94-6-3":"sk94-6-3.webp","sk94-6-4":"sk94-6-4.webp","sk94-6-5":"sk94-6-5.webp","sk94-6-6":"sk94-6-6.webp","sk94-6-7":"sk94-6-7.webp","sk94-7-0":"sk94-7-0.webp","sk94-7-1":"sk94-7-1.webp","sk94-7-2":"sk94-7-2.webp","sk94-7-3":"sk94-7-3.webp","sk94-7-4":"sk94-7-4.webp","sk94-7-5":"sk94-7-5.webp","sk94-7-6":"sk94-7-6.webp","sk94-7-7":"sk94-7-7.webp","sk94-8-0":"sk94-8-0.webp","sk94-8-1":"sk94-8-1.webp","sk94-8-2":"sk94-8-2.webp","sk94-8-3":"sk94-8-3.webp","sk94-8-4":"sk94-8-4.webp","sk94-8-5":"sk94-8-5.webp","sk94-8-6":"sk94-8-6.webp","sk94-8-7":"sk94-8-7.webp","sk94-9-0":"sk94-9-0.webp","sk94-9-1":"sk94-9-1.webp","sk94-9-2":"sk94-9-2.webp","sk94-9-3":"sk94-9-3.webp","sk94-9-4":"sk94-9-4.webp","sk94-9-5":"sk94-9-5.webp","sk94-9-6":"sk94-9-6.webp","sk94-9-7":"sk94-9-7.webp","sk941-0-0":"sk941-0-0.webp","sk941-0-1":"sk941-0-1.webp","sk941-0-2":"sk941-0-2.webp","sk941-0-3":"sk941-0-3.webp","sk941-0-4":"sk941-0-4.webp","sk941-1-0":"sk941-1-0.webp","sk941-1-1":"sk941-1-1.webp","sk941-1-2":"sk941-1-2.webp","sk941-1-3":"sk941-1-3.webp","sk941-10-0":"sk941-10-0.webp","sk941-10-1":"sk941-10-1.webp","sk941-10-2":"sk941-10-2.webp","sk941-10-3":"sk941-10-3.webp","sk941-10-4":"sk941-10-4.webp","sk941-11-0":"sk941-11-0.webp","sk941-11-1":"sk941-11-1.webp","sk941-11-2":"sk941-11-2.webp","sk941-11-3":"sk941-11-3.webp","sk941-11-4":"sk941-11-4.webp","sk941-12-0":"sk941-12-0.webp","sk941-12-1":"sk941-12-1.webp","sk941-12-2":"sk941-12-2.webp","sk941-12-3":"sk941-12-3.webp","sk941-12-4":"sk941-12-4.webp","sk941-13-0":"sk941-13-0.webp","sk941-13-1":"sk941-13-1.webp","sk941-13-2":"sk941-13-2.webp","sk941-13-3":"sk941-13-3.webp","sk941-14-0":"sk941-14-0.webp","sk941-14-1":"sk941-14-1.webp","sk941-14-2":"sk941-14-2.webp","sk941-14-3":"sk941-14-3.webp","sk941-14-4":"sk941-14-4.webp","sk941-15-0":"sk941-15-0.webp","sk941-15-1":"sk941-15-1.webp","sk941-15-2":"sk941-15-2.webp","sk941-15-3":"sk941-15-3.webp","sk941-15-4":"sk941-15-4.webp","sk941-16-0":"sk941-16-0.webp","sk941-16-1":"sk941-16-1.webp","sk941-16-2":"sk941-16-2.webp","sk941-16-3":"sk941-16-3.webp","sk941-16-4":"sk941-16-4.webp","sk941-17-0":"sk941-17-0.webp","sk941-17-1":"sk941-17-1.webp","sk941-17-2":"sk941-17-2.webp","sk941-17-3":"sk941-17-3.webp","sk941-17-4":"sk941-17-4.webp","sk941-18-0":"sk941-18-0.webp","sk941-18-1":"sk941-18-1.webp","sk941-18-2":"sk941-18-2.webp","sk941-18-3":"sk941-18-3.webp","sk941-18-4":"sk941-18-4.webp","sk941-19-0":"sk941-19-0.webp","sk941-19-1":"sk941-19-1.webp","sk941-19-2":"sk941-19-2.webp","sk941-19-3":"sk941-19-3.webp","sk941-2-0":"sk941-2-0.webp","sk941-2-1":"sk941-2-1.webp","sk941-2-2":"sk941-2-2.webp","sk941-2-3":"sk941-2-3.webp","sk941-2-4":"sk941-2-4.webp","sk941-3-0":"sk941-3-0.webp","sk941-3-1":"sk941-3-1.webp","sk941-3-2":"sk941-3-2.webp","sk941-3-3":"sk941-3-3.webp","sk941-3-4":"sk941-3-4.webp","sk941-4-0":"sk941-4-0.webp","sk941-4-1":"sk941-4-1.webp","sk941-4-2":"sk941-4-2.webp","sk941-4-3":"sk941-4-3.webp","sk941-5-0":"sk941-5-0.webp","sk941-5-1":"sk941-5-1.webp","sk941-5-2":"sk941-5-2.webp","sk941-5-3":"sk941-5-3.webp","sk941-5-4":"sk941-5-4.webp","sk941-6-0":"sk941-6-0.webp","sk941-6-1":"sk941-6-1.webp","sk941-6-2":"sk941-6-2.webp","sk941-6-3":"sk941-6-3.webp","sk941-7-0":"sk941-7-0.webp","sk941-7-1":"sk941-7-1.webp","sk941-7-2":"sk941-7-2.webp","sk941-7-3":"sk941-7-3.webp","sk941-7-4":"sk941-7-4.webp","sk941-8-0":"sk941-8-0.webp","sk941-8-1":"sk941-8-1.webp","sk941-8-2":"sk941-8-2.webp","sk941-8-3":"sk941-8-3.webp","sk941-9-0":"sk941-9-0.webp","sk941-9-1":"sk941-9-1.webp","sk941-9-2":"sk941-9-2.webp","sk941-9-3":"sk941-9-3.webp","sk941-9-4":"sk941-9-4.webp","title-landscape":"title-landscape.webp","title-portrait":"title-portrait.webp","w01":"w01.webp","w02":"w02.webp","w03":"w03.webp","w04":"w04.webp","w05":"w05.webp","w06":"w06.webp","w07":"w07.webp","w08":"w08.webp","w09":"w09.webp","w10":"w10.webp","w11":"w11.webp","w12":"w12.webp","w13":"w13.webp","w14":"w14.webp","w15":"w15.webp","w16":"w16.webp","w17":"w17.webp","w18":"w18.webp","w19":"w19.webp","w20":"w20.webp"};
+const ART_FILES = {"bg-ch1":"bg-ch1.webp","bg-ch2":"bg-ch2.webp","bg-ch3":"bg-ch3.webp","bg-ch4":"bg-ch4.webp","bg-ch5":"bg-ch5.webp","bg-ch6":"bg-ch6.webp","bg-ch7":"bg-ch7.webp","bg-ch8":"bg-ch8.webp","bg-ch9":"bg-ch9.webp","fate-baicao":"fate-baicao.webp","fate-baichuan":"fate-baichuan.webp","fate-bangshang":"fate-bangshang.webp","fate-chengshi":"fate-chengshi.webp","fate-fengguo":"fate-fengguo.webp","fate-fuxiu":"fate-fuxiu.webp","fate-guru":"fate-guru.webp","fate-jinfeng":"fate-jinfeng.webp","fate-jiutian":"fate-jiutian.webp","fate-kumu":"fate-kumu.webp","fate-kunshang":"fate-kunshang.webp","fate-liuying":"fate-liuying.webp","fate-mingjian":"fate-mingjian.webp","fate-nangzhong":"fate-nangzhong.webp","fate-ningxi":"fate-ningxi.webp","fate-pianxian":"fate-pianxian.webp","fate-pojun":"fate-pojun.webp","fate-qiufeng":"fate-qiufeng.webp","fate-shangji":"fate-shangji.webp","fate-shangyu":"fate-shangyu.webp","fate-shanye":"fate-shanye.webp","fate-shifeng":"fate-shifeng.webp","fate-xuanyin":"fate-xuanyin.webp","fate-yingfeng":"fate-yingfeng.webp","fate-yixi":"fate-yixi.webp","fate-youhui":"fate-youhui.webp","fate-yujin":"fate-yujin.webp","fate-yunyi":"fate-yunyi.webp","fate-yuyun":"fate-yuyun.webp","fate-zhong":"fate-zhong.webp","gear-slot-acc":"gear-slot-acc.webp","gear-slot-body":"gear-slot-body.webp","gear-slot-feet":"gear-slot-feet.webp","gear-slot-head":"gear-slot-head.webp","gear-slot-wrist":"gear-slot-wrist.webp","gear-weapon-bow":"gear-weapon-bow.webp","gear-weapon-cudgel":"gear-weapon-cudgel.webp","gear-weapon-dagger":"gear-weapon-dagger.webp","gear-weapon-fan":"gear-weapon-fan.webp","gear-weapon-furnace":"gear-weapon-furnace.webp","gear-weapon-gauntlet":"gear-weapon-gauntlet.webp","gear-weapon-grimoire":"gear-weapon-grimoire.webp","gear-weapon-gu":"gear-weapon-gu.webp","gear-weapon-halberd":"gear-weapon-halberd.webp","gear-weapon-hammer":"gear-weapon-hammer.webp","gear-weapon-jadebead":"gear-weapon-jadebead.webp","gear-weapon-longsword":"gear-weapon-longsword.webp","gear-weapon-mechbeast":"gear-weapon-mechbeast.webp","gear-weapon-orb":"gear-weapon-orb.webp","gear-weapon-qin":"gear-weapon-qin.webp","gear-weapon-shield":"gear-weapon-shield.webp","gear-weapon-spear":"gear-weapon-spear.webp","gear-weapon-staff":"gear-weapon-staff.webp","gear-weapon-sword":"gear-weapon-sword.webp","gear-weapon-twinswords":"gear-weapon-twinswords.webp","gear-weapon-wheel":"gear-weapon-wheel.webp","hero-pixel-an":"hero-pixel-an.png","hero-pixel-an2":"hero-pixel-an2.png","hero-pixel-ba":"hero-pixel-ba.png","hero-pixel-bi":"hero-pixel-bi.png","hero-pixel-gong":"hero-pixel-gong.png","hero-pixel-huang":"hero-pixel-huang.png","hero-pixel-hui":"hero-pixel-hui.png","hero-pixel-jiang":"hero-pixel-jiang.png","hero-pixel-shan":"hero-pixel-shan.png","hero-pixel-shen":"hero-pixel-shen.png","hero-pixel-sheng":"hero-pixel-sheng.png","hero-pixel-shu":"hero-pixel-shu.png","hero-pixel-tian":"hero-pixel-tian.png","hero-pixel-wan":"hero-pixel-wan.png","hero-pixel-wu":"hero-pixel-wu.png","hero-pixel-xian":"hero-pixel-xian.png","hero-pixel-xing":"hero-pixel-xing.png","hero-pixel-yin":"hero-pixel-yin.png","hero-pixel-yu":"hero-pixel-yu.png","hero-pixel-zhu":"hero-pixel-zhu.png","item-exp":"item-exp.webp","item-gem-ctr":"item-gem-ctr.png","item-gem-drop":"item-gem-drop.png","item-gem-enRegen":"item-gem-enRegen.png","item-gem-exp":"item-gem-exp.png","login-poster":"login-poster.webp","pixitem-0":"pixitem-0.webp","pixitem-1":"pixitem-1.webp","pixitem-10":"pixitem-10.webp","pixitem-100":"pixitem-100.webp","pixitem-11":"pixitem-11.webp","pixitem-12":"pixitem-12.webp","pixitem-13":"pixitem-13.webp","pixitem-14":"pixitem-14.webp","pixitem-15":"pixitem-15.webp","pixitem-16":"pixitem-16.webp","pixitem-17":"pixitem-17.webp","pixitem-18":"pixitem-18.webp","pixitem-19":"pixitem-19.webp","pixitem-2":"pixitem-2.webp","pixitem-20":"pixitem-20.webp","pixitem-21":"pixitem-21.webp","pixitem-22":"pixitem-22.webp","pixitem-23":"pixitem-23.webp","pixitem-24":"pixitem-24.webp","pixitem-25":"pixitem-25.webp","pixitem-26":"pixitem-26.webp","pixitem-27":"pixitem-27.webp","pixitem-28":"pixitem-28.webp","pixitem-29":"pixitem-29.webp","pixitem-3":"pixitem-3.webp","pixitem-30":"pixitem-30.webp","pixitem-31":"pixitem-31.webp","pixitem-32":"pixitem-32.webp","pixitem-33":"pixitem-33.webp","pixitem-34":"pixitem-34.webp","pixitem-35":"pixitem-35.webp","pixitem-36":"pixitem-36.webp","pixitem-37":"pixitem-37.webp","pixitem-38":"pixitem-38.webp","pixitem-39":"pixitem-39.webp","pixitem-4":"pixitem-4.webp","pixitem-40":"pixitem-40.webp","pixitem-41":"pixitem-41.webp","pixitem-42":"pixitem-42.webp","pixitem-43":"pixitem-43.webp","pixitem-44":"pixitem-44.webp","pixitem-45":"pixitem-45.webp","pixitem-46":"pixitem-46.webp","pixitem-47":"pixitem-47.webp","pixitem-48":"pixitem-48.webp","pixitem-49":"pixitem-49.webp","pixitem-5":"pixitem-5.webp","pixitem-50":"pixitem-50.webp","pixitem-51":"pixitem-51.webp","pixitem-52":"pixitem-52.webp","pixitem-53":"pixitem-53.webp","pixitem-54":"pixitem-54.webp","pixitem-55":"pixitem-55.webp","pixitem-56":"pixitem-56.webp","pixitem-57":"pixitem-57.webp","pixitem-58":"pixitem-58.webp","pixitem-59":"pixitem-59.webp","pixitem-6":"pixitem-6.webp","pixitem-60":"pixitem-60.webp","pixitem-61":"pixitem-61.webp","pixitem-62":"pixitem-62.webp","pixitem-63":"pixitem-63.webp","pixitem-64":"pixitem-64.webp","pixitem-65":"pixitem-65.webp","pixitem-66":"pixitem-66.webp","pixitem-67":"pixitem-67.webp","pixitem-68":"pixitem-68.webp","pixitem-69":"pixitem-69.webp","pixitem-7":"pixitem-7.webp","pixitem-70":"pixitem-70.webp","pixitem-71":"pixitem-71.webp","pixitem-72":"pixitem-72.webp","pixitem-73":"pixitem-73.webp","pixitem-74":"pixitem-74.webp","pixitem-75":"pixitem-75.webp","pixitem-76":"pixitem-76.webp","pixitem-77":"pixitem-77.webp","pixitem-78":"pixitem-78.webp","pixitem-79":"pixitem-79.webp","pixitem-8":"pixitem-8.webp","pixitem-80":"pixitem-80.webp","pixitem-81":"pixitem-81.webp","pixitem-82":"pixitem-82.webp","pixitem-83":"pixitem-83.webp","pixitem-84":"pixitem-84.webp","pixitem-85":"pixitem-85.webp","pixitem-86":"pixitem-86.webp","pixitem-87":"pixitem-87.webp","pixitem-88":"pixitem-88.webp","pixitem-89":"pixitem-89.webp","pixitem-9":"pixitem-9.webp","pixitem-90":"pixitem-90.webp","pixitem-91":"pixitem-91.webp","pixitem-92":"pixitem-92.webp","pixitem-93":"pixitem-93.webp","pixitem-94":"pixitem-94.webp","pixitem-95":"pixitem-95.webp","pixitem-96":"pixitem-96.webp","pixitem-97":"pixitem-97.webp","pixitem-98":"pixitem-98.webp","pixitem-99":"pixitem-99.webp","pixmob-bingjia":"pixmob-bingjia.png","pixmob-bingyushou":"pixmob-bingyushou.png","pixmob-cailangmu":"pixmob-cailangmu.png","pixmob-canbing":"pixmob-canbing.png","pixmob-cangxialing":"pixmob-cangxialing.png","pixmob-cangxiazhe":"pixmob-cangxiazhe.png","pixmob-canjiang":"pixmob-canjiang.png","pixmob-canyang":"pixmob-canyang.png","pixmob-canying":"pixmob-canying.png","pixmob-chanxin":"pixmob-chanxin.png","pixmob-chaoyu":"pixmob-chaoyu.png","pixmob-chaozhu":"pixmob-chaozhu.png","pixmob-chihou":"pixmob-chihou.png","pixmob-chihu":"pixmob-chihu.png","pixmob-chijia":"pixmob-chijia.png","pixmob-chijiao":"pixmob-chijiao.png","pixmob-chiyu":"pixmob-chiyu.png","pixmob-chushi":"pixmob-chushi.png","pixmob-cideng":"pixmob-cideng.png","pixmob-danling":"pixmob-danling.png","pixmob-danlu":"pixmob-danlu.png","pixmob-danshi":"pixmob-danshi.png","pixmob-daocao":"pixmob-daocao.png","pixmob-daoliuyu":"pixmob-daoliuyu.png","pixmob-denghun":"pixmob-denghun.png","pixmob-dengnu":"pixmob-dengnu.png","pixmob-dielang":"pixmob-dielang.png","pixmob-dongyuanjianshou":"pixmob-dongyuanjianshou.png","pixmob-duanjian":"pixmob-duanjian.png","pixmob-duanluhe":"pixmob-duanluhe.png","pixmob-duanlushou":"pixmob-duanlushou.png","pixmob-fandan":"pixmob-fandan.png","pixmob-fengdie":"pixmob-fengdie.png","pixmob-fengfu":"pixmob-fengfu.png","pixmob-fenggeque":"pixmob-fenggeque.png","pixmob-fenggewei":"pixmob-fenggewei.png","pixmob-fengheshou":"pixmob-fengheshou.png","pixmob-fenghun":"pixmob-fenghun.png","pixmob-fengma":"pixmob-fengma.png","pixmob-fengya":"pixmob-fengya.png","pixmob-fengyan":"pixmob-fengyan.png","pixmob-fengyao":"pixmob-fengyao.png","pixmob-fengye":"pixmob-fengye.png","pixmob-gedingying":"pixmob-gedingying.png","pixmob-gemeng":"pixmob-gemeng.png","pixmob-gewei":"pixmob-gewei.png","pixmob-geying":"pixmob-geying.png","pixmob-gezhong":"pixmob-gezhong.png","pixmob-gezhongkui":"pixmob-gezhongkui.png","pixmob-guanqiankui":"pixmob-guanqiankui.png","pixmob-gudixie":"pixmob-gudixie.png","pixmob-gujiang":"pixmob-gujiang.png","pixmob-gujing":"pixmob-gujing.png","pixmob-guya":"pixmob-guya.png","pixmob-guzhaoying":"pixmob-guzhaoying.png","pixmob-hanhu":"pixmob-hanhu.png","pixmob-hanya":"pixmob-hanya.png","pixmob-hedingyu":"pixmob-hedingyu.png","pixmob-heizong":"pixmob-heizong.png","pixmob-huadie":"pixmob-huadie.png","pixmob-huahun":"pixmob-huahun.png","pixmob-huamingzhe":"pixmob-huamingzhe.png","pixmob-huangcaolang":"pixmob-huangcaolang.png","pixmob-huangpo":"pixmob-huangpo.png","pixmob-huanqiying":"pixmob-huanqiying.png","pixmob-huayao":"pixmob-huayao.png","pixmob-huazhu":"pixmob-huazhu.png","pixmob-hunjiang":"pixmob-hunjiang.png","pixmob-huoxi":"pixmob-huoxi.png","pixmob-jiahu":"pixmob-jiahu.png","pixmob-jianchan":"pixmob-jianchan.png","pixmob-jiangjiao":"pixmob-jiangjiao.png","pixmob-jiangling":"pixmob-jiangling.png","pixmob-jiangshuiling":"pixmob-jiangshuiling.png","pixmob-jianou":"pixmob-jianou.png","pixmob-jianying":"pixmob-jianying.png","pixmob-jiaxingshou":"pixmob-jiaxingshou.png","pixmob-jiaxingying":"pixmob-jiaxingying.png","pixmob-jieying":"pixmob-jieying.png","pixmob-jingdi":"pixmob-jingdi.png","pixmob-jingzhu":"pixmob-jingzhu.png","pixmob-jiuling":"pixmob-jiuling.png","pixmob-jiumeng":"pixmob-jiumeng.png","pixmob-jiuwang":"pixmob-jiuwang.png","pixmob-jiuying":"pixmob-jiuying.png","pixmob-juelying":"pixmob-juelying.png","pixmob-kengdiling":"pixmob-kengdiling.png","pixmob-kuangkeng":"pixmob-kuangkeng.png","pixmob-kuteng":"pixmob-kuteng.png","pixmob-langtaishou":"pixmob-langtaishou.png","pixmob-langwang":"pixmob-langwang.png","pixmob-lanhua":"pixmob-lanhua.png","pixmob-leiying":"pixmob-leiying.png","pixmob-lengying":"pixmob-lengying.png","pixmob-lianbanshou":"pixmob-lianbanshou.png","pixmob-liangtiankui":"pixmob-liangtiankui.png","pixmob-lianyao":"pixmob-lianyao.png","pixmob-lianyu":"pixmob-lianyu.png","pixmob-liaohuo":"pixmob-liaohuo.png","pixmob-liaoshanjianke":"pixmob-liaoshanjianke.png","pixmob-liaoyue":"pixmob-liaoyue.png","pixmob-liaoyuezhu":"pixmob-liaoyuezhu.png","pixmob-licheng":"pixmob-licheng.png","pixmob-liegujushou":"pixmob-liegujushou.png","pixmob-lieguying":"pixmob-lieguying.png","pixmob-lindaojianlang":"pixmob-lindaojianlang.png","pixmob-linghu":"pixmob-linghu.png","pixmob-lingshuangshi":"pixmob-lingshuangshi.png","pixmob-lingying":"pixmob-lingying.png","pixmob-liufengying":"pixmob-liufengying.png","pixmob-liugui":"pixmob-liugui.png","pixmob-liuren":"pixmob-liuren.png","pixmob-liuxu":"pixmob-liuxu.png","pixmob-liuya":"pixmob-liuya.png","pixmob-liuyao":"pixmob-liuyao.png","pixmob-liuying":"pixmob-liuying.png","pixmob-liying":"pixmob-liying.png","pixmob-longjia":"pixmob-longjia.png","pixmob-longxi":"pixmob-longxi.png","pixmob-lubiaokui":"pixmob-lubiaokui.png","pixmob-lufeng":"pixmob-lufeng.png","pixmob-luhua":"pixmob-luhua.png","pixmob-luhuo":"pixmob-luhuo.png","pixmob-lunjia":"pixmob-lunjia.png","pixmob-luoxingque":"pixmob-luoxingque.png","pixmob-luying":"pixmob-luying.png","pixmob-lvtanke":"pixmob-lvtanke.png","pixmob-lvwenying":"pixmob-lvwenying.png","pixmob-maisui":"pixmob-maisui.png","pixmob-mengdie":"pixmob-mengdie.png","pixmob-menghua":"pixmob-menghua.png","pixmob-menqianjian":"pixmob-menqianjian.png","pixmob-mofengjianmo":"pixmob-mofengjianmo.png","pixmob-mofengkui":"pixmob-mofengkui.png","pixmob-molie":"pixmob-molie.png","pixmob-moyi":"pixmob-moyi.png","pixmob-muyuan":"pixmob-muyuan.png","pixmob-qianxilu":"pixmob-qianxilu.png","pixmob-qianxishouwang":"pixmob-qianxishouwang.png","pixmob-qidengnu":"pixmob-qidengnu.png","pixmob-qilingying":"pixmob-qilingying.png","pixmob-qingli":"pixmob-qingli.png","pixmob-qinglian":"pixmob-qinglian.png","pixmob-qingmiao":"pixmob-qingmiao.png","pixmob-qingquan":"pixmob-qingquan.png","pixmob-qingshe":"pixmob-qingshe.png","pixmob-qingsichan":"pixmob-qingsichan.png","pixmob-qingtaishou":"pixmob-qingtaishou.png","pixmob-qingying":"pixmob-qingying.png","pixmob-qinxueying":"pixmob-qinxueying.png","pixmob-qiuyan":"pixmob-qiuyan.png","pixmob-quanling":"pixmob-quanling.png","pixmob-quling":"pixmob-quling.png","pixmob-ranling":"pixmob-ranling.png","pixmob-shafeng":"pixmob-shafeng.png","pixmob-shanfu":"pixmob-shanfu.png","pixmob-shangbingying":"pixmob-shangbingying.png","pixmob-shanggu":"pixmob-shanggu.png","pixmob-shangjiang":"pixmob-shangjiang.png","pixmob-shangluying":"pixmob-shangluying.png","pixmob-shanlan":"pixmob-shanlan.png","pixmob-shanliaoying":"pixmob-shanliaoying.png","pixmob-shengluzhi":"pixmob-shengluzhi.png","pixmob-shengluzhizhe":"pixmob-shengluzhizhe.png","pixmob-shenwa":"pixmob-shenwa.png","pixmob-shigu":"pixmob-shigu.png","pixmob-shijie":"pixmob-shijie.png","pixmob-shijing":"pixmob-shijing.png","pixmob-shimu":"pixmob-shimu.png","pixmob-shishi":"pixmob-shishi.png","pixmob-shiwei":"pixmob-shiwei.png","pixmob-shiyong":"pixmob-shiyong.png","pixmob-shoulukui":"pixmob-shoulukui.png","pixmob-shoumenyin":"pixmob-shoumenyin.png","pixmob-shouzhong":"pixmob-shouzhong.png","pixmob-shuanglang":"pixmob-shuanglang.png","pixmob-shuangpo":"pixmob-shuangpo.png","pixmob-shuangren":"pixmob-shuangren.png","pixmob-shuiche":"pixmob-shuiche.png","pixmob-shuigui":"pixmob-shuigui.png","pixmob-shuijiangwa":"pixmob-shuijiangwa.png","pixmob-shuimu":"pixmob-shuimu.png","pixmob-shuyao":"pixmob-shuyao.png","pixmob-sitaiwei":"pixmob-sitaiwei.png","pixmob-suijiachong":"pixmob-suijiachong.png","pixmob-suishi":"pixmob-suishi.png","pixmob-suiyanshou":"pixmob-suiyanshou.png","pixmob-taifeng":"pixmob-taifeng.png","pixmob-tangezhuying":"pixmob-tangezhuying.png","pixmob-tanlinyuan":"pixmob-tanlinyuan.png","pixmob-tanweng":"pixmob-tanweng.png","pixmob-tanxiangling":"pixmob-tanxiangling.png","pixmob-tanyu":"pixmob-tanyu.png","pixmob-tengzhu":"pixmob-tengzhu.png","pixmob-tianjia":"pixmob-tianjia.png","pixmob-tianyinlianshi":"pixmob-tianyinlianshi.png","pixmob-tonghualing":"pixmob-tonghualing.png","pixmob-tonglinying":"pixmob-tonglinying.png","pixmob-tongxianying":"pixmob-tongxianying.png","pixmob-tw_moon":"pixmob-tw_moon.png","pixmob-tw_origin":"pixmob-tw_origin.png","pixmob-tw_shadow":"pixmob-tw_shadow.png","pixmob-tw_star":"pixmob-tw_star.png","pixmob-tw_sword":"pixmob-tw_sword.png","pixmob-wanjialaozu":"pixmob-wanjialaozu.png","pixmob-wujie":"pixmob-wujie.png","pixmob-wujiegezhu":"pixmob-wujiegezhu.png","pixmob-wulang":"pixmob-wulang.png","pixmob-wumian":"pixmob-wumian.png","pixmob-wuxingying":"pixmob-wuxingying.png","pixmob-xiadaolang":"pixmob-xiadaolang.png","pixmob-xiadaowukui":"pixmob-xiadaowukui.png","pixmob-xianfeng":"pixmob-xianfeng.png","pixmob-xiange":"pixmob-xiange.png","pixmob-xiantonghe":"pixmob-xiantonghe.png","pixmob-xianwanying":"pixmob-xianwanying.png","pixmob-xianzhu":"pixmob-xianzhu.png","pixmob-xiaofeng":"pixmob-xiaofeng.png","pixmob-xiaojianke":"pixmob-xiaojianke.png","pixmob-xiaolinghu":"pixmob-xiaolinghu.png","pixmob-xiayun":"pixmob-xiayun.png","pixmob-xiayunleijiang":"pixmob-xiayunleijiang.png","pixmob-xieying":"pixmob-xieying.png","pixmob-xingshou":"pixmob-xingshou.png","pixmob-xingyashou":"pixmob-xingyashou.png","pixmob-xingyayng":"pixmob-xingyayng.png","pixmob-xishe":"pixmob-xishe.png","pixmob-xiwu":"pixmob-xiwu.png","pixmob-xuedie":"pixmob-xuedie.png","pixmob-xuepo":"pixmob-xuepo.png","pixmob-xueshe":"pixmob-xueshe.png","pixmob-xueteng":"pixmob-xueteng.png","pixmob-xuexianchan":"pixmob-xuexianchan.png","pixmob-xuexianqinshi":"pixmob-xuexianqinshi.png","pixmob-xueyuhu":"pixmob-xueyuhu.png","pixmob-xueyuqie":"pixmob-xueyuqie.png","pixmob-xunwei":"pixmob-xunwei.png","pixmob-yanguimen":"pixmob-yanguimen.png","pixmob-yanji":"pixmob-yanji.png","pixmob-yanyingque":"pixmob-yanyingque.png","pixmob-yaoling":"pixmob-yaoling.png","pixmob-yaolinggezhu":"pixmob-yaolinggezhu.png","pixmob-yaoren":"pixmob-yaoren.png","pixmob-yaotong":"pixmob-yaotong.png","pixmob-yaoying":"pixmob-yaoying.png","pixmob-yefu":"pixmob-yefu.png","pixmob-yeling":"pixmob-yeling.png","pixmob-yequan":"pixmob-yequan.png","pixmob-yewei":"pixmob-yewei.png","pixmob-yexun":"pixmob-yexun.png","pixmob-yeya":"pixmob-yeya.png","pixmob-yeyunying":"pixmob-yeyunying.png","pixmob-yidaoying":"pixmob-yidaoying.png","pixmob-yingli":"pixmob-yingli.png","pixmob-yingque":"pixmob-yingque.png","pixmob-yingren":"pixmob-yingren.png","pixmob-yingzhu":"pixmob-yingzhu.png","pixmob-yinhu":"pixmob-yinhu.png","pixmob-yinteng":"pixmob-yinteng.png","pixmob-yiting":"pixmob-yiting.png","pixmob-yiyufengying":"pixmob-yiyufengying.png","pixmob-yiyuling":"pixmob-yiyuling.png","pixmob-youhuo":"pixmob-youhuo.png","pixmob-youjian":"pixmob-youjian.png","pixmob-youyunxiang":"pixmob-youyunxiang.png","pixmob-yuanshou":"pixmob-yuanshou.png","pixmob-yuehun":"pixmob-yuehun.png","pixmob-yueke":"pixmob-yueke.png","pixmob-yuetanli":"pixmob-yuetanli.png","pixmob-yueying":"pixmob-yueying.png","pixmob-yuheling":"pixmob-yuheling.png","pixmob-yunhu":"pixmob-yunhu.png","pixmob-yuque":"pixmob-yuque.png","pixmob-yuyi":"pixmob-yuyi.png","pixmob-yuying":"pixmob-yuying.png","pixmob-zhangwu":"pixmob-zhangwu.png","pixmob-zhaodenge":"pixmob-zhaodenge.png","pixmob-zhaohun":"pixmob-zhaohun.png","pixmob-zhongjianying":"pixmob-zhongjianying.png","pixmob-zhongsi":"pixmob-zhongsi.png","pixmob-zhuangmengshou":"pixmob-zhuangmengshou.png","pixmob-zhuangwei":"pixmob-zhuangwei.png","pixmob-zhulan":"pixmob-zhulan.png","pixmob-zhuling":"pixmob-zhuling.png","pixnpc-alchemist":"pixnpc-alchemist.png","pixnpc-ali":"pixnpc-ali.png","pixnpc-beggar":"pixnpc-beggar.png","pixnpc-duanshuang":"pixnpc-duanshuang.png","pixnpc-ferryman":"pixnpc-ferryman.png","pixnpc-gudi-herbalist":"pixnpc-gudi-herbalist.png","pixnpc-guheng":"pixnpc-guheng.png","pixnpc-herb-staff":"pixnpc-herb-staff.png","pixnpc-jiangning":"pixnpc-jiangning.png","pixnpc-jianyao":"pixnpc-jianyao.png","pixnpc-lamplighter":"pixnpc-lamplighter.png","pixnpc-luoqingyi":"pixnpc-luoqingyi.png","pixnpc-merchant-woman":"pixnpc-merchant-woman.png","pixnpc-merchant":"pixnpc-merchant.png","pixnpc-mofeng-smith":"pixnpc-mofeng-smith.png","pixnpc-monk-lantern":"pixnpc-monk-lantern.png","pixnpc-monk":"pixnpc-monk.png","pixnpc-night-watch":"pixnpc-night-watch.png","pixnpc-panxing":"pixnpc-panxing.png","pixnpc-scholar-woman":"pixnpc-scholar-woman.png","pixnpc-scholar":"pixnpc-scholar.png","pixnpc-shiyu":"pixnpc-shiyu.png","pixnpc-shoubei":"pixnpc-shoubei.png","pixnpc-shouhe":"pixnpc-shouhe.png","pixnpc-shoukeng":"pixnpc-shoukeng.png","pixnpc-shoulin-hunter":"pixnpc-shoulin-hunter.png","pixnpc-shoutong-elder":"pixnpc-shoutong-elder.png","pixnpc-shouyi-elder":"pixnpc-shouyi-elder.png","pixnpc-shrine-keeper":"pixnpc-shrine-keeper.png","pixnpc-singer-granny":"pixnpc-singer-granny.png","pixnpc-smith":"pixnpc-smith.png","pixnpc-songling":"pixnpc-songling.png","pixnpc-star-granny":"pixnpc-star-granny.png","pixnpc-star-master":"pixnpc-star-master.png","pixnpc-taoist":"pixnpc-taoist.png","pixnpc-tomb-keeper":"pixnpc-tomb-keeper.png","pixnpc-tuantuan":"pixnpc-tuantuan.png","pixnpc-turtle-elder":"pixnpc-turtle-elder.png","pixnpc-wanli-merchant":"pixnpc-wanli-merchant.png","pixnpc-wenchi":"pixnpc-wenchi.png","pixnpc-xingyashou":"pixnpc-xingyashou.png","pixnpc-xunmingzhe":"pixnpc-xunmingzhe.png","pixnpc-yangui":"pixnpc-yangui.png","pixnpc-yeshuo":"pixnpc-yeshuo.png","pixnpc-yuchenxi":"pixnpc-yuchenxi.png","pixnpc-yuxingchen":"pixnpc-yuxingchen.png","pixpet-anxianma":"pixpet-anxianma.png","pixpet-baihuamao":"pixpet-baihuamao.png","pixpet-banbanniu":"pixpet-banbanniu.png","pixpet-bingshuangli":"pixpet-bingshuangli.png","pixpet-chaoxi":"pixpet-chaoxi.png","pixpet-dengxin":"pixpet-dengxin.png","pixpet-fengling":"pixpet-fengling.png","pixpet-fuxingzhu":"pixpet-fuxingzhu.png","pixpet-huangmaogou":"pixpet-huangmaogou.png","pixpet-huoyanshu":"pixpet-huoyanshu.png","pixpet-liexingyunbao":"pixpet-liexingyunbao.png","pixpet-liyingfeng":"pixpet-liyingfeng.png","pixpet-maisui":"pixpet-maisui.png","pixpet-manhuashe":"pixpet-manhuashe.png","pixpet-moji":"pixpet-moji.png","pixpet-qingci":"pixpet-qingci.png","pixpet-shitai":"pixpet-shitai.png","pixpet-shuangying":"pixpet-shuangying.png","pixpet-sil":"pixpet-sil.png","pixpet-wangyue":"pixpet-wangyue.png","pixpet-wutuan":"pixpet-wutuan.png","pixpet-xinglu":"pixpet-xinglu.png","pixpet-xingqiong":"pixpet-xingqiong.png","pixpet-yaoguangju":"pixpet-yaoguangju.png","pixpet-yaojinyang":"pixpet-yaojinyang.png","sk93-0-0":"sk93-0-0.webp","sk93-0-1":"sk93-0-1.webp","sk93-0-2":"sk93-0-2.webp","sk93-0-3":"sk93-0-3.webp","sk93-0-4":"sk93-0-4.webp","sk93-0-5":"sk93-0-5.webp","sk93-1-0":"sk93-1-0.webp","sk93-1-1":"sk93-1-1.webp","sk93-1-2":"sk93-1-2.webp","sk93-1-3":"sk93-1-3.webp","sk93-1-4":"sk93-1-4.webp","sk93-1-5":"sk93-1-5.webp","sk93-10-0":"sk93-10-0.webp","sk93-10-1":"sk93-10-1.webp","sk93-10-2":"sk93-10-2.webp","sk93-10-3":"sk93-10-3.webp","sk93-10-4":"sk93-10-4.webp","sk93-10-5":"sk93-10-5.webp","sk93-11-0":"sk93-11-0.webp","sk93-11-1":"sk93-11-1.webp","sk93-11-2":"sk93-11-2.webp","sk93-11-3":"sk93-11-3.webp","sk93-11-4":"sk93-11-4.webp","sk93-11-5":"sk93-11-5.webp","sk93-12-0":"sk93-12-0.webp","sk93-12-1":"sk93-12-1.webp","sk93-12-2":"sk93-12-2.webp","sk93-12-3":"sk93-12-3.webp","sk93-12-4":"sk93-12-4.webp","sk93-12-5":"sk93-12-5.webp","sk93-13-0":"sk93-13-0.webp","sk93-13-1":"sk93-13-1.webp","sk93-13-2":"sk93-13-2.webp","sk93-13-3":"sk93-13-3.webp","sk93-13-4":"sk93-13-4.webp","sk93-13-5":"sk93-13-5.webp","sk93-14-0":"sk93-14-0.webp","sk93-14-1":"sk93-14-1.webp","sk93-14-2":"sk93-14-2.webp","sk93-14-3":"sk93-14-3.webp","sk93-14-4":"sk93-14-4.webp","sk93-14-5":"sk93-14-5.webp","sk93-15-0":"sk93-15-0.webp","sk93-15-1":"sk93-15-1.webp","sk93-15-2":"sk93-15-2.webp","sk93-15-3":"sk93-15-3.webp","sk93-15-4":"sk93-15-4.webp","sk93-15-5":"sk93-15-5.webp","sk93-16-0":"sk93-16-0.webp","sk93-16-1":"sk93-16-1.webp","sk93-16-2":"sk93-16-2.webp","sk93-16-3":"sk93-16-3.webp","sk93-16-4":"sk93-16-4.webp","sk93-16-5":"sk93-16-5.webp","sk93-17-0":"sk93-17-0.webp","sk93-17-1":"sk93-17-1.webp","sk93-17-2":"sk93-17-2.webp","sk93-17-3":"sk93-17-3.webp","sk93-17-4":"sk93-17-4.webp","sk93-17-5":"sk93-17-5.webp","sk93-18-0":"sk93-18-0.webp","sk93-18-1":"sk93-18-1.webp","sk93-18-2":"sk93-18-2.webp","sk93-18-3":"sk93-18-3.webp","sk93-18-4":"sk93-18-4.webp","sk93-18-5":"sk93-18-5.webp","sk93-19-0":"sk93-19-0.webp","sk93-19-1":"sk93-19-1.webp","sk93-19-2":"sk93-19-2.webp","sk93-19-3":"sk93-19-3.webp","sk93-19-4":"sk93-19-4.webp","sk93-19-5":"sk93-19-5.webp","sk93-2-0":"sk93-2-0.webp","sk93-2-1":"sk93-2-1.webp","sk93-2-2":"sk93-2-2.webp","sk93-2-3":"sk93-2-3.webp","sk93-2-4":"sk93-2-4.webp","sk93-2-5":"sk93-2-5.webp","sk93-3-0":"sk93-3-0.webp","sk93-3-1":"sk93-3-1.webp","sk93-3-2":"sk93-3-2.webp","sk93-3-3":"sk93-3-3.webp","sk93-3-4":"sk93-3-4.webp","sk93-3-5":"sk93-3-5.webp","sk93-4-0":"sk93-4-0.webp","sk93-4-1":"sk93-4-1.webp","sk93-4-2":"sk93-4-2.webp","sk93-4-3":"sk93-4-3.webp","sk93-4-4":"sk93-4-4.webp","sk93-4-5":"sk93-4-5.webp","sk93-5-0":"sk93-5-0.webp","sk93-5-1":"sk93-5-1.webp","sk93-5-2":"sk93-5-2.webp","sk93-5-3":"sk93-5-3.webp","sk93-5-4":"sk93-5-4.webp","sk93-5-5":"sk93-5-5.webp","sk93-6-0":"sk93-6-0.webp","sk93-6-1":"sk93-6-1.webp","sk93-6-2":"sk93-6-2.webp","sk93-6-3":"sk93-6-3.webp","sk93-6-4":"sk93-6-4.webp","sk93-6-5":"sk93-6-5.webp","sk93-7-0":"sk93-7-0.webp","sk93-7-1":"sk93-7-1.webp","sk93-7-2":"sk93-7-2.webp","sk93-7-3":"sk93-7-3.webp","sk93-7-4":"sk93-7-4.webp","sk93-7-5":"sk93-7-5.webp","sk93-8-0":"sk93-8-0.webp","sk93-8-1":"sk93-8-1.webp","sk93-8-2":"sk93-8-2.webp","sk93-8-3":"sk93-8-3.webp","sk93-8-4":"sk93-8-4.webp","sk93-8-5":"sk93-8-5.webp","sk93-9-0":"sk93-9-0.webp","sk93-9-1":"sk93-9-1.webp","sk93-9-2":"sk93-9-2.webp","sk93-9-3":"sk93-9-3.webp","sk93-9-4":"sk93-9-4.webp","sk93-9-5":"sk93-9-5.webp","sk94-0-0":"sk94-0-0.webp","sk94-0-1":"sk94-0-1.webp","sk94-0-2":"sk94-0-2.webp","sk94-0-3":"sk94-0-3.webp","sk94-0-4":"sk94-0-4.webp","sk94-0-5":"sk94-0-5.webp","sk94-0-6":"sk94-0-6.webp","sk94-0-7":"sk94-0-7.webp","sk94-1-0":"sk94-1-0.webp","sk94-1-1":"sk94-1-1.webp","sk94-1-2":"sk94-1-2.webp","sk94-1-3":"sk94-1-3.webp","sk94-1-4":"sk94-1-4.webp","sk94-1-5":"sk94-1-5.webp","sk94-1-6":"sk94-1-6.webp","sk94-1-7":"sk94-1-7.webp","sk94-10-0":"sk94-10-0.webp","sk94-10-1":"sk94-10-1.webp","sk94-10-2":"sk94-10-2.webp","sk94-10-3":"sk94-10-3.webp","sk94-10-4":"sk94-10-4.webp","sk94-10-5":"sk94-10-5.webp","sk94-10-6":"sk94-10-6.webp","sk94-10-7":"sk94-10-7.webp","sk94-11-0":"sk94-11-0.webp","sk94-11-1":"sk94-11-1.webp","sk94-11-2":"sk94-11-2.webp","sk94-11-3":"sk94-11-3.webp","sk94-11-4":"sk94-11-4.webp","sk94-11-5":"sk94-11-5.webp","sk94-11-6":"sk94-11-6.webp","sk94-11-7":"sk94-11-7.webp","sk94-12-0":"sk94-12-0.webp","sk94-12-1":"sk94-12-1.webp","sk94-12-2":"sk94-12-2.webp","sk94-12-3":"sk94-12-3.webp","sk94-12-4":"sk94-12-4.webp","sk94-12-5":"sk94-12-5.webp","sk94-12-6":"sk94-12-6.webp","sk94-12-7":"sk94-12-7.webp","sk94-13-0":"sk94-13-0.webp","sk94-13-1":"sk94-13-1.webp","sk94-13-2":"sk94-13-2.webp","sk94-13-3":"sk94-13-3.webp","sk94-13-4":"sk94-13-4.webp","sk94-13-5":"sk94-13-5.webp","sk94-13-6":"sk94-13-6.webp","sk94-13-7":"sk94-13-7.webp","sk94-14-0":"sk94-14-0.webp","sk94-14-1":"sk94-14-1.webp","sk94-14-2":"sk94-14-2.webp","sk94-14-3":"sk94-14-3.webp","sk94-14-4":"sk94-14-4.webp","sk94-14-5":"sk94-14-5.webp","sk94-14-6":"sk94-14-6.webp","sk94-14-7":"sk94-14-7.webp","sk94-15-0":"sk94-15-0.webp","sk94-15-1":"sk94-15-1.webp","sk94-15-2":"sk94-15-2.webp","sk94-15-3":"sk94-15-3.webp","sk94-15-4":"sk94-15-4.webp","sk94-15-5":"sk94-15-5.webp","sk94-15-6":"sk94-15-6.webp","sk94-15-7":"sk94-15-7.webp","sk94-16-0":"sk94-16-0.webp","sk94-16-1":"sk94-16-1.webp","sk94-16-2":"sk94-16-2.webp","sk94-16-3":"sk94-16-3.webp","sk94-16-4":"sk94-16-4.webp","sk94-16-5":"sk94-16-5.webp","sk94-16-6":"sk94-16-6.webp","sk94-16-7":"sk94-16-7.webp","sk94-17-0":"sk94-17-0.webp","sk94-17-1":"sk94-17-1.webp","sk94-17-2":"sk94-17-2.webp","sk94-17-3":"sk94-17-3.webp","sk94-17-4":"sk94-17-4.webp","sk94-17-5":"sk94-17-5.webp","sk94-17-6":"sk94-17-6.webp","sk94-17-7":"sk94-17-7.webp","sk94-18-0":"sk94-18-0.webp","sk94-18-1":"sk94-18-1.webp","sk94-18-2":"sk94-18-2.webp","sk94-18-3":"sk94-18-3.webp","sk94-18-4":"sk94-18-4.webp","sk94-18-5":"sk94-18-5.webp","sk94-18-6":"sk94-18-6.webp","sk94-18-7":"sk94-18-7.webp","sk94-19-0":"sk94-19-0.webp","sk94-19-1":"sk94-19-1.webp","sk94-19-2":"sk94-19-2.webp","sk94-19-3":"sk94-19-3.webp","sk94-19-4":"sk94-19-4.webp","sk94-19-5":"sk94-19-5.webp","sk94-19-6":"sk94-19-6.webp","sk94-19-7":"sk94-19-7.webp","sk94-2-0":"sk94-2-0.webp","sk94-2-1":"sk94-2-1.webp","sk94-2-2":"sk94-2-2.webp","sk94-2-3":"sk94-2-3.webp","sk94-2-4":"sk94-2-4.webp","sk94-2-5":"sk94-2-5.webp","sk94-2-6":"sk94-2-6.webp","sk94-2-7":"sk94-2-7.webp","sk94-3-0":"sk94-3-0.webp","sk94-3-1":"sk94-3-1.webp","sk94-3-2":"sk94-3-2.webp","sk94-3-3":"sk94-3-3.webp","sk94-3-4":"sk94-3-4.webp","sk94-3-5":"sk94-3-5.webp","sk94-3-6":"sk94-3-6.webp","sk94-3-7":"sk94-3-7.webp","sk94-4-0":"sk94-4-0.webp","sk94-4-1":"sk94-4-1.webp","sk94-4-2":"sk94-4-2.webp","sk94-4-3":"sk94-4-3.webp","sk94-4-4":"sk94-4-4.webp","sk94-4-5":"sk94-4-5.webp","sk94-4-6":"sk94-4-6.webp","sk94-4-7":"sk94-4-7.webp","sk94-5-0":"sk94-5-0.webp","sk94-5-1":"sk94-5-1.webp","sk94-5-2":"sk94-5-2.webp","sk94-5-3":"sk94-5-3.webp","sk94-5-4":"sk94-5-4.webp","sk94-5-5":"sk94-5-5.webp","sk94-5-6":"sk94-5-6.webp","sk94-5-7":"sk94-5-7.webp","sk94-6-0":"sk94-6-0.webp","sk94-6-1":"sk94-6-1.webp","sk94-6-2":"sk94-6-2.webp","sk94-6-3":"sk94-6-3.webp","sk94-6-4":"sk94-6-4.webp","sk94-6-5":"sk94-6-5.webp","sk94-6-6":"sk94-6-6.webp","sk94-6-7":"sk94-6-7.webp","sk94-7-0":"sk94-7-0.webp","sk94-7-1":"sk94-7-1.webp","sk94-7-2":"sk94-7-2.webp","sk94-7-3":"sk94-7-3.webp","sk94-7-4":"sk94-7-4.webp","sk94-7-5":"sk94-7-5.webp","sk94-7-6":"sk94-7-6.webp","sk94-7-7":"sk94-7-7.webp","sk94-8-0":"sk94-8-0.webp","sk94-8-1":"sk94-8-1.webp","sk94-8-2":"sk94-8-2.webp","sk94-8-3":"sk94-8-3.webp","sk94-8-4":"sk94-8-4.webp","sk94-8-5":"sk94-8-5.webp","sk94-8-6":"sk94-8-6.webp","sk94-8-7":"sk94-8-7.webp","sk94-9-0":"sk94-9-0.webp","sk94-9-1":"sk94-9-1.webp","sk94-9-2":"sk94-9-2.webp","sk94-9-3":"sk94-9-3.webp","sk94-9-4":"sk94-9-4.webp","sk94-9-5":"sk94-9-5.webp","sk94-9-6":"sk94-9-6.webp","sk94-9-7":"sk94-9-7.webp","sk941-0-0":"sk941-0-0.webp","sk941-0-1":"sk941-0-1.webp","sk941-0-2":"sk941-0-2.webp","sk941-0-3":"sk941-0-3.webp","sk941-0-4":"sk941-0-4.webp","sk941-1-0":"sk941-1-0.webp","sk941-1-1":"sk941-1-1.webp","sk941-1-2":"sk941-1-2.webp","sk941-1-3":"sk941-1-3.webp","sk941-10-0":"sk941-10-0.webp","sk941-10-1":"sk941-10-1.webp","sk941-10-2":"sk941-10-2.webp","sk941-10-3":"sk941-10-3.webp","sk941-10-4":"sk941-10-4.webp","sk941-11-0":"sk941-11-0.webp","sk941-11-1":"sk941-11-1.webp","sk941-11-2":"sk941-11-2.webp","sk941-11-3":"sk941-11-3.webp","sk941-11-4":"sk941-11-4.webp","sk941-12-0":"sk941-12-0.webp","sk941-12-1":"sk941-12-1.webp","sk941-12-2":"sk941-12-2.webp","sk941-12-3":"sk941-12-3.webp","sk941-12-4":"sk941-12-4.webp","sk941-13-0":"sk941-13-0.webp","sk941-13-1":"sk941-13-1.webp","sk941-13-2":"sk941-13-2.webp","sk941-13-3":"sk941-13-3.webp","sk941-14-0":"sk941-14-0.webp","sk941-14-1":"sk941-14-1.webp","sk941-14-2":"sk941-14-2.webp","sk941-14-3":"sk941-14-3.webp","sk941-14-4":"sk941-14-4.webp","sk941-15-0":"sk941-15-0.webp","sk941-15-1":"sk941-15-1.webp","sk941-15-2":"sk941-15-2.webp","sk941-15-3":"sk941-15-3.webp","sk941-15-4":"sk941-15-4.webp","sk941-16-0":"sk941-16-0.webp","sk941-16-1":"sk941-16-1.webp","sk941-16-2":"sk941-16-2.webp","sk941-16-3":"sk941-16-3.webp","sk941-16-4":"sk941-16-4.webp","sk941-17-0":"sk941-17-0.webp","sk941-17-1":"sk941-17-1.webp","sk941-17-2":"sk941-17-2.webp","sk941-17-3":"sk941-17-3.webp","sk941-17-4":"sk941-17-4.webp","sk941-18-0":"sk941-18-0.webp","sk941-18-1":"sk941-18-1.webp","sk941-18-2":"sk941-18-2.webp","sk941-18-3":"sk941-18-3.webp","sk941-18-4":"sk941-18-4.webp","sk941-19-0":"sk941-19-0.webp","sk941-19-1":"sk941-19-1.webp","sk941-19-2":"sk941-19-2.webp","sk941-19-3":"sk941-19-3.webp","sk941-2-0":"sk941-2-0.webp","sk941-2-1":"sk941-2-1.webp","sk941-2-2":"sk941-2-2.webp","sk941-2-3":"sk941-2-3.webp","sk941-2-4":"sk941-2-4.webp","sk941-3-0":"sk941-3-0.webp","sk941-3-1":"sk941-3-1.webp","sk941-3-2":"sk941-3-2.webp","sk941-3-3":"sk941-3-3.webp","sk941-3-4":"sk941-3-4.webp","sk941-4-0":"sk941-4-0.webp","sk941-4-1":"sk941-4-1.webp","sk941-4-2":"sk941-4-2.webp","sk941-4-3":"sk941-4-3.webp","sk941-5-0":"sk941-5-0.webp","sk941-5-1":"sk941-5-1.webp","sk941-5-2":"sk941-5-2.webp","sk941-5-3":"sk941-5-3.webp","sk941-5-4":"sk941-5-4.webp","sk941-6-0":"sk941-6-0.webp","sk941-6-1":"sk941-6-1.webp","sk941-6-2":"sk941-6-2.webp","sk941-6-3":"sk941-6-3.webp","sk941-7-0":"sk941-7-0.webp","sk941-7-1":"sk941-7-1.webp","sk941-7-2":"sk941-7-2.webp","sk941-7-3":"sk941-7-3.webp","sk941-7-4":"sk941-7-4.webp","sk941-8-0":"sk941-8-0.webp","sk941-8-1":"sk941-8-1.webp","sk941-8-2":"sk941-8-2.webp","sk941-8-3":"sk941-8-3.webp","sk941-9-0":"sk941-9-0.webp","sk941-9-1":"sk941-9-1.webp","sk941-9-2":"sk941-9-2.webp","sk941-9-3":"sk941-9-3.webp","sk941-9-4":"sk941-9-4.webp","title-landscape":"title-landscape.webp","title-portrait":"title-portrait.webp","town-fc-bell":"town-fc-bell.webp","town-fc-book":"town-fc-book.webp","town-fc-bush":"town-fc-bush.webp","town-fc-fate":"town-fc-fate.webp","town-fc-ground":"town-fc-ground.webp","town-fc-house":"town-fc-house.webp","town-fc-house2":"town-fc-house2.webp","town-fc-lamp":"town-fc-lamp.webp","town-fc-mart":"town-fc-mart.webp","town-fc-pet":"town-fc-pet.webp","town-fc-quest":"town-fc-quest.webp","town-fc-shop":"town-fc-shop.webp","town-fc-tower":"town-fc-tower.webp","town-fc-tree":"town-fc-tree.webp","town-fc-tree2":"town-fc-tree2.webp","town-tg-book":"town-tg-book.webp","town-tg-bush":"town-tg-bush.webp","town-tg-fate":"town-tg-fate.webp","town-tg-ground":"town-tg-ground.webp","town-tg-house":"town-tg-house.webp","town-tg-house2":"town-tg-house2.webp","town-tg-lamp":"town-tg-lamp.webp","town-tg-mart":"town-tg-mart.webp","town-tg-pet":"town-tg-pet.webp","town-tg-quest":"town-tg-quest.webp","town-tg-shop":"town-tg-shop.webp","town-tg-tower":"town-tg-tower.webp","town-tg-tree":"town-tg-tree.webp","town-tg-tree2":"town-tg-tree2.webp","town-tg-well":"town-tg-well.webp","town-tl-book":"town-tl-book.webp","town-tl-bush":"town-tl-bush.webp","town-tl-fate":"town-tl-fate.webp","town-tl-ground":"town-tl-ground.webp","town-tl-house":"town-tl-house.webp","town-tl-house2":"town-tl-house2.webp","town-tl-lamp":"town-tl-lamp.webp","town-tl-mart":"town-tl-mart.webp","town-tl-pet":"town-tl-pet.webp","town-tl-quest":"town-tl-quest.webp","town-tl-shop":"town-tl-shop.webp","town-tl-tower":"town-tl-tower.webp","town-tl-tree":"town-tl-tree.webp","town-tl-tree2":"town-tl-tree2.webp","town-tl-well":"town-tl-well.webp","w01":"w01.webp","w02":"w02.webp","w03":"w03.webp","w04":"w04.webp","w05":"w05.webp","w06":"w06.webp","w07":"w07.webp","w08":"w08.webp","w09":"w09.webp","w10":"w10.webp","w11":"w11.webp","w12":"w12.webp","w13":"w13.webp","w14":"w14.webp","w15":"w15.webp","w16":"w16.webp","w17":"w17.webp","w18":"w18.webp","w19":"w19.webp","w20":"w20.webp"};
 const artSrc = name => (window.ART_DATA && window.ART_DATA[name]) || ('img/' + (ART_FILES[name] || (name + '.webp')));
 const ART = {
   wisp: p => `<svg viewBox="0 0 120 120"><circle cx="100" cy="36" r="4" fill="${p.body}" stroke="#1d1a17" stroke-width="1.5"/><circle cx="106" cy="24" r="2.5" fill="${p.body}"/><circle cx="18" cy="62" r="3.5" fill="${p.body}" stroke="#1d1a17" stroke-width="1.5"/><path d="M60 16C83 16 95 34 93 55C92 69 85 78 88 91C81 87 77 96 70 89C66 98 58 93 55 102C51 93 44 98 41 89C35 93 30 85 33 76C24 67 25 49 31 37C38 24 48 16 60 16Z" fill="${p.body}" stroke="#1d1a17" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 38C49 30 62 28 71 32" stroke="${p.light}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 70C42 76 46 74 50 80" stroke="${p.dark}" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="49" cy="55" rx="7.5" ry="10.5" fill="#1d1a17"/><ellipse cx="72" cy="55" rx="7.5" ry="10.5" fill="#1d1a17"/><circle cx="50" cy="52" r="2.2" fill="${p.eye}"/><circle cx="73" cy="52" r="2.2" fill="${p.eye}"/><path d="M53 75Q61 69 69 75" stroke="#1d1a17" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
@@ -10494,7 +10584,7 @@ function saveInfoText(ex) {
 }
 function showSaveSummary(title, ex) { const el = $('#saveSummary'); if (el) el.innerHTML = saveBigHtml(title, ex); }
 // v0.29 主城
-const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '招式書', tower: '上天陰塔', fate: '尋命', pet: '靈寵閣・抽靈寵在商店' };
+const TOWN_WHAT = { quest: '委託・懸賞', shop: '回復藥・增益藥', mart: '雜貨', book: '招式書', tower: '上天陰塔', fate: '尋命', pet: '靈寵閣・派遣探索' };
 const TOWN_SHORT = { quest: '委託', shop: '藥鋪', mart: '雜貨', book: '書肆', tower: '天陰塔', fate: '尋命', pet: '靈寵閣' };
 // v1.7.2 未開放功能 NPC 先說話（美加：不要無反應；語氣看不起新來的小毛頭，各 NPC 不同台詞），講完才開面板
 function npcLockedLines(k) {
@@ -11647,7 +11737,7 @@ function sceneDraw(dt) {
   list.push([P.y, 2, P]);
   list.sort((a, b) => a[0] - b[0]);
   for (const [, k, o] of list) {
-    if (k === 0) { x.drawImage(o.cv, Math.round(o.x - o.ax - cam.x), Math.round(o.y - o.ay - cam.y), o.w, o.h); if (o.glow && Math.sin(t * 2 + o.ph) > .6) { x.globalAlpha = .25; ell(x, Math.round(o.x - cam.x), Math.round(o.y - o.ay * .6 - cam.y), 5, 4, o.glow); x.globalAlpha = 1; } }
+    if (k === 0) { x.drawImage(o.art && o.art.ok ? o.art.img : o.cv, Math.round(o.x - o.ax - cam.x), Math.round(o.y - o.ay - cam.y), o.w, o.h); if (o.glow && Math.sin(t * 2 + o.ph) > .6) { x.globalAlpha = .25; ell(x, Math.round(o.x - cam.x), Math.round(o.y - o.ay * .6 - cam.y), 5, 4, o.glow); x.globalAlpha = 1; } }
     else if (k === 1) drawMob(x, o, cam, t);
     else if (k === 3) drawNpc(x, o, cam, t);
     else drawPlayer(x, o, cam, t);
@@ -12384,6 +12474,14 @@ function townDeco(kind, L, seed) {
     R(x, 9, 13, 8, 9, OL); R(x, 10, 13, 6, 8, '#b88a3a'); R(x, 10, 13, 2, 8, '#e0b050'); R(x, 9, 21, 8, 1, OL); R(x, 3, 38, 20, 2, OL); return [c, 13, 40, '#f2d58a']; }
   return null;
 }
+// v1.9.9 主城寫實水墨重繪：img 裡有 town-<城>-<物件> 就用圖（每地圖格 2px，跟人物同密度），沒有就照舊程式畫
+const townArtCache = {};
+function townArtOf(id, k) {
+  const name = 'town-' + id + '-' + k; if (!(window.ART_DATA && window.ART_DATA[name])) return null;
+  let s = townArtCache[name];
+  if (!s) { s = townArtCache[name] = { img: new Image(), ok: false, then: [] }; s.img.onload = () => { s.ok = true; s.then.splice(0).forEach(f => f()); }; s.img.src = window.ART_DATA[name]; }
+  return s;
+}
 function townBuild(id) {
   const L = TOWN_LOOK[id], C = cityById(id), plan = TOWN_PLAN[id] || TOWN_PLAN.tl, seed = strHash('town:' + id), r = srand(seed), W = SC.WW, H = SC.WH;
   SC.B = { g: L.g, amb: null }; SC.water = []; SC.props = []; SC.npcs = []; SC.ents.clear(); SC.wand = []; SC.fx = []; SC.txt = []; SC.amb = [];
@@ -12396,19 +12494,21 @@ function townBuild(id) {
   }
   for (let i = 0; i < W * H / 400; i++) R(x, r() * W | 0, r() * H | 0, 1, 1, 'rgba(0,0,0,.18)');
   SC.ground = up2(c);
+  { const ga = townArtOf(id, 'ground'), gcv = SC.ground; if (ga) { const paint = () => { if (SC.ground !== gcv) return; const gx = gcv.getContext('2d'); gx.imageSmoothingEnabled = false; gx.drawImage(ga.img, 0, 0, gcv.width, gcv.height); }; ga.ok ? paint() : ga.then.push(paint); } }
   paintSceneBg(chapBgName(id === 'tg' ? 'wanli' : id === 'fc' ? 'qing' : 'shou')); // v0.84 城鎮背景
   // 店面和店裡的人
   const SX = .8, SY = .75; // 配置表的距離再收一點：剛進城就看得到幾間店的邊
   for (const [kd, [dx0, dy0]] of Object.entries(plan.shops)) {
     const n = C.npcs.find(q => q.k === kd); if (!n) continue;
     const dx = dx0 * SX, dy = dy0 * SY, bx = Cx + dx, by = Cy + dy, [cv, ax, ay, sign] = townShop(kd, L, seed + dx * 7 + dy);
-    SC.props.push({ cv: up2(cv), w: 44, h: 40, x: bx, y: by, ax, ay, glow: null, ph: r() * 6, shop: kd, sign: [bx - ax + sign[0], by - ay + sign[1]] });
+    SC.props.push({ cv: up2(cv), art: townArtOf(id, kd), w: 44, h: 40, x: bx, y: by, ax, ay, glow: null, ph: r() * 6, shop: kd, sign: [bx - ax + sign[0], by - ay + sign[1]] });
     const side = kd === 'tower' ? (dx > 0 ? -1 : 1) : dx > 0 ? -1 : 1; // 站在店門口靠廣場的那一側
     const nx = bx + side * (kd === 'tower' ? 15 : 11), ny = by + 6, look = NPC_LOOK[id + ':' + kd] || NPC_LOOK['tl:' + kd];
     SC.npcs.push({ k: kd, x: nx, y: ny, face: side, ph: r() * 4, pix: NPC_PIX[id + ':' + kd], fr: [0, 1].map(f => { const v = npcFrame(look, f); return [v, flipCv(v)]; }), n, box: [Math.min(bx - 22, nx - 9), by - 40, Math.max(bx + 22, nx + 9), by + 9] });
   }
+  const nth = {};
   for (const [kind, dx0, dy0] of plan.deco) {
-    const dx = dx0 * SX, dy = dy0 * SY; let art;
+    const dx = dx0 * SX, dy = dy0 * SY; let art; const k2 = (nth[kind] = (nth[kind] || 0) + 1), ta = townArtOf(id, kind + (k2 % 2 === 0 && (kind === 'tree' || kind === 'house') ? '2' : '')) || townArtOf(id, kind);
     if (kind === 'well' || kind === 'bell') art = townDeco(kind, L, seed);
     else if (kind === 'lamp') art = PROP[L.lamp](srand(seed + dx), {});
     else if (kind === 'tree') art = PROP.tree(srand(seed + dx * 3), L.tree);
@@ -12416,7 +12516,7 @@ function townBuild(id) {
     else if (kind === 'bush') art = PROP.bush(srand(seed + dx), {});
     if (!art) continue;
     const [cv, ax, ay, gl] = art;
-    SC.props.push({ cv: up2(cv), w: cv.width, h: cv.height, x: Cx + dx, y: Cy + dy, ax, ay, glow: gl, ph: r() * 6 });
+    SC.props.push({ cv: up2(cv), art: ta, w: cv.width, h: cv.height, x: Cx + dx, y: Cy + dy, ax, ay, glow: gl, ph: r() * 6 });
   }
   // 主角站在廣場中間；鏡頭跟著主角
   SC.townC = [Cx, Cy + 10];
@@ -13641,6 +13741,16 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.9', d: '2026-12-31', items: [
+    '三座主城（天霖市、鳳城、天閣城）全部重畫成寫實水墨：屋頂有飛簷、筒瓦、瓦當，牆面有水漬和墨暈，石板路有淡墨暈染；人物和城鎮同一種細緻程度',
+    '天陰塔接引的傳送門改成一座深紅大門',
+    '兩側按鈕只留常用的（左：地圖、每日、商店；右：背包・裝備、屬性、技能、強化），武器、圖鑑、靈寵、命格收進左下的「更多」；收進去的有紅點，「更多」也會亮',
+    '靈寵出戰改成人物資訊卡上的小頭像，不再擋到按鈕；人物資訊卡縮小一點；靈氣條藍色、氣力條黃色、經驗條綠色',
+    '刪掉變招：招式升 Lv.3 不用再選鋒式或守式，升上去自動得到 Lv.3 加成（主動招照原本鋒式，只有守式的被動照守式）；以前選過守式的主動招也照新規則改',
+    '☆4 靈寵被動提高（斑斑牛、墨跡貓、伏星豬拉到同定位 ☆3 的兩倍左右）',
+    '☆4、☆5 靈寵多一招主動技能：出戰時在戰鬥中自己放、不佔招式欄、不耗氣，升星升等級一起變強（霜羽俯衝、梅花印、暖石、星鬃疾風、拱星、蒼龍吐息、月照破綻、星撲）',
+    '主城靈寵閣改成派遣探索：沒出戰的靈寵最多 3 隻派出去 2／4／8 小時（離線也算），回來帶精魄、這一章的地區材料和靈契玉碎片（10 片合成 1 顆）'
+  ] },
   { v: '1.9.8', d: '2026-12-31', items: [
     '部位強化不再設等級上限：每個部位都可以一直往上強化，花費照六個部位合計次數繼續變貴（每 5 次照舊是突破）',
     '強化畫面拿掉「/ 上限」和「已到上限」；主線「部位強化合計達到 +N」的目標拿掉已經不準的「每部位開放」括號',
@@ -14893,7 +15003,7 @@ function renderHero() {
   if (hpT !== lastHpT) { $('#hpTxt').textContent = hpT; lastHpT = hpT; }
   const shT = sh ? '護盾 ' + fmt(Math.round(sh)) : '';
   if ($('#hpBarWrap').title !== shT) $('#hpBarWrap').title = shT;
-  $('#enName').textContent = d.enName;
+  $('#enName').textContent = d.enName; $('#enBar').parentElement.classList.toggle('mag', d.enName === '靈氣');
   $('#enBar').style.width = (st.en / d.maxEn * 100) + '%'; $('#enTxt').textContent = fmt(st.en);
   $('#silver').textContent = '銀兩 ' + fmt(st.silver);
   const jc = $('#jadeChip'); if (jc) jc.textContent = '靈契玉 ' + fmt(petEnsure(st).jade);
@@ -15195,13 +15305,14 @@ function renderSecretBar() { // v0.38 秘境入口橫幅（戰鬥畫面上，限
 function renderTabs() {
   const fateLk = !fateUnlocked(st); // v1.5.1 命格入口未開放標記（主線第二章到鳳城〈尋命〉才開）
   document.querySelectorAll('[data-t="fate"]').forEach(b => { b.classList.toggle('locked', fateLk); const lb = b.querySelector('.fnl'); if (lb) lb.textContent = fateLk ? '命格・未開' : '命格'; else { const dot = b.querySelector('.dot'); b.textContent = fateLk ? '命格・未開' : '命格'; if (dot) b.appendChild(dot); } b.setAttribute('aria-label', fateLk ? '命格，未開放，主線第二章到鳳城尋命開放' : '命格'); });
-  document.querySelectorAll('#tabs button, .side .fn, .setbtn').forEach(b => {
+  document.querySelectorAll('#tabs button, .side .fn, #moreGrid .fn, .setbtn').forEach(b => {
     b.classList.toggle('on', b.dataset.t === tab);
     const dot = (b.dataset.t === 'quest' && (questReady() || (featureOpen(st, 'board') && st.board.some(r => (st.mats[r.mat] || 0) >= r.n)))) || (b.dataset.t === 'gear' && gearHint()) || (b.dataset.t === 'sword' && forgeReady()) || (b.dataset.t === 'fate' && fateHint()) || (b.dataset.t === 'stats' && pointsFree(st, st.weapon) > 0) || (b.dataset.t === 'skill' && bookHint()) || (b.dataset.t === 'quest' && towerOpen(st) && !GAME.towers.some(T => towerBest(st, T.id) > 0)) || (b.dataset.t === 'codex' && codexReady()) || (b.dataset.t === 'daily' && dailyHint(st)) || (b.dataset.t === 'pay' && payHint(st)) || (b.dataset.t === 'pet' && petHint()) || (b.dataset.t === 'map' && (hiddenReady(st).length > 0 || !!(st.secret && st.secret.portal))) || (b.dataset.t === 'settings' && changelogSeen() !== GAME.meta.version);
     const has = b.querySelector('.dot');
     if (dot && !has) b.insertAdjacentHTML('beforeend', '<span class="dot"></span>');
     if (!dot && has) has.remove();
   });
+  { const mb = $('#moreBtn'); if (mb) { const any = !!document.querySelector('#moreGrid .fn .dot'), has = mb.querySelector('.dot'); if (any && !has) mb.insertAdjacentHTML('beforeend', '<span class="dot"></span>'); if (!any && has) has.remove(); } } // v1.9.9 收進「更多」的按鈕有紅點，「更多」也亮
 }
 
 // v0.24：原本的「背包」併進「背包・裝備」的「物品」
@@ -15396,7 +15507,7 @@ function renderPanel() {
       const dw = derive(Object.assign({}, st, { weapon: selWeapon }));
       h += '<div class="wskills">' + (GAME.skills[selWeapon] || []).map((s, i) => { const vi = skillVarOf(st, selWeapon, i), ml2 = masteryOf(st, selWeapon, i)[0];
         return '<div><b>' + s.name + '</b>　' + TYPE_TXT[s.type][0] + '・Lv.' + s.lv + (skillKnown(st, selWeapon, i) ? '' : '・<span style="color:var(--gold)">未讀書</span>') + '　' + skillDesc(s, resolveSkill(dw, 0, s, i, ml2, vi)) +
-        (ml2 >= 3 && vi !== null ? '　<span style="color:var(--gold)">變招・' + (vi === 0 ? '鋒式' : '守式') + '「' + variantOf(selWeapon, vi).name + '」</span>' : '') + '</div>'; }).join('') +
+        (ml2 >= 3 ? '　<span style="color:var(--gold)">Lv.3 加成生效</span>' : '') + '</div>'; }).join('') +
         '<div><b style="color:#f2d58a">' + GAME.ult.name + '・' + GAME.ults[selWeapon].name + '</b>　Lv.' + GAME.ult.lv + (ultKnown(st, selWeapon) ? '' : '・<span style="color:var(--gold)">未讀書</span>') + '　' + GAME.ults[selWeapon].desc + '</div></div>';
       h += '<p class="note" style="margin-top:8px">已分配 ' + (pointsTotal(st) - pointsFree(st, selWeapon)) + '／' + pointsTotal(st) + ' 點</p>';
       if (selWeapon === st.weapon) h += '<p class="note">目前使用中。</p>';
@@ -15408,10 +15519,8 @@ function renderPanel() {
       }
     } else h += '<p class="note" style="margin-top:8px">這把武器的星數還在設定中。</p>';
     { const WF = GAME.weaponFx[selWeapon]; if (WF) h += '<p class="note" style="margin-top:6px">專屬被動・<b style="color:var(--gold)">' + WF.name + '</b>：' + WF.desc + '</p>'; }
-    { const v0 = variantOf(selWeapon, 0), v1 = variantOf(selWeapon, 1); // v0.46 專屬變招兩式與目前已選
-      const picked = (GAME.skills[selWeapon] || []).map((s2, i2) => { const vi = skillVarOf(st, selWeapon, i2);
-        return masteryOf(st, selWeapon, i2)[0] >= 3 && vi !== null ? s2.name + '・' + (vi === 0 ? '鋒式' : '守式') + '「' + variantOf(selWeapon, vi).name + '」' : null; }).filter(Boolean);
-      h += '<div class="txsub">專屬變招（招式 Lv.3 二選一，選了不能改）</div><ul class="txlist"><li>鋒式・<b style="color:var(--gold)">' + v0.name + '</b>：' + v0.desc + '</li><li>守式・<b style="color:var(--gold)">' + v1.name + '</b>：' + v1.desc + '</li><li>不打傷害的招：主動招的鋒式改成效果 ×' + (v0.fxX || 1) + '、冷卻 -10%；被動／觸發招只有守式</li><li>目前已選：' + (picked.length ? picked.join('、') : '還沒有招式升到 Lv.3') + '</li></ul>'; }
+    { const v0 = variantOf(selWeapon, 0), v1 = variantOf(selWeapon, 1); // v1.9.9 變招刪掉：Lv.3 加成自動生效，不用選
+      h += '<div class="txsub">招式 Lv.3 加成（升上去自動生效）</div><ul class="txlist"><li>主動招：' + v0.desc + '</li><li>不打傷害的主動招：效果 ×' + (v0.fxX || 1) + '、冷卻 -10%</li><li>被動／觸發招：' + v1.desc + '</li></ul>'; }
     { const sk = payEnsure(st).skins.weapon[selWeapon], so = GAME.pay.skins.find(x => x.id === sk); if (so) h += '<p class="note" style="margin-top:6px">外觀皮膚・<b style="color:' + so.color + '">' + so.name + '</b>：' + so.desc + '（商店頁可換）</p>'; }
     if (w.heal) h += '<p class="note" style="margin-top:6px">' + (w.role === '防' ? '防禦型治療：靠煉丹回血、減少受到的魔法傷害，打得慢但倒得少。' : '輸出型治療：琴音打出去的傷害會轉成血量，越能打越能回。') + '</p>';
     h += '</div>'; // v1.7.8 武器說明/名器方向移至設定「說明」
@@ -15473,7 +15582,7 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
     '秘傳技能：每把武器再多 4 個秘傳流派、共 8 招，學習等級 Lv.100~140（100 等以上），不在常駐書單、魔物也不掉，只在書肆「秘傳書架」不定期上架（每日輪替 3 本、週日 4 本）；買到學會後一樣自由搭配、流派共鳴。已經學會的招式不會被收回，照常可用。',
     '招式升級只吃技能書＋銀兩（Lv.2：技能書 8 本；Lv.3：技能書 24 本）。',
     '招式 Lv.2：角色 Lv.' + GAME.mastery.needLv[2] + ' 以後開放。',
-    '招式 Lv.3：第三章（角色 Lv.' + GAME.mastery.needLv[3] + '）開放，並選變招（' + wName(w) + '鋒式「' + variantOf(w, 0).name + '」／守式「' + variantOf(w, 1).name + '」，選了不能改）。',
+    '招式 Lv.3：第三章（角色 Lv.' + GAME.mastery.needLv[3] + '）開放，升上去自動得到 Lv.3 加成（主動招：' + variantOf(w, 0).desc + '）。',
     '每級傷害 +15.0%，效果也往上限走。',
     '說明裡金色是目前數值，括號裡是 Lv.' + GAME.mastery.max + ' 數值；升級前逐項列前後對照。',
     '招式欄：使用中那一組全部自動施放，點一下也能手動放。',
@@ -15530,6 +15639,8 @@ function helpPanel() { // v1.7.8 各頁長說明統一收進設定「說明」�
   ]);
   h += sec('靈寵', [
     '用靈契玉抽靈寵：出戰 1 隻被動全額生效，其餘收藏每隻給 10%、每項封頂 +2.0%；重複抽到轉碎片升星，餵地區材料升等級（上限照你的等級）。',
+    '主城靈寵閣可以派遣沒出戰的靈寵去探索（最多 3 隻、2／4／8 小時，離線也算），回來帶精魄、這一章的地區材料和靈契玉碎片（10 片合 1 顆）。',
+    '☆4、☆5 靈寵另有一招主動技能：出戰時在戰鬥中自己放（每隻自己的冷卻），不佔招式欄、不耗氣；升星、升等級會一起變強。',
     '機率：☆5 0.6%、☆4 5.4%、☆3 34.0%、☆2 60.0%；同檔內每隻等機率，十連保底 ☆4 以上至少一隻；90 抽硬保底、第 75 抽起軟保底。免費約每週 10–15 顆玉，約 6–9 週一次硬保底。',
     '靈契玉是抽靈寵專用的稀有貨幣：單抽 1 顆、十連 10 顆，主要靠免費來源拿；商店每週限購，本地時間週一重置。',
     '餵食：低章材料也能餵後期靈寵，數量照價值換算，第一到九章材料每份價值 1／2／3／5／8／13／21／34／55（例：鷲羽每份 3，1000 個 ≈ 第九章材料 54.5 份）；等級越高升一等要的價值越多，多餵的價值累積成下一級進度。技能書、精魄和天陰蓮心不能餵。',
@@ -15785,7 +15896,7 @@ function renderPetChip() {
   const el = $('#petChip'); if (!el || !st) return;
   const P = petEnsure(st), def = P.active && petById(P.active), o = def && P.owned[P.active];
   if (!def || !o || st.inTown) { el.classList.add('hidden'); return; }
-  const html = petArt(def.id, '') + '<span>' + def.name + ' ★' + o.star + ' Lv.' + o.lv + '</span>';
+  const html = petArt(def.id, '') + '<span class="pst">★' + o.star + '</span>'; el.setAttribute('aria-label', '出戰靈寵：' + def.name + ' ★' + o.star + ' Lv.' + o.lv + '，點開靈寵');
   if (el.innerHTML !== html) el.innerHTML = html;
   el.classList.remove('hidden');
 }
@@ -15813,10 +15924,30 @@ function petGachaHtml() { // v0.86 商店內的靈寵閣抽卡區
 function petPanel() { // 主城靈寵閣：改跳商店抽卡
   const PN = cityNpc('pet');
   let h = PN ? cityHdr('pet', PN, '#3a2f14', '#f2d58a', '') : '';
-  h += '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">靈寵閣</h3><p>抽靈寵搬到「商店」裡了，在那裡用靈契玉單抽／十連，保底計數照舊。出戰、升星在主畫面「靈寵」，靈寵圖鑑在「圖鑑」裡。</p><div class="ptbar one"><button class="btn" data-t="pay">去商店抽靈寵</button></div></div>';
+  const P = petEnsure(st), D = GAME.pet.dispatch, L = petDispList(st); // v1.9.9 靈寵閣改成派遣探索（抽靈寵在商店）
+  h += '<div class="npc quest"><h3 class="serif" style="font-size:15px;margin-bottom:6px">派遣探索</h3><p>沒出戰的靈寵可以派出去走一趟，回來帶精魄、這一章的地區材料和靈契玉碎片（' + D.shardsPerJade + ' 片自動合成 1 顆靈契玉）。最多 ' + D.slots + ' 隻同時在外，照真實時間算，離線也會走；出戰中的不能派。</p><p class="note">靈契玉碎片 ' + P.jadeShard + '／' + D.shardsPerJade + '</p></div>';
+  h += petDispHtml(true);
+  h += '<div class="ptbar one"><button class="btn ghost" data-t="pay">去商店抽靈寵</button></div>';
   return h;
 }
-function petHint() { const P = petEnsure(st); return Object.keys(P.owned).some(id => { const c = petStarCost(st, id); return c && !c.maxed && c.ok; }); }
+function petDispHm(ms) { const m = Math.ceil(ms / 60000); return (m >= 60 ? Math.floor(m / 60) + ' 小時 ' : '') + (m % 60) + ' 分'; }
+function petDispHtml(full) { // v1.9.9 派遣：在外的靈寵（回來了就能領）＋（主城）可以派的
+  const P = petEnsure(st), D = GAME.pet.dispatch, L = petDispList(st), now = Date.now();
+  if (!full && !L.length) return '';
+  const nm = def => '<b>' + def.name + '</b> <span style="color:' + PET_C[def.rarity] + '">☆' + def.rarity + '</span>';
+  let h = '<div class="sec"><h3>派遣中的靈寵（' + L.length + '／' + D.slots + '）</h3>' + (L.length ? L.map((x, i) => { const def = petById(x.id), left = petDispLeft(x, now);
+    return '<div class="pdrow">' + petArt(x.id, 'artimg petthumb r' + def.rarity) + '<div class="pdinfo">' + nm(def) + '<div class="note">' + x.h + ' 小時・' + (left > 0 ? '還要 ' + petDispHm(left) : '回來了') + '</div></div>' +
+      (left > 0 ? '' : '<button class="btn petact" data-pclaim="' + i + '">領取</button>') + '</div>'; }).join('') : '<p class="note">還沒有派出去的靈寵。</p>') +
+    (full ? '' : '<p class="note">派遣在主城的靈寵閣。</p>') + '</div>';
+  if (!full) return h;
+  const cand = Object.keys(P.owned).filter(id => id !== P.active && !petIsAway(st, id)).sort((a, b) => petById(b).rarity - petById(a).rarity || P.owned[b].lv - P.owned[a].lv);
+  if (L.length >= D.slots) return h + '<p class="note">三個位置都滿了，等牠們回來。</p>';
+  h += '<div class="sec"><h3>派誰出去</h3><p class="note">下面寫的是 8 小時的量，2、4 小時照比例少；碎片是平均值。</p>' + (cand.length ? cand.map(id => { const def = petById(id), o = P.owned[id], pv = petDispPreview(st, id, 8);
+    return '<div class="pdrow">' + petArt(id, 'artimg petthumb r' + def.rarity) + '<div class="pdinfo">' + nm(def) + '・Lv.' + o.lv + '<div class="note">精魄 ' + pv.soul + '・材料 ' + pv.mats + ' 份・碎片 ' + pv.shard.toFixed(2) + '</div></div></div>' +
+      '<div class="pdhours">' + D.hours.map(hh => '<button class="btn ghost" data-pdisp="' + id + '" data-ph="' + hh + '">' + hh + ' 小時</button>').join('') + '</div>'; }).join('') : '<p class="note">沒有可以派的靈寵（出戰中的不能派）。</p>') + '</div>';
+  return h;
+}
+function petHint() { const P = petEnsure(st); return petDispList(st).some(x => petDispLeft(x) <= 0) || Object.keys(P.owned).some(id => { const c = petStarCost(st, id); return c && !c.maxed && c.ok; }); }
 const PET_CH_NO = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 function petFeedPreviewText(id) { // v1.3.0 餵食預覽：升幾等/剩多少價值，選材料或改數量即時更新（不跳視窗）
   const sel = document.getElementById('petFeedMat-' + id), qty = document.getElementById('petFeedQty-' + id);
@@ -15861,9 +15992,11 @@ function petCards(mode) { // v0.87 home=只顯示已擁有（含出戰/升星/�
     let x = '<div class="petcard' + (isActive ? ' active' : o ? '' : ' locked') + '"><div class="ph2">' + (o ? petArt(def.id, 'artimg petthumb r' + def.rarity) : artImg('pixpet-sil', 'artimg petthumb sil', '')) +
       '<div><b>' + def.name + '</b> <span style="color:' + PET_C[def.rarity] + '">☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '</span><br><span class="note">' + def.role + (o ? '・升星 ★' + o.star + '／5・Lv.' + o.lv + '／' + Math.max(1, st.lv) + '・碎片 ' + o.shards : '・未擁有') + (isActive ? '・<b>出戰中</b>' : '') + '</span></div></div>' +
       (o ? '<p class="txdesc" style="margin:6px 0">' + def.desc + '</p><div class="txsub">被動（目前）</div>' + fxRowsHtml(petFxRows(petFxOf(def, o.star, o.lv))) : '<ul class="txlist"><li>尚未擁有。</li><li>取得方式：到「商店」用靈契玉抽靈寵（☆' + def.rarity + ' ' + PET_TIER[def.rarity] + '檔）。</li></ul><div class="txsub">被動（滿星滿等）</div>' + fxRowsHtml(petFxRows(petFxOf(def, 5, 60))));
+    { const sk = GAME.pet.skills[def.id]; if (sk) { const m = o ? GAME.pet.starMult[Math.max(1, Math.min(5, o.star)) - 1] * petLvMult(o.lv) : 1; x += '<div class="txsub">主動技能・<b style="color:var(--gold)">' + sk.name + '</b>（' + (o ? '目前' : '滿星滿等') + '）</div><p class="note" style="margin:2px 0 4px">' + petSkillDesc(sk, m) + '。出戰時自己放，不佔招式欄、不耗氣。</p>'; } } // v1.9.9 4☆、5☆ 主動技能
     if (o && mode === 'home') {
       const sc = petStarCost(st, def.id), fc = petFeedCost(st, def.id);
-      x += '<div class="ptbar"><button class="btn' + (isActive ? ' ghost' : '') + '" data-petactive="' + def.id + '"' + (isActive ? ' disabled' : '') + '>' + (isActive ? '出戰中' : '換牠出戰') + '</button>' +
+      const away = petIsAway(st, def.id); // v1.9.9 派遣中不能出戰
+      x += '<div class="ptbar"><button class="btn' + (isActive ? ' ghost' : '') + '" data-petactive="' + def.id + '"' + (isActive || away ? ' disabled' : '') + '>' + (isActive ? '出戰中' : away ? '派遣中' : '換牠出戰') + '</button>' +
         '<button class="btn petact" data-petstar="' + def.id + '"' + (sc.maxed || !sc.ok ? ' disabled' : '') + '>' +
         (sc.maxed ? '已滿星 ★5' : '升星 ★' + sc.star + '→★' + sc.toStar + '（碎片 <span style="color:' + (sc.short ? 'var(--faint)' : 'var(--gold)') + '">' + sc.need + ' / ' + sc.have + '</span>' + '）') + '</button></div>';
       if (!sc.maxed) x += petFxDeltaHtml('升星後被動（目前 → 升星後）', sc.fxBefore, sc.fxAfter);
@@ -15908,7 +16041,7 @@ function petHomePanel() {
     '<span class="k">出戰中</span><span class="v">' + (PF.activeName ? '「' + PF.activeName + '」' : '還沒有（抽到第一隻會自動出戰）') + '</span></div>';
   if (PF.activeName) h += '<div class="txsub">出戰被動</div>' + fxRowsHtml(petFxRows(PF.active));
   h += '</div>';
-  return h + petCards('home');
+  return h + petDispHtml(false) + petCards('home'); // v1.9.9 派遣中的也列在這裡、回來了可以直接領
 }
 function petCodexPanel() { // v0.87 靈寵圖鑑移至圖鑑頁：24隻全列，未擁有剪影＋取得方式
   const P = petEnsure(st), PF = petStateFx(st);
@@ -16633,7 +16766,7 @@ function skillDiffHtml(d, s, i, ml, varIdx, nextVar, head) {
   const lines = skillDiffLines(skillUpDiff(d, s, i, ml, varIdx, nextVar));
   const vd = nextVar === 0 || nextVar === 1 ? variantOf(d.w, nextVar, s) : null; // v0.46 選擇畫面逐項對照裡寫專屬變招名與效果
   return '<div class="skdiff"><span class="hd">' + head + '</span><br>' + lines.join('<br>') +
-    (vd ? '<br>變招・' + (nextVar === 0 ? '鋒式' : '守式') + '「<b>' + vd.name + '</b>」：' + vd.desc : '') +
+    (vd ? '<br>Lv.3 加成：' + vd.desc : '') +
     '<br><span class="same">' + (vd && vd.cdX ? '冷卻 -10%、耗氣不變' : '冷卻、耗氣不變') + '</span></div>';
 }
 /* ---------- 天陰五大塔、位階 ---------- */
@@ -16803,21 +16936,12 @@ function skillPanel(w, d, mine) {
     const maxed = ml >= GAME.mastery.max, up = learned && !maxed ? skillUpCost(st, w, i) : null, needLv = learned && !maxed ? skillUpLv(st, w, i) : 0;
     ch += '<div class="skill' + (learned ? '' : ' lock') + '"><div class="sh">' + (s.art ? artImg(s.art, 'skic', s.name) : '') + '<b>' + s.name + '</b><span class="pill' + (s.rare != null ? ' ultp' : '') + '">' + (s.tier || '基礎') + '</span>' + (s.school ? '<span class="pill">' + s.school + '</span>' : '') + '<span class="pill ' + ty[1] + '">' + ty[0] + '</span><span class="lvreq">' + (learned ? '招式 Lv.' + ml + (maxed ? '（目前最高）' : '') : known ? 'Lv.' + s.lv + ' 學會' : 'Lv.' + s.lv + ' 可研讀') + '</span></div>' +
       '<div class="sm">' + skillSm(w, s, d) + '</div><div class="sd">' + skillDesc(s, cur, max) + '</div>' + (learned ? skillValsHtml(d, s, i, ml, varIdx) : '') +
-      (ml >= 3 && varIdx !== null ? '<div class="skup"><div class="cost">變招・' + (varIdx === 0 ? '鋒式' : '守式') + '「<b style="color:var(--gold)">' + variantOf(w, varIdx, s).name + '</b>」：' + variantOf(w, varIdx, s).desc + '</div></div>' : '') +
-      (up ? (ml + 1 === 3 ? (varShouOnly(w, s) ? // v1.9.5 不打傷害的被動／觸發招只有守式，不用二選一
-        '<div class="skvar"><div>' + skillDiffHtml(d, s, i, ml, varIdx, 1, '升 Lv.3・守式「' + variantOf(w, 1, s).name + '」（這招不打傷害，只有守式）') + '</div></div>' +
+      (ml >= 3 ? '<div class="skup"><div class="cost">Lv.3 加成：' + variantOf(w, varShouOnly(w, s) ? 1 : 0, s).desc + '</div></div>' : '') +
+      (up ? (ml + 1 === 3 ? ( // v1.9.9 刪掉變招：Lv.3 不用選，加成自動生效
+        '<div class="skvar"><div>' + skillDiffHtml(d, s, i, ml, varIdx, varShouOnly(w, s) ? 1 : 0, '升到 Lv.3 後') + '</div></div>' +
         (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.3：角色 Lv.' + needLv + ' 以後開放</div></div>' :
-        (st.main.ch || 0) < skillUpCh(st, w, i) ? '<div class="skup"><div class="cost">升到 Lv.3：第三章開放（這招只有守式）</div></div>' :
-        '<div class="skup"><div class="cost">升到 Lv.3（守式）：' + costRows(up) + '</div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="1"' + (canAfford(st, up) ? '' : ' disabled') + '>升級</button></div>') :
-        '<div class="skvar">' +
-          '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 0, '選鋒式「' + variantOf(w, 0, s).name + '」升 Lv.3') + '</div>' +
-          '<div>' + skillDiffHtml(d, s, i, ml, varIdx, 1, '選守式「' + variantOf(w, 1).name + '」升 Lv.3') + '</div>' +
-        '</div>' +
-        (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.3：角色 Lv.' + needLv + ' 以後開放</div></div>' :
-        (st.main.ch || 0) < skillUpCh(st, w, i) ? '<div class="skup"><div class="cost">升到 Lv.3：第三章開放（變招二選一，選了不能改）</div></div>' :
-        '<div class="skup"><div class="cost">升到 Lv.3 並選變招（選了不能改）：' + costRows(up) + '</div></div>' +
-        '<div class="skvar"><div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="0"' + (canAfford(st, up) ? '' : ' disabled') + '>選鋒式「' + variantOf(w, 0).name + '」</button></div>' +
-        '<div><button class="btn" data-skup="' + i + '" data-skw="' + w + '" data-skvar="1"' + (canAfford(st, up) ? '' : ' disabled') + '>選守式「' + variantOf(w, 1).name + '」</button></div></div>')) :
+        (st.main.ch || 0) < skillUpCh(st, w, i) ? '<div class="skup"><div class="cost">升到 Lv.3：第三章開放</div></div>' :
+        '<div class="skup"><div class="cost">升到 Lv.3：' + costRows(up) + '</div><button class="btn" data-skup="' + i + '" data-skw="' + w + '"' + (canAfford(st, up) ? '' : ' disabled') + '>升級</button></div>')) :
         skillDiffHtml(d, s, i, ml, varIdx, undefined, '升到 Lv.' + (ml + 1) + ' 後') +
         (st.lv < needLv ? '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：角色 Lv.' + needLv + ' 以後開放</div></div>' :
         '<div class="skup"><div class="cost">升到 Lv.' + (ml + 1) + '：' + costRows(up) + '</div><button class="btn" data-skup="' + i + '" data-skw="' + w + '"' + (canAfford(st, up) ? '' : ' disabled') + '>升級</button></div>')) : '') +
@@ -17006,7 +17130,7 @@ function weaponDetailHtml(w) {
     '<div class="wskills">' + skills +
     '<div><b style="color:#f2d58a">' + GAME.ult.name + '・' + GAME.ults[w].name + '</b>　Lv.' + GAME.ult.lv + '　' + GAME.ults[w].desc + '</div></div>' +
     '<p class="note" style="margin-top:6px">專屬被動・<b style="color:var(--gold)">' + GAME.weaponFx[w].name + '</b>：' + GAME.weaponFx[w].desc + '</p>' +
-    '<p class="note">名器：' + W.named.map(([n, dir]) => '<b>' + n + '</b>（' + dir + '）').join('、') + '。後續招式與變招在武器頁都看得到。</p></div>';
+    '<p class="note">名器：' + W.named.map(([n, dir]) => '<b>' + n + '</b>（' + dir + '）').join('、') + '。後續招式在武器頁都看得到。</p></div>';
 }
 function weaponPickShow(sel) {
   pickSel = sel && GAME.weapons[sel] ? sel : (pickSel || st.weapon);
@@ -17477,8 +17601,22 @@ try {
   }, { threshold: Array.from({ length: 41 }, (_, i) => i / 40) }).observe($('#vprobe'));
 } catch (e) {}
 fitApp(); [300, 1000, 2500].forEach(ms => setTimeout(fitApp, ms));
+// v1.9.9 兩側只留常用，其餘收進「更多」
+function moreOpen() { const g = $('#moreGrid'); return g && !g.classList.contains('hidden'); }
+function moreClose() { const g = $('#moreGrid'), b = $('#moreBtn'); if (g) g.classList.add('hidden'); if (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); } }
+function moreToggle() {
+  const g = $('#moreGrid'), b = $('#moreBtn'); if (!g || !b) return;
+  if (moreOpen()) { moreClose(); return; }
+  g.classList.remove('hidden'); b.classList.add('on'); b.setAttribute('aria-expanded', 'true');
+  const side = b.closest('.side'); g.style.top = Math.max(4, side.offsetTop + b.offsetTop + b.offsetHeight - g.offsetHeight) + 'px';
+}
+document.addEventListener('pointerdown', ev => { if (moreOpen() && !ev.target.closest('#moreGrid, #moreBtn')) moreClose(); }, true);
 document.addEventListener('click', ev => {
   const t = ev.target.closest('button'); if (!t) return;
+  if (t.id === 'moreBtn') { moreToggle(); return; }
+  if (t.dataset.pdisp) { const id = t.dataset.pdisp, hh = +t.dataset.ph; if (petDispatch(st, id, hh)) { toast(petById(id).name + ' 出發了（' + hh + ' 小時）'); addLog('<span class="k-gold">靈寵閣：' + petById(id).name + ' 出發探索 ' + hh + ' 小時</span>'); save(); } else toast('派不出去：位置滿了，或牠正在出戰、已經在外'); renderAll(); return; } // v1.9.9 派遣
+  if (t.dataset.pclaim !== undefined) { const g = petDispClaim(st, +t.dataset.pclaim); if (g) { const parts = ['精魄 +' + g.soul]; for (const k in g.mats) parts.push(k + ' +' + g.mats[k]); if (g.shard) parts.push('靈契玉碎片 +' + g.shard); if (g.jade) parts.push('靈契玉 +' + g.jade + '（碎片合成）'); addLog('<span class="k-gold">靈寵閣：' + petById(g.id).name + ' 回來了，帶回 ' + parts.join('、') + '</span>'); toast(petById(g.id).name + ' 帶回 ' + parts.slice(0, 3).join('、')); save(); } renderAll(); return; }
+  if (t.closest('#moreGrid')) moreClose();
   audPlay('ui');
   if (introPending(st) && st.intro.step === 0 && (t.dataset.matgo || t.dataset.tower || t.dataset.z || (t.dataset.main === 'go'))) { toast('還沒報到完：先聽溫遲把話講完，他派了差才能出城', 2, 3600); return; } // v1.7.0
   if (t.dataset.matinfo) { matInfo(t.dataset.matinfo); return; }
@@ -17674,13 +17812,13 @@ document.addEventListener('click', ev => {
     const w = t.dataset.skw, i = +t.dataset.skup, choice = t.dataset.skvar === undefined ? undefined : +t.dataset.skvar;
     const s = GAME.skills[w] && GAME.skills[w][i], ml = masteryOf(st, w, i)[0];
     const dw = derive(w === st.weapon ? st : Object.assign({}, st, { weapon: w }));
-    const diff = s ? skillUpDiff(dw, s, i, ml, skillVarOf(st, w, i), choice) : [];
+    const diff = s ? skillUpDiff(dw, s, i, ml, skillVarOf(st, w, i), s && ml + 1 === 3 ? (varShouOnly(w, s) ? 1 : 0) : undefined) : [];
     const diffLines = skillDiffLines(diff);
-    if (choice === 0 || choice === 1) diffLines.push('變招・' + (choice === 0 ? '鋒式' : '守式') + '「<b>' + variantOf(w, choice, s).name + '</b>」：' + variantOf(w, choice, s).desc); // v0.46 升級明細寫專屬變招
+    if (s && ml + 1 === 3) diffLines.push('Lv.3 加成：' + variantOf(w, varShouOnly(w, s) ? 1 : 0, s).desc); // v1.9.9 變招刪掉，明細寫 Lv.3 加成
     if (upgradeSkill(st, rt, w, i, choice)) {
       for (const e of rt.events) handle(e); rt.events.length = 0;
       toast(s.name + ' 升到 Lv.' + (ml + 1)); // v1.6.0 升級不跳窗：明細進紀錄，卡片直接更新
-      addLog('<span class="k-lv">招式升級：' + s.name + ' Lv.' + ml + ' → Lv.' + (ml + 1) + (ml + 1 === 3 ? '・變招「' + (choice === 0 ? '鋒式' : '守式') + '・' + variantOf(w, choice).name + '」' : '') + (diffLines.length ? '（' + diffLines.join('；') + '）' : '') + '</span>');
+      addLog('<span class="k-lv">招式升級：' + s.name + ' Lv.' + ml + ' → Lv.' + (ml + 1) +  + (diffLines.length ? '（' + diffLines.join('；') + '）' : '') + '</span>');
       save(); renderAll();
       return;
     }
