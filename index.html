@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>天星界・御劍者 v1.9.10</title>
+<title>天星界・御劍者 v1.9.11</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -610,9 +610,10 @@ button:active:not(:disabled){transform:scale(.95)}
 .feedbtns .btn{font-size:13px;padding:10px 4px}
 .feedprev{font-size:13px;line-height:1.6;color:var(--gold);margin:6px 0}
 .jadebtn{border:1px solid #6e5a2f;border-radius:9px;padding:7px 12px;color:#f2d58a;background:#2b2110;font-family:var(--serif)}
-.petchip{position:absolute;left:30px;top:30px;z-index:2;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #c9a45cc0;background:#1b1d20;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #000a} /* v1.9.9 移進人物資訊卡：頭像徽章，不再壓到左排按鈕 */
+.petchip{display:inline-flex;align-items:center;gap:2px;height:18px;padding:0 5px 0 1px;border-radius:9px;border:1px solid #c9a45cc0;background:#1b1d20;flex-shrink:0;cursor:pointer} /* v1.9.11 美加：出戰靈寵放到 Lv 那行右邊（小膠囊：頭像＋階 n），點它開靈寵 */
+.hud .hero .name{align-items:center} .hud .hero .name .nr{display:flex;align-items:center;gap:6px;min-width:0} .hud .hero .name .nr .petchip img{width:16px;height:16px;object-fit:contain}
 .petchip.hidden{display:none}
-.petchip .pst{position:absolute;right:-7px;bottom:-5px;font-size:9px;line-height:1;color:#f2d58a;text-shadow:0 0 2px #000,0 0 2px #000}
+.hud .hero .name .petchip .pst{font-size:10px;line-height:1;color:#f2d58a;white-space:nowrap}
 .petchip .seal{width:22px;height:22px;font-size:12px;border-radius:50%}
 .field.intown .petchip{display:none}
 .ipull.one{grid-template-columns:repeat(1,96px);justify-content:center}
@@ -864,7 +865,7 @@ body{min-height:0;padding:0}
 .hud{flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);background:var(--bg)}
 .hudrow{position:relative;display:flex;gap:8px;align-items:stretch}
 .hud .hero{flex:1;min-width:0;display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--line);text-align:left}
-.hud .hero .seal.big{width:38px;height:38px;font-size:21px}
+.hud .hero .seal.big{width:38px;height:38px;font-size:21px;overflow:hidden} .hud .hero .seal.big img{width:100%;height:100%;object-fit:cover;display:block} /* v1.9.11 字印換成武器圖 */
 .hud .hero .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .hud .hero .name{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .hud .hero .name b{font-family:var(--serif);font-size:13px;font-weight:600;flex-shrink:0}
@@ -1107,14 +1108,13 @@ body{min-height:0;padding:0}
       <button class="hero" data-t="stats" aria-label="角色資訊">
         <span class="seal big" id="pSeal">銀</span>
         <span class="info">
-          <span class="name"><b id="pLv">Lv.1</b><span id="pChips"></span></span>
+          <span class="name"><b id="pLv">Lv.1</b><span class="nr"><span id="pChips"></span><span class="petchip hidden" id="petChip" aria-label="出戰靈寵，點開靈寵"></span></span></span>
           <span class="barrow hp"><span class="bar hp" id="hpBarWrap"><i id="hpBar"></i><b id="shBar"></b></span><em id="hpTxt"></em></span>
           <span class="barrow en"><span class="bar en"><i id="enBar"></i></span><em><span id="enTxt"></span> <span id="enName">氣力</span></em></span>
           <span class="barrow exp"><span class="bar exp"><i id="expBar"></i></span><em id="expTxt"></em></span>
           <span class="hidden" id="pName"></span>
         </span>
       </button>
-      <button class="petchip hidden" id="petChip" aria-label="出戰靈寵，點開靈寵"></button>
       <div class="potwrap"><div class="potbar" id="potBar"></div><div class="potdots" id="potDots"></div></div>
     </div>
     <button class="rankbar" id="rankBar" data-rankinfo="1" aria-label="階級，點看階級詳情"><span class="rb-l">階級<b>見習</b></span><span class="rb-r">功績 0／380・還差 380 ›</span></button>
@@ -1160,7 +1160,7 @@ function fmtExact(n) { return Math.floor(Number(n) || 0).toLocaleString('zh-TW')
 
 /* ---------- 遊戲資料：名稱、數值都集中在這裡，改這裡就好 ---------- */
 const GAME = {
-  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.10', era: '仙曆五百餘年' },
+  meta: { title: '天星界・御劍者', subtitle: '暫定名稱', version: '1.9.11', era: '仙曆五百餘年' },
 
   // 八項資源系統（順序固定，星數陣列照這個順序）
   statNames: ['力量', '抵擋', '體力', '敏捷', '智慧', '守護', '靈力', '控制'],
@@ -5607,14 +5607,22 @@ const SIDE_NPCS = [
   [['州界舊驛驛卒', '驛卒'], ['夜貨棚守棚人', '守棚人'], ['遷徙獸徑追蹤獵手', '獵手'], ['倒流淺灘漁夫', '漁夫'], ['河心石洲擺渡人', '擺渡人'], ['落羽坡拾羽少年', '拾羽少年'], ['無里長坡挑夫', '挑夫'], ['藏瑕長廊掃廊女', '掃廊女'], ['谷底藥田藥農學徒', '藥農學徒'], ['煎藥長廊看火童', '看火童'], ['桐花大道掃花女', '掃花女'], ['守桐坪老鶴飼主', '飼鶴人'], ['墜星舊坑挖土工', '挖土工'], ['星屑深坑守夜人', '守夜人']],
 ];
 // 支線台詞模板（麻糬自寫）：{npc}{role}{place}{zone}{mon}{orig}{mat} 代入
+// v1.9.11 美加：修壞句。支線人物的名字大多已經帶職稱（夜貨棚守棚人、挑夫阿根），舊模板又把職稱接在名字前後，
+// 變成「守棚人夜貨棚守棚人」「替五頓村的挑夫挑夫阿根」「我叫夜貨棚守棚人」。改成：
+//   {who}＝自稱：名字已帶職稱、或是四個字以上的描述性名字 → 就用名字；兩三個字的小名 → 職稱＋名字（佃戶阿禾）
+//   {atplace}＝「地名的 自稱」：自稱太長或已經帶地名就不再加地名（避免「天閣城的天閣城賣報少年」、跨州的矛盾）
+//   名字跟職稱不再並排；說話人的名字已經標在冒號前，台詞開頭不再重唸一次名字
 const SIDE_TALK = [
-  ['我是{place}的{role}{npc}。〈{orig}〉那邊的事我聽說了，可眼下{zone}這邊，{mon}鬧得人沒法過日子。', '你那把〔武器〕看著就可靠。替我清一清，工錢照巡守司的規矩，不會虧你。'],
-  ['{npc}，{place}的{role}。先別急著往〈{orig}〉去，{zone}的{mon}這幾天越來越多。', '我一個{role}拿它們沒辦法。你順手處理了，我這邊也好交代。'],
-  ['〔名字〕？來得正好。我是{npc}，在{place}做{role}。', '{zone}那邊{mon}堵著路，貨進不來、人出不去。幫個忙，之後〈{orig}〉的路也清靜些。'],
-  ['我是{npc}。{place}的人都說，這陣子{zone}的{mon}不對勁。', '你去看看，該清的清掉。回來跟我說一聲，我才敢讓家裡人往那邊走。'],
-  ['{role}{npc}，見過〔名字〕。〈{orig}〉的事不急在這一時，{zone}先出事了。', '{mon}把我幹活的地方佔了。替我趕一趕，酬勞我照付。'],
-  ['我叫{npc}，{place}的{role}。昨晚{zone}那邊動靜大得很，是{mon}。', '你本事大，去壓一壓。壓住了，這一帶的人今晚能睡個好覺。'],
+  ['我是{atplace}。〈{orig}〉那邊的事我聽說了，可眼下{zone}這邊，{mon}鬧得人沒法過日子。', '你那把〔武器〕看著就可靠。替我清一清，工錢照巡守司的規矩，不會虧你。'],
+  ['{place}這一帶我熟。先別急著往〈{orig}〉去，{zone}的{mon}這幾天越來越多。', '我一個{role}拿它們沒辦法。你順手處理了，我這邊也好交代。'],
+  ['〔名字〕？來得正好。我是{atplace}。', '{zone}那邊{mon}堵著路，貨進不來、人出不去。幫個忙，之後〈{orig}〉的路也清靜些。'],
+  ['我是{who}。{place}的人都說，這陣子{zone}的{mon}不對勁。', '你去看看，該清的清掉。回來跟我說一聲，我才敢讓家裡人往那邊走。'],
+  ['{who}見過〔名字〕。〈{orig}〉的事不急在這一時，{zone}先出事了。', '{mon}把我幹活的地方佔了。替我趕一趕，酬勞我照付。'],
+  ['這幾天我都在{place}。昨晚{zone}那邊動靜大得很，是{mon}。', '你本事大，去壓一壓。壓住了，這一帶的人今晚能睡個好覺。'],
 ];
+const SIDE_WHO_SELF = new Set(['礦嫂', '藥簍翁']); // 小名本身就有職業味，前面不再加職稱
+function sideWho(name, role) { return name.includes(role) || name.length > 3 || SIDE_WHO_SELF.has(name) ? name : role + name; }
+function sideAtPlace(who, place) { return who.includes(place) || who.length > 5 ? who : place + '的' + who; }
 const SIDE_BACK = [
   ['{npc}：清靜了。這下我能安心幹活了，多謝。', '（{npc}把酬勞塞給你，又往{zone}方向看了兩眼，才放心回去。）'],
   ['{npc}：好身手。{place}的人都說，〔名字〕路過的地方，夜裡都安靜些。'],
@@ -5631,10 +5639,12 @@ function sideQuest(chIdx, s, oi, si, seq, zoneId, reward, usedTitles) {
   const normals = zone.spawns.map(x => x[0]).filter(k => GAME.monsters[k] && !GAME.monsters[k].rank);
   const monKey = normals[(oi + si) % normals.length] || zone.spawns[0][0];
   const mon = GAME.monsters[monKey].name;
-  const fill = t => t.replace(/\{npc\}/g, npcName).replace(/\{role\}/g, role).replace(/\{place\}/g, zone.place)
+  const who = sideWho(npcName, role), atplace = sideAtPlace(who, zone.place);
+  const fill = t => t.replace(/\{atplace\}/g, atplace).replace(/\{who\}/g, who).replace(/\{npc\}/g, npcName).replace(/\{role\}/g, role).replace(/\{place\}/g, zone.place)
     .replace(/\{zone\}/g, zone.name).replace(/\{mon\}/g, mon).replace(/\{orig\}/g, s.title);
   let title = fill(SIDE_TITLES[(oi * 7 + si * 3 + chIdx) % SIDE_TITLES.length]);
-  if (usedTitles.has(title)) title = title + '・' + npcName;
+  if (title.includes(zone.place + '的' + zone.place)) title = zone.name + '的' + mon; // v1.9.11 不再「古道的古道石俑」
+  if (usedTitles.has(title)) { const base = title; title = base + '・' + (base.includes(npcName) ? zone.name : npcName); for (let k = 2; usedTitles.has(title); k++) title = base + '・' + zone.name + '（' + '二三四五六七八九'[Math.min(k - 2, 7)] + '）'; } // v1.9.11 標題重複時不再把名字接兩次
   usedTitles.add(title);
   const gIdx = seq; // 章內支線序號，決定目標型別輪替
   let goal, goalText;
@@ -5663,7 +5673,7 @@ function sideQuest(chIdx, s, oi, si, seq, zoneId, reward, usedTitles) {
     title, zone: zone.id, lv: s.lv, npc: zone.place + '・' + npcName,
     lines, talk: lines.map(l => npcName + '：' + l),
     goal, goalText, reward, back,
-    log: '替' + zone.place + '的' + role + npcName + '處理了' + zone.name + '的事（〈' + title + '〉）。',
+    log: '替' + atplace + '處理了' + (atplace.includes(zone.place) ? '' : zone.place + '・') + zone.name + '的事（〈' + title + '〉）。', // v1.9.11 不再「的挑夫挑夫阿根」
     side: true, orig: oi, origTitle: s.title,
   };
 }
@@ -10554,6 +10564,7 @@ const wName = ch => ch + '（' + GAME.weapons[ch].weapon + '）';
 let pend = [0, 0, 0, 0, 0, 0, 0, 0], resetPtArm = 0, townTab = 'quest', lastChips = '', lastRankBar = '', recTab = 'rec', cxChap = 'shou', cxSel = null, cxTab = 'mob';
 let tgtSlotSel = 'any', tgtAffixSel = 'atkPct'; // v0.51 目標追蹤新增表單的選擇（重繪保留）
 let craftSlot = '武器', craftTier = 0, craftLast = null; // v1.0.0 裝備製作選擇與最近一次結果（重繪保留）
+let forgeTab = 'up'; // v1.9.11 強化頁分頁：up 部位強化／reso 共鳴／gem 部位寶石
 let bookW = null, gearTab = 'wear', bagFilter = 'mine', bulkQ = 2, bulkArm = 0, salvArm = { id: 0, t: 0 }, sawBag = false, washSel = 0, washLocks = [], inheritSrc = 0; // v0.40 傳承來源裝備 // v0.36 洗練展開中的裝備與鎖定詞條
 const f3 = x => x.toLocaleString('zh-TW', { maximumFractionDigits: 3 });
 const f1 = x => x.toLocaleString('zh-TW', { maximumFractionDigits: 1 }); // v0.23 屬性有小數（升級自動長的不四捨五入），細項顯示到小數一位
@@ -13748,6 +13759,13 @@ function bootPreloadRest(skip) {
    有新版本時齒輪上會有紅點、設定頁裡的按鈕有「新」，打開看過就消失（看過的版本記在 localStorage 'yujian-seen-ver'）。
    這個檔案由 build.py 塞進 template.html 的 CHANGELOG 標記處 */
 const CHANGELOG = [
+  { v: '1.9.11', d: '2027-01-01', items: [
+    '人物資訊卡：出戰靈寵改成 Lv 那一行右邊的小膠囊（頭像＋階 n），點它開靈寵、點卡片其他地方照舊開屬性',
+    '人物資訊卡左邊的武器字（慧、銀…）改成對應的武器圖',
+    '部位強化的共鳴不再列出全部階數：只顯示目前最高一階，加成寫第 1 階到這一階的合計；解鎖了還沒選的照樣列出來選，另外一行寫下一階還差幾次',
+    '強化頁分成三個分頁：部位強化、共鳴、部位寶石（有可以強化、共鳴待選時，分頁上會亮點）',
+    '修支線台詞的壞句（第一～九章，原本約 660 句）：不再把職稱接兩次（「守棚人夜貨棚守棚人」「替五頓村的挑夫挑夫阿根」）、不再「我叫夜貨棚守棚人」、不再「古道的古道石俑」「天閣城的天閣城賣報少年」，說話人的名字不再在台詞開頭重唸一次；任務內容、獎勵、順序都沒變'
+  ] },
   { v: '1.9.10', d: '2026-12-31', items: [
     '靈寵閣派遣不再帶回精魄，改成帶回那隻靈寵自己的碎片：每種稀有度都一樣，8 小時抽 0.4～1.3 片（0.4 最常見、1.3 最少見，平均 0.7，小數照機率多 1 片），2／4 小時照比例；已經進階 5 的不帶。地區材料、靈契玉碎片照舊',
     '靈寵的「升星」改名「進階」（進階 1～5），跟稀有度的 ☆ 分開，不容易搞混；人物卡上的靈寵小頭像改顯示「階 n」。裝備的精煉升星、命格星數不變'
@@ -15002,7 +15020,8 @@ function shake(uid) {
 /* ---------- 畫面更新 ---------- */
 function renderHero() {
   const d = rt.d, w = GAME.weapons[st.weapon];
-  $('#pSeal').textContent = st.weapon; // v0.78 HUD 換回武器字印
+  { const W = GAME.weapons[st.weapon], art = (W && GEAR_W_ART[W.weapon]) || 'gear-weapon-sword', ps = $('#pSeal'); // v0.78 HUD 武器字印；v1.9.11 美加：字改成對應的武器圖（圖壞了退回字）
+    if (ps.dataset.w !== st.weapon) { ps.dataset.w = st.weapon; ps.innerHTML = '<img src="' + artSrc(art) + '" alt="' + st.weapon + '" onerror="this.parentNode.textContent=this.alt">'; ps.setAttribute('title', st.weapon + '・' + ((W && W.weapon) || '')); } }
   $('#pName').textContent = playerNameOf(st) + '・' + wName(st.weapon); // v1.7.2 HUD 用登記的名字
   const lvT = 'Lv.' + st.lv; if ($('#pLv').textContent !== lvT) $('#pLv').textContent = lvT;
   const need = expNeed(st.lv);
@@ -16284,23 +16303,31 @@ function forgePanel() {
       O.options.map((en, i) => '<button data-fpick="' + i + '"><b>' + '一二三'[i] + '</b><small>' + optText(en) + '</small></button>').join('') +
       '</div><button class="btn ghost" data-fcancel="1">先不強化</button></div>';
   }
-  // v0.36 共鳴
-  const pendR = resonancePending(st), selR = st.resonance || {};
-  h += '<div class="sec" style="margin-top:14px"><h3>共鳴</h3><p class="note">六個部位合計每 +10 解鎖一階共鳴，二選一，選了不能改。</p>';
-  for (const R of GAME.forge.resonance) {
-    if (selR[R.at] !== undefined) h += '<p class="note" style="color:var(--gold)">合計 +' + R.at + '：' + R.opts[selR[R.at]].name + '（' + R.opts[selR[R.at]].desc + '）</p>';
-    else if (n >= R.at) h += '<p class="note">合計 +' + R.at + ' 已解鎖，選一個：</p><div class="forge">' + R.opts.map((o, i) => '<button data-reso="' + R.at + ':' + i + '"><b>' + o.name + '</b><small>' + o.desc + '</small></button>').join('') + '</div>';
-    else h += '<p class="note">合計 +' + R.at + '：' + R.opts.map(o => o.name).join(' / ') + '（還差 ' + (R.at - n) + ' 次）</p>';
-  }
-  h += '</div>' + gemPanel();
-  h += '<p class="note">強化說明在「設定」的「說明」。</p>';
-  return h;
+  const upH = h; h = ''; // v1.9.11 美加：共鳴、部位寶石改成分頁（跟裝備的穿戴／行囊同一種分頁）
+  // v0.36 共鳴；v1.9.11 美加：不列全部，只顯示目前最高一階，加成寫第一階到這一階的合計；沒選的照樣跳出來選
+  const pendR = resonancePending(st), selR = st.resonance || {}, RL = GAME.forge.resonance;
+  const gotR = RL.filter(R => n >= R.at && selR[R.at] !== undefined), topR = gotR[gotR.length - 1], nxtR = RL.find(R => R.at > n);
+  h += '<div class="sec"><p class="note">六個部位合計每 +10 解鎖一階共鳴，二選一，選了不能改。目前部位強化合計 +' + n + '。</p>';
+  if (topR) { const o = topR.opts[selR[topR.at]], fx = resonanceFx(st);
+    h += '<p class="note" style="color:var(--gold)">目前第 ' + (topR.at / 10) + ' 階（合計 +' + topR.at + '）：' + o.name + '（' + o.desc + '）</p>';
+    const rows = RESO_KEYS.filter(k => fx[k]).map(k => '<span class="k">' + RESO_LABEL[k] + '</span><span class="v">+' + resoPct(fx[k]) + '%</span>').join('');
+    h += '<p class="note" style="margin-bottom:0">第 1～' + (topR.at / 10) + ' 階共鳴加成合計（已選 ' + gotR.length + ' 階）：</p><div class="kv2">' + rows + '</div>'; }
+  for (const R of pendR) h += '<p class="note">第 ' + (R.at / 10) + ' 階（合計 +' + R.at + '）已解鎖，選一個：</p><div class="forge">' + R.opts.map((o, i) => '<button data-reso="' + R.at + ':' + i + '"><b>' + o.name + '</b><small>' + o.desc + '</small></button>').join('') + '</div>';
+  if (nxtR) h += '<p class="note">下一階：第 ' + (nxtR.at / 10) + ' 階（合計 +' + nxtR.at + '），還差 ' + (nxtR.at - n) + ' 次</p>';
+  h += '</div>';
+  if (!topR && !pendR.length && nxtR) h = h.replace('<div class="sec">', '<div class="sec"><p class="note">還沒有共鳴。</p>');
+  const dot = ' <span class="k-gold">●</span>', upDot = forgeReady() || (st.forgeOffer && st.forgeOffer.total === n), reDot = pendR.length > 0;
+  const tabsH = '<div class="subtabs three">' + [['up', '部位強化' + (upDot ? dot : '')], ['reso', '共鳴' + (reDot ? dot : '')], ['gem', '部位寶石']].map(([k, nm]) => '<button data-fgt="' + k + '" class="' + (forgeTab === k ? 'on' : '') + '">' + nm + '</button>').join('') + '</div>';
+  return tabsH + (forgeTab === 'reso' ? h : forgeTab === 'gem' ? gemPanel() : upH) + '<p class="note">強化說明在「設定」的「說明」。</p>';
 }
 
+const RESO_KEYS = ['atkPct', 'hpPct', 'ctr', 'cdr', 'hit', 'ult', 'enRegen', 'potion', 'exp', 'drop']; // v1.9.11 共鳴加成合計的列法
+const RESO_LABEL = { atkPct: '攻擊', hpPct: '血量', ctr: '剋制時造成的傷害', cdr: '技能冷卻縮減', hit: '命中', ult: '天御集氣', enRegen: '氣力／靈氣回復速度', potion: '藥效', exp: '獲得的經驗', drop: '材料掉落率' };
+const resoPct = v => { const x = Math.round(v * 1000) / 10; return String(x); };
 /* ---------- v0.36 寶石：鑲在部位上 ---------- */
 function gemPanel() {
   const G = GAME.gems, inv = st.gems || {}, tot = gemTotals(st);
-  let h = '<div class="sec" style="margin-top:14px"><h3>部位寶石</h3>';
+  let h = '<div class="sec">'; // v1.9.11 部位寶石變成強化頁的分頁，標題交給分頁
   h += '<div class="txsub">寶石庫存</div>' + fxRowsHtml(Object.entries(G.types).map(([k, T]) => [itemIcon(GEM_ART[k], 'sm') + ' ' + T.name + '（' + T.desc + '）', '×' + (inv[k] || 0)]));
   for (const slot of GAME.gear.slots) {
     const g = st.gemSlot && st.gemSlot[slot];
@@ -17623,6 +17650,7 @@ function moreToggle() {
 }
 document.addEventListener('pointerdown', ev => { if (moreOpen() && !ev.target.closest('#moreGrid, #moreBtn')) moreClose(); }, true);
 document.addEventListener('click', ev => {
+  if (ev.target.closest('#petChip')) { audPlay('ui'); openSheet('pet'); return; } // v1.9.11 靈寵小膠囊在人物卡裡：點它開靈寵，不開屬性
   const t = ev.target.closest('button'); if (!t) return;
   if (t.id === 'moreBtn') { moreToggle(); return; }
   if (t.dataset.pdisp) { const id = t.dataset.pdisp, hh = +t.dataset.ph; if (petDispatch(st, id, hh)) { toast(petById(id).name + ' 出發了（' + hh + ' 小時）'); addLog('<span class="k-gold">靈寵閣：' + petById(id).name + ' 出發探索 ' + hh + ' 小時</span>'); save(); } else toast('派不出去：位置滿了，或牠正在出戰、已經在外'); renderAll(); return; } // v1.9.9 派遣
@@ -17885,6 +17913,7 @@ document.addEventListener('click', ev => {
   if (t.id === 'fMergeAll') { const n = fateMergeAll(st); fateAfter(n ? '合成了 ' + n + ' 張' : '沒有可以合成的'); return; }
   if (t.id === 'fDust') { if (fateDustArm > Date.now()) { const g = fateDust(st, [fateSel]); fateSel = 0; fateDustArm = 0; fateAfter('命塵 +' + g); } else { fateDustArm = Date.now() + 4000; renderPanel(); } return; }
   if (t.id === 'fRename') { const k = $('#fRenameK') && $('#fRenameK').value, it = fateItem(st, fateSel); const bb = fateBondSnapshot(st); if (it && k && fateRename(st, it.id, k)) { addLog('<span class="k-gold">改命：' + GAME.fate.list[k].name + ' ☆5</span>'); fateAfter('改命成功'); fateBondAnnounce(fateBondDiff(bb, st), true); } return; }
+  if (t.dataset.fgt) { forgeTab = t.dataset.fgt; renderPanel(); animPanel(); return; } // v1.9.11 強化頁分頁
   if (t.dataset.gt) { if (gearTab === 'bag' && t.dataset.gt !== 'bag') clearNewGear(); gearTab = t.dataset.gt; renderPanel(); animPanel(); return; }
   if (t.dataset.gf) { bagFilter = t.dataset.gf; bulkArm = 0; renderPanel(); return; } // v0.96.2 換分類取消分解確認，避免照舊分類誤按
   if (t.dataset.cslot) { craftSlot = t.dataset.cslot; renderPanel(); return; } // v1.0.0 製作選部位
